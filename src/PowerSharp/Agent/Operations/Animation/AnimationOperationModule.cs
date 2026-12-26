@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading;
 
 namespace PowerSharp.AgentInterface.Operations.Animations;
 
@@ -14,7 +15,7 @@ internal sealed class AnimationOperationModule : IOperationModule
     {
     }
 
-    internal static AnimationOperationModule Instance { get; } = new();
+    internal static AnimationOperationModule Instance => LazyInitializer.EnsureInitialized(ref field, static () => new AnimationOperationModule());
 
     public string Name => "PowerSharp.Animation";
 

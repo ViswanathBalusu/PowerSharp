@@ -37,6 +37,28 @@ public sealed class ChartTextMeasurerCacheTests
         Assert.HasCount(3, laidOut);
     }
 
+    // T17.29.04: each series makes a style for its labels, all of the same formats.
+    [TestMethod]
+    [Requirement("NFR-CHR-005")]
+    public void StylesOfTheSameFormats_ShareTheirTexts()
+    {
+        using var deck = new ChartTestDeck();
+        Chart chart = deck.AddColumns(1);
+        chart.TextFormat.DefaultRun.Bold = true;
+        ChartTextMeasurer measurer = deck.NewMeasurer(chart);
+        ChartTextBlock first = measurer.MeasureLabel("North", Create(10));
+
+        Assert.AreSame(first, measurer.MeasureLabel("North", Create(10)));
+        Assert.AreNotSame(first, measurer.MeasureLabel("North", Create(11)));
+        Assert.AreNotSame(first, measurer.MeasureLabel("North", new ChartTextStyle(10, false, ChartTestDeck.Solid(0))));
+        Assert.AreNotSame(first, measurer.MeasureLabel("North", new ChartTextStyle(10, false, ChartTestDeck.Solid(1), chart.TextFormat)));
+
+        ChartTextStyle Create(double size)
+        {
+            return new ChartTextStyle(size, false, ChartTestDeck.Solid(0), chart.TextFormat);
+        }
+    }
+
     // The second chart has the texts of the first, but for its title.
     [TestMethod]
     public void ChartsOfASession_ShareTheirTexts_AndLookTheSame()

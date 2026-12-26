@@ -22,12 +22,11 @@ internal static class ChartLayoutCache
     private const int MaxPerChart = 4;
 
     private static readonly ConditionalWeakTable<Chart, Slot> s_layouts = [];
-    private static readonly ConditionalWeakTable<FontOptions, FontProvider> s_fonts = [];
 
-    /// <summary>Gets the fonts of options, which are looked for once for each object.</summary>
-    internal static IFontProvider GetFonts(FontOptions? options)
+    /// <summary>Gets the fonts of options, or those that the presentation was loaded with when the options name none.</summary>
+    internal static IFontProvider GetFonts(FontOptions? options, Presentation? presentation)
     {
-        return options is null || options == FontOptions.Default ? SharedFonts.Provider : s_fonts.GetValue(options, static key => FontProvider.Create(key));
+        return options is null || options == FontOptions.Default ? SharedFonts.Of(presentation) : SharedFonts.Of(options);
     }
 
     /// <summary>Gets the layout of a chart. Several threads can ask at the same time; they may then compute the same layout, of which one is kept.</summary>

@@ -36,6 +36,9 @@ public sealed partial class Presentation
     /// <summary>Gets or sets what is kept of the binary file that the presentation was loaded from, or <see langword="null"/>; the loader sets it once.</summary>
     internal PptSourceDocument? PptSource { get; set; }
 
+    /// <summary>Gets or sets what the reader of a binary file found out besides the content, or <see langword="null"/>; the loader sets it once.</summary>
+    internal PptLoadFacts? PptLoad { get; set; }
+
     /// <summary>Gets or sets what is known of the DrawingML packages in the binary file, or <see langword="null"/>; the loader sets it once.</summary>
     internal ShapePackageStates? PptShapePackages { get; set; }
 

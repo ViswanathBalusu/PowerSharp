@@ -111,6 +111,43 @@ internal static partial class SpanKernels
         }
     }
 
+    /// <summary>Multiplies values by a coverage: v = div255(v × coverage).</summary>
+    /// <param name="values">The values, which receive the products.</param>
+    /// <param name="coverage">The 8-bit coverage.</param>
+    internal static void MultiplyVector128(Span<byte> values, byte coverage)
+    {
+        ref byte start = ref MemoryMarshal.GetReference(values);
+        var factor = Vector128.Create((ushort)coverage);
+        int i = 0;
+        for (; i <= values.Length - VectorBytes; i += VectorBytes)
+        {
+            (Vector128<ushort> low, Vector128<ushort> high) = Vector128.Widen(Vector128.LoadUnsafe(ref start, (nuint)i));
+            Vector128.Narrow(Divide255(low * factor), Divide255(high * factor)).StoreUnsafe(ref start, (nuint)i);
+        }
+
+        MultiplyScalar(values[i..], coverage);
+    }
+
+    /// <summary>Multiplies every channel of pixels by the value that a mask has for the pixel: d = div255(d × mask).</summary>
+    /// <param name="destination">The pixels, 4 bytes each.</param>
+    /// <param name="mask">The mask, one byte per pixel; at least as many as <paramref name="destination"/> has pixels (the shorter length counts).</param>
+    internal static void MultiplyMaskVector128(Span<byte> destination, ReadOnlySpan<byte> mask)
+    {
+        int count = Math.Min(destination.Length / 4, mask.Length);
+        ref byte start = ref MemoryMarshal.GetReference(destination);
+        ref byte maskStart = ref MemoryMarshal.GetReference(mask);
+        int i = 0;
+        for (; i <= count - 4; i += 4)
+        {
+            Vector128<byte> factors = RepeatMask(ref maskStart, i);
+            (Vector128<ushort> maskLow, Vector128<ushort> maskHigh) = Vector128.Widen(factors);
+            (Vector128<ushort> low, Vector128<ushort> high) = Vector128.Widen(Vector128.LoadUnsafe(ref start, (nuint)(i * 4)));
+            Vector128.Narrow(Divide255(low * maskLow), Divide255(high * maskHigh)).StoreUnsafe(ref start, (nuint)(i * 4));
+        }
+
+        MultiplyMaskScalar(destination[(i * 4)..(count * 4)], mask[i..count]);
+    }
+
     // div255 in 16-bit lanes: (y + (y >> 8)) >> 8 with y = x + 128, for x up to 65,025.
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static Vector128<ushort> Divide255(Vector128<ushort> product)
@@ -123,5 +160,13 @@ internal static partial class SpanKernels
     private static Vector128<ushort> Saturate(Vector128<ushort> value)
     {
         return Vector128.Min(value, Vector128.Create((ushort)255));
+    }
+
+    // Four values of a mask, each in the four channels of its pixel.
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static Vector128<byte> RepeatMask(ref byte mask, int index)
+    {
+        Vector128<byte> values = Vector128.Create(Unsafe.ReadUnaligned<uint>(ref Unsafe.Add(ref mask, index))).AsByte();
+        return Vector128.Shuffle(values, Vector128.Create((byte)0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3));
     }
 }

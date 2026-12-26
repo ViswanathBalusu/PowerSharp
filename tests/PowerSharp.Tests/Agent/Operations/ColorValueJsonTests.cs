@@ -203,11 +203,15 @@ public sealed class ColorValueJsonTests
     }
 
     [TestMethod]
-    public void Write_ColorThatHasNoJsonForm_FailsInsteadOfLosingTheColor()
+    public void Write_ColorThatTheObjectCannotSay_IsTheCanonicalStringAndReadsBack()
     {
         ColorSpec preset = ColorSpec.FromPreset(PresetColor.SteelBlue).AddTransform(ColorTransform.Alpha(new Ratio(50_000)));
 
-        _ = Assert.Throws<JsonException>(() => JsonSerializer.Serialize(ColorValueJson.FromColor(preset), PlaceJsonContext.Default.ColorValueJson));
+        string json = JsonSerializer.Serialize(ColorValueJson.FromColor(preset), PlaceJsonContext.Default.ColorValueJson);
+
+        Assert.AreEqual("\"steelBlue alpha(50%)\"", json);
+        Assert.AreEqual(preset, ReadValue(json).Color);
+        _ = Assert.Throws<JsonException>(() => JsonSerializer.Serialize(ColorValueJson.FromColor(ColorSpec.FromUnknown("Accent1")), PlaceJsonContext.Default.ColorValueJson));
     }
 
     // ------------------------------------------------------------------ errors: code, path, nearest names, what is allowed
@@ -219,7 +223,9 @@ public sealed class ColorValueJsonTests
     [DataRow("\"#GGGGGG\"", "/ops/0/color", "PSA0404")]
     [DataRow("\"notacolor\"", "/ops/0/color", "PSA0405")]
     [DataRow("\"sys:nothing\"", "/ops/0/color", "PSA0405")]
-    [DataRow("\"rgb(1, 2, 3)\"", "/ops/0/color", "PSA0404")]
+    [DataRow("\"rgb(1, 2)\"", "/ops/0/color", "PSA0404")]
+    [DataRow("\"accent1 lumMod(seventy)\"", "/ops/0/color", "PSA0409")]
+    [DataRow("\"accent1 alpha(150%)\"", "/ops/0/color", "PSA0407")]
     [DataRow("\"foo(1)\"", "/ops/0/color", "PSA0409")]
     [DataRow("\"lighter(10%)\"", "/ops/0/color", "PSA0404")]
     [DataRow("7", "/ops/0/color", "PSA0404")]
@@ -282,11 +288,11 @@ public sealed class ColorValueJsonTests
     }
 
     [TestMethod]
-    public void Read_FunctionStyleColor_SaysItIsNotSupportedYetAndNamesTheForms()
+    public void Read_AFunctionStyleColorWithAMissingComponent_NamesTheForms()
     {
-        RequestError error = ReadRequest("{\"op\":\"place\",\"color\":\"rgb(1, 2, 3)\",\"bounds\":{\"x\":0,\"y\":0,\"width\":1,\"height\":1}}").Errors.Single();
+        RequestError error = ReadRequest("{\"op\":\"place\",\"color\":\"rgb(1, 2)\",\"bounds\":{\"x\":0,\"y\":0,\"width\":1,\"height\":1}}").Errors.Single();
 
-        StringAssert.Contains(error.Message, "not supported");
+        StringAssert.Contains(error.Message, "rgb(1, 2)");
         StringAssert.Contains(error.Hint, "#RRGGBB");
     }
 

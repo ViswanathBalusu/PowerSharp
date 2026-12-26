@@ -70,7 +70,7 @@ public sealed class MetaPackageTests
         string[] expected = ExpectedPackages();
         using var repository = new PackableRepository();
         string[] stubs = AddFixtureTree(repository);
-        string solution = WriteSolution(repository.Root, stubs);
+        string solution = PackableRepository.WriteSolution(repository.Root, stubs);
 
         ProcessResult pack = PackableRepository.Pack(solution, repository.PackageFolder);
 
@@ -124,7 +124,8 @@ public sealed class MetaPackageTests
         List<string> projects = [meta];
         foreach (string id in ReferencedProjects(RepoPaths.Combine("src", MetaPackage, MetaPackage + ".csproj")))
         {
-            string project = repository.AddPackage(name: id, folder: "src");
+            string project = repository.AddPackage(name: id, folder: "src", extraProperties: "<RunAnalyzers>false</RunAnalyzers>");
+            LeaveOutTheSbom(project);
             File.WriteAllText(Path.Combine(Path.GetDirectoryName(project)!, "Marker.cs"), "namespace Fixture { internal static class Marker { } }");
             projects.Add(project);
         }
@@ -132,12 +133,17 @@ public sealed class MetaPackageTests
         return [.. projects];
     }
 
-    private static string WriteSolution(string root, string[] projects)
+    // The manifest is the work of a program that starts for each package, and nothing here looks at the stubs' ones. The target comes after the import of
+    // the SDK, so it replaces the one of eng/Packaging.targets.
+    private static void LeaveOutTheSbom(string project)
     {
-        string file = Path.Combine(root, "Fixture.slnx");
-        XElement solution = new("Solution", projects.Select(project => new XElement("Project", new XAttribute("Path", Path.GetRelativePath(root, project).Replace('\\', '/')))));
-        solution.Save(file);
-        return file;
+        var document = XDocument.Load(project);
+        document.Root!.Attribute("Sdk")!.Remove();
+        document.Root.AddFirst(new XElement("Import", new XAttribute("Project", "Sdk.props"), new XAttribute("Sdk", "Microsoft.NET.Sdk")));
+        document.Root.Add(
+            new XElement("Import", new XAttribute("Project", "Sdk.targets"), new XAttribute("Sdk", "Microsoft.NET.Sdk")),
+            new XElement("Target", new XAttribute("Name", "PowerSharpGenerateSbom")));
+        document.Save(project);
     }
 
     /// <summary>Restores a sample project outside the repository (no props of the repository apply) that references the meta-package and returns the IDs of the packages in its assets file.</summary>

@@ -24,7 +24,7 @@ public sealed class ChartSampleTests
     [DataRow("AgentChartBatch")]
     public void TheFileOfASample_IsValid(string name)
     {
-        // The samples are built with the solution, in the same configuration as this test.
+        // The project refers to the samples, so they are built before it, in the same configuration as this test.
         var output = new DirectoryInfo(AppContext.BaseDirectory);
         string assembly = Path.Combine(ExternalSuites.FindRepositoryRoot(AppContext.BaseDirectory), "samples", "Charts", name, "bin", output.Parent!.Name, output.Name, name + ".dll");
         if (!File.Exists(assembly))

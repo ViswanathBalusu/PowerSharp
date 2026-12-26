@@ -153,6 +153,13 @@
           "System.Security.Cryptography.Xml": "[11.0.1, )"
         }
       },
+      "powersharp.agent.testkit": {
+        "type": "Project",
+        "dependencies": {
+          "MSTest.TestFramework": "[4.5.3, )",
+          "PowerSharp": "[0.1.0-dev, )"
+        }
+      },
       "powersharp.graphics": {
         "type": "Project",
         "dependencies": {
@@ -167,6 +174,12 @@
           "PowerSharp.Primitives": "[0.1.0-dev, )",
           "PowerSharp.Text": "[0.1.0-dev, )",
           "System.Numerics.Tensors": "[11.0.1, )"
+        }
+      },
+      "powersharp.import.html": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )"
         }
       },
       "powersharp.import.pdf": {

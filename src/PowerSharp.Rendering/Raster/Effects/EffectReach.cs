@@ -50,8 +50,8 @@ internal static class EffectReach
     }
 
     /// <summary>
-    /// Grows a rectangle by a bound of the distance that local effects (<see cref="IsLocal"/>) carry a pixel: for each one twice its
-    /// device radius and 8 pixels, and its offset. The soft edge reaches furthest, with an erosion of 0.885 radii and a kernel of 1 radius.
+    /// Grows a rectangle by a bound of the distance that local effects (<see cref="IsLocal"/>) carry a pixel: for each one 2.1 times
+    /// its device radius and 8 pixels, and its offset. A soft edge reaches 2.3 radii, with an erosion of 0.885 radii and a blur of σ = r ÷ 3.
     /// </summary>
     /// <param name="context">The context of the render, whose current transform is that of the layer.</param>
     /// <param name="rect">The rectangle.</param>
@@ -76,6 +76,8 @@ internal static class EffectReach
         double reach = 0.0;
         foreach (Effect effect in effects.AsSpan())
         {
+            // How many device radii an effect reads: what it dilates or erodes and what its blur reads, at most 4.15 σ (BlurPlan.Support).
+            double factor = effect is SoftEdgeEffect ? 2.3 : 2.1;
             (double radius, double distance) = effect switch
             {
                 BlurEffect blur => (blur.Radius, 0.0),
@@ -87,7 +89,7 @@ internal static class EffectReach
                 _ => (double.PositiveInfinity, double.PositiveInfinity),
             };
             double device = double.IsInfinity(radius) ? radius : Math.Min(Math.Min(radius, maxRadius) * scale, EffectRadius.MaxDeviceRadius);
-            reach += (2.0 * device) + (Math.Abs(distance) * norm) + 8.0;
+            reach += (factor * device) + (Math.Abs(distance) * norm) + 8.0;
         }
 
         return reach < 1 << 30 ? (int)Math.Ceiling(reach) : 1 << 30;

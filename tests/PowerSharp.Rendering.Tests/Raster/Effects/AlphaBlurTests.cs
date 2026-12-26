@@ -53,9 +53,10 @@ public sealed class AlphaBlurTests
     [TestMethod]
     [DataRow(0.4, 0, DisplayName = "narrow exact kernel")]
     [DataRow(1.7, 0, DisplayName = "exact kernel")]
-    [DataRow(8.5, 0, DisplayName = "three boxes")]
-    [DataRow(27.3, 0, DisplayName = "boxes wider than the content")]
-    [DataRow(8.5, 65_535, DisplayName = "boxes with an opaque outside")]
+    [DataRow(1.7, 65_535, DisplayName = "exact kernel with an opaque outside")]
+    [DataRow(8.5, 0, DisplayName = "one level")]
+    [DataRow(27.3, 0, DisplayName = "levels wider than the content")]
+    [DataRow(8.5, 65_535, DisplayName = "one level with an opaque outside")]
     public void Blur_GivesTheAlphaOfTheFourChannelBlur(double sigma, int outside)
     {
         using ResourceBudget budget = Budget();
@@ -74,15 +75,7 @@ public sealed class AlphaBlurTests
         {
             using Surface16 expected = pool.Rent16(output.Width, output.Height);
             using var actual = AlphaPlane.Rent(context, output.Width, output.Height);
-            if (outside == 0)
-            {
-                GaussianBlur.Blur16(context, source, content, expected, output, sigma);
-            }
-            else
-            {
-                BoxBlurApproximation.Blur16(context, source, content, expected, output, sigma, (ushort)outside);
-            }
-
+            GaussianBlur.Blur16(context, source, content, expected, output, sigma, (ushort)outside);
             AlphaBlur.Blur(context, new AlphaRows(source), content, actual, output, sigma, (ushort)outside);
 
             for (int y = 0; y < output.Height; y++)
@@ -102,7 +95,7 @@ public sealed class AlphaBlurTests
     [TestMethod]
     [Requirement("FR-RAS-262")]
     [DataRow(12f, DisplayName = "exact kernel")]
-    [DataRow(24f, DisplayName = "three boxes")]
+    [DataRow(24f, DisplayName = "one level")]
     public void AShadowOverThePage_TakesFewBytesPerPixel(float radius)
     {
         const int Side = 1_000;

@@ -1,0 +1,440 @@
+==== defaults ====
+Title
+Above the title
+7
+One
+Two café
+Left
+Right
+--- notes ---
+Say hello
+Then go on
+--- master ---
+Text of the master
+--- layout ---
+Text of the layout<FF>
+r0 c0 r0 c1<TAB>r0 c2
+r1 c0<TAB>r1 c1<TAB>r1 c2
+r2 c0<TAB>r2 c1<TAB>two lines
+--- master ---
+Text of the master<FF>
+Left in a group
+Right in a group
+Plan
+  Scope
+Build
+Decoration
+--- comments ---
+Ada: Check this
+  Bob: Done
+Bob: Second thread
+--- master ---
+Text of the master
+==== no notes ====
+Title
+Above the title
+7
+One
+Two café
+Left
+Right
+--- master ---
+Text of the master
+--- layout ---
+Text of the layout<FF>
+r0 c0 r0 c1<TAB>r0 c2
+r1 c0<TAB>r1 c1<TAB>r1 c2
+r2 c0<TAB>r2 c1<TAB>two lines
+--- master ---
+Text of the master<FF>
+Left in a group
+Right in a group
+Plan
+  Scope
+Build
+Decoration
+--- comments ---
+Ada: Check this
+  Bob: Done
+Bob: Second thread
+--- master ---
+Text of the master
+==== no comments ====
+Title
+Above the title
+7
+One
+Two café
+Left
+Right
+--- notes ---
+Say hello
+Then go on
+--- master ---
+Text of the master
+--- layout ---
+Text of the layout<FF>
+r0 c0 r0 c1<TAB>r0 c2
+r1 c0<TAB>r1 c1<TAB>r1 c2
+r2 c0<TAB>r2 c1<TAB>two lines
+--- master ---
+Text of the master<FF>
+Left in a group
+Right in a group
+Plan
+  Scope
+Build
+Decoration
+--- master ---
+Text of the master
+==== no master text ====
+Title
+Above the title
+7
+One
+Two café
+Left
+Right
+--- notes ---
+Say hello
+Then go on
+--- layout ---
+Text of the layout<FF>
+r0 c0 r0 c1<TAB>r0 c2
+r1 c0<TAB>r1 c1<TAB>r1 c2
+r2 c0<TAB>r2 c1<TAB>two lines<FF>
+Left in a group
+Right in a group
+Plan
+  Scope
+Build
+Decoration
+--- comments ---
+Ada: Check this
+  Bob: Done
+Bob: Second thread
+==== no layout text ====
+Title
+Above the title
+7
+One
+Two café
+Left
+Right
+--- notes ---
+Say hello
+Then go on
+--- master ---
+Text of the master<FF>
+r0 c0 r0 c1<TAB>r0 c2
+r1 c0<TAB>r1 c1<TAB>r1 c2
+r2 c0<TAB>r2 c1<TAB>two lines
+--- master ---
+Text of the master<FF>
+Left in a group
+Right in a group
+Plan
+  Scope
+Build
+Decoration
+--- comments ---
+Ada: Check this
+  Bob: Done
+Bob: Second thread
+--- master ---
+Text of the master
+==== no hidden slides ====
+Title
+Above the title
+7
+One
+Two café
+Left
+Right
+--- notes ---
+Say hello
+Then go on
+--- master ---
+Text of the master
+--- layout ---
+Text of the layout<FF>
+Left in a group
+Right in a group
+Plan
+  Scope
+Build
+Decoration
+--- comments ---
+Ada: Check this
+  Bob: Done
+Bob: Second thread
+--- master ---
+Text of the master
+==== no tables ====
+Title
+Above the title
+7
+One
+Two café
+Left
+Right
+--- notes ---
+Say hello
+Then go on
+--- master ---
+Text of the master
+--- layout ---
+Text of the layout<FF>
+--- master ---
+Text of the master<FF>
+Left in a group
+Right in a group
+Plan
+  Scope
+Build
+Decoration
+--- comments ---
+Ada: Check this
+  Bob: Done
+Bob: Second thread
+--- master ---
+Text of the master
+==== no SmartArt ====
+Title
+Above the title
+7
+One
+Two café
+Left
+Right
+--- notes ---
+Say hello
+Then go on
+--- master ---
+Text of the master
+--- layout ---
+Text of the layout<FF>
+r0 c0 r0 c1<TAB>r0 c2
+r1 c0<TAB>r1 c1<TAB>r1 c2
+r2 c0<TAB>r2 c1<TAB>two lines
+--- master ---
+Text of the master<FF>
+Left in a group
+Right in a group
+Decoration
+--- comments ---
+Ada: Check this
+  Bob: Done
+Bob: Second thread
+--- master ---
+Text of the master
+==== chart text ====
+Title
+Above the title
+7
+One
+Two café
+Left
+Right
+--- notes ---
+Say hello
+Then go on
+--- master ---
+Text of the master
+--- layout ---
+Text of the layout<FF>
+r0 c0 r0 c1<TAB>r0 c2
+r1 c0<TAB>r1 c1<TAB>r1 c2
+r2 c0<TAB>r2 c1<TAB>two lines
+--- master ---
+Text of the master<FF>
+Left in a group
+Right in a group
+Plan
+  Scope
+Build
+Sales
+Quarter
+Units
+North
+South
+Q1
+Q2
+Decoration
+--- comments ---
+Ada: Check this
+  Bob: Done
+Bob: Second thread
+--- master ---
+Text of the master
+==== alternative text ====
+Title
+Above the title
+7
+[alt: A box above]
+One
+Two café
+Left
+Right
+--- notes ---
+Say hello
+Then go on
+--- master ---
+Text of the master
+--- layout ---
+Text of the layout<FF>
+r0 c0 r0 c1<TAB>r0 c2
+r1 c0<TAB>r1 c1<TAB>r1 c2
+r2 c0<TAB>r2 c1<TAB>two lines
+--- master ---
+Text of the master<FF>
+[alt: Two boxes]
+Left in a group
+Right in a group
+Plan
+  Scope
+Build
+Decoration
+--- comments ---
+Ada: Check this
+  Bob: Done
+Bob: Second thread
+--- master ---
+Text of the master
+==== NFC ====
+Title
+Above the title
+7
+One
+Two café
+Left
+Right
+--- notes ---
+Say hello
+Then go on
+--- master ---
+Text of the master
+--- layout ---
+Text of the layout<FF>
+r0 c0 r0 c1<TAB>r0 c2
+r1 c0<TAB>r1 c1<TAB>r1 c2
+r2 c0<TAB>r2 c1<TAB>two lines
+--- master ---
+Text of the master<FF>
+Left in a group
+Right in a group
+Plan
+  Scope
+Build
+Decoration
+--- comments ---
+Ada: Check this
+  Bob: Done
+Bob: Second thread
+--- master ---
+Text of the master
+==== hidden SmartArt nodes ====
+Title
+Above the title
+7
+One
+Two café
+Left
+Right
+--- notes ---
+Say hello
+Then go on
+--- master ---
+Text of the master
+--- layout ---
+Text of the layout<FF>
+r0 c0 r0 c1<TAB>r0 c2
+r1 c0<TAB>r1 c1<TAB>r1 c2
+r2 c0<TAB>r2 c1<TAB>two lines
+--- master ---
+Text of the master<FF>
+Left in a group
+Right in a group
+Plan
+  Scope
+Build
+Decoration
+--- comments ---
+Ada: Check this
+  Bob: Done
+Bob: Second thread
+--- master ---
+Text of the master
+==== no fast path ====
+Title
+Above the title
+7
+One
+Two café
+Left
+Right
+--- notes ---
+Say hello
+Then go on
+--- master ---
+Text of the master
+--- layout ---
+Text of the layout<FF>
+r0 c0 r0 c1<TAB>r0 c2
+r1 c0<TAB>r1 c1<TAB>r1 c2
+r2 c0<TAB>r2 c1<TAB>two lines
+--- master ---
+Text of the master<FF>
+Left in a group
+Right in a group
+Plan
+  Scope
+Build
+Decoration
+--- comments ---
+Ada: Check this
+  Bob: Done
+Bob: Second thread
+--- master ---
+Text of the master
+==== everything ====
+Title
+Above the title
+7
+[alt: A box above]
+One
+Two café
+Left
+Right
+--- notes ---
+Say hello
+Then go on
+--- master ---
+Text of the master
+--- layout ---
+Text of the layout<FF>
+r0 c0 r0 c1<TAB>r0 c2
+r1 c0<TAB>r1 c1<TAB>r1 c2
+r2 c0<TAB>r2 c1<TAB>two lines
+--- master ---
+Text of the master<FF>
+[alt: Two boxes]
+Left in a group
+Right in a group
+Plan
+  Scope
+Build
+Sales
+Quarter
+Units
+North
+South
+Q1
+Q2
+Decoration
+--- comments ---
+Ada: Check this
+  Bob: Done
+Bob: Second thread
+--- master ---
+Text of the master

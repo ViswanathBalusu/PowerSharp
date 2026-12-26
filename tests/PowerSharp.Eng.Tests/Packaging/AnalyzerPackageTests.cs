@@ -39,14 +39,7 @@ public sealed class AnalyzerPackageTests
     [Timeout(PackableRepository.SlowTimeout)]
     public void Pack_OfTheRealGeneratorsProject_HasTheAnalyzerLayout()
     {
-        using var repository = new PackableRepository();
-        string project = repository.AddRealProject(RepoPaths.Combine("src", Name, Name + ".csproj"));
-        File.WriteAllText(Path.Combine(Path.GetDirectoryName(project)!, "Marker.cs"), "namespace PowerSharp.Generators { internal static class Marker { } }");
-
-        ProcessResult result = PackableRepository.Pack(project, repository.PackageFolder);
-
-        Assert.AreEqual(0, result.ExitCode, result.AllOutput);
-        string[] packages = Directory.GetFiles(repository.PackageFolder);
+        string[] packages = Directory.GetFiles(SharedPacks.Good.PackedFolder(SharedPacks.Generators));
         Assert.HasCount(1, packages, "the nupkg only: " + string.Join(", ", packages));
         using ZipArchive archive = ZipFile.OpenRead(packages[0]);
         string[] entries = [.. archive.Entries.Select(static e => e.FullName).Where(static e => !e.StartsWith("package/", StringComparison.Ordinal) && !e.StartsWith("_rels/", StringComparison.Ordinal))];

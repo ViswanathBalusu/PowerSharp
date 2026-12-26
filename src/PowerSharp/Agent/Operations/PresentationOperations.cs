@@ -27,7 +27,7 @@ namespace PowerSharp.AgentInterface.Operations;
 public static class PresentationOperations
 {
     // The engine is immutable, so one instance serves every presentation and thread.
-    private static OperationEngine Engine { get; } = new(OperationRegistry.Core);
+    private static readonly Lazy<OperationEngine> s_engine = new(static () => new OperationEngine(OperationRegistry.Core));
 
     /// <summary>
     /// Applies a batch of operations to a presentation: parse, schema validation, semantic validation against the current deck, application
@@ -47,7 +47,7 @@ public static class PresentationOperations
     {
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(ops);
-        return Engine.Apply(presentation, ops, options);
+        return s_engine.Value.Apply(presentation, ops, options);
     }
 
     /// <summary>
@@ -67,6 +67,6 @@ public static class PresentationOperations
     {
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(ops);
-        return Engine.Apply(presentation, ops, options, cancellationToken);
+        return s_engine.Value.Apply(presentation, ops, options, cancellationToken);
     }
 }

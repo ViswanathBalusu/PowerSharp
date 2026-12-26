@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-lint/signature",
+  "goal": "Remove a signature that an edit makes invalid.",
+  "start": { "deck": "signed" },
+  "steps": [
+    {
+      "do": "apply",
+      "note": "An edit after the signature",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Added later" } }
+      ]
+    },
+    { "do": "fix", "rule": "PSL3202" }
+  ]
+}

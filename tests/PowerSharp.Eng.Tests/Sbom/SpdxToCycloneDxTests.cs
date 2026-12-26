@@ -150,14 +150,12 @@ public sealed class SpdxToCycloneDxTests
     [Timeout(PackableRepository.SlowTimeout)]
     public void Pack_EmbedsAValidManifest_AndSbomConvertWritesAValidCycloneDxDocument()
     {
-        using var repository = new PackableRepository();
-        string project = repository.AddPackage();
-        ProcessResult pack = PackableRepository.Pack(project, repository.PackageFolder);
-        Assert.AreEqual(0, pack.ExitCode, pack.AllOutput);
-        Assert.Contains("SBOM: SPDX 2.2 manifest embedded", pack.AllOutput);
-        string output = Path.Combine(repository.Root, "sbom");
+        string packageFolder = SharedPacks.Good.PackedFolder(SharedPacks.Default);
+        Assert.Contains("SBOM: SPDX 2.2 manifest embedded in " + Path.Combine(packageFolder, PackableRepository.DefaultPackageName + "."), SharedPacks.Good.Result.AllOutput);
+        using TempFolder folder = new();
+        string output = Path.Combine(folder.Path, "sbom");
 
-        (int exit, string log) = Run("sbom-convert", repository.PackageFolder, "--output", output);
+        (int exit, string log) = Run("sbom-convert", packageFolder, "--output", output);
 
         Assert.AreEqual(0, exit, log);
         using var document = JsonDocument.Parse(File.ReadAllBytes(Directory.GetFiles(output, "*.cdx.json").Single()));

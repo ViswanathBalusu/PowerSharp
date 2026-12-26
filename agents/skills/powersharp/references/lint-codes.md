@@ -9,9 +9,9 @@ Branch on the code, never on the text of a message. A lint finding often has `su
 - `PSL0501` LinkedResourceUnresolvable (warning): Fix or restore the linked target, embed the resource, or remove the link.
 - `PSL0502` ExternalResourcesPresent (info): Embed the linked resources when the deck has to work on another machine.
 - `PSL0503` UnsafeLinkedResource (warning): Embed the resource, or replace the link with an http, https or relative one.
-- `PSL0601` OrphanedParts (info): chapter 40 sanitization removes them
-- `PSL0602` PackageRepairedAtLoad (info): The package needed structural repairs at load (PS06xx warnings); saving will normalize it.
-- `PSL0603` SignatureInvalidatedBySave (info): The deck is digitally signed and has unsaved changes, so saving invalidates the signature.
+- `PSL0601` OrphanedParts (info): Nothing to do: a save leaves the parts out. `sanitizeDocument` lists and removes what else is hidden.
+- `PSL0602` PackageRepairedAtLoad (info): Check the deck and save it; the saved file is in order.
+- `PSL0603` SignatureInvalidatedBySave (info): Sign again with `signPresentation` after the last edit, or remove the signatures with `removeSignatures`.
 - `PSL0701` LayoutsWithNoDependentSlides (info): removeUnusedLayouts
 - `PSL0702` MastersWithNoDependentSlides (info): removeUnusedMasters
 - `PSL0703` EmptySections (info): deleteSection per section
@@ -149,24 +149,24 @@ Branch on the code, never on the text of a message. A lint finding often has `su
 - `PSL2012` EffectDurationBelow100Ms (info): Use setAnimationTiming with about 500 ms, which people can follow and need not wait for.
 - `PSL2013` SlideWithTimedAutoAdvance (info): Use setAnimationTiming with a finite repeat, or let the presenter advance the slide.
 - `PSL2014` Enhancement2 (info): Use moveAnimation to bring the effects into the reading order, or change the reading order if that is what is wrong.
-- `PSL2101` DeckHasVBAProject (warning): Save request with format = pptm
-- `PSL2102` PreservedContentThatNonPPTXExport (info): Preserved content that a non-PPTX export will drop (counts by kind).
-- `PSL2103` RepairsWereAppliedOnLoad (warning): Repairs were applied on load (codes and parts).
-- `PSL2104` StrictTargetWithContentStrictCannot (warning): Save request with conformance = transitional
-- `PSL2105` ExternalRelationships (info): chapter 40 inspector for sanitization
-- `PSL2201` ElementWouldBeLostOrApproximated (warning): Keep PPTX, or accept; hint names the replacement written
-- `PSL2202` ParagraphLevelsDeeperThan5 (info): Reduce the level; hint gives the count
-- `PSL2203` EmbeddedVideoOrNonWAVAudio (warning): Configure media links on the host, or keep PPTX
+- `PSL2101` DeckHasVBAProject (warning): Save with the save request of the message, which has the format with macros.
+- `PSL2102` PreservedContentThatNonPPTXExport (info): Keep a PPTX beside the export, or accept that the content is not in it.
+- `PSL2103` RepairsWereAppliedOnLoad (warning): Compare the parts that the message names with the source, and save the deck, which writes them correctly.
+- `PSL2104` StrictTargetWithContentStrictCannot (warning): Save with the save request of the message, which has the conformance `transitional`.
+- `PSL2105` ExternalRelationships (info): Check that the targets may be seen by those who get the deck. `sanitizeDocument` with `externalLinks` removes them.
+- `PSL2201` ElementWouldBeLostOrApproximated (warning): Keep the PPTX, or accept the loss. The message has the feature and what is written in its place.
+- `PSL2202` ParagraphLevelsDeeperThan5 (info): Reduce the level of the paragraphs with `setParagraphFormat`; the format has five.
+- `PSL2203` EmbeddedVideoOrNonWAVAudio (warning): Keep the PPTX, or let the host write the media files beside the presentation.
 - `PSL2301` ElementWouldBeLostOrApproximated2 (warning): Keep PPTX or accept; hint names the replacement
 - `PSL2302` ColorsAndFontsUseThemeReferences (info): None needed; informs agents that later theme edits will not propagate
 - `PSL2303` ChartTypeWithoutODFChartClass (warning): Change the chart type with setChartType, or accept
-- `PSL2401` ElementAtLeast90Covered (warning): setZOrder to bring it to front
-- `PSL2402` VisibleSlideThatDrawsNothing (info): Visible slide that draws nothing but its background and master graphics.
-- `PSL2403` HyperlinkToMissingOrHiddenSlide (warning): setSlideHidden false on the target, or setHyperlink null
-- `PSL2404` NotesTextOverflowsNotesPageBody (info): setAutofit normal on the notes body
-- `PSL2405` ShapesThatDifferOnlyInHue (info): Shapes that differ only in hue: overlapping or adjacent fills with grayscale difference below 3% and hue difference above 30° (meaning lost in grayscale print, WCAG 1.4.1).
-- `PSL2406` ElementInvisibleInBlackAndWhite (info): setBlackWhiteMode automatic
-- `PSL2407` SlideWithMoreThan50000 (info): Slide with more than 50,000 display-list commands or raster islands over 25% of its area (slow fixed-layout export).
+- `PSL2401` ElementAtLeast90Covered (warning): Apply the suggested setZOrder, which brings the element to the front. Without a suggestion something else would be hidden instead: move one of the two with setBounds, or remove the hidden one with deleteShape.
+- `PSL2402` VisibleSlideThatDrawsNothing (info): Give the slide content, for example with setText on its placeholders, or remove it with deleteSlide. A slide that is meant to be empty, such as a pause, can stay as it is.
+- `PSL2403` HyperlinkToMissingOrHiddenSlide (warning): Apply the suggested operation: setSlideHidden with hidden false shows the target again, and setHyperlink with link null removes a link whose slide is gone. When the target is meant to stay hidden, remove the link.
+- `PSL2404` NotesTextOverflowsNotesPageBody (info): Apply the suggested setAutofit with mode normal, which shrinks the notes until they fit. When they are too long for that, shorten them or let the export continue them on further pages.
+- `PSL2405` ShapesThatDifferOnlyInHue (info): Make one of the two fills lighter or darker with setFill, or tell the shapes apart with a pattern, an outline or a label, so that the difference does not depend on the hue.
+- `PSL2406` ElementInvisibleInBlackAndWhite (info): Apply the suggested setBlackWhiteMode: automatic draws the element with black lines and text, and gray keeps the gray of its fill where automatic would leave it white.
+- `PSL2407` SlideWithMoreThan50000 (info): Split the content over several slides, replace very detailed drawings by a picture, and remove soft edges, blurs and 3D effects of large shapes. The slide can also stay as it is; its export takes longer.
 - `PSL2701` FontUsedInDeckMay (warning): Apply the suggested formatText, which uses the font of the theme. Without a suggestion the theme font cannot be embedded either: choose a font that can.
 - `PSL2702` PDF1Target (info): Export with the compliance pdfa-2b, which keeps transparency, or give the shapes opaque colors with setFill.
 - `PSL2703` HyperlinkTargetsSlideThatIsHidden (warning): Apply the suggested operation: setSlideHidden shows the target, and setHyperlink without a target removes the link. Selecting the target too also clears it.
@@ -192,17 +192,17 @@ Branch on the code, never on the text of a message. A lint finding often has `su
 - `PSL3104` ImportedPagePictureWithoutTextLayer (info): Re-import with mode: "pictureWithText" (with an OCR-capable host)
 - `PSL3105` ChartImportedWithoutEmbeddedWorkbook (info): refreshImported with embedWorkbook: "full" or re-import
 - `PSL3106` ImportedTextUsesFont (info): formatText with a theme font
-- `PSL3201` EncryptionIsWeak (warning): setPassword with agile SHA-512 settings (suggested op, needs the existing secretRef)
-- `PSL3202` SignatureIsInvalidOrPendingChanges (warning): Re-sign with signPresentation after edits, or removeSignatures
-- `PSL3203` NoSensitivityLabelAlthoughLintOptionsSecurity (error): setSensitivityLabel with the configured default label
-- `PSL3204` LabelsExistOnlyAsLegacyMSIP (info): Saving writes LabelInfo automatically; no operation needed
-- `PSL3205` OLEObjectCarriesExecutableScriptShortcut (warning): deleteElement on the object (suggested, destructive)
-- `PSL3206` WriteProtectionUsesSHA1 (info): setWriteProtection with SHA-512
-- `PSL3301` DeckContainsMacrosWithAutoExecution (warning): Review; removeVbaProject (destructive) if unwanted
-- `PSL3302` MacroCombinesAutoExecEntryPoint (warning): Review the finding; the report names module and line
-- `PSL3303` DeckHasMacrosButNoVBA (info): Sign with PowerPoint, or accept
-- `PSL3304` MacroHyperlinkTargetsUnknownProcedure (warning): Fix the target or remove the hyperlink
-- `PSL3305` SavingToCurrentTargetFormatWould (info): Save as a macro-enabled format to keep them
+- `PSL3201` EncryptionIsWeak (warning): Set the password again with `setPassword`, agile encryption and the defaults; the host has to know the secret.
+- `PSL3202` SignatureIsInvalidOrPendingChanges (warning): Apply the suggested `removeSignatures`, and sign again with `signPresentation` after the last edit.
+- `PSL3203` NoSensitivityLabelAlthoughLintOptionsSecurity (error): Apply the suggested `setSensitivityLabel`, or set the label that fits the content.
+- `PSL3204` LabelsExistOnlyAsLegacyMSIP (info): Nothing to do: a save writes the current form.
+- `PSL3205` OLEObjectCarriesExecutableScriptShortcut (warning): Do not open the object. Apply the suggested `deleteElement` unless its sender confirms it.
+- `PSL3206` WriteProtectionUsesSHA1 (info): Set the protection again with `setWriteProtection`; the host has to know the secret.
+- `PSL3301` DeckContainsMacrosWithAutoExecution (warning): Read the macros with `getMacroSource` without running them. Apply the suggested `removeVbaProject` if nobody needs them. The finding is a heuristic, not a verdict.
+- `PSL3302` MacroCombinesAutoExecEntryPoint (warning): Review the places that the message names with `getMacroSource`; `analyzeMacros` has the whole report. The finding is a heuristic, not a verdict.
+- `PSL3303` DeckHasMacrosButNoVBA (info): Sign the project with PowerPoint, or accept that programs warn of the macros.
+- `PSL3304` MacroHyperlinkTargetsUnknownProcedure (warning): Correct the name of the macro in the link, or remove the link.
+- `PSL3305` SavingToCurrentTargetFormatWould (info): Save as `pptm`, `ppsm`, `potm` or a binary PowerPoint format to keep the macros.
 - `PSL3401` RasterImagesWhosePixelSizeExceeds (info): compressImages
 - `PSL3402` EmbeddedFontsNotSubsetWhileDeck (info): compressEmbeddedFonts
 - `PSL3403` EstimatedDeckSizeAboveThreshold (info): compressPresentation
@@ -265,10 +265,10 @@ Branch on the code, never on the text of a message. A lint finding often has `su
 - `PSA0505` ExternalResourceTooLarge: Use a smaller file, or ask the host to raise the resource byte limit.
 - `PSA0506` ExternalResourceMediaTypeUnacceptable: Use a file in one of the media types that the error lists.
 - `PSA0507` TimeBudgetExceeded: Split the batch into smaller batches, or ask the host for a longer time budget.
-- `PSA0601` CompressionLevelOutOfRange: "6 is the default; 0 stores without compression"
-- `PSA0602` Zip64Required: "Use ifNecessary"
-- `PSA0603` StrictWouldDropContent: Lists the content kinds
-- `PSA0604` UnknownPackageOption: nearest valid name
+- `PSA0601` CompressionLevelOutOfRange: Give a level from 0 to 9: 6 is the default and 0 stores without compression.
+- `PSA0602` Zip64Required: Set `zip64` to `ifNecessary`, which uses Zip64 only when the deck needs it.
+- `PSA0603` StrictWouldDropContent: Save with the conformance `transitional`, or remove the content that the error lists.
+- `PSA0604` UnknownPackageOption: Use one of the names or values that the error lists.
 - `PSA0701` InvalidCustomPropertyName: A custom property name breaks the naming rules of FR-DOM-183.
 - `PSA0702` CustomPropertyValueNotConvertible: A custom property value cannot be converted to the declared type.
 - `PSA0703` ReadOnlyDocumentProperty: Statistics and the application version are read-only.
@@ -444,13 +444,13 @@ Branch on the code, never on the text of a message. A lint finding often has `su
 - `PSA1816` OutlineTextHasInconsistentIndentation: found gives the line number; indent each level by one unit
 - `PSA1817` ShapeHasNoNonEmptyParagraphs: Add text first with setText
 - `PSA1818` SmartArtNodesNotShown: Choose a layout that shows them with setSmartArtLayout, or promote or delete the hidden nodes
-- `PSA1901` LaTeXSyntaxError: Position, the token found and what was expected
-- `PSA1902` UnsupportedLaTeXCommandOrMacroDefinition: Up to three similar supported commands
-- `PSA1903` InvalidMathML: Parser message and position
-- `PSA1904` OMMLDoesNotValidate: The first schema error
-- `PSA1905` TargetIsNotMathItem: The refs of math items in the target paragraph
-- `PSA1906` EquationExceedsMathMaxNestingDepthOrMath: The limit
-- `PSA1907` TargetCannotContainMath: Text bodies that can
+- `PSA1901` LaTeXSyntaxError: Correct the formula at the offset of the message: expected says what belongs there and found what stands there. In JSON every backslash of LaTeX is written twice.
+- `PSA1902` UnsupportedLaTeXCommandOrMacroDefinition: Use one of the similar commands in expected. Macro definitions such as \newcommand are not read: write their expansion, and put plain words in \text{...}.
+- `PSA1903` InvalidMathML: Correct the MathML at the position in the message, or give the formula as latex. The root is a math element with presentation markup; content markup is not read.
+- `PSA1904` OMMLDoesNotValidate: Correct the first schema error, which the message names with its line and column; expected lists the elements allowed there. Or give the formula as latex, which needs no XML.
+- `PSA1905` TargetIsNotMathItem: Use one of the math: refs in expected; they are the equations of the target paragraph or text. When there is none, read the deck for math entries or add one with insertMath.
+- `PSA1906` EquationExceedsMathMaxNestingDepthOrMath: Split the equation into several: the hint names the limits on nesting, on the number of nodes and on the length of the LaTeX.
+- `PSA1907` TargetCannotContainMath: Insert the equation into the text of a shape, a text box, a table cell or the notes. Text of charts and SmartArt graphics takes the formula only as plain characters.
 - `PSA2001` UnknownEffectPresetNameAlias: Use a name from `expected` or from `docs/animation/preset-coverage.md`, or give the class and the number of the preset.
 - `PSA2002` SubtypeOrDirectionNotValid: Use a direction from `expected`, or leave it out to get the usual one of the effect.
 - `PSA2003` TargetCannotTakeEffectOrBuild: Leave the build out, or choose a target that has what the build goes through: text, a chart or a SmartArt graphic.
@@ -468,13 +468,13 @@ Branch on the code, never on the text of a message. A lint finding often has `su
 - `PSA2015` InvalidMoveDestination: Use the ref of another effect of the same slide as the destination, or a position from 0 to the number of effects.
 - `PSA2016` SourceSlideHasNoTransition: Set a transition on the source slide first, or name another slide as the source.
 - `PSA2017` UnknownAnimationIntent: Use an intent from `expected`, or name the effect itself.
-- `PSA2101` MacroContentRejected: The deck has macro content, macros is set to fail and the target format has no macros.
-- `PSA2102` OptionNotValidForFormat: The option is not valid for the target format.
-- `PSA2103` UnknownPreservedContentKind: The preserved content kind is unknown.
+- `PSA2101` MacroContentRejected: Save as `pptm`, `ppsm` or `potm`, or let the save drop the macros.
+- `PSA2102` OptionNotValidForFormat: Leave the option out, or save in a format that has it.
+- `PSA2103` UnknownPreservedContentKind: Use extension, element, attribute, alternateContent or part.
 - `PSA2104` PreservedContentRemoved: Nothing to do; the warning lists what removePreservedContent removed. Run the request as a dry run to see it first.
-- `PSA2201` UnknownConversionFormat: The conversion preview format is unknown.
-- `PSA2202` InvalidPptSaveOption: A PPT save option is invalid.
-- `PSA2203` ConversionLossRejected: The result carries the conversion report.
+- `PSA2201` UnknownConversionFormat: Use one of the formats that the operation previews: ppt, pps, pot, odp, otp or fodp.
+- `PSA2202` InvalidPptSaveOption: Use one of the names or values that the error lists.
+- `PSA2203` ConversionLossRejected: Read the conversion report of the result, remove what it lists, or choose `approximateAndReport`.
 - `PSA2301` InvalidOdpSaveOptionsValue: Send one of the values that `expected` lists at the place that the JSON Pointer names. The schema `odp-save-options` has every member with its values.
 - `PSA2302` LossPolicyFailAndConversionWouldLose: Read the report of the error, change the elements it names, or send the lossPolicy approximateAndReport when the losses are acceptable.
 - `PSA2401` MeasurementUnavailable: Reference the package PowerSharp.Rendering: call its presentation.Describe(options, measure: true) for a view with measured fields, and set ApplyOptions.Layout to RenderingLayoutServices.Default for operations that measure. Without the package, ask for the view without measure.
@@ -518,18 +518,18 @@ Branch on the code, never on the text of a message. A lint finding often has `su
 - `PSA3112` TextBoxesCannotBeMerged: Merge text boxes of one slide and one group only
 - `PSA3113` ModeUnavailableInThisHost: Use editable mode
 - `PSA3114` TargetNotRefreshable: Re-import with recordProvenance: true
-- `PSA3201` UnknownSecret: The secret reference is unknown to the host.
-- `PSA3202` UnknownCertificate: The certificate reference is unknown or has no private key.
-- `PSA3203` ApprovalRequired: Ask the host application to approve it.
-- `PSA3204` MalformedGuid: A label or site identifier is not a GUID.
-- `PSA3205` OptionNotValidForCurrentFormat: The option is not valid for the current format.
+- `PSA3201` UnknownSecret: Use the name of a secret that the host registered. Never put the secret itself in an operation.
+- `PSA3202` UnknownCertificate: Use the name of a certificate whose private key the host holds.
+- `PSA3203` ApprovalRequired: Ask the person or the host application to approve the operation, and send the batch again.
+- `PSA3204` MalformedGuid: Use the GUIDs that the administrator of the labels gives.
+- `PSA3205` OptionNotValidForCurrentFormat: Leave the option out, or save the deck in a format that has it.
 - `PSA3206` WeakSettingsRejected: Choose agile encryption or set `allowWeak`.
-- `PSA3207` TimestampClientMissing: The baselineT signature level needs a host timestamp client.
-- `PSA3301` UnknownMacroModule: The macro module does not exist.
-- `PSA3302` InvalidMacroModuleName: The macro module name is invalid.
-- `PSA3303` MacroApprovalRequired: Ask the host application to approve it.
-- `PSA3304` DocumentModuleNotRemovable: A document module cannot be removed.
-- `PSA3305` MacroSourceNotEncodable: The macro source cannot be encoded in the code page of the project.
+- `PSA3207` TimestampClientMissing: Use `baselineB`, or let the host configure a time stamp service.
+- `PSA3301` UnknownMacroModule: Take the name from `describeMacros`, or give `kind` to add a module.
+- `PSA3302` InvalidMacroModuleName: Use 1 to 31 letters, digits and underscores, with a letter first, and no word that VBA reserves.
+- `PSA3303` MacroApprovalRequired: Ask the person or the host application to approve the change of the macros, and send the batch again.
+- `PSA3304` DocumentModuleNotRemovable: Replace its source with `setMacroSource`, or remove all macros with `removeVbaProject`.
+- `PSA3305` MacroSourceNotEncodable: Write the character that the error names with `ChrW`.
 - `PSA3401` ScopeRefNotASlide: No operation raises this code any more. Give refs of slides, layouts, masters, notes or shapes as the scope of the operation.
 - `PSA3701` RequestedFormatOrFeatureIsOut: Lists the register's alternatives, for example html5, gif or pdf instead of swf
 - `PSA3702` MapChartChangeNeedsGeodataPowerSharp: Supply region geometry through the chart APIs of 16 or keep the cached data

@@ -499,7 +499,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.08.01 — DeckView theme fields
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T38.02.05, T38.02.08, T08.02.04
 - Spec: FR-THM-200
@@ -839,7 +839,7 @@ Theme and theme-override models and parts, color maps, the `IColorContext` imple
 
 #### T08.14.01 — TemplateView theme fields
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T38.07.03, T38.07.04, T08.08.01
 - Spec: FR-THM-204

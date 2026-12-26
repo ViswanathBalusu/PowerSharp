@@ -13,12 +13,15 @@ namespace PowerSharp.Objects;
 public enum OleColorScheme
 {
     /// <summary><c>none</c>: the object keeps its colors.</summary>
+    /// <remarks>Maps to <c>p:embed@followColorScheme</c> (ECMA-376 Part 1, PresentationML).</remarks>
     None = 0,
 
     /// <summary><c>full</c>.</summary>
+    /// <remarks>Maps to <c>p:embed@followColorScheme</c> (ECMA-376 Part 1, PresentationML).</remarks>
     Full = 1,
 
     /// <summary><c>textAndBackground</c>.</summary>
+    /// <remarks>Maps to <c>p:embed@followColorScheme</c> (ECMA-376 Part 1, PresentationML).</remarks>
     TextAndBackground = 2,
 }
 
@@ -41,6 +44,7 @@ public sealed partial class OleObjectFrame : GraphicFrame, IPreviewImageOwner, I
     }
 
     /// <summary>Gets <see cref="ShapeKind.OleObject"/>.</summary>
+    /// <remarks>Maps to <c>p:oleObj</c> (ECMA-376 Part 1, PresentationML).</remarks>
     public override ShapeKind Kind => ShapeKind.OleObject;
 
     /// <summary>Gets or sets the programmatic identifier (<c>p:oleObj@progId</c>).</summary>
@@ -58,6 +62,7 @@ public sealed partial class OleObjectFrame : GraphicFrame, IPreviewImageOwner, I
     }
 
     /// <summary>Gets the embedded data or the link.</summary>
+    /// <remarks>Maps to <c>p:embed</c> and <c>p:link</c> (ECMA-376 Part 1, PresentationML).</remarks>
     public OleObjectSource Source => _source;
 
     /// <summary>Gets or sets the preview picture (<c>p:oleObj/p:pic</c>). Setting it says that it shows the object as it is now.</summary>

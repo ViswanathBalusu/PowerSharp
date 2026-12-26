@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
@@ -47,6 +48,18 @@ public static class ResultWriter
         foreach (BenchmarkResult result in run.Results)
         {
             text.Append(CultureInfo.InvariantCulture, $"| {result.Id} | {result.MedianMs:0.####} | {result.P95Ms:0.####} | {result.MinMs:0.####} | {result.Iterations} | {result.AllocatedBytesPerOp} | {result.PeakManagedBytes} | {result.PeakWorkingSetBytes} | {result.WarmupIterations} {result.WarmupEnd} |\n");
+        }
+
+        if (run.Results.Any(static result => result.Measurements is not null))
+        {
+            text.Append("\n| Benchmark | Figure | Value |\n|---|---|---:|\n");
+            foreach (BenchmarkResult result in run.Results)
+            {
+                foreach ((string name, double value) in (result.Measurements ?? ReadOnlyDictionary<string, double>.Empty).OrderBy(static figure => figure.Key, StringComparer.Ordinal))
+                {
+                    text.Append(CultureInfo.InvariantCulture, $"| {result.Id} | {name} | {value:0.####} |\n");
+                }
+            }
         }
 
         return text.ToString();

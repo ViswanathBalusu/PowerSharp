@@ -55,7 +55,7 @@ public sealed class ChartReadabilityScorer(ChartLayoutOptions? options = null) :
         }
 
         frame.DeclaredTransform = new DeclaredTransform(default, bounds, null, null, null);
-        ChartLayout layout = ChartLayoutCache.Get(frame, _options, _fonts ?? ChartLayoutCache.GetFonts(_options.Fonts));
+        ChartLayout layout = ChartLayoutCache.Get(frame, _options, _fonts ?? ChartLayoutCache.GetFonts(_options.Fonts, null));
         return ChartReadability.Evaluate(layout).Score / 100.0;
     }
 }

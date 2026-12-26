@@ -80,7 +80,7 @@
   ],
   "$defs": {
     "colorValue": {
-      "description": "A color: a hex string, a theme slot name, a preset color name, sys: and a system color name, or an object with one base color (theme, rgb, system or hsl) and adjustments. Names are matched without regard to case. Fractions are numbers from 0 to 1 or percent strings such as 75%. Adjustments are applied in the order lumMod, lumOff, tint, shade, satMod, alpha.",
+      "description": "A color: a hex string, a theme slot name, a preset color name, sys: and a system color name, rgb(), hsl() or scrgb(), each optionally followed by transforms such as lumMod(75%) or lighter(40%), or an object with one base color (theme, rgb, preset, system or hsl) and adjustments or a transforms array. Names are matched without regard to case. Fractions are numbers from 0 to 1 or percent strings such as 75%. Adjustments are applied in the order lumMod, lumOff, tint, shade, satMod, alpha.",
       "anyOf": [
         {
           "type": "string",
@@ -352,6 +352,150 @@
             "sys:menuHighlight",
             "sys:menuBar"
           ]
+        },
+        {
+          "type": "string",
+          "maxLength": 1024,
+          "pattern": "^(?:[^()]*\\([^()]*\\))+\\s*$",
+          "description": "A color with functions or transforms, such as accent1 lumMod(75%) lumOff(10%) or rgb(68 114 196 / 50%)."
+        },
+        {
+          "type": "object",
+          "description": "A base color with transforms in order.",
+          "properties": {
+            "scheme": {
+              "type": "string",
+              "enum": [
+                "accent1",
+                "accent2",
+                "accent3",
+                "accent4",
+                "accent5",
+                "accent6",
+                "dk1",
+                "lt1",
+                "dk2",
+                "lt2",
+                "tx1",
+                "tx2",
+                "bg1",
+                "bg2",
+                "hlink",
+                "folHlink",
+                "phClr",
+                "dark1",
+                "light1",
+                "dark2",
+                "light2",
+                "text1",
+                "text2",
+                "background1",
+                "background2",
+                "hyperlink",
+                "followedHyperlink",
+                "placeholderColor"
+              ]
+            },
+            "theme": {
+              "type": "string",
+              "enum": [
+                "accent1",
+                "accent2",
+                "accent3",
+                "accent4",
+                "accent5",
+                "accent6",
+                "dk1",
+                "lt1",
+                "dk2",
+                "lt2",
+                "tx1",
+                "tx2",
+                "bg1",
+                "bg2",
+                "hlink",
+                "folHlink",
+                "phClr",
+                "dark1",
+                "light1",
+                "dark2",
+                "light2",
+                "text1",
+                "text2",
+                "background1",
+                "background2",
+                "hyperlink",
+                "followedHyperlink",
+                "placeholderColor"
+              ]
+            },
+            "hex": {
+              "type": "string",
+              "pattern": "^#?[0-9a-fA-F]{6}$"
+            },
+            "rgb": {
+              "type": "string",
+              "pattern": "^#?[0-9a-fA-F]{6}$"
+            },
+            "preset": {
+              "type": "string"
+            },
+            "system": {
+              "type": "string"
+            },
+            "lastColor": {
+              "type": "string",
+              "pattern": "^#?[0-9a-fA-F]{6}$"
+            },
+            "transforms": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "minProperties": 1,
+                "maxProperties": 1,
+                "additionalProperties": {
+                  "type": [
+                    "number",
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "oneOf": [
+            {
+              "required": [
+                "scheme"
+              ]
+            },
+            {
+              "required": [
+                "theme"
+              ]
+            },
+            {
+              "required": [
+                "hex"
+              ]
+            },
+            {
+              "required": [
+                "rgb"
+              ]
+            },
+            {
+              "required": [
+                "preset"
+              ]
+            },
+            {
+              "required": [
+                "system"
+              ]
+            }
+          ],
+          "additionalProperties": false
         },
         {
           "type": "object",

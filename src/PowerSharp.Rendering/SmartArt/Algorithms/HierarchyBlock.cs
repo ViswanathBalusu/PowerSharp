@@ -120,6 +120,12 @@ internal sealed class HierarchyOutline
 
     internal static HierarchyOutline Empty { get; } = new([], []);
 
+    /// <summary>Makes an outline without boxes for <see cref="Add(HierarchyOutline, double, double)"/>.</summary>
+    internal static HierarchyOutline Create()
+    {
+        return new HierarchyOutline([], []);
+    }
+
     internal static HierarchyOutline Of(BlockBounds box)
     {
         return box.Width <= 0 || box.Height <= 0
@@ -127,10 +133,11 @@ internal sealed class HierarchyOutline
             : new HierarchyOutline([new Part(box.Top, box.Bottom, box.Left, box.Right)], [new Part(box.Left, box.Right, box.Top, box.Bottom)]);
     }
 
-    /// <summary>Joins this outline and a moved one.</summary>
-    internal HierarchyOutline Join(HierarchyOutline other, double x, double y)
+    /// <summary>Joins a moved outline into this one, which only its owner may do. It takes memory for the parts that the other one touches, not for all, so that a line of many subtrees takes memory in proportion to them (NFR-SMA-007).</summary>
+    internal void Add(HierarchyOutline other, double x, double y)
     {
-        return new HierarchyOutline(Join(_rows, other._rows, y, x), Join(_columns, other._columns, x, y));
+        Add(_rows, other._rows, y, x);
+        Add(_columns, other._columns, x, y);
     }
 
     /// <summary>Gets how far another outline has to move so that it begins after this one: to the right or down, or to the left or up when it is reversed.</summary>
@@ -168,13 +175,30 @@ internal sealed class HierarchyOutline
         return offset;
     }
 
-    private static List<Part> Join(List<Part> one, List<Part> other, double shift, double move)
+    private static void Add(List<Part> all, List<Part> other, double shift, double move)
     {
-        if (one.Count == 0 && shift == 0 && move == 0)
+        if (other.Count == 0)
         {
-            return other;
+            return;
         }
 
+        // The parts are in order and do not overlap. Those that only touch count too, because equal ones become one part.
+        (double begin, double end) = (other[0].From + shift, other[^1].To + shift);
+        int first = all.FindIndex(part => part.To >= begin);
+        first = first < 0 ? all.Count : first;
+        int count = 0;
+        while (first + count < all.Count && all[first + count].From <= end)
+        {
+            count++;
+        }
+
+        List<Part> joined = Join(all.GetRange(first, count), other, shift, move);
+        all.RemoveRange(first, count);
+        all.InsertRange(first, joined);
+    }
+
+    private static List<Part> Join(List<Part> one, List<Part> other, double shift, double move)
+    {
         Part[] moved = [.. other.Select(part => new Part(part.From + shift, part.To + shift, part.Least + move, part.Most + move))];
         double[] edges = [.. one.Concat(moved).SelectMany(static part => new[] { part.From, part.To }).Order()];
         var joined = new List<Part>();

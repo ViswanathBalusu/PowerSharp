@@ -29,7 +29,7 @@ internal static class ShapeFormatMapper
         "frame-display-border", "frame-display-scrollbar", "frame-margin-horizontal", "frame-margin-vertical",
     ];
 
-    /// <summary>Applies the fill, the line, the effects and the display properties.</summary>
+    /// <summary>Applies the fill, the line, the effects, the decorative mark and the display properties.</summary>
     /// <param name="shape">The shape, with its position.</param>
     /// <param name="attributes">The attributes of the element.</param>
     /// <param name="page">The page.</param>
@@ -75,6 +75,11 @@ internal static class ShapeFormatMapper
                 // Without effects of its own a placeholder that differs has none, whatever the master has.
                 format.Effects = OdfEffectMapper.Map(properties) ?? (declared is null ? null : EffectList.Empty);
             }
+        }
+
+        if ((properties.GetBoolean(OdfNamespace.Draw, "decorative") ?? properties.GetBoolean(OdfNamespace.Loext, "decorative")) == true)
+        {
+            shape.IsDecorative = true;
         }
 
         ApplyDisplay(shape, properties, page);

@@ -73,6 +73,8 @@
     <Compile Include="..\PowerSharp.Fuzz.Pdf\*.cs" LinkBase="Pdf" />
     <!-- T40.37.03: the target of template binding, whose work the tests of the library also compile. -->
     <Compile Include="..\PowerSharp.Fuzz.Binding\*.cs" LinkBase="Binding" />
+    <!-- T18.27.05: the targets of the SmartArt parts and of the layout engine, with their regression seeds under fuzz/SmartArt/seeds. -->
+    <Compile Include="..\SmartArt\*.cs" LinkBase="SmartArt" />
     <Compile Include="..\..\tests\PowerSharp.Graphics.Testing\BoxGlyphFontFace.cs" Link="Raster\BoxGlyphFontFace.cs" />
     <EmbeddedResource Include="..\..\tests\scenes\**\*.dl.txt" LogicalName="%(Filename)%(Extension)" LinkBase="Raster\Scenes" />
     <EmbeddedResource Include="..\..\tests\scenes\assets\*" LogicalName="assets/%(Filename)%(Extension)" LinkBase="Raster\Assets" />

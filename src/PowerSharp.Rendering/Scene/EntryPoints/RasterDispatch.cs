@@ -23,6 +23,8 @@ internal sealed class RasterDispatch : IDisposable
 
     internal RasterDispatch(Presentation presentation, RasterOptions raster, RenderOptions scene, IFontProvider? fonts = null)
     {
+        // An image has no place for a table that is only read out.
+        scene = scene.WithoutChartDataTables();
         if (RasterSimulation.RequiresGrayscaleScene(raster))
         {
             scene = scene with { ColorMode = OutputColorMode.Grayscale };

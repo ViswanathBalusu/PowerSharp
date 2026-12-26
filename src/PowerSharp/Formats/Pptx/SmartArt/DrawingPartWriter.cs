@@ -165,6 +165,7 @@ internal sealed class DrawingPartWriter
     private void Prepare(NamespaceOrder namespaces, SmartArtDrawingShape shape)
     {
         _content.Plan(shape);
+        _content.Plan(shape.Style);
         if (shape.NonVisualProperties is { } nonVisual)
         {
             _ = _content.Emitter.Plan(nonVisual);

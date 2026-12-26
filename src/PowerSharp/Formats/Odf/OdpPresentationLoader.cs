@@ -162,7 +162,7 @@ internal sealed class OdpPresentationLoader
         var index = new OdfStyleIndex(_scope);
 
         // The producer decides how angles and extensions are understood, so the metadata come before everything else.
-        var meta = new OdfMetaReader(new OdfReadContext(_presentation, _scope, index, options));
+        var meta = new OdfMetaReader(new OdfReadContext(_presentation, _scope, index, options) { Content = _parts.Content });
         Read(MetaName, reader => ReadSection(reader, "meta", meta.Read));
         ReadLabels();
         progress.Advance(1);
@@ -200,7 +200,7 @@ internal sealed class OdpPresentationLoader
         progress.Advance(1);
         _ = Read(SettingsName, reader => ReadSection(reader, "settings", section => new OdfSettingsReader(document).Read(section, masters.Handout.SlidesPerPage)));
         progress.Advance(1);
-        KeepFiles(version, meta.Generator, masters, sections.Complete() > 0);
+        KeepFiles(version, meta, masters, sections.Complete() > 0);
         Finish(document, masters, progress);
     }
 
@@ -261,7 +261,7 @@ internal sealed class OdpPresentationLoader
     }
 
     // The files that no reader takes stay with the presentation, for a save as ODF; a save in another format reports them (FR-ARC-021).
-    private void KeepFiles(OdfDocumentVersion version, OdfGenerator generator, MasterPageReader masters, bool markers)
+    private void KeepFiles(OdfDocumentVersion version, OdfMetaReader meta, MasterPageReader masters, bool markers)
     {
         ImmutableArray<OdfKeptFile>.Builder files = ImmutableArray.CreateBuilder<OdfKeptFile>();
         ImmutableArray<(string, string)>.Builder directories = ImmutableArray.CreateBuilder<(string, string)>();
@@ -306,7 +306,8 @@ internal sealed class OdpPresentationLoader
         _presentation.OdfSource = new OdfSourceDocument
         {
             Version = version,
-            Generator = generator,
+            Generator = meta.Generator,
+            Template = meta.Template,
             UsedMarkers = markers,
             ForeignNamespaces = [.. _foreign],
             Files = files.ToImmutable(),

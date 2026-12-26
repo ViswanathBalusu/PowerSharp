@@ -10,6 +10,7 @@ using PowerSharp.Charts;
 using PowerSharp.Diagnostics;
 using PowerSharp.Equations;
 using PowerSharp.Formats.Conversion;
+using PowerSharp.Formats.Odf.Media;
 using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Tables;
 using PowerSharp.Formats.Odf.Values;
@@ -313,7 +314,7 @@ internal sealed class OdfShapeWriter
             profile.Omit(OdfTargetProfile.OmissionCode, "action.tooltip");
         }
 
-        if (shape.IsDecorative)
+        if (shape.IsDecorative && profile is { Version: < OdfVersion.Odf14, WritesLibreOfficeExtensions: false })
         {
             profile.Omit(OdfTargetProfile.OmissionCode, "shape.decorative");
         }
@@ -496,6 +497,7 @@ internal sealed class OdfShapeWriter
         }
 
         AddProtection(properties, shape);
+        AddDecorative(properties, shape);
         return properties;
     }
 
@@ -508,6 +510,26 @@ internal sealed class OdfShapeWriter
         }
 
         return format.Fill.Value;
+    }
+
+    // ODF 1.4 has the mark as a property of the style (OFFICE-4142). LibreOffice writes and reads its own name for it, in files of ODF 1.4 too.
+    private void AddDecorative(List<AutomaticStyleProperty> properties, Shape shape)
+    {
+        const string Decorative = "decorative";
+        if (!shape.IsDecorative)
+        {
+            return;
+        }
+
+        if (_services.Profile.Version >= OdfVersion.Odf14)
+        {
+            properties.Add(new AutomaticStyleProperty(OdfPropertyGroup.Graphic, OdfNamespace.Draw, Decorative, "true"));
+        }
+
+        if (_services.Profile.WritesLibreOfficeExtensions)
+        {
+            properties.Add(new AutomaticStyleProperty(OdfPropertyGroup.Graphic, OdfNamespace.Loext, Decorative, "true"));
+        }
     }
 
     private static void AddProtection(List<AutomaticStyleProperty> properties, Shape shape)
@@ -848,7 +870,9 @@ internal sealed class OdfShapeWriter
         }
 
         Start(xml, "g");
-        WriteCommon(xml, group, target, style: null, origin: origin);
+        var properties = new List<AutomaticStyleProperty>();
+        AddDecorative(properties, group);
+        WriteCommon(xml, group, target, properties.Count > 0 ? NameOf(properties) : null, origin: origin);
         WriteDescription(xml, group);
         WriteListeners(xml, group);
         foreach (Shape child in group.Shapes)
@@ -1080,7 +1104,7 @@ internal sealed class OdfShapeWriter
         else if (fill.Blip.Link is { } link)
         {
             Start(xml, "image");
-            Attribute(xml, OdfNamespace.Xlink, "href", XmlSafe(link.OriginalString));
+            Attribute(xml, OdfNamespace.Xlink, "href", XmlSafe(OdfDocumentContent.GetReference(link, _services.Profile.IsFlat)));
             Attribute(xml, OdfNamespace.Xlink, "type", "simple");
             Attribute(xml, OdfNamespace.Xlink, "show", "embed");
             Attribute(xml, OdfNamespace.Xlink, "actuate", "onLoad");
@@ -1116,7 +1140,7 @@ internal sealed class OdfShapeWriter
         {
             StartFrame(xml, media, frame, target, CreateStyle(media, frame, target));
             Start(xml, "plugin");
-            Attribute(xml, OdfNamespace.Xlink, "href", XmlSafe(linked.Target.OriginalString));
+            Attribute(xml, OdfNamespace.Xlink, "href", XmlSafe(OdfDocumentContent.GetReference(linked.Target, _services.Profile.IsFlat)));
             Attribute(xml, OdfNamespace.Xlink, "type", "simple");
             Attribute(xml, OdfNamespace.Xlink, "show", "embed");
             Attribute(xml, OdfNamespace.Xlink, "actuate", "onLoad");
@@ -1174,6 +1198,15 @@ internal sealed class OdfShapeWriter
 
     private void WriteObject(XmlWriter xml, OleObjectFrame ole, ShapeFrame frame, OdfShapeTarget target)
     {
+        if (ole.Source is EmbeddedOle { Data: { Kind: OleDataKind.Unknown } odf } && OdfEmbeddedDocument.TryRead(_services.Presentation.Blobs.Get(odf.Data), odf.ContentType, _services.Scope, out OdfEmbeddedDocument? document))
+        {
+            DropFlip(frame);
+            StartFrame(xml, ole, frame, target, CreateStyle(ole, frame, target));
+            _services.Media.WriteEmbedded(xml, document, ole.Preview is { } picture ? FindSource(picture) : null);
+            WriteFrameEnd(xml, ole);
+            return;
+        }
+
         if (ole.Source is not EmbeddedOle { Data: { } data } || data.Kind == OleDataKind.Unknown)
         {
             WritePreview(xml, ole, frame, target, DiagnosticDescriptors.GraphicFrameWrittenAsPicture, ole.Source is LinkedOle ? "object.link" : "object.data");
@@ -1247,6 +1280,7 @@ internal sealed class OdfShapeWriter
 
         var properties = new List<AutomaticStyleProperty>();
         AddProtection(properties, table);
+        AddDecorative(properties, table);
         StartFrame(xml, table, frame, target, properties);
         writer.Write(xml, table, new OdfTextContext { SlideName = _services.SlideName, SoundPath = _services.Media.AddSound, ParagraphId = target.ParagraphId });
         WriteFrameEnd(xml, table);

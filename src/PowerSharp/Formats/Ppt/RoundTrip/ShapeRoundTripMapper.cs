@@ -87,6 +87,7 @@ internal sealed class ShapeRoundTripMapper(RoundTripPayloads payloads, Presentat
     /// <param name="shape">The shape.</param>
     internal void Accept(Shape shape)
     {
+        payloads.Use.Shapes++;
         if (_keeps)
         {
             packages.Accept(shape);

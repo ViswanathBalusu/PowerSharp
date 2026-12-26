@@ -814,6 +814,56 @@ No members of its own.
 {"op":"renameLayout","layout":"layout:2147483649","name":"Cover"}
 ```
 
+## Math
+
+### convertLatexText
+
+`target` string, `targets` list of string, `inline` boolean, `display` boolean.
+
+```json
+{"op":"convertLatexText","target":"slide:256"}
+```
+
+### convertMathToText
+
+`target` string, `targets` list of string, `format` (unicodeMath | latex).
+
+```json
+{"op":"convertMathToText","target":"slide:256/shape:2/text/para:0/math:0"}
+```
+
+### deleteMath
+
+`target` string, `targets` list of string.
+
+```json
+{"op":"deleteMath","target":"slide:256/shape:2/text/para:0/math:0"}
+```
+
+### insertMath
+
+`target`* string, `paragraphIndex` integer, `latex` string, `mathml` string, `unicodeMath` string, `omml` string, `display` boolean, `justification` (left | right | center | centerGroup | unknown), `font` string, `size` number, `color` colorValue.
+
+```json
+{"op":"insertMath","target":"slide:256/shape:2/text","latex":"E = mc^2"}
+```
+
+### setMath
+
+`target`* string, `latex` string, `mathml` string, `unicodeMath` string, `omml` string, `expectLatex` string.
+
+```json
+{"op":"setMath","target":"slide:256/shape:2/text/para:0/math:0","latex":"E = \\gamma mc^2","expectLatex":"E=mc^{2}"}
+```
+
+### setMathFormat
+
+`target` string, `targets` list of string, `font` string, `size` number, `color` colorValue, `bold` boolean, `italic` boolean, `justification` (left | right | center | centerGroup | unknown).
+
+```json
+{"op":"setMathFormat","target":"slide:256","size":28,"color":"accent1"}
+```
+
 ## Media
 
 ### addCaptions
@@ -1092,6 +1142,96 @@ No members of its own.
 {"op":"renameSection","section":"section:1","name":"Outlook"}
 ```
 
+## Security
+
+### removePassword
+
+No members of its own.
+
+```json
+{"op":"removePassword"}
+```
+
+### removeSensitivityLabel
+
+`labelId`* string, `mode` (markRemoved | delete).
+
+```json
+{"op":"removeSensitivityLabel","labelId":"2096f6a2-d2f7-48be-b329-b73aaa526e5d"}
+```
+
+### removeSignatures
+
+`signatureIds` list of string, `all` boolean.
+
+```json
+{"op":"removeSignatures","all":true}
+```
+
+### removeWriteProtection
+
+No members of its own.
+
+```json
+{"op":"removeWriteProtection"}
+```
+
+### setMarkedAsFinal
+
+`value`* boolean.
+
+```json
+{"op":"setMarkedAsFinal","value":true}
+```
+
+### setPassword
+
+`secretRef`* string, `kind` (agile | standard | rc4CryptoApi), `hash` (sha256 | sha384 | sha512), `keyBits` (128 | 192 | 256), `spinCount` integer, `encryptDocumentProperties` boolean, `allowWeak` boolean.
+
+```json
+{"op":"setPassword","secretRef":"deck-password"}
+```
+
+### setReadOnlyRecommended
+
+`value`* boolean.
+
+```json
+{"op":"setReadOnlyRecommended","value":true}
+```
+
+### setSensitivityLabel
+
+`labelId`* string, `siteId`* string, `method` (standard | privileged), `contentMarkings` list of string, `enabled` boolean.
+
+```json
+{"op":"setSensitivityLabel","labelId":"2096f6a2-d2f7-48be-b329-b73aaa526e5d","siteId":"cb46c030-1825-4e81-a295-151c039dbf02","contentMarkings":["footer"]}
+```
+
+### setWriteProtection
+
+`secretRef`* string, `hash` (sha256 | sha384 | sha512), `spinCount` integer, `allowWeak` boolean.
+
+```json
+{"op":"setWriteProtection","secretRef":"edit-password"}
+```
+
+### signPresentation
+
+`certificateRef`* string, `comments` string, `xadesLevel` (baselineB | baselineT), `algorithm` (auto | rsaPss | ecdsa).
+
+```json
+{"op":"signPresentation","certificateRef":"team-certificate","comments":"Approved"}
+```
+
+### verifySignatures
+
+No members of its own.
+
+```json
+{"op":"verifySignatures"}
+```
+
 ## Shapes
 
 ### addShape
@@ -1334,6 +1474,14 @@ No members of its own.
 
 ```json
 {"op":"importHtmlSlides","html":"<h1>Results</h1><p>Sales grew.</p><table><tr><th>Region<th>Sales<tr><td>North<td>12</table>"}
+```
+
+### importPdfPages
+
+`source`* object, `pages` string, `mode` (editable | picture | pictureWithText | auto), `position` integer, `layout` layoutSelector, `fit` (contain | cover | stretch | none), `resizeSlides` boolean, `textGrouping` (lines | paragraphs | blocks), `textMode` (editable | outlines | hybrid), `detectTables` boolean, `semanticPlaceholders` boolean, `recordProvenance` boolean.
+
+```json
+{"op":"importPdfPages","source":{"path":"report.pdf"},"pages":"1-3,5"}
 ```
 
 ### importSlides
@@ -1962,4 +2110,70 @@ No members of its own.
 
 ```json
 {"op":"setThemeOverride","target":"slide:256","colors":{"accent1":"#C00000"}}
+```
+
+## Vba
+
+### analyzeMacros
+
+No members of its own.
+
+```json
+{"op":"analyzeMacros"}
+```
+
+### describeMacros
+
+No members of its own.
+
+```json
+{"op":"describeMacros"}
+```
+
+### getMacroSource
+
+`module`* string.
+
+```json
+{"op":"getMacroSource","module":"Module1"}
+```
+
+### removeMacroReference
+
+`name`* string.
+
+```json
+{"op":"removeMacroReference","name":"stdole"}
+```
+
+### removeModule
+
+`module`* string.
+
+```json
+{"op":"removeModule","module":"Module1"}
+```
+
+### removeVbaProject
+
+No members of its own.
+
+```json
+{"op":"removeVbaProject"}
+```
+
+### setMacroReference
+
+`name`* string, `libId` string, `libIdAbsolute` string, `libIdRelative` string.
+
+```json
+{"op":"setMacroReference","name":"stdole","libId":"*\\G{00020430-0000-0000-C000-000000000046}#2.0#0#stdole2.tlb#OLE Automation"}
+```
+
+### setMacroSource
+
+`module`* string, `source`* string, `kind` (standard | class).
+
+```json
+{"op":"setMacroSource","module":"Module1","source":"Sub Hello()\nEnd Sub\n","kind":"standard"}
 ```

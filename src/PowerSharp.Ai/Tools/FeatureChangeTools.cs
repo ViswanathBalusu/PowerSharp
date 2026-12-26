@@ -14,9 +14,9 @@ using PowerSharp.Primitives.Progress;
 namespace PowerSharp.Ai;
 
 /// <summary><c>generate_alt_text</c>: <see cref="PresentationAssistant.GenerateAltTextAsync"/> on an open deck.</summary>
-internal sealed class GenerateAltTextTool(ToolsetOptions options, FeatureToolSettings settings) : FeatureTool<AltTextArguments>(s_definition, options, settings, ToolJsonContext.Default.AltTextArguments)
+internal sealed class GenerateAltTextTool(ToolsetOptions options, FeatureToolSettings settings) : FeatureTool<AltTextArguments>(s_definition.Value, options, settings, ToolJsonContext.Default.AltTextArguments)
 {
-    private static readonly ToolDefinition s_definition = new(
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         FeatureTools.AltText,
         "Generate alt text",
         "Has the configured model look at every picture, chart and drawing without alternative text and write one. Texts that are there stay. Example: {\"language\":\"en-US\"}",
@@ -30,7 +30,7 @@ internal sealed class GenerateAltTextTool(ToolsetOptions options, FeatureToolSet
             "decorative": { "type": "array", "items": { "type": "string" }, "description": "Refs of the elements that were marked as decoration." },
             {{UsageProperty}}
             """),
-        new ToolAnnotations(ReadOnly: false, Destructive: false, Idempotent: false, OpenWorld: true));
+        new ToolAnnotations(ReadOnly: false, Destructive: false, Idempotent: false, OpenWorld: true)));
 
     private protected override ValueTask<ToolOutcome> RunAsync(AltTextArguments arguments, CancellationToken cancellationToken)
     {
@@ -55,9 +55,9 @@ internal sealed class GenerateAltTextTool(ToolsetOptions options, FeatureToolSet
 }
 
 /// <summary><c>generate_notes</c>: <see cref="PresentationAssistant.GenerateNotesAsync"/> on an open deck.</summary>
-internal sealed class GenerateNotesTool(ToolsetOptions options, FeatureToolSettings settings) : FeatureTool<NotesArguments>(s_definition, options, settings, ToolJsonContext.Default.NotesArguments)
+internal sealed class GenerateNotesTool(ToolsetOptions options, FeatureToolSettings settings) : FeatureTool<NotesArguments>(s_definition.Value, options, settings, ToolJsonContext.Default.NotesArguments)
 {
-    private static readonly ToolDefinition s_definition = new(
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         FeatureTools.Notes,
         "Generate speaker notes",
         "Has the configured model write speaker notes for every slide without notes. With overwrite, notes that are there are replaced. Example: {\"targetWords\":80}",
@@ -73,7 +73,7 @@ internal sealed class GenerateNotesTool(ToolsetOptions options, FeatureToolSetti
             "skipped": { "type": "array", "items": { "type": "string" }, "description": "Refs of the slides that have notes and kept them." },
             {{UsageProperty}}
             """),
-        new ToolAnnotations(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: true));
+        new ToolAnnotations(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: true)));
 
     private protected override ValueTask<ToolOutcome> RunAsync(NotesArguments arguments, CancellationToken cancellationToken)
     {
@@ -99,7 +99,7 @@ internal sealed class GenerateNotesTool(ToolsetOptions options, FeatureToolSetti
 
 /// <summary><c>translate_presentation</c>: <see cref="PresentationAssistant.TranslateAsync"/> into a new deck, or in the deck. The host of a run has one deck only, so there it is always that one.</summary>
 internal sealed class TranslatePresentationTool(ToolsetOptions options, FeatureToolSettings settings)
-    : FeatureTool<TranslateArguments>(options.Session!.BuildTarget is null ? s_definition : s_replacing.Value, options, settings, ToolJsonContext.Default.TranslateArguments)
+    : FeatureTool<TranslateArguments>(options.Session!.BuildTarget is null ? s_definition.Value : s_replacing.Value, options, settings, ToolJsonContext.Default.TranslateArguments)
 {
     private const string Members = $$"""
         "deck": { "type": "string", "description": "Handle of the new deck; missing when the deck itself was translated." },
@@ -117,7 +117,7 @@ internal sealed class TranslatePresentationTool(ToolsetOptions options, FeatureT
         "includeAltText": { "type": "boolean", "default": true, "description": "Whether alternative texts are translated." }
         """;
 
-    private static readonly ToolDefinition s_definition = new(
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         FeatureTools.Translate,
         "Translate presentation",
         "Has the configured model translate a deck into a new one, with its formatting. The original stays unless inPlace is set. Charts and diagrams keep their text. Example: {\"language\":\"de-DE\"}",
@@ -131,7 +131,7 @@ internal sealed class TranslatePresentationTool(ToolsetOptions options, FeatureT
             """,
             "\"language\""),
         Enhancements.Either("apply-result", Members, "deck", "language", "translated"),
-        new ToolAnnotations(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: true));
+        new ToolAnnotations(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: true)));
 
     private static readonly Lazy<ToolDefinition> s_replacing = new(() => new ToolDefinition(
         FeatureTools.Translate,

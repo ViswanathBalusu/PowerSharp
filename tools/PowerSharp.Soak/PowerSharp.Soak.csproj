@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    powersharp-soak: the soak run of spec 35 section 6.3 (T35.10.01, NFR-NFR-150, TR-NFR-003). It loads, renders, exports and disposes decks for hours in one
+    process, samples what the process holds, and fails when it grows. Never packed.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>powersharp-soak</AssemblyName>
+    <RootNamespace>PowerSharp.Soak</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- The settings of a service. -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="PowerSharp.Soak.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PowerSharp.CorpusGen\PowerSharp.CorpusGen.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp\PowerSharp.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Rendering\PowerSharp.Rendering.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Export.Pdf\PowerSharp.Export.Pdf.csproj" />
+  </ItemGroup>
+
+</Project>

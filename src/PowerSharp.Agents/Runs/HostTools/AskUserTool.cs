@@ -18,7 +18,7 @@ namespace PowerSharp.Agents;
 /// Lets the model ask the person (FR-AGT-139, FR-AGT-900): for the values of a few fields, or for one of a few options. A question for a secret is refused, because its answer
 /// would go to the model and into the thread.
 /// </summary>
-internal sealed class AskUserTool(InteractionGate gate) : HostTool(s_definition)
+internal sealed class AskUserTool(InteractionGate gate) : HostTool(s_definition.Value)
 {
     internal const int MaxFields = 8;
 
@@ -26,7 +26,7 @@ internal sealed class AskUserTool(InteractionGate gate) : HostTool(s_definition)
     private const int MaxMessageLength = 2_000;
     private const int MaxLabelLength = 200;
 
-    private static readonly ToolDefinition s_definition = new(
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         ReservedToolNames.AskUser,
         "Ask the user",
         "Asks the user a question and waits for the answer. Give fields for values to fill in, or options to choose one from. Ask only what you need and cannot find in the deck; never ask for passwords, keys, tokens or payment data. Example: {\"title\":\"Who is the audience?\",\"options\":[{\"id\":\"board\",\"label\":\"The board\"},{\"id\":\"team\",\"label\":\"The team\"}]}",
@@ -70,7 +70,7 @@ internal sealed class AskUserTool(InteractionGate gate) : HostTool(s_definition)
             "answers": { "type": "object", "description": "The values by the names of the fields, or choice with the ID of the option." }
             """,
             "\"status\""),
-        new ToolAnnotations(ReadOnly: false, Destructive: false, Idempotent: false, OpenWorld: false));
+        new ToolAnnotations(ReadOnly: false, Destructive: false, Idempotent: false, OpenWorld: false)));
 
     private protected override async ValueTask<ToolOutcome> RunAsync(string callId, JsonElement arguments, CancellationToken cancellationToken)
     {

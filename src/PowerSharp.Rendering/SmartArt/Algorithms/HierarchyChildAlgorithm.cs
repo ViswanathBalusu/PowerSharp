@@ -107,7 +107,7 @@ internal static class HierarchyChildAlgorithm
         DiagramChildAlignment alignment = item.Parameters.GetEnum(ParameterId.ChildAlignment, DiagramChildAlignment.Top);
         bool atEnd = alignment == (direction.IsRow ? DiagramChildAlignment.Bottom : DiagramChildAlignment.Right);
         var placed = new List<HierarchyUnit>(units.Count);
-        HierarchyOutline outline = HierarchyOutline.Empty;
+        var outline = HierarchyOutline.Create();
         BlockBounds all = default;
         foreach (HierarchyBlock unit in units)
         {
@@ -125,7 +125,7 @@ internal static class HierarchyChildAlgorithm
 
             HierarchyUnit moved = direction.IsRow ? new HierarchyUnit(unit, along, across) : new HierarchyUnit(unit, across, along);
             all = placed.Count == 0 ? moved.Bounds : HierarchyBlock.Union(all, moved.Bounds);
-            outline = outline.Join(unit.Outline, moved.X, moved.Y);
+            outline.Add(unit.Outline, moved.X, moved.Y);
             placed.Add(moved);
         }
 
@@ -154,7 +154,7 @@ internal static class HierarchyChildAlgorithm
         }
 
         var placed = new List<HierarchyUnit>(units.Count);
-        HierarchyOutline outline = HierarchyOutline.Empty;
+        var outline = HierarchyOutline.Create();
         double start = 0;
         for (int i = 0; i < units.Count; i++)
         {
@@ -165,7 +165,7 @@ internal static class HierarchyChildAlgorithm
             along = direction.IsReversed ? -along - Along(own) : along;
             across = lines.IsReversed ? -across - Across(own) : across;
             HierarchyUnit moved = direction.IsRow ? new HierarchyUnit(units[i], along - own.Left, across - own.Top) : new HierarchyUnit(units[i], across - own.Left, along - own.Top);
-            outline = outline.Join(units[i].Outline, moved.X, moved.Y);
+            outline.Add(units[i].Outline, moved.X, moved.Y);
             placed.Add(moved);
             start += column == 1 ? depths[i / 2] + gap : 0;
         }

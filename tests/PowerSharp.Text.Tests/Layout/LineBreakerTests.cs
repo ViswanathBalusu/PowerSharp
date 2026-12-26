@@ -487,7 +487,7 @@ public sealed class LineBreakerTests
     }
 
     /// <summary>A GPOS table whose <c>kern</c> feature changes the advance of one glyph before another.</summary>
-    private static byte[] PairKerning(int left, int right, int adjustment)
+    internal static byte[] PairKerning(int left, int right, int adjustment)
     {
         return LayoutTestData.LayoutTable(
             [("kern", [0])],

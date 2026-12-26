@@ -894,7 +894,7 @@ Diagnostic, severity info, category Compatibility, since 1.0.0
 
 Message: `A ZIP item name was decoded as code page 437.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do. If a file name in the archive looks wrong, make the archive again with a tool that writes UTF-8 names.
 
 Requirements: FR-PKG-004
 
@@ -906,7 +906,7 @@ Diagnostic, severity warning, category Compatibility, since 1.0.0
 
 Message: `A ZIP entry uses a method other than stored, Deflate or Deflate64.`
 
-Remediation: _not written yet_
+Remediation: The part is not read. Pack the file again with Deflate, or open and save it in the program that wrote it.
 
 Requirements: FR-PKG-006
 
@@ -918,7 +918,7 @@ Diagnostic, severity warning, category Security, since 1.0.0
 
 Message: `A ZIP entry is encrypted.`
 
-Remediation: _not written yet_
+Remediation: The part is not read. Remove the encryption of the ZIP archive; a presentation is encrypted as a whole with `setPassword`, not by its entries.
 
 Requirements: FR-PKG-007
 
@@ -930,7 +930,7 @@ Diagnostic, severity error, category Compatibility, since 1.0.0
 
 Message: `Spanned or split archive.`
 
-Remediation: _not written yet_
+Remediation: Join the parts of the archive into one file and load that.
 
 Requirements: FR-PKG-008
 
@@ -942,7 +942,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `An entry's CRC-32 differs from the central directory.`
 
-Remediation: _not written yet_
+Remediation: The entry is damaged. Compare the slides with the source, and copy the file again if it was damaged on the way.
 
 Requirements: FR-PKG-010
 
@@ -954,7 +954,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `An entry's decompressed size differs from the declared size.`
 
-Remediation: _not written yet_
+Remediation: The entry is damaged or was changed. Compare the slides with the source, and copy the file again if it was damaged on the way.
 
 Requirements: FR-PKG-011
 
@@ -966,7 +966,7 @@ Diagnostic, severity error, category SourceCorruption, since 1.0.0
 
 Message: `End records, central directory or entry ranges are inconsistent.`
 
-Remediation: _not written yet_
+Remediation: The archive is damaged and could not be repaired. Copy the file again.
 
 Requirements: FR-PKG-030, FR-PKG-033
 
@@ -978,7 +978,7 @@ Diagnostic, severity warning, category Security, since 1.0.0
 
 Message: `Entries share or overlap data ranges and were made unreadable.`
 
-Remediation: _not written yet_
+Remediation: Treat the file as hostile: ordinary programs never write such entries. Ask the sender for a new file.
 
 Requirements: FR-PKG-032
 
@@ -990,7 +990,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Several items map to one part name; the first is used.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do for this deck: the next save writes it correctly. Compare the content of the part that the message names with the source, because only the first item was used.
 
 Requirements: FR-PKG-034, FR-PKG-386
 
@@ -1002,7 +1002,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `An item name is not a valid part name and was ignored.`
 
-Remediation: _not written yet_
+Remediation: The item is ignored and a save leaves it out. Nothing to do unless content is missing.
 
 Requirements: FR-PKG-035, FR-PKG-110
 
@@ -1014,7 +1014,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `The entry list was rebuilt from local headers.`
 
-Remediation: _not written yet_
+Remediation: Check the deck, because the directory of the archive was lost and the last parts can be missing. Ask for the original file if content is missing.
 
 Requirements: FR-PKG-080
 
@@ -1026,7 +1026,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `The final entry is truncated and was dropped.`
 
-Remediation: _not written yet_
+Remediation: The file was cut off. Copy it again; what came through can be saved as a new file.
 
 Requirements: FR-PKG-083
 
@@ -1038,7 +1038,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Local and central headers disagree.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do for this deck: the next save writes it correctly. Check the parts that the message names if the file comes from an unknown source.
 
 Requirements: FR-PKG-084
 
@@ -1050,7 +1050,7 @@ Diagnostic, severity error, category Limits, since 1.0.0
 
 Message: `Zip64 is needed but Zip64Mode.Never was requested.`
 
-Remediation: _not written yet_
+Remediation: Leave out `zip64`, or set it to `ifNecessary`.
 
 Requirements: FR-PKG-058
 
@@ -1062,7 +1062,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `A part name is also the folder of other parts.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do unless another program refuses the file; then save it anew.
 
 Requirements: FR-PKG-106
 
@@ -1074,7 +1074,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `A part has no content type; one was inferred.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do for this deck: the next save writes it correctly. Correct the program that wrote the file.
 
 Requirements: FR-PKG-132
 
@@ -1086,7 +1086,7 @@ Diagnostic, severity info, category SourceCorruption, since 1.0.0
 
 Message: `A duplicate Default or Override was ignored.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do for this deck: the next save writes it correctly.
 
 Requirements: FR-PKG-133
 
@@ -1098,7 +1098,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `An Override names a part that does not exist.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do for this deck: the next save writes it correctly.
 
 Requirements: FR-PKG-134
 
@@ -1110,7 +1110,7 @@ Diagnostic, severity error, category SourceCorruption, since 1.0.0
 
 Message: `[Content_Types].xml is missing or unreadable (warning when recovered).`
 
-Remediation: _not written yet_
+Remediation: Compare the slides with the source when the deck was read, because the types of the parts were inferred. Otherwise copy the file again.
 
 Requirements: FR-PKG-136
 
@@ -1122,7 +1122,7 @@ Diagnostic, severity info, category Compatibility, since 1.0.0
 
 Message: `Default@Extension with a dot or uppercase letters.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do for this deck: the next save writes it correctly.
 
 Requirements: FR-PKG-139
 
@@ -1134,7 +1134,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `A duplicate relationship ID was ignored.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do for this deck: the next save writes it correctly. Check the pictures and links of the part that the message names, because only the first relationship with the ID was used.
 
 Requirements: FR-PKG-151
 
@@ -1146,7 +1146,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `TargetMode is neither Internal nor External.`
 
-Remediation: _not written yet_
+Remediation: The relationship was read as internal. Check the link that the message names.
 
 Requirements: FR-PKG-152
 
@@ -1158,7 +1158,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `An internal target does not resolve to a valid part name.`
 
-Remediation: _not written yet_
+Remediation: The part behind the relationship was not found. Check the slide or the picture that the message names, and insert it again if it is missing.
 
 Requirements: FR-PKG-153
 
@@ -1170,7 +1170,7 @@ Diagnostic, severity info, category SourceCorruption, since 1.0.0
 
 Message: `An internal target part does not exist; the relationship is kept.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do if the content is complete; otherwise insert the missing part again.
 
 Requirements: FR-PKG-154
 
@@ -1182,7 +1182,7 @@ Diagnostic, severity info, category Compatibility, since 1.0.0
 
 Message: `A relationship type matched a known type only case-insensitively.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do for this deck: the next save writes it correctly.
 
 Requirements: FR-PKG-156
 
@@ -1194,7 +1194,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `A relationships part has its own relationships part, which was ignored.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do; the part has no meaning and a save leaves it out.
 
 Requirements: FR-PKG-157
 
@@ -1206,7 +1206,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `A relationships part has the wrong root element or namespace.`
 
-Remediation: _not written yet_
+Remediation: The relationships of the part were not read. Compare its content with the source.
 
 Requirements: FR-PKG-158
 
@@ -1218,7 +1218,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Interleaved pieces are incomplete or inconsistent.`
 
-Remediation: _not written yet_
+Remediation: Copy the file again, because a part of it is missing.
 
 Requirements: FR-PKG-189
 
@@ -1230,7 +1230,7 @@ Diagnostic, severity warning, category Security, since 1.0.0
 
 Message: `Markup compatibility or a DTD in the core properties part.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do; check title and author with `setProperties` if they are missing.
 
 Requirements: FR-PKG-204
 
@@ -1242,7 +1242,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `An MCE attribute names an undeclared prefix.`
 
-Remediation: _not written yet_
+Remediation: The attribute was ignored. Nothing to do unless content is missing; then correct the program that wrote the file.
 
 Requirements: FR-PKG-231
 
@@ -1254,7 +1254,7 @@ Diagnostic, severity error, category Compatibility, since 1.0.0
 
 Message: `mc:MustUnderstand names a namespace PowerSharp does not understand.`
 
-Remediation: _not written yet_
+Remediation: Open the file in the program that wrote it and save it without the extension that the message names.
 
 Requirements: FR-PKG-234
 
@@ -1266,7 +1266,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Malformed mc:AlternateContent.`
 
-Remediation: _not written yet_
+Remediation: The alternate content was read as far as possible. Check the element that the message names.
 
 Requirements: FR-PKG-237
 
@@ -1278,7 +1278,7 @@ Diagnostic, severity warning, category UnexpectedContent, since 1.0.0
 
 Message: `Content in an unknown, non-ignorable namespace was preserved.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do; the content is kept and written again.
 
 Requirements: FR-PKG-239
 
@@ -1290,7 +1290,7 @@ Diagnostic, severity info, category DataLoss, since 1.0.0
 
 Message: `A branch of mc:AlternateContent was dropped after an edit.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do if the edited element looks right. The branch that was dropped described the element as it was before the edit.
 
 Requirements: FR-PKG-282, FR-PKG-283
 
@@ -1302,7 +1302,7 @@ Diagnostic, severity warning, category DataLoss, since 1.0.0
 
 Message: `Content not allowed in Strict was omitted.`
 
-Remediation: _not written yet_
+Remediation: Save with the conformance `transitional` to keep the content.
 
 Requirements: FR-PKG-305
 
@@ -1314,7 +1314,7 @@ Diagnostic, severity info, category SourceCorruption, since 1.0.0
 
 Message: `A CFB header field deviates without preventing reading.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do for this deck: the next save writes it correctly.
 
 Requirements: FR-PKG-330
 
@@ -1326,7 +1326,7 @@ Diagnostic, severity error, category SourceCorruption, since 1.0.0
 
 Message: `A CFB sector chain loops or leaves the file.`
 
-Remediation: _not written yet_
+Remediation: The compound file is damaged. Copy the file again.
 
 Requirements: FR-PKG-332
 
@@ -1338,7 +1338,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `A CFB directory entry is not reachable from the root.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do; the entry was deleted earlier.
 
 Requirements: FR-PKG-335
 
@@ -1350,7 +1350,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Two entries in one storage share a name.`
 
-Remediation: _not written yet_
+Remediation: Check the objects of the file, because only one of the entries was used.
 
 Requirements: FR-PKG-336
 
@@ -1362,7 +1362,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `A CFB stream's chain is shorter than its size.`
 
-Remediation: _not written yet_
+Remediation: The stream was cut off. Copy the file again and compare the content.
 
 Requirements: FR-PKG-338
 
@@ -1374,7 +1374,7 @@ Diagnostic, severity info, category SourceCorruption, since 1.0.0
 
 Message: `The file ends inside a sector.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do unless content is missing; then copy the file again.
 
 Requirements: FR-PKG-339
 
@@ -1386,7 +1386,7 @@ Diagnostic, severity info, category Compatibility, since 1.0.0
 
 Message: `The writer switched to version 4 because of size.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do. The programs that read version 3 also read version 4, except very old ones.
 
 Requirements: FR-PKG-360
 
@@ -1398,7 +1398,7 @@ Diagnostic, severity warning, category UnexpectedContent, since 1.0.0
 
 Message: `The file-name extension contradicts the detected format.`
 
-Remediation: _not written yet_
+Remediation: Rename the file to the extension of its format.
 
 Requirements: FR-PKG-409
 
@@ -1412,7 +1412,7 @@ Message: `A part's declared content type {declared} contradicts its signature {s
 
 Arguments: `declared`, `signature`
 
-Remediation: _not written yet_
+Remediation: Nothing to do; the picture or the media file was read by its signature.
 
 Requirements: FR-PKG-422
 
@@ -1424,7 +1424,7 @@ Diagnostic, severity warning, category Compatibility, since 1.0.0
 
 Message: `An OOXML part uses an encoding other than UTF-8 or UTF-16.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do for this deck: the next save writes it correctly. Correct the program that wrote the file.
 
 Requirements: FR-PKG-442
 
@@ -1436,7 +1436,7 @@ Diagnostic, severity warning, category Compatibility, since 1.0.0
 
 Message: `A part declares XML 1.1.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do for this deck: the next save writes it correctly.
 
 Requirements: FR-PKG-443
 
@@ -1450,7 +1450,7 @@ Message: `{count} forbidden XML characters were replaced with U+FFFD.`
 
 Arguments: `count`
 
-Remediation: _not written yet_
+Remediation: Check the text that the message names and type the lost characters again.
 
 Requirements: FR-PKG-444
 
@@ -1462,7 +1462,7 @@ Operation error, since 1.0.0
 
 Message: `Compression level outside 0 to 9.`
 
-Remediation: "6 is the default; 0 stores without compression"
+Remediation: Give a level from 0 to 9: 6 is the default and 0 stores without compression.
 
 Requirements: FR-PKG-501
 
@@ -1474,7 +1474,9 @@ Operation error, since 1.0.0
 
 Message: `zip64: never but the deck needs Zip64.`
 
-Remediation: "Use ifNecessary"
+Remediation: Set `zip64` to `ifNecessary`, which uses Zip64 only when the deck needs it.
+
+Requirements: FR-PKG-501
 
 <a id="psa0603"></a>
 
@@ -1484,7 +1486,9 @@ Operation error, since 1.0.0
 
 Message: `Strict requested but the deck has Transitional-only content that would be dropped.`
 
-Remediation: Lists the content kinds
+Remediation: Save with the conformance `transitional`, or remove the content that the error lists.
+
+Requirements: FR-PKG-501
 
 <a id="psa0604"></a>
 
@@ -1494,7 +1498,7 @@ Operation error, since 1.0.0
 
 Message: `Unknown package option or value.`
 
-Remediation: nearest valid name
+Remediation: Use one of the names or values that the error lists.
 
 Requirements: FR-PKG-501
 
@@ -1506,7 +1510,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Parts not reachable from the package relationships (orphans).`
 
-Remediation: chapter 40 sanitization removes them
+Remediation: Nothing to do: a save leaves the parts out. `sanitizeDocument` lists and removes what else is hidden.
 
 Requirements: FR-PKG-502
 
@@ -1518,7 +1522,9 @@ Lint rule, severity info, since 1.0.0
 
 Message: `The package needed structural repairs at load (PS06xx warnings); saving will normalize it.`
 
-Remediation: _not written yet_
+Remediation: Check the deck and save it; the saved file is in order.
+
+Requirements: FR-PKG-502
 
 <a id="psl0603"></a>
 
@@ -1528,7 +1534,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `The deck is digitally signed and has unsaved changes, so saving invalidates the signature.`
 
-Remediation: _not written yet_
+Remediation: Sign again with `signPresentation` after the last edit, or remove the signatures with `removeSignatures`.
 
 Requirements: FR-PKG-502
 
@@ -6940,7 +6946,7 @@ Operation error, since 1.0.0
 
 Message: `LaTeX syntax error.`
 
-Remediation: Position, the token found and what was expected
+Remediation: Correct the formula at the offset of the message: expected says what belongs there and found what stands there. In JSON every backslash of LaTeX is written twice.
 
 <a id="psa1902"></a>
 
@@ -6950,7 +6956,7 @@ Operation error, since 1.0.0
 
 Message: `Unsupported LaTeX command or macro definition.`
 
-Remediation: Up to three similar supported commands
+Remediation: Use one of the similar commands in expected. Macro definitions such as \newcommand are not read: write their expansion, and put plain words in \text{...}.
 
 Requirements: FR-MTH-231
 
@@ -6962,7 +6968,7 @@ Operation error, since 1.0.0
 
 Message: `Invalid MathML.`
 
-Remediation: Parser message and position
+Remediation: Correct the MathML at the position in the message, or give the formula as latex. The root is a math element with presentation markup; content markup is not read.
 
 <a id="psa1904"></a>
 
@@ -6972,7 +6978,7 @@ Operation error, since 1.0.0
 
 Message: `OMML does not validate.`
 
-Remediation: The first schema error
+Remediation: Correct the first schema error, which the message names with its line and column; expected lists the elements allowed there. Or give the formula as latex, which needs no XML.
 
 <a id="psa1905"></a>
 
@@ -6982,7 +6988,7 @@ Operation error, since 1.0.0
 
 Message: `Target is not a math item.`
 
-Remediation: The refs of math items in the target paragraph
+Remediation: Use one of the math: refs in expected; they are the equations of the target paragraph or text. When there is none, read the deck for math entries or add one with insertMath.
 
 <a id="psa1906"></a>
 
@@ -6992,7 +6998,7 @@ Operation error, since 1.0.0
 
 Message: `Equation exceeds MathMaxNestingDepth or MathMaxNodesPerItem.`
 
-Remediation: The limit
+Remediation: Split the equation into several: the hint names the limits on nesting, on the number of nodes and on the length of the LaTeX.
 
 <a id="psa1907"></a>
 
@@ -7002,7 +7008,7 @@ Operation error, since 1.0.0
 
 Message: `The target cannot contain math (for example chart or SmartArt text).`
 
-Remediation: Text bodies that can
+Remediation: Insert the equation into the text of a shape, a text box, a table cell or the notes. Text of charts and SmartArt graphics takes the formula only as plain characters.
 
 <a id="psl1901"></a>
 
@@ -7624,7 +7630,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Part without content type.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do for this deck: the next save writes it correctly. Correct the program that wrote the file.
 
 Requirements: FR-PPTX-022
 
@@ -7636,7 +7642,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Content type does not match relationship type.`
 
-Remediation: _not written yet_
+Remediation: The relationship was believed. Check the content that the message names.
 
 Requirements: FR-PPTX-022
 
@@ -7648,7 +7654,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Malformed XML in a non-main part.`
 
-Remediation: _not written yet_
+Remediation: The part was not read and is kept as it is. Compare the slides with the source, or save the deck in the program that wrote it.
 
 <a id="ps2104"></a>
 
@@ -7658,7 +7664,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Internal relationship target missing.`
 
-Remediation: _not written yet_
+Remediation: Insert the missing picture, media file or slide again; the message names the place.
 
 <a id="ps2105"></a>
 
@@ -7668,7 +7674,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Part names equal ignoring case.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do for this deck: the next save writes it correctly. Compare the content of the part that the message names, because only one of the two was used.
 
 Requirements: FR-PPTX-033
 
@@ -7680,7 +7686,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Duplicate relationship ID.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do for this deck: the next save writes it correctly. Check the pictures and links of the part that the message names.
 
 <a id="ps2107"></a>
 
@@ -7690,7 +7696,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Relationship target malformed or outside the package.`
 
-Remediation: _not written yet_
+Remediation: The relationship was ignored. Check the link or the picture that the message names; a target outside of the package can be an attack.
 
 <a id="ps2108"></a>
 
@@ -7700,7 +7706,7 @@ Diagnostic, severity warning, category UnexpectedContent, since 1.0.0
 
 Message: `Unexpected root element.`
 
-Remediation: _not written yet_
+Remediation: The part was not read. Compare the slides with the source.
 
 <a id="ps2109"></a>
 
@@ -7710,7 +7716,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `ID list entry repeats a target.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do for this deck: the next save writes it correctly. The slide or master is there once.
 
 <a id="ps2110"></a>
 
@@ -7720,7 +7726,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Non-ignorable content in a non-understood namespace.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do for the content that the deck shows; the unknown content is kept.
 
 Requirements: FR-PPTX-107
 
@@ -7732,7 +7738,7 @@ Diagnostic, severity info, category MajorFormattingLoss, since 1.0.0
 
 Message: `Alternate content without an understood choice or fallback.`
 
-Remediation: _not written yet_
+Remediation: Nothing is shown for the element. Open the deck in the program that wrote it and save it with a fallback, or replace the element.
 
 <a id="ps2112"></a>
 
@@ -7742,7 +7748,7 @@ Diagnostic, severity warning, category DataLoss, since 1.0.0
 
 Message: `Alternate content fallback dropped.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do; the newer choice was read, and older programs that need the fallback do not show the element after a save.
 
 <a id="ps2113"></a>
 
@@ -7752,7 +7758,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Unreachable part.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do; no part of the deck uses it and a save leaves it out.
 
 <a id="ps2114"></a>
 
@@ -7762,7 +7768,7 @@ Diagnostic, severity info, category SourceCorruption, since 1.0.0
 
 Message: `Presentation-properties, view-properties or table-styles part missing.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do; the defaults are used.
 
 Requirements: FR-PPTX-139
 
@@ -7774,7 +7780,7 @@ Diagnostic, severity warning, category Security, since 1.0.0
 
 Message: `Macro content dropped.`
 
-Remediation: _not written yet_
+Remediation: Save as `pptm`, `ppsm` or `potm` to keep the macros.
 
 Requirements: FR-PPTX-161
 
@@ -7786,7 +7792,7 @@ Diagnostic, severity warning, category Compatibility, since 1.0.0
 
 Message: `Strict incompatible content.`
 
-Remediation: _not written yet_
+Remediation: Save with the conformance `transitional` to keep the content.
 
 Requirements: FR-PPTX-184
 
@@ -7798,7 +7804,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Thumbnail stale.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do, or save with a renderer so that the thumbnail is made anew.
 
 Requirements: FR-PPTX-212
 
@@ -7810,7 +7816,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Extension and main content type disagree.`
 
-Remediation: _not written yet_
+Remediation: Rename the file to the extension of its format.
 
 Requirements: FR-PPTX-004
 
@@ -7822,7 +7828,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Slide related but not listed in p:sldIdLst.`
 
-Remediation: _not written yet_
+Remediation: The slide is not part of the show. Add it again with `importSlides` from the source if it is missing.
 
 Requirements: FR-PPTX-140
 
@@ -7834,7 +7840,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Layout related from a slide but not listed by its master.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do for this deck: the next save writes it correctly. The layout belongs to its master now.
 
 Requirements: FR-PPTX-140
 
@@ -7846,7 +7852,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Master without layouts.`
 
-Remediation: _not written yet_
+Remediation: Add a layout to the master, or assign its slides to another one.
 
 <a id="ps2122"></a>
 
@@ -7856,7 +7862,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Thumbnail rejected.`
 
-Remediation: _not written yet_
+Remediation: Give a PNG or JPEG image within the limits of the message.
 
 <a id="ps2123"></a>
 
@@ -7876,7 +7882,7 @@ Operation error, since 1.0.0
 
 Message: `The deck has macro content, macros is set to fail and the target format has no macros.`
 
-Remediation: _not written yet_
+Remediation: Save as `pptm`, `ppsm` or `potm`, or let the save drop the macros.
 
 Requirements: FR-PPTX-301
 
@@ -7888,7 +7894,7 @@ Operation error, since 1.0.0
 
 Message: `The option is not valid for the target format.`
 
-Remediation: _not written yet_
+Remediation: Leave the option out, or save in a format that has it.
 
 Requirements: FR-PPTX-301
 
@@ -7900,7 +7906,9 @@ Operation error, since 1.0.0
 
 Message: `The preserved content kind is unknown.`
 
-Remediation: _not written yet_
+Remediation: Use extension, element, attribute, alternateContent or part.
+
+Requirements: FR-PPTX-302
 
 <a id="psa2104"></a>
 
@@ -7922,7 +7930,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `The deck has a VBA project and its target format is not macro-enabled.`
 
-Remediation: Save request with format = pptm
+Remediation: Save with the save request of the message, which has the format with macros.
 
 Requirements: FR-PPTX-303
 
@@ -7934,7 +7942,9 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Preserved content that a non-PPTX export will drop (counts by kind).`
 
-Remediation: _not written yet_
+Remediation: Keep a PPTX beside the export, or accept that the content is not in it.
+
+Requirements: FR-PPTX-303
 
 <a id="psl2103"></a>
 
@@ -7944,7 +7954,9 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Repairs were applied on load (codes and parts).`
 
-Remediation: _not written yet_
+Remediation: Compare the parts that the message names with the source, and save the deck, which writes them correctly.
+
+Requirements: FR-PPTX-303
 
 <a id="psl2104"></a>
 
@@ -7954,7 +7966,9 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Strict target with content Strict cannot express.`
 
-Remediation: Save request with conformance = transitional
+Remediation: Save with the save request of the message, which has the conformance `transitional`.
+
+Requirements: FR-PPTX-303
 
 <a id="psl2105"></a>
 
@@ -7964,7 +7978,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `External relationships (linked files, web targets) listed with their targets.`
 
-Remediation: chapter 40 inspector for sanitization
+Remediation: Check that the targets may be seen by those who get the deck. `sanitizeDocument` with `externalLinks` removes them.
 
 Requirements: FR-PPTX-303
 
@@ -7982,7 +7996,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Current User missing or invalid; user edit recovered by scanning.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do if the deck is complete; the last edit was found by a scan. The next save repairs the file.
 
 Requirements: FR-PPT-026
 
@@ -7994,7 +8008,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `User-edit chain cycle or overflow; directory built from the edits read.`
 
-Remediation: _not written yet_
+Remediation: Check the last changes of the deck, because an older state of the file can have been read. The next save repairs the file.
 
 Requirements: FR-PPT-022
 
@@ -8006,7 +8020,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Invalid persist directory entry or persist object kind mismatch; reference dropped.`
 
-Remediation: _not written yet_
+Remediation: Compare the slides with the source; the object that the message names was not found.
 
 Requirements: FR-PPT-023, FR-PPT-030
 
@@ -8018,7 +8032,7 @@ Diagnostic, severity warning, category Limits, since 1.0.0
 
 Message: `Record length exceeds its parent or structure; record clamped or skipped.`
 
-Remediation: _not written yet_
+Remediation: Check the slide that the message names; what followed in the damaged record was not read.
 
 Requirements: FR-PPT-013, FR-PPT-155
 
@@ -8030,7 +8044,7 @@ Diagnostic, severity info, category SourceCorruption, since 1.0.0
 
 Message: `Unknown or misplaced record preserved.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do for a deck that stays a PPT. The record is not in a file of another format.
 
 Requirements: FR-PPT-012
 
@@ -8042,7 +8056,7 @@ Diagnostic, severity info, category SourceCorruption, since 1.0.0
 
 Message: `Unexpected record version, instance or duplicate property accepted.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do.
 
 Requirements: FR-PPT-014, FR-PPT-024, FR-PPT-137, FR-PPT-207
 
@@ -8054,7 +8068,7 @@ Diagnostic, severity warning, category Limits, since 1.0.0
 
 Message: `Text style runs do not cover the text; runs repaired.`
 
-Remediation: _not written yet_
+Remediation: Check the formatting at the end of the text that the message names.
 
 Requirements: FR-PPT-095
 
@@ -8066,7 +8080,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Broken slide, master or notes reference; default used or ID renumbered.`
 
-Remediation: _not written yet_
+Remediation: Check the layout or the notes of the slide that the message names and assign them again if they are wrong.
 
 Requirements: FR-PPT-046, FR-PPT-074
 
@@ -8078,7 +8092,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Missing or unreadable blip; empty picture placeholder.`
 
-Remediation: _not written yet_
+Remediation: Insert the picture again; the message names the place.
 
 Requirements: FR-PPT-177
 
@@ -8090,7 +8104,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Blip or storage decompression failed or size mismatch.`
 
-Remediation: _not written yet_
+Remediation: Insert the picture or the object again; the message names the place.
 
 Requirements: FR-PPT-173
 
@@ -8102,7 +8116,7 @@ Diagnostic, severity info, category SourceCorruption, since 1.0.0
 
 Message: `Round-trip record or metroBlob checksum mismatch; binary data used.`
 
-Remediation: _not written yet_
+Remediation: Check the shape or the theme that the message names. An old program changed the deck, so the newer description was not used.
 
 Requirements: FR-PPT-280, FR-PPT-291
 
@@ -8114,7 +8128,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Round-trip record content invalid; ignored.`
 
-Remediation: _not written yet_
+Remediation: Check the shape or the theme that the message names; the plain data of the old format was used.
 
 Requirements: FR-PPT-280
 
@@ -8126,7 +8140,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Layout, theme or derived master synthesized.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do. Old files have no layouts and themes, so they were made from the masters.
 
 Requirements: FR-PPT-063, FR-PPT-067
 
@@ -8138,7 +8152,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Extended timing invalid; legacy animation used.`
 
-Remediation: _not written yet_
+Remediation: Check the animations of the slide that the message names in a slide show.
 
 Requirements: FR-PPT-204
 
@@ -8150,7 +8164,7 @@ Diagnostic, severity error, category MajorFormattingLoss, since 1.0.0
 
 Message: `PowerPoint 95 (or older) file not supported.`
 
-Remediation: _not written yet_
+Remediation: Open the file in a program that reads PowerPoint 95 files, save it as PPT or PPTX and load that.
 
 Requirements: FR-PPT-381
 
@@ -8162,7 +8176,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `PICT picture kept without decoding.`
 
-Remediation: _not written yet_
+Remediation: Convert the picture to PNG in another program and replace it with `replaceImage` if it has to be drawn.
 
 Requirements: FR-PPT-175
 
@@ -8174,7 +8188,7 @@ Diagnostic, severity info, category MajorFormattingLoss, since 1.0.0
 
 Message: `Incremental saves flattened into one user edit.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do. Earlier states of the file are not in it any more.
 
 Requirements: FR-PPT-028
 
@@ -8186,7 +8200,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Scheme color index out of range.`
 
-Remediation: _not written yet_
+Remediation: Set the color of the element that the message names again.
 
 Requirements: SR-PPT-005
 
@@ -8198,7 +8212,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Outline text reference or hyperlink location unresolved.`
 
-Remediation: _not written yet_
+Remediation: Set the link that the message names again.
 
 Requirements: FR-PPT-090, FR-PPT-192, FR-PPT-400
 
@@ -8210,7 +8224,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Invalid property in a property set skipped.`
 
-Remediation: _not written yet_
+Remediation: Check the document properties and set the missing one again.
 
 Requirements: FR-PPT-261
 
@@ -8222,7 +8236,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Table group could not be converted to a table.`
 
-Remediation: _not written yet_
+Remediation: Make the table again with `addTable`; its shapes are kept as a group.
 
 Requirements: FR-PPT-303
 
@@ -8248,7 +8262,7 @@ Diagnostic, severity info, category MinorFormattingLoss, since 1.0.0
 
 Message: `Value clamped to the binary range (levels, sizes).`
 
-Remediation: _not written yet_
+Remediation: Reduce the paragraph level or the size to the range of the format, or keep the PPTX.
 
 Requirements: FR-PPT-352, SR-PPT-003
 
@@ -8260,7 +8274,7 @@ Diagnostic, severity warning, category DataLoss, since 1.0.0
 
 Message: `Shape effect dropped or approximated.`
 
-Remediation: _not written yet_
+Remediation: Keep the PPTX, or use an effect that the format has: a plain shadow.
 
 Requirements: FR-PPT-354
 
@@ -8272,7 +8286,7 @@ Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
 Message: `Fill approximated.`
 
-Remediation: _not written yet_
+Remediation: Keep the PPTX, or choose a solid fill or a plain gradient.
 
 Requirements: FR-PPT-355
 
@@ -8284,7 +8298,7 @@ Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
 Message: `Line approximated.`
 
-Remediation: _not written yet_
+Remediation: Keep the PPTX, or choose a solid line of one color.
 
 Requirements: FR-PPT-356
 
@@ -8296,7 +8310,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `SmartArt written as shapes or picture.`
 
-Remediation: _not written yet_
+Remediation: Keep the PPTX if the diagram has to stay editable.
 
 Requirements: FR-PPT-358
 
@@ -8308,7 +8322,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Chart written as picture.`
 
-Remediation: _not written yet_
+Remediation: Keep the PPTX if the chart has to stay editable.
 
 Requirements: FR-PPT-359
 
@@ -8320,7 +8334,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Media linked or reduced to poster frame.`
 
-Remediation: _not written yet_
+Remediation: Keep the PPTX, or keep the media files beside the presentation.
 
 Requirements: FR-PPT-329
 
@@ -8332,7 +8346,7 @@ Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
 Message: `Transition approximated.`
 
-Remediation: _not written yet_
+Remediation: Keep the PPTX, or choose a transition of PowerPoint 2003, such as a fade.
 
 Requirements: FR-PPT-361
 
@@ -8344,7 +8358,7 @@ Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
 Message: `Animation approximated.`
 
-Remediation: _not written yet_
+Remediation: Keep the PPTX, or choose effects of PowerPoint 2003.
 
 Requirements: FR-PPT-361
 
@@ -8356,7 +8370,7 @@ Diagnostic, severity info, category MajorFormattingLoss, since 1.0.0
 
 Message: `Table style flattened into direct formatting.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do. The table looks the same, but its style cannot be changed any more.
 
 Requirements: FR-PPT-362
 
@@ -8368,7 +8382,7 @@ Diagnostic, severity warning, category DataLoss, since 1.0.0
 
 Message: `Text property dropped or approximated.`
 
-Remediation: _not written yet_
+Remediation: Keep the PPTX, or remove the property from the text that the message names.
 
 Requirements: FR-PPT-353
 
@@ -8380,7 +8394,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Preset written as custom geometry.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do. The shape looks the same, but it has no yellow handles in the old format.
 
 Requirements: FR-PPT-357
 
@@ -8392,7 +8406,7 @@ Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
 Message: `Threaded comments flattened.`
 
-Remediation: _not written yet_
+Remediation: Keep the PPTX if the replies have to stay with their comments.
 
 Requirements: FR-PPT-364
 
@@ -8404,7 +8418,7 @@ Diagnostic, severity warning, category DataLoss, since 1.0.0
 
 Message: `Sections dropped.`
 
-Remediation: _not written yet_
+Remediation: Keep the PPTX if the sections are needed.
 
 Requirements: FR-PPT-363
 
@@ -8416,7 +8430,7 @@ Diagnostic, severity info, category UnexpectedContent, since 1.0.0
 
 Message: `Image converted to PNG.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do.
 
 Requirements: FR-PPT-325
 
@@ -8428,7 +8442,7 @@ Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
 Message: `Placeholder type mapped to nearest.`
 
-Remediation: _not written yet_
+Remediation: Check the placeholder that the message names after the conversion.
 
 Requirements: FR-PPT-368
 
@@ -8440,7 +8454,7 @@ Diagnostic, severity warning, category DataLoss, since 1.0.0
 
 Message: `Hyperlink option dropped.`
 
-Remediation: _not written yet_
+Remediation: Keep the PPTX, or remove the option from the link.
 
 Requirements: FR-PPT-368
 
@@ -8452,7 +8466,7 @@ Diagnostic, severity warning, category DataLoss, since 1.0.0
 
 Message: `Embedded font dropped.`
 
-Remediation: _not written yet_
+Remediation: Keep the PPTX, or install the font on the computers that show the deck.
 
 Requirements: FR-PPT-367
 
@@ -8464,7 +8478,7 @@ Diagnostic, severity warning, category DataLoss, since 1.0.0
 
 Message: `Custom XML part dropped.`
 
-Remediation: _not written yet_
+Remediation: Keep the PPTX if a program reads the data.
 
 Requirements: FR-PPT-365
 
@@ -8476,7 +8490,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Math written as picture.`
 
-Remediation: _not written yet_
+Remediation: Keep the PPTX if the equation has to stay editable.
 
 Requirements: FR-PPT-360
 
@@ -8488,7 +8502,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Ink written as picture.`
 
-Remediation: _not written yet_
+Remediation: Keep the PPTX if the ink has to stay editable.
 
 Requirements: FR-PPT-366
 
@@ -8500,7 +8514,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `Zoom object written as picture.`
 
-Remediation: _not written yet_
+Remediation: Keep the PPTX, or replace the zoom by a link to the slide.
 
 Requirements: FR-PPT-366
 
@@ -8512,7 +8526,7 @@ Diagnostic, severity warning, category MinorFormattingLoss, since 1.0.0
 
 Message: `3D model or other graphic frame written as picture.`
 
-Remediation: _not written yet_
+Remediation: Keep the PPTX if the model has to stay a model.
 
 Requirements: FR-PPT-366
 
@@ -8524,7 +8538,7 @@ Diagnostic, severity info, category MinorFormattingLoss, since 1.0.0
 
 Message: `Round-trip records disabled; theme features reduced to scheme colors and fonts.`
 
-Remediation: _not written yet_
+Remediation: Leave the round-trip records on, unless the file has to be free of them.
 
 Requirements: FR-PPT-369
 
@@ -8536,7 +8550,9 @@ Operation error, since 1.0.0
 
 Message: `The conversion preview format is unknown.`
 
-Remediation: _not written yet_
+Remediation: Use one of the formats that the operation previews: ppt, pps, pot, odp, otp or fodp.
+
+Requirements: FR-PPT-502
 
 <a id="psa2202"></a>
 
@@ -8546,7 +8562,7 @@ Operation error, since 1.0.0
 
 Message: `A PPT save option is invalid.`
 
-Remediation: _not written yet_
+Remediation: Use one of the names or values that the error lists.
 
 Requirements: FR-PPT-502
 
@@ -8558,7 +8574,7 @@ Operation error, since 1.0.0
 
 Message: `The save would lose content and the loss policy is fail; nothing was written.`
 
-Remediation: The result carries the conversion report.
+Remediation: Read the conversion report of the result, remove what it lists, or choose `approximateAndReport`.
 
 Requirements: FR-PPT-503
 
@@ -8570,7 +8586,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `An element would be lost or approximated with severity Major or DataLoss when saved as PPT (one finding per loss feature and element).`
 
-Remediation: Keep PPTX, or accept; hint names the replacement written
+Remediation: Keep the PPTX, or accept the loss. The message has the feature and what is written in its place.
 
 Requirements: FR-PPT-504
 
@@ -8582,7 +8598,9 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Paragraph levels deeper than 5 (threshold configurable).`
 
-Remediation: Reduce the level; hint gives the count
+Remediation: Reduce the level of the paragraphs with `setParagraphFormat`; the format has five.
+
+Requirements: FR-PPT-504
 
 <a id="psl2203"></a>
 
@@ -8592,7 +8610,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Embedded video or non-WAV audio would become a poster frame.`
 
-Remediation: Configure media links on the host, or keep PPTX
+Remediation: Keep the PPTX, or let the host write the media files beside the presentation.
 
 Requirements: FR-PPT-504
 
@@ -9620,7 +9638,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Element at least 90% covered by opaque elements above it.`
 
-Remediation: setZOrder to bring it to front
+Remediation: Apply the suggested setZOrder, which brings the element to the front. Without a suggestion something else would be hidden instead: move one of the two with setBounds, or remove the hidden one with deleteShape.
 
 Requirements: FR-SCN-523
 
@@ -9632,7 +9650,9 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Visible slide that draws nothing but its background and master graphics.`
 
-Remediation: _not written yet_
+Remediation: Give the slide content, for example with setText on its placeholders, or remove it with deleteSlide. A slide that is meant to be empty, such as a pause, can stay as it is.
+
+Requirements: FR-SCN-523
 
 <a id="psl2403"></a>
 
@@ -9642,7 +9662,9 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Hyperlink to a missing or hidden slide.`
 
-Remediation: setSlideHidden false on the target, or setHyperlink null
+Remediation: Apply the suggested operation: setSlideHidden with hidden false shows the target again, and setHyperlink with link null removes a link whose slide is gone. When the target is meant to stay hidden, remove the link.
+
+Requirements: FR-SCN-523
 
 <a id="psl2404"></a>
 
@@ -9652,7 +9674,9 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Notes text overflows the notes page body placeholder.`
 
-Remediation: setAutofit normal on the notes body
+Remediation: Apply the suggested setAutofit with mode normal, which shrinks the notes until they fit. When they are too long for that, shorten them or let the export continue them on further pages.
+
+Requirements: FR-SCN-523
 
 <a id="psl2405"></a>
 
@@ -9662,7 +9686,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Shapes that differ only in hue: overlapping or adjacent fills with grayscale difference below 3% and hue difference above 30° (meaning lost in grayscale print, WCAG 1.4.1).`
 
-Remediation: _not written yet_
+Remediation: Make one of the two fills lighter or darker with setFill, or tell the shapes apart with a pattern, an outline or a label, so that the difference does not depend on the hue.
 
 Requirements: FR-SCN-523
 
@@ -9674,7 +9698,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Element invisible in black-and-white output (bwMode hidden or white on white) while visible in colour.`
 
-Remediation: setBlackWhiteMode automatic
+Remediation: Apply the suggested setBlackWhiteMode: automatic draws the element with black lines and text, and gray keeps the gray of its fill where automatic would leave it white.
 
 Requirements: FR-SCN-526
 
@@ -9686,7 +9710,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Slide with more than 50,000 display-list commands or raster islands over 25% of its area (slow fixed-layout export).`
 
-Remediation: _not written yet_
+Remediation: Split the content over several slides, replace very detailed drawings by a picture, and remove soft edges, blurs and 3D effects of large shapes. The slide can also stay as it is; its export takes longer.
 
 Requirements: FR-SCN-523
 
@@ -12108,7 +12132,7 @@ Diagnostic, severity info, category Security, since 1.0.0
 
 Message: `Weak legacy encryption read or written (standard encryption, RC4 CryptoAPI).`
 
-Remediation: _not written yet_
+Remediation: Save an OOXML format with agile encryption: `setPassword` with `kind` agile. The binary PowerPoint formats have only RC4.
 
 Requirements: FR-SEC-044, FR-SEC-054, FR-SEC-079
 
@@ -12120,7 +12144,7 @@ Diagnostic, severity error, category Security, since 1.0.0
 
 Message: `Encrypted package integrity check failed.`
 
-Remediation: _not written yet_
+Remediation: Do not trust the file: it was changed or damaged after it was encrypted. Ask for a new copy.
 
 Requirements: FR-SEC-027
 
@@ -12132,7 +12156,7 @@ Diagnostic, severity warning, category Signature, since 1.0.0
 
 Message: `Signatures removed or kept invalid because signed content changed or the format changed.`
 
-Remediation: _not written yet_
+Remediation: Sign the deck again after the last edit with `signPresentation`, or save an unchanged deck.
 
 Requirements: FR-SEC-160, FR-SEC-163, FR-SEC-172
 
@@ -12144,7 +12168,7 @@ Diagnostic, severity warning, category Signature, since 1.0.0
 
 Message: `Signature uses an unsupported algorithm.`
 
-Remediation: _not written yet_
+Remediation: Ask the signer for a signature with RSA or ECDSA and SHA-256 or better.
 
 Requirements: FR-SEC-114
 
@@ -12156,7 +12180,7 @@ Diagnostic, severity info, category Signature, since 1.0.0
 
 Message: `Signature uses SHA-1 (verify-only).`
 
-Remediation: _not written yet_
+Remediation: Ask the signer for a signature with SHA-256 or better.
 
 Requirements: FR-SEC-113
 
@@ -12168,7 +12192,7 @@ Diagnostic, severity error, category MajorFormattingLoss, since 1.0.0
 
 Message: `IRM-protected document not supported.`
 
-Remediation: _not written yet_
+Remediation: Open the file in a program that has the rights, save it without protection and load that.
 
 Requirements: FR-SEC-201
 
@@ -12180,7 +12204,7 @@ Diagnostic, severity error, category Security, since 1.0.0
 
 Message: `Unsupported encryption scheme or algorithm.`
 
-Remediation: _not written yet_
+Remediation: Open the file in the program that encrypted it and save it with agile encryption.
 
 Requirements: FR-SEC-002, FR-SEC-011, FR-SEC-021, FR-SEC-030, SR-SEC-003
 
@@ -12192,7 +12216,7 @@ Diagnostic, severity error, category Security, since 1.0.0
 
 Message: `Invalid encryption parameters or structure.`
 
-Remediation: _not written yet_
+Remediation: The file is damaged. Copy it again or ask for a new one.
 
 Requirements: FR-SEC-022, FR-SEC-040, FR-SEC-231
 
@@ -12204,7 +12228,7 @@ Diagnostic, severity warning, category Security, since 1.0.0
 
 Message: `Encrypted package has no integrity information.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do to read it. Set the password again with agile encryption, which finds changes of the file.
 
 Requirements: FR-SEC-028
 
@@ -12216,7 +12240,7 @@ Diagnostic, severity info, category Security, since 1.0.0
 
 Message: `Unknown key encryptor ignored.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do; the password opened the file.
 
 Requirements: FR-SEC-031
 
@@ -12228,7 +12252,7 @@ Diagnostic, severity warning, category MajorFormattingLoss, since 1.0.0
 
 Message: `Write-protection hash algorithm not supported; protection preserved unverified.`
 
-Remediation: _not written yet_
+Remediation: Set the protection again with `setWriteProtection` if its password is known.
 
 Requirements: FR-SEC-091
 
@@ -12240,7 +12264,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Malformed sensitivity label preserved and ignored.`
 
-Remediation: _not written yet_
+Remediation: Set the label again with `setSensitivityLabel` and the GUIDs of the administrator.
 
 Requirements: FR-SEC-189
 
@@ -12252,7 +12276,7 @@ Operation error, since 1.0.0
 
 Message: `The secret reference is unknown to the host.`
 
-Remediation: _not written yet_
+Remediation: Use the name of a secret that the host registered. Never put the secret itself in an operation.
 
 Requirements: FR-SEC-304
 
@@ -12264,7 +12288,9 @@ Operation error, since 1.0.0
 
 Message: `The certificate reference is unknown or has no private key.`
 
-Remediation: _not written yet_
+Remediation: Use the name of a certificate whose private key the host holds.
+
+Requirements: FR-SEC-304
 
 <a id="psa3203"></a>
 
@@ -12274,7 +12300,7 @@ Operation error, since 1.0.0
 
 Message: `The destructive operation needs approval, which was not given or was denied.`
 
-Remediation: Ask the host application to approve it.
+Remediation: Ask the person or the host application to approve the operation, and send the batch again.
 
 Requirements: FR-SEC-303
 
@@ -12286,7 +12312,9 @@ Operation error, since 1.0.0
 
 Message: `A label or site identifier is not a GUID.`
 
-Remediation: _not written yet_
+Remediation: Use the GUIDs that the administrator of the labels gives.
+
+Requirements: FR-SEC-304
 
 <a id="psa3205"></a>
 
@@ -12296,7 +12324,9 @@ Operation error, since 1.0.0
 
 Message: `The option is not valid for the current format.`
 
-Remediation: _not written yet_
+Remediation: Leave the option out, or save the deck in a format that has it.
+
+Requirements: FR-SEC-304
 
 <a id="psa3206"></a>
 
@@ -12308,6 +12338,8 @@ Message: `The settings are weak (standard or RC4 kinds, or a spin count below 10
 
 Remediation: Choose agile encryption or set `allowWeak`.
 
+Requirements: FR-SEC-304
+
 <a id="psa3207"></a>
 
 ### PSA3207 TimestampClientMissing
@@ -12316,7 +12348,7 @@ Operation error, since 1.0.0
 
 Message: `The baselineT signature level needs a host timestamp client.`
 
-Remediation: _not written yet_
+Remediation: Use `baselineB`, or let the host configure a time stamp service.
 
 Requirements: FR-SEC-304
 
@@ -12328,7 +12360,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `Encryption is weak (RC4 CryptoAPI, standard encryption, SHA-1, or spin count below 100,000).`
 
-Remediation: setPassword with agile SHA-512 settings (suggested op, needs the existing secretRef)
+Remediation: Set the password again with `setPassword`, agile encryption and the defaults; the host has to know the secret.
 
 Requirements: FR-SEC-305
 
@@ -12340,7 +12372,9 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `A signature is invalid, or pending changes will invalidate it at save.`
 
-Remediation: Re-sign with signPresentation after edits, or removeSignatures
+Remediation: Apply the suggested `removeSignatures`, and sign again with `signPresentation` after the last edit.
+
+Requirements: FR-SEC-305
 
 <a id="psl3203"></a>
 
@@ -12350,7 +12384,9 @@ Lint rule, severity error, since 1.0.0
 
 Message: `No sensitivity label although LintOptions.Security.RequiredLabelSiteId is set.`
 
-Remediation: setSensitivityLabel with the configured default label
+Remediation: Apply the suggested `setSensitivityLabel`, or set the label that fits the content.
+
+Requirements: FR-SEC-305
 
 <a id="psl3204"></a>
 
@@ -12360,7 +12396,9 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Labels exist only as legacy MSIP_Label_* properties.`
 
-Remediation: Saving writes LabelInfo automatically; no operation needed
+Remediation: Nothing to do: a save writes the current form.
+
+Requirements: FR-SEC-305
 
 <a id="psl3205"></a>
 
@@ -12370,7 +12408,9 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `An OLE object carries Executable, Script, Shortcut or MacroEnabledDocument flags.`
 
-Remediation: deleteElement on the object (suggested, destructive)
+Remediation: Do not open the object. Apply the suggested `deleteElement` unless its sender confirms it.
+
+Requirements: FR-SEC-305
 
 <a id="psl3206"></a>
 
@@ -12380,7 +12420,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Write protection uses SHA-1 or the legacy form.`
 
-Remediation: setWriteProtection with SHA-512
+Remediation: Set the protection again with `setWriteProtection`; the host has to know the secret.
 
 Requirements: FR-SEC-305
 
@@ -12398,7 +12438,7 @@ Diagnostic, severity error, category SourceCorruption, since 1.0.0
 
 Message: `VBA compression stream corrupt.`
 
-Remediation: _not written yet_
+Remediation: The macros are damaged. Take them from the source, or remove them with `removeVbaProject`.
 
 Requirements: FR-VBA-012
 
@@ -12410,7 +12450,7 @@ Diagnostic, severity warning, category Compatibility, since 1.0.0
 
 Message: `Project code page unavailable; system ANSI used.`
 
-Remediation: _not written yet_
+Remediation: Check texts with accents in the macros, because another code page was used to read them.
 
 Requirements: FR-VBA-021
 
@@ -12422,7 +12462,7 @@ Diagnostic, severity error, category SourceCorruption, since 1.0.0
 
 Message: `Dir record overruns the stream.`
 
-Remediation: _not written yet_
+Remediation: The macros are damaged. Take them from the source, or remove them with `removeVbaProject`.
 
 Requirements: FR-VBA-025
 
@@ -12434,7 +12474,7 @@ Diagnostic, severity warning, category SourceCorruption, since 1.0.0
 
 Message: `Module name and VB_Name differ; repaired.`
 
-Remediation: _not written yet_
+Remediation: Nothing to do; the name of the module was used.
 
 Requirements: FR-VBA-042
 
@@ -12446,7 +12486,7 @@ Diagnostic, severity error, category DataLoss, since 1.0.0
 
 Message: `Source contains characters the project code page cannot encode.`
 
-Remediation: _not written yet_
+Remediation: Replace the characters that the message names, or write them with `ChrW`.
 
 Requirements: FR-VBA-045
 
@@ -12458,7 +12498,7 @@ Diagnostic, severity warning, category Security, since 1.0.0
 
 Message: `VBA project and macro hyperlinks removed for a macro-free format.`
 
-Remediation: _not written yet_
+Remediation: Save as `pptm`, `ppsm` or `potm` to keep the macros.
 
 Requirements: FR-VBA-100, FR-VBA-101, TR-VBA-004
 
@@ -12470,7 +12510,7 @@ Diagnostic, severity info, category Signature, since 1.0.0
 
 Message: `VBA signature uses SHA-1 or MD5 (weak).`
 
-Remediation: _not written yet_
+Remediation: Sign the project again with a program that signs with SHA-256.
 
 Requirements: FR-VBA-123
 
@@ -12482,7 +12522,7 @@ Diagnostic, severity warning, category Signature, since 1.0.0
 
 Message: `VBA signatures dropped because the project changed.`
 
-Remediation: _not written yet_
+Remediation: Sign the project again after the last change of the macros.
 
 Requirements: FR-VBA-125
 
@@ -12494,7 +12534,7 @@ Diagnostic, severity warning, category Security, since 1.0.0
 
 Message: `Macro hyperlink targets an unknown procedure.`
 
-Remediation: _not written yet_
+Remediation: Correct the name of the macro in the link, or remove the link.
 
 Requirements: FR-VBA-140
 
@@ -12506,7 +12546,9 @@ Operation error, since 1.0.0
 
 Message: `The macro module does not exist.`
 
-Remediation: _not written yet_
+Remediation: Take the name from `describeMacros`, or give `kind` to add a module.
+
+Requirements: FR-VBA-202
 
 <a id="psa3302"></a>
 
@@ -12516,7 +12558,9 @@ Operation error, since 1.0.0
 
 Message: `The macro module name is invalid.`
 
-Remediation: _not written yet_
+Remediation: Use 1 to 31 letters, digits and underscores, with a letter first, and no word that VBA reserves.
+
+Requirements: FR-VBA-202
 
 <a id="psa3303"></a>
 
@@ -12526,7 +12570,7 @@ Operation error, since 1.0.0
 
 Message: `Changing macro code needs approval, which was not given or was denied.`
 
-Remediation: Ask the host application to approve it.
+Remediation: Ask the person or the host application to approve the change of the macros, and send the batch again.
 
 Requirements: FR-VBA-202
 
@@ -12538,7 +12582,9 @@ Operation error, since 1.0.0
 
 Message: `A document module cannot be removed.`
 
-Remediation: _not written yet_
+Remediation: Replace its source with `setMacroSource`, or remove all macros with `removeVbaProject`.
+
+Requirements: FR-VBA-202
 
 <a id="psa3305"></a>
 
@@ -12548,7 +12594,9 @@ Operation error, since 1.0.0
 
 Message: `The macro source cannot be encoded in the code page of the project.`
 
-Remediation: _not written yet_
+Remediation: Write the character that the error names with `ChrW`.
+
+Requirements: FR-VBA-202
 
 <a id="psl3301"></a>
 
@@ -12558,7 +12606,7 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `The deck contains macros with auto-execution entry points.`
 
-Remediation: Review; removeVbaProject (destructive) if unwanted
+Remediation: Read the macros with `getMacroSource` without running them. Apply the suggested `removeVbaProject` if nobody needs them. The finding is a heuristic, not a verdict.
 
 Requirements: FR-VBA-204
 
@@ -12570,7 +12618,9 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `A macro combines an auto-exec entry point with a flagged capability (shell, download, dynamic code).`
 
-Remediation: Review the finding; the report names module and line
+Remediation: Review the places that the message names with `getMacroSource`; `analyzeMacros` has the whole report. The finding is a heuristic, not a verdict.
+
+Requirements: FR-VBA-204
 
 <a id="psl3303"></a>
 
@@ -12580,7 +12630,9 @@ Lint rule, severity info, since 1.0.0
 
 Message: `The deck has macros but no VBA signature.`
 
-Remediation: Sign with PowerPoint, or accept
+Remediation: Sign the project with PowerPoint, or accept that programs warn of the macros.
+
+Requirements: FR-VBA-204
 
 <a id="psl3304"></a>
 
@@ -12590,7 +12642,9 @@ Lint rule, severity warning, since 1.0.0
 
 Message: `A macro hyperlink targets an unknown procedure (PS3309).`
 
-Remediation: Fix the target or remove the hyperlink
+Remediation: Correct the name of the macro in the link, or remove the link.
+
+Requirements: FR-VBA-204
 
 <a id="psl3305"></a>
 
@@ -12600,7 +12654,7 @@ Lint rule, severity info, since 1.0.0
 
 Message: `Saving to the current target format would drop macros.`
 
-Remediation: Save as a macro-enabled format to keep them
+Remediation: Save as `pptm`, `ppsm`, `potm` or a binary PowerPoint format to keep the macros.
 
 Requirements: FR-VBA-204
 

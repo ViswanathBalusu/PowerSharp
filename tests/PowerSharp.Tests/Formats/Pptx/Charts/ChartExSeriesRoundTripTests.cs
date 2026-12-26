@@ -171,6 +171,40 @@ public sealed class ChartExSeriesRoundTripTests
     }
 
     [TestMethod]
+    [DataRow("<cx:valueColors/>")]
+    [DataRow("<cx:valueColorPositions count=\"2\"/>")]
+    public void AnEmptyColorScale_StaysUntilItIsRemoved(string empty)
+    {
+        Chart chart = ChartExText.RoundTrip(ChartExText.Space(ChartExText.Series("regionMap", empty)));
+        var map = (RegionMapSettings)chart.Series.Single().Extended!;
+
+        Assert.IsNull(map.ValueColors);
+        Assert.Contains(empty, ChartExText.Write(chart));
+        map.ValueColors = null;
+        Assert.DoesNotContain("valueColor", ChartExText.Write(chart));
+    }
+
+    [TestMethod]
+    [DataRow("<cx:valueColors><cx:minColor/><cx:minColor/></cx:valueColors>", "<cx:valueColors/>")]
+    [DataRow("<cx:valueColors><cx:minColor/><cx:minColor><a:srgbClr val=\"FF0000\"/></cx:minColor></cx:valueColors>", "<cx:valueColors><cx:minColor><a:srgbClr val=\"FF0000\"/></cx:minColor></cx:valueColors>")]
+    public void AnEmptyColor_GivesWayToOneBehindIt(string xml, string expected)
+    {
+        Chart chart = ChartExText.RoundTrip(ChartExText.Space(ChartExText.Series("regionMap", xml)), ChartExText.Space(ChartExText.Series("regionMap", expected)));
+
+        Assert.IsNull(((RegionMapSettings)chart.Series.Single().Extended!).ValueColors);
+    }
+
+    [TestMethod]
+    public void AnUnreadableNumber_GivesWayToOneBehindIt()
+    {
+        string expected = ChartExText.Space(ChartExText.Series("regionMap"));
+
+        Chart chart = ChartExText.RoundTrip(ChartExText.Space(ChartExText.Series("regionMap", "<cx:dataId/>")), expected);
+
+        Assert.AreEqual(0u, chart.Series.Single().DataBlockId);
+    }
+
+    [TestMethod]
     public void NewSettings_AreWritten()
     {
         Chart chart = ChartExText.Load(ChartExText.Space(ChartExText.Series(Column)));

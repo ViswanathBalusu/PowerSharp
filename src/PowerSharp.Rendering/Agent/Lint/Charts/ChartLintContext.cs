@@ -114,7 +114,7 @@ internal sealed class ChartLintContext(LintContext lint, ChartFrame frame, Eleme
     /// <summary>Gets the scorer of other chart types with the fonts of the measurement.</summary>
     internal ChartReadabilityScorer CreateScorer()
     {
-        return measurement.CreateScorer();
+        return measurement.CreateScorer(Frame.Presentation);
     }
 
     /// <summary>Lays out the chart as it would be with other input.</summary>
@@ -201,7 +201,7 @@ internal abstract class ChartLayoutRule(string id, ILayoutMeasurement measuremen
 
     public void Check(LintContext context)
     {
-        // Another service than that of this package has no charts, and the slide is then drawn with the fonts of the system.
+        // Another service than that of this package has no charts, and the slide is then drawn with the fonts that the presentation was loaded with.
         using LayoutMeasurement? own = measurement is LayoutMeasurement ? null : new LayoutMeasurement();
         LayoutMeasurement layouts = measurement as LayoutMeasurement ?? own!;
         foreach (ChartFrame frame in ContentRules.Shapes(context.Slide).OfType<ChartFrame>())

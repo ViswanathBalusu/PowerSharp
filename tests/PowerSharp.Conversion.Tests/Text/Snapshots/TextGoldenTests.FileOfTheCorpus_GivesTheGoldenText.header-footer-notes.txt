@@ -1,0 +1,20 @@
+==== DocumentOrder ====
+Slide 1
+--- notes ---
+Note 1<FF>
+Slide 2
+--- notes ---
+Note 2<FF>
+Slide 3
+--- notes ---
+Note 3
+==== ReadingOrder ====
+Slide 1
+--- notes ---
+Note 1<FF>
+Slide 2
+--- notes ---
+Note 2<FF>
+Slide 3
+--- notes ---
+Note 3

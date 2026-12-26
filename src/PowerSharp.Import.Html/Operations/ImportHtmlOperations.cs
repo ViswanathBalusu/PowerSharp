@@ -91,27 +91,6 @@ public sealed record ImportHtmlSlidesOperation() : DeckOperation("importHtmlSlid
     public string? BaseUri { get; init; }
 }
 
-/// <summary>Reads and writes an enumeration as the tokens of the operations.</summary>
-/// <typeparam name="T">The enumeration.</typeparam>
-/// <param name="tokens">The tokens in the order of the values from 0.</param>
-internal abstract class TokenConverter<T>(params string[] tokens) : JsonConverter<T>
-    where T : struct, Enum
-{
-    /// <inheritdoc/>
-    public override T Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
-    {
-        int index = reader.TokenType == JsonTokenType.String ? Array.IndexOf(tokens, reader.GetString()) : -1;
-        return index >= 0 ? (T)Enum.ToObject(typeof(T), index) : throw new JsonException("The value is one of " + string.Join(", ", tokens) + ".");
-    }
-
-    /// <inheritdoc/>
-    public override void Write(Utf8JsonWriter writer, T value, JsonSerializerOptions options)
-    {
-        int index = Convert.ToInt32(value, CultureInfo.InvariantCulture);
-        writer.WriteStringValue(index >= 0 && index < tokens.Length ? tokens[index] : throw new JsonException("The value has no token."));
-    }
-}
-
 /// <summary>Reads and writes <see cref="HtmlInsertMode"/> as <c>append</c>, <c>replace</c> and <c>at</c>.</summary>
 internal sealed class HtmlInsertModeConverter() : TokenConverter<HtmlInsertMode>("append", "replace", "at");
 
@@ -130,7 +109,6 @@ internal static class ImportHtmlOperations
     /// <summary>The most slides that one operation makes (PSA3110).</summary>
     internal const int MaxSlides = 200;
 
-    private const string LayoutUnsuitable = "PSA3111";
     private const string TextExpected = "a shape or cell with text, or its text";
 
     // The shortest text of a slide of its own, as in "<p>a" with letters as high as the slide.
@@ -238,7 +216,7 @@ internal static class ImportHtmlOperations
             if (SlidePage.FindBody(layout) is null)
             {
                 string[] names = [.. context.Presentation.Layouts.Where(static one => SlidePage.FindBody(one) is not null).Take(MaxListed).Select(static one => MessageText.Sanitize(one.Name ?? string.Empty))];
-                ImportOperationErrors.Report(context, LayoutUnsuitable, "/layout", "It has no placeholder for text.", names, layout.Name);
+                ImportOperationErrors.Report(context, ImportOperationErrors.LayoutUnsuitable, "/layout", "It has no placeholder for text.", names, layout.Name);
                 return;
             }
         }

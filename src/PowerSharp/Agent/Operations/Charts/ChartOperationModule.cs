@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
+using System.Threading;
 
 namespace PowerSharp.AgentInterface.Operations.Charts;
 
@@ -51,7 +52,7 @@ internal sealed class ChartOperationModule : IOperationModule
     {
     }
 
-    public static ChartOperationModule Instance { get; } = new();
+    public static ChartOperationModule Instance => LazyInitializer.EnsureInitialized(ref field, static () => new ChartOperationModule());
 
     public string Name => "PowerSharp.Charts";
 

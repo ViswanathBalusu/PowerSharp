@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading;
 
 namespace PowerSharp.AgentInterface.Operations.SmartArt;
 
@@ -14,7 +15,7 @@ internal sealed class SmartArtOperationModule : IOperationModule
     {
     }
 
-    internal static SmartArtOperationModule Instance { get; } = new();
+    internal static SmartArtOperationModule Instance => LazyInitializer.EnsureInitialized(ref field, static () => new SmartArtOperationModule());
 
     public string Name => "PowerSharp.SmartArt";
 

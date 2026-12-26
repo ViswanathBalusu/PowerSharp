@@ -454,6 +454,7 @@ public sealed class EffectPipelineTests
     }
 
     [TestMethod]
+    [DataRow(3.0, 2, -4)]
     [DataRow(8.5, 0, 0)]
     [DataRow(12.0, -7, 11)]
     [DataRow(33.0, 40, 90)]
@@ -461,7 +462,7 @@ public sealed class EffectPipelineTests
     {
         using var harness = new Harness();
         var random = new Random(97);
-        int reach = GaussianBlur.HalfWidth(sigma) + 1;
+        int reach = BlurPlan.Create(sigma).Support;
         var output = new LayerRect(-10, -5, 30, 22);
         LayerRect whole = GaussianBlur.Grow(output, reach);
         var part = new LayerRect(left, top, left + 17, top + 9);
@@ -488,8 +489,8 @@ public sealed class EffectPipelineTests
         using Surface16 expected = harness.Pool.Rent16(output.Width, output.Height);
         using Surface16 actual = harness.Pool.Rent16(output.Width, output.Height);
 
-        BoxBlurApproximation.Blur16(harness.Context, plane, whole, expected, output, sigma);
-        BoxBlurApproximation.Blur16(harness.Context, some, part, actual, output, sigma, ushort.MaxValue);
+        GaussianBlur.Blur16(harness.Context, plane, whole, expected, output, sigma);
+        GaussianBlur.Blur16(harness.Context, some, part, actual, output, sigma, ushort.MaxValue);
 
         for (int y = 0; y < output.Height; y++)
         {
@@ -758,6 +759,7 @@ public sealed class EffectPipelineTests
     [TestMethod]
     [DataRow(2.0)]
     [DataRow(9.0)]
+    [DataRow(20.0)]
     public void Blur16_OfAWidenedSurface_NarrowsToTheBytesOfThe8BitBlur(double sigma)
     {
         using var harness = new Harness();

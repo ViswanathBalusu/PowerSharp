@@ -198,7 +198,7 @@ public sealed class DocumentWriterTests
             return 0;
         }
 
-        public PowerSharp.Formats.FontSource Find(string typeface)
+        public PowerSharp.Formats.FontSource Find(Presentation presentation, string typeface)
         {
             throw new NotSupportedException();
         }

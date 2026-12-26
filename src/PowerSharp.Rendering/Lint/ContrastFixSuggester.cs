@@ -143,7 +143,7 @@ internal static class ContrastFixSuggester
         var buffer = new ArrayBufferWriter<byte>();
         using (var writer = new Utf8JsonWriter(buffer))
         {
-            ColorLiteral.Write(writer, color);
+            ColorLiteralJson.Write(writer, color);
         }
 
         var reader = new Utf8JsonReader(buffer.WrittenSpan);

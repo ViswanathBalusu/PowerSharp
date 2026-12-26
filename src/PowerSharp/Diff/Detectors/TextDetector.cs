@@ -116,7 +116,7 @@ internal sealed class TextDetector : IChangeDetector<ITextBodyOwner>
     }
 
     // Each entry has the properties that differ, by the names of the members of RunProperties in camel case; one that is not declared is null.
-    private static (JsonElement Before, JsonElement After) Formats(RunProperties? was, RunProperties? now)
+    internal static (JsonElement Before, JsonElement After) Formats(RunProperties? was, RunProperties? now)
     {
         IReadOnlyList<string> names = RunPropertiesComparer.Default.DifferencesOf(was, now);
         return (ChangeSink.Write(json => Write(json, was)), ChangeSink.Write(json => Write(json, now)));

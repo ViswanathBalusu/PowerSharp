@@ -51,8 +51,10 @@ macro_rules! table {
         wrap!(linear = gradient::linear, (row: &LinearRow<'_>, pixels: &mut [Pixel]));
         wrap!(bilinear = sample::bilinear, (texels: &[[Pixel; 4]], weights: &[[u16; 2]], pixels: &mut [Pixel]));
         wrap!(bicubic = sample::bicubic, (texels: &[[Pixel; 16]], phases: &[[u8; 2]], pixels: &mut [Pixel]));
-        wrap!(add_weighted = blur::add_weighted, (sums: &mut [u32], samples: &[u16], weight: u32));
-        wrap!(mean = blur::mean, (line: &[u16], output: &mut [u16], lanes: usize, reach: (usize, usize)));
+        wrap!(convolve = blur::convolve, (output: &mut [u16], samples: &[u16], stride: usize, weights: &[u32], start: u32));
+        wrap!(halve = blur::halve, (output: &mut [u16], taps: [&[u16]; 5]));
+        wrap!(double_even = blur::double_even, (output: &mut [u16], taps: [&[u16]; 3]));
+        wrap!(double_odd = blur::double_odd, (output: &mut [u16], taps: [&[u16]; 2]));
         wrap!(blend_row = blend::blend, (mode: Separable, pixels: &mut [Pixel], alphas: &[u8], colors: &[Pixel]));
 
         pub(crate) static KERNELS: Kernels = Kernels {
@@ -64,8 +66,10 @@ macro_rules! table {
             linear,
             bilinear,
             bicubic,
-            add_weighted,
-            mean,
+            convolve,
+            halve,
+            double_even,
+            double_odd,
             blend: blend_row,
         };
     };

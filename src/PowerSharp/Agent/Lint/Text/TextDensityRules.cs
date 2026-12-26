@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using PowerSharp.AgentInterface.Lint.Rules;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Text;
@@ -15,11 +16,11 @@ namespace PowerSharp.AgentInterface.Lint.Writing;
 internal static class TextRules
 {
     /// <summary>Gets the text rules of chapter 11.</summary>
-    internal static ILintRule[] All { get; } =
+    internal static ILintRule[] All => LazyInitializer.EnsureInitialized(ref field, static () =>
     [
         new DenseBodyRule(), new LongBulletRule(), new DeepBulletRule(), new TypedNumberingRule(), new BreakListRule(),
         new FragmentedRunsRule(), new ShrunkTextRule(), new LanguageMismatchRule(), new TitleOverrideRule(),
-    ];
+    ]);
 
     // The visible text bodies of a slide, in groups and table cells too, without the footer placeholders.
     internal static IEnumerable<(Shape Shape, TextBody Body)> Bodies(LintContext context)

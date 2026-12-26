@@ -260,6 +260,9 @@ public sealed class CoverageInstrumentationTests
             startInfo.Environment.Remove(variable);
         }
 
+        // Nor must an outer coverage run measure the build; the test application gets the variables of its own coverage run.
+        CoverageEnvironment.Remove(startInfo.Environment);
+
         startInfo.Environment["DOTNET_NOLOGO"] = "1";
         startInfo.Environment["DOTNET_CLI_TELEMETRY_OPTOUT"] = "1";
         startInfo.Environment["MSBUILDDISABLENODEREUSE"] = "1";

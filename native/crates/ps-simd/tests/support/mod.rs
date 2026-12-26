@@ -30,6 +30,10 @@ impl Random {
         }
     }
 
+    fn samples(&mut self, count: usize) -> Vec<u16> {
+        (0..count).map(|_| self.next() as u16).collect()
+    }
+
     fn bytes(&mut self, count: usize) -> Vec<u8> {
         (0..count).map(|_| self.byte()).collect()
     }
@@ -134,8 +138,10 @@ pub fn the_shortest_slice_ends_a_row(level: Level) {
     same(level, &[7_u8; 40], 40, "mask", |kernels, row| {
         (kernels.mask)(row, &coverages, 100);
     });
-    same(level, &[7_u32; 40], 40, "add_weighted", |kernels, row| {
-        (kernels.add_weighted)(row, &[9; 22], 100);
+    let samples = random.samples(30);
+    same(level, &[7_u16; 40], 40, "halve", |kernels, row| {
+        let taps = [&samples[..], &samples, &samples[..22], &samples, &samples];
+        (kernels.halve)(row, taps);
     });
 }
 
@@ -268,47 +274,25 @@ pub fn every_phase_at_the_extremes_of_the_texels(level: Level) {
     }
 }
 
-pub fn weighted_sums(level: Level) {
-    let mut random = Random(6);
-    for length in LENGTHS {
-        let sums: Vec<u32> = (0..length + 5).map(|_| random.next() as u32).collect();
-        let samples: Vec<u16> = (0..length).map(|_| random.next() as u16).collect();
-        for weight in [0, 1, 65_535, 65_536, random.next() as u32] {
-            same(level, &sums, length, "add_weighted", |kernels, sums| {
-                (kernels.add_weighted)(sums, &samples, weight);
-            });
-        }
-    }
+/// Lines of random samples, and of white ones, which make the largest sums.
+fn lines(random: &mut Random, length: usize) -> [Vec<u16>; 2] {
+    [random.samples(length), vec![u16::MAX; length]]
 }
 
-pub fn means(level: Level) {
-    let mut random = Random(7);
-    for lanes in [1, 3, 4, 16, 64] {
-        for (left, right) in [
-            (0, 0),
-            (1, 0),
-            (0, 1),
-            (2, 1),
-            (7, 7),
-            (8, 7),
-            (40, 41),
-            (300, 3),
-        ] {
-            for pixels in [0, 1, 2, 9, 50] {
-                // White makes the largest sums.
-                for is_white in [false, true] {
-                    let line: Vec<u16> = (0..pixels * lanes)
-                        .map(|_| {
-                            if is_white {
-                                65_535
-                            } else {
-                                random.next() as u16
-                            }
-                        })
-                        .collect();
-                    let output = vec![3; pixels * lanes + 7];
-                    same(level, &output, pixels * lanes, "mean", |kernels, output| {
-                        (kernels.mean)(&line, output, lanes, (left, right));
+pub fn convolutions(level: Level) {
+    let mut random = Random(6);
+    for length in LENGTHS {
+        for (taps, stride) in [(0, 4), (1, 4), (5, 1), (25, 4), (49, 4), (13, length + 3)] {
+            for samples in lines(&mut random, length + (taps * stride)) {
+                // Weights that sum to 2^16, and what the sums start with takes the rest of 32 bits.
+                let mut weights = vec![65_536 / (taps as u32).max(1); taps];
+                if let Some(first) = weights.first_mut() {
+                    *first += 65_536 % (taps as u32);
+                }
+                for start in [0, 32_768, 65_535] {
+                    let output = vec![3_u16; length + 7];
+                    same(level, &output, length, "convolve", |kernels, output| {
+                        (kernels.convolve)(output, &samples, stride, &weights, start);
                     });
                 }
             }
@@ -316,22 +300,22 @@ pub fn means(level: Level) {
     }
 }
 
-pub fn the_largest_boxes(level: Level) {
-    // From 2^15 samples on the sums need more than 31 bits.
-    let line: Vec<u16> = (0..70_000_u32 * 4)
-        .map(|index| {
-            if index < 200_000 {
-                65_535
-            } else {
-                index as u16
-            }
-        })
-        .collect();
-    let output = vec![0; line.len()];
-    for size in [16_384_usize, 32_766, 32_767, 32_768, 32_769, 60_000] {
-        same(level, &output, line.len(), "mean", |kernels, output| {
-            (kernels.mean)(&line, output, 4, (size / 2, size - 1 - (size / 2)));
-        });
+pub fn levels_of_a_blur(level: Level) {
+    let mut random = Random(7);
+    for length in LENGTHS {
+        for samples in lines(&mut random, length + 5) {
+            let output = vec![3_u16; length + 7];
+            let tap = |index: usize| &samples[index..index + length];
+            same(level, &output, length, "halve", |kernels, output| {
+                (kernels.halve)(output, [tap(0), tap(3), tap(1), tap(4), tap(2)]);
+            });
+            same(level, &output, length, "double_even", |kernels, output| {
+                (kernels.double_even)(output, [tap(0), tap(3), tap(5)]);
+            });
+            same(level, &output, length, "double_odd", |kernels, output| {
+                (kernels.double_odd)(output, [tap(2), tap(4)]);
+            });
+        }
     }
 }
 
@@ -384,8 +368,8 @@ pub fn every_place_and_length(level: Level) {
     let colors = random.pixels(PLACES + LONGEST);
     let bytes = random.bytes(PLACES + LONGEST + 9);
     let masks = random.bytes(PLACES + LONGEST);
-    let sums: Vec<u32> = (0..PLACES + LONGEST + 9)
-        .map(|_| random.next() as u32)
+    let wide: Vec<u16> = (0..PLACES + LONGEST + 9)
+        .map(|_| random.next() as u16)
         .collect();
     let samples: Vec<u16> = (0..PLACES + LONGEST)
         .map(|_| random.next() as u16)
@@ -426,8 +410,8 @@ pub fn every_place_and_length(level: Level) {
                 (kernels.mask)(row, masks, 200);
             });
             let samples = &samples[range.clone()];
-            same_within(level, &sums, range, "add_weighted", &|kernels, row| {
-                (kernels.add_weighted)(row, samples, 40_000);
+            same_within(level, &wide, range, "double_odd", &|kernels, row| {
+                (kernels.double_odd)(row, [samples, samples]);
             });
         }
     }

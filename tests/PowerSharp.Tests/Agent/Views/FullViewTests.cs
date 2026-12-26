@@ -81,7 +81,8 @@ public sealed class FullViewTests
 
         string full = System.Text.RegularExpressions.Regex.Replace(Json(presentation, DetailLevel.Full), "\"creationId\":(\\d+|\"[^\"]*\"),", string.Empty);
 
-        Assert.AreEqual(style[style.IndexOf("\"slides\"", StringComparison.Ordinal)..], full[full.IndexOf("\"slides\"", StringComparison.Ordinal)..]);
+        // The masters carry the theme's format scheme at Full (spec 08 section 12.1), so only the slides are compared.
+        Assert.AreEqual(Slides(style), Slides(full));
     }
 
     [TestMethod]
@@ -91,6 +92,13 @@ public sealed class FullViewTests
         shape.CustomData.Tags["state"] = "draft";
 
         Assert.DoesNotContain("draft", Json(presentation, DetailLevel.Style));
+    }
+
+    private static string Slides(string json)
+    {
+        using var document = System.Text.Json.JsonDocument.Parse(json);
+        System.Text.Json.JsonElement root = document.RootElement;
+        return (root.TryGetProperty("deck", out System.Text.Json.JsonElement deck) ? deck : root).GetProperty("slides").GetRawText();
     }
 
     private static PreservedPayload Payload(string name, PreservedAnchor anchor)

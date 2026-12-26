@@ -127,13 +127,17 @@ internal readonly record struct CcittDecoderOptions(
 /// <para>
 /// Group 3 two-dimensional (K &gt; 0). Every row starts with the tag bit that follows its EOL (1: a one-dimensional row, 0: a
 /// two-dimensional row coded against the row before); a stream without EOLs has the tag bit alone before each row. RTC is six EOLs with
-/// their tag bits. With <see cref="CcittDecoderOptions.EncodedByteAlign"/> the reader moves to a byte boundary after the EOL and its tag
-/// bit (so fill bits that make the tag bit end on a byte boundary, as TIFF Group3Options bit 2 writes them, are skipped before the EOL).
+/// their tag bits. With <see cref="CcittDecoderOptions.EncodedByteAlign"/> the first EOL tells where the fill bits are. When it ends on a
+/// byte boundary they stand before every EOL, and the row follows its tag bit at once (measured: Ghostscript writes aligned rows of a PDF
+/// file and libtiff those of TIFF Group3Options bit 2 this way); otherwise the reader moves to a byte boundary after the tag bit. Ghostscript leaves out the tag bit where it leaves out the EOL,
+/// and codes every K-th row one-dimensionally; a first row without an EOL that starts with the bit 0 is such a stream, because the first row
+/// is one-dimensional and would have the tag bit 1.
 /// A damaged row leaves the reference line as it was, which is what the caller's repair from the previous row gives (FR-IMG-349).
 /// </para>
 /// <para>
-/// Group 4 (K &lt; 0). There are no EOLs and no tag bits: every row is coded against the row before it, the first against an imaginary white
-/// line, and an EOL at the start of a row is the first half of EOFB, which ends the data (without checking <see cref="CcittDecoderOptions.EndOfBlock"/>,
+/// Group 4 (K &lt; 0). T.6 has no EOLs and no tag bits, but a PDF file may have an EOL before every row when it says so with
+/// <see cref="CcittDecoderOptions.EndOfLine"/> (Ghostscript writes them); they are skipped when the first row has one. Every row is coded against the row before it, the first against an imaginary white
+/// line, and any other EOL at the start of a row is the first half of EOFB, which ends the data (without checking <see cref="CcittDecoderOptions.EndOfBlock"/>,
 /// since T.6 data can only continue after it with padding). With <see cref="CcittDecoderOptions.EncodedByteAlign"/> every row starts on a byte
 /// boundary: the reader aligns before it looks for the EOL, except that a complete EOFB (24 bits) is found at any position, because a row
 /// may start with a mode of four zeros after seven padding bits, which looks like an EOL; so an EOFB cut short by the end of the data
@@ -177,6 +181,12 @@ internal ref struct CcittDecoder
 
     private bool _finished;
 
+    // Whether a stream with K > 0 has neither EOLs nor tag bits, so that K tells which rows are one-dimensional.
+    private bool _withoutTags;
+
+    // Whether the fill bits of aligned rows with K > 0 stand before the EOL only, so that nothing separates the tag bit from its row.
+    private bool _fillBeforeEol;
+
     // Whether the row that starts next is one-dimensional (always for K = 0, the tag bit for K > 0).
     private bool _rowIs1D;
 
@@ -200,6 +210,8 @@ internal ref struct CcittDecoder
         _rowsRead = 0;
         _eolSeen = false;
         _finished = false;
+        _withoutTags = false;
+        _fillBeforeEol = false;
         _rowIs1D = true;
         EndReason = CcittEndReason.None;
         Damage = CcittDamage.None;
@@ -440,19 +452,31 @@ internal ref struct CcittDecoder
                 return RowStart.MissingEol;
             }
 
-            // Without an EOL, a two-dimensional stream has the tag bit alone before the row.
+            // Without an EOL, a two-dimensional stream has the tag bit alone before the row, or none at all.
+            _withoutTags |= _options.K > 0 && _rowsRead == 0 && _reader.Peek(1) == 0;
+            if (_withoutTags)
+            {
+                _rowIs1D = _rowsRead % _options.K == 0;
+                return RowStart.Data;
+            }
+
             return ReadTagBit();
         }
 
         // An EOL: eleven or more zero bits and the one bit that ends them, then the tag bit of Group 3 two-dimensional streams.
         _ = _reader.TrySkip(1);
-        _eolSeen = true;
+        if (!_eolSeen)
+        {
+            _fillBeforeEol = _options.K > 0 && _reader.Position % 8 == 0;
+            _eolSeen = true;
+        }
+
         if (ReadTagBit() == RowStart.End)
         {
             return RowStart.End;
         }
 
-        if (_options.EncodedByteAlign)
+        if (_options.EncodedByteAlign && !_fillBeforeEol)
         {
             _ = _reader.AlignToByte();
         }
@@ -495,6 +519,20 @@ internal ref struct CcittDecoder
             return EndOfBlock();
         }
 
+        // An EOL before every row, with the fill bits that align the row before the EOL. Without one before the first row there is none:
+        // seven padding bits and a mode of four zeros would look like it.
+        if (_options.EndOfLine && (_rowsRead == 0 || _eolSeen) && TrySkipEol())
+        {
+            if (_reader.IsAtEnd || TrySkipEol())
+            {
+                return EndOfBlock();
+            }
+
+            _eolSeen = true;
+            _rowIs1D = false;
+            return RowStart.Data;
+        }
+
         if (_options.EncodedByteAlign)
         {
             _ = _reader.AlignToByte();
@@ -530,6 +568,19 @@ internal ref struct CcittDecoder
         }
 
         return EndOfBlock();
+    }
+
+    // Moves past an EOL and the fill bits before it, or stays.
+    private bool TrySkipEol()
+    {
+        long start = _reader.Position;
+        if (_reader.SkipZeroBits() >= EolZeroBits && !_reader.IsAtEnd)
+        {
+            return _reader.TrySkip(1);
+        }
+
+        _ = _reader.TrySeek(start);
+        return false;
     }
 
     private RowStart EndOfBlock()

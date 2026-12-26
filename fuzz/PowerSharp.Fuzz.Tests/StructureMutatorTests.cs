@@ -647,6 +647,8 @@ public sealed class StructureMutatorTests
     [TestMethod]
     [Requirement("FR-TST-212")]
     [Requirement("TR-TST-004")]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void Font_PlantedBug_IsNotFoundWithoutChecksumRepair()
     {
         // The bug needs a changed head table and right checksums; a mutator that never repairs them cannot reach it.

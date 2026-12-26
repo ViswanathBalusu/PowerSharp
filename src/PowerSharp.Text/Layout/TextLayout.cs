@@ -2,7 +2,9 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
+using System.Threading;
 using PowerSharp.Graphics.Text;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Text.Fonts;
@@ -63,7 +65,14 @@ public readonly record struct TextClusterBox(int Start, int Length, float Left, 
 /// <remarks>The object does not change and can be used from several threads.</remarks>
 public sealed partial class TextLayout
 {
-    private readonly LineContent[] _content;
+    private readonly LineContent[]? _content;
+    private readonly LayoutTrace? _trace;
+    private readonly OverflowInfo? _overflow;
+
+    // A light layout (LineLayouter) has only what a drawing needs. The rest comes from the full layout of the same text.
+    private readonly LineLayouter? _source;
+    private readonly string? _text;
+    private TextLayout? _full;
 
     internal TextLayout(LayoutLine[] lines, LineContent[] content, PositionedGlyphRun[] runs, PositionedBullet[] bullets, PositionedInlineObject[] objects, LayoutColumn[] columns, RectangleF bounds, Matrix3x2 frameTransform, OverflowInfo overflow, AutofitResult? autofit, LayoutTrace trace)
     {
@@ -75,9 +84,30 @@ public sealed partial class TextLayout
         Columns = Array.AsReadOnly(columns);
         ContentBounds = bounds;
         FrameTransform = frameTransform;
-        Overflow = overflow;
+        _overflow = overflow;
         Autofit = autofit;
-        Trace = trace;
+        _trace = trace;
+    }
+
+    /// <summary>Initializes the light layout of a text on one line.</summary>
+    /// <param name="source">What makes the full layout.</param>
+    /// <param name="text">The text.</param>
+    /// <param name="pattern">The layout of another text in the same place, whose line is as high.</param>
+    /// <param name="line">The line.</param>
+    /// <param name="run">Its glyphs.</param>
+    internal TextLayout(LineLayouter source, string text, TextLayout pattern, LayoutLine line, PositionedGlyphRun run)
+    {
+        _overflow = pattern.Overflow;
+        _source = source;
+        _text = text;
+        Lines = new SingleList<LayoutLine>(line);
+        GlyphRuns = new SingleList<PositionedGlyphRun>(run);
+        Bullets = pattern.Bullets;
+        InlineObjects = pattern.InlineObjects;
+        Columns = pattern.Columns;
+        ContentBounds = new RectangleF(line.Bounds.Left, pattern.ContentBounds.Y, line.Bounds.Right - line.Bounds.Left, pattern.ContentBounds.Height);
+        FrameTransform = pattern.FrameTransform;
+        FrameEdges = pattern.FrameEdges;
     }
 
     /// <summary>Gets the columns with lines, in reading order.</summary>
@@ -108,13 +138,83 @@ public sealed partial class TextLayout
     public Matrix3x2 FrameTransform { get; }
 
     /// <summary>Gets whether the text fits its area, and what is hidden or clipped.</summary>
-    public OverflowInfo Overflow { get; }
+    public OverflowInfo Overflow => HasOverflow ? _overflow! : Full.Overflow;
 
     /// <summary>Gets what the autofit of the body gave, or <see langword="null"/> when it has none.</summary>
     public AutofitResult? Autofit { get; }
 
     /// <summary>Gets what the layout was made from.</summary>
-    internal LayoutTrace Trace { get; }
+    internal LayoutTrace Trace => _trace ?? Full.Trace;
+
+    /// <summary>Gets a value indicating whether the layout is a light one, whose text has no decoration.</summary>
+    internal bool IsLight => _source is not null;
+
+    /// <summary>Gets a value indicating whether <see cref="Overflow"/> is known without the full layout.</summary>
+    internal bool HasOverflow => _source is not { Wraps: false };
+
+    /// <summary>Gets <see cref="OverflowInfo.ExcessHeightPt"/>, which light layouts always know: their line is as high as that of the first text.</summary>
+    internal float ExcessHeightPt => _overflow!.ExcessHeightPt;
+
+    /// <summary>Gets <see cref="OverflowInfo.HiddenLineCount"/>, which light layouts always know: no line of theirs is hidden.</summary>
+    internal int HiddenLineCount => _overflow!.HiddenLineCount;
+
+    private LineContent[] Content => _content ?? Full.Content;
+
+    // The same lines in an area of another height.
+    private TextLayout(TextLayout source, SizeF area, OverflowInfo overflow)
+    {
+        _content = source.Content;
+        Lines = source.Lines;
+        GlyphRuns = source.GlyphRuns;
+        Bullets = source.Bullets;
+        InlineObjects = source.InlineObjects;
+        Columns = [.. source.Columns.Select(column => column with { Bounds = new RectangleF(column.Bounds.X, column.Bounds.Y, column.Bounds.Width, area.Height) })];
+        ContentBounds = source.ContentBounds;
+        FrameTransform = source.FrameTransform;
+        FrameEdges = source.FrameEdges;
+        _overflow = overflow;
+        _trace = source.Trace with { Available = area, FirstOverflowParagraph = -1 };
+    }
+
+    /// <summary>
+    /// Gets the layout of the same text in a rectangle of another height, without breaking its lines again (NFR-TBL-003). This is possible where the text starts at the top and
+    /// fits, so that nothing about its lines depends on the height.
+    /// </summary>
+    /// <param name="input">The input of this layout with the other height.</param>
+    /// <returns>The layout, or <see langword="null"/> when the text has to be laid out.</returns>
+    internal TextLayout? TryResize(TextLayoutInput input)
+    {
+        TextBoxSettings box = input.Box;
+        if (IsLight
+            || box is not { Anchor: LayoutAnchor.Top, AnchorCenter: false, ColumnCount: <= 1, VerticalType: LayoutVerticalType.Horizontal, Upright: false, RotationDegrees: 0, Autofit.Kind: LayoutAutofitKind.None, VerticalOverflow: LayoutVerticalOverflow.Overflow, HorizontalOverflow: LayoutHorizontalOverflow.Overflow }
+            || Overflow is not { ExcessWidthPt: 0, HiddenLineCount: 0, ClipRectangle: null })
+        {
+            return null;
+        }
+
+        // Near the edge the layout decides, which knows the height of the lines more exactly.
+        const double Margin = 0.1;
+        var area = TextArea.Get(input.TextRectangle, box);
+        return ContentBounds.Height + Margin < area.HeightPt && FrameTransform.M32 == (float)area.TopPt
+            ? new TextLayout(this, new SizeF((float)area.WidthPt, (float)area.HeightPt), Overflow with { Fits = true, ExcessHeightPt = 0 })
+            : null;
+    }
+
+    // Threads that ask at the same time compute equal layouts.
+    private TextLayout Full
+    {
+        get
+        {
+            if (Volatile.Read(ref _full) is { } known)
+            {
+                return known;
+            }
+
+            TextLayout full = _source!.LayoutFully(_text!, isRepeated: true);
+            Volatile.Write(ref _full, full);
+            return full;
+        }
+    }
 
     /// <summary>Gets where the text rectangle starts and ends along the lines, in the frame of the layout, whose origin is the text area.</summary>
     internal (float Start, float End) FrameEdges { get; init; } = (float.NegativeInfinity, float.PositiveInfinity);
@@ -141,12 +241,12 @@ public sealed partial class TextLayout
 
             double left = double.NaN;
             double right = 0;
-            foreach (PlacedCluster cluster in _content[i].Aligned.Clusters)
+            foreach (PlacedCluster cluster in Content[i].Aligned.Clusters)
             {
                 bool selected = false;
-                if (cluster.Index < _content[i].Line.ContentEndCluster)
+                if (cluster.Index < Content[i].Line.ContentEndCluster)
                 {
-                    (int from, int count) = _content[i].GetModelRange(cluster.Index);
+                    (int from, int count) = Content[i].GetModelRange(cluster.Index);
                     selected = from < end && from + count > start;
                 }
 
@@ -183,8 +283,8 @@ public sealed partial class TextLayout
     public IReadOnlyList<TextClusterBox> GetClusterBoxes(int line)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(line);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(line, _content.Length);
-        LineContent content = _content[line];
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(line, Lines.Count);
+        LineContent content = Content[line];
         var result = new List<TextClusterBox>(content.Aligned.Clusters.Length);
         foreach (PlacedCluster cluster in content.Aligned.Clusters)
         {
@@ -209,7 +309,16 @@ public sealed partial class TextLayout
     /// <returns>The outlines.</returns>
     public IReadOnlyList<TextDecoration> GetDecorations(LayoutCompatibility? compatibility = null)
     {
-        return DecorationBuilder.Build(Lines, _content, FrameEdges, compatibility ?? LayoutCompatibility.PowerPoint);
+        return IsLight ? [] : DecorationBuilder.Build(Lines, Content, FrameEdges, compatibility ?? LayoutCompatibility.PowerPoint);
+    }
+
+    /// <summary>Gets the item that is the whole text, with its line, when nothing about it is special: plain text from left to right in the face that its formatting names.</summary>
+    internal (LayoutItem Item, LayoutParagraphStyle Style, LineArea Area)? GetPlainItem()
+    {
+        return Content is [{ Paragraph: { FontScale: 1, Paragraph: { Items: [var item], Source.Style: var style } }, Line: { Reason: LineEndReason.ParagraphEnd, OverhangPt: 0, Hyphen: null, Tabs.Count: 0 } line }]
+            && item is { Kind: LayoutItemKind.Text, Level: 0, Face: not null, Origin: FallbackOrigin.Primary, Orientation: LayoutItemOrientation.Horizontal, SyntheticBold: false, SyntheticItalic: false, UsesSmallCapsFeature: false, SizeScale: 1, Mapped: null }
+            ? (item, style, line.Area)
+            : null;
     }
 
     /// <summary>What a line was made of.</summary>

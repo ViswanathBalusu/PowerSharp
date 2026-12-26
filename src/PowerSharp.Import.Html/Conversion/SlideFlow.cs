@@ -31,9 +31,9 @@ internal sealed class SlideFlow
     private readonly HtmlImportRun _run;
     private readonly SlideLayout _layout;
     private readonly List<SlidePage> _pages = [];
+    private readonly Dictionary<SlideLayout, PageLook> _looks = new(ReferenceEqualityComparer.Instance);
     private HtmlConversion? _conversion;
     private HtmlConversion? _shapes;
-    private StyleMapper? _mapper;
     private SlidePage? _page;
     private int _next;
 
@@ -141,7 +141,7 @@ internal sealed class SlideFlow
 
         if (_options.StartSlide is { } start)
         {
-            Open(new SlidePage(start, _options.TextFit, _run.Guard));
+            Open(new SlidePage(start, _options.TextFit, _run.Guard, new PageLook()));
             _title = _page!.GetTitle();
             return _page;
         }
@@ -154,14 +154,18 @@ internal sealed class SlideFlow
         _page?.Close(_options.Overflow);
         _ = _run.Guard.Charge(_run.Limits[HtmlLimitKind.MaxSlides], 1);
         Slide slide = _presentation.Slides.Insert(_next++, layout);
-        return Open(new SlidePage(slide, _options.TextFit, _run.Guard));
+        if (!_looks.TryGetValue(layout, out PageLook? look))
+        {
+            _looks.Add(layout, look = new PageLook());
+        }
+
+        return Open(new SlidePage(slide, _options.TextFit, _run.Guard, look));
     }
 
     private SlidePage Open(SlidePage page)
     {
         _page = page;
         _pages.Add(page);
-        _mapper = null;
         return page;
     }
 
@@ -202,12 +206,9 @@ internal sealed class SlideFlow
         else if (_title.Length > 0)
         {
             string title = _title.EndsWith(Continuation, StringComparison.Ordinal) ? _title : _title + Continuation;
-            page.SetTitle(_ =>
-            {
-                var paragraph = new Paragraph();
-                paragraph.AppendRun(title);
-                return paragraph;
-            });
+            var paragraph = new Paragraph();
+            paragraph.AppendRun(title);
+            page.SetTitle(paragraph);
         }
 
         return page;
@@ -215,18 +216,12 @@ internal sealed class SlideFlow
 
     private void SetTitle(SlidePage page, HtmlTextBlock heading)
     {
-        page.SetTitle(effective => new StyleMapper(_conversion!, effective.Bold, effective.Italic).Map(heading, isTitle: true));
+        page.SetTitle(page.GetTitleMapper(_conversion!).Map(heading, isTitle: true));
     }
 
     private StyleMapper Mapper(SlidePage page)
     {
-        if (_mapper is null)
-        {
-            EffectiveRunProperties effective = page.GetTextProperties();
-            _mapper = new StyleMapper(_conversion!, effective.Bold, effective.Italic);
-        }
-
-        return _mapper;
+        return page.GetTextMapper(_conversion!);
     }
 
     private void AddText(HtmlTextBlock block)
@@ -412,6 +407,6 @@ internal sealed class SlideFlow
     private void AddTextBox(SlidePage page, IReadOnlyList<HtmlTextBlock> blocks, double left, double top, double width, double height)
     {
         AutoShape box = page.Slide.Shapes.Shapes.AddTextBox(new Rect2D(Length.FromPoints(left), Length.FromPoints(top), Length.FromPoints(width), Length.FromPoints(height)));
-        HtmlTableBuilder.WriteText(box.EnsureTextBody(), blocks, new StyleMapper(Shapes()));
+        HtmlTableBuilder.WriteText(box.EnsureTextBody(), blocks, Shapes().GetShapeMapper());
     }
 }

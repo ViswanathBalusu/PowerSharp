@@ -19,6 +19,9 @@ internal sealed class TextRoom
 
     private readonly double _width;
 
+    // What a paragraph of each level inherits. Nothing that an import writes changes it, but each change makes the presentation look all of it up again.
+    private readonly EffectiveParagraphProperties?[] _levels = new EffectiveParagraphProperties?[StyleMapper.MaxLevel + 1];
+
     /// <summary>Initializes the space of a shape.</summary>
     /// <param name="shape">The shape with the text.</param>
     /// <param name="body">Its text body.</param>
@@ -59,13 +62,16 @@ internal sealed class TextRoom
     /// <returns>The height in points, with the space around it.</returns>
     internal double HeightOf(Paragraph paragraph, bool isFirst)
     {
-        EffectiveParagraphProperties effective = paragraph.GetEffective();
-        double size = SizeOf(paragraph, effective);
+        ParagraphProperties own = paragraph.Properties;
+        EffectiveParagraphProperties inherited = InheritedBy(paragraph);
+        TextSpacing lineSpacing = own.LineSpacing ?? inherited.LineSpacing;
+        double size = SizeOf(paragraph, inherited);
         double single = size * LineHeight;
-        double line = effective.LineSpacing.Unit == TextSpacingUnit.Percent ? single * Math.Max(0.1, effective.LineSpacing.Percent.ToFraction()) : effective.LineSpacing.Points.ToPoints();
-        double room = Math.Max(1, _width - effective.MarginLeft.ToPoints() - effective.MarginRight.ToPoints());
-        int lines = CountLines(string.Concat(paragraph.Items.Select(static item => item is Run run ? run.Text : "\n")), room, size);
-        return (isFirst ? 0 : Space(effective.SpaceBefore)) + (lines * line) + Space(effective.SpaceAfter);
+        double line = lineSpacing.Unit == TextSpacingUnit.Percent ? single * Math.Max(0.1, lineSpacing.Percent.ToFraction()) : lineSpacing.Points.ToPoints();
+        double room = Math.Max(1, _width - (own.MarginLeft ?? inherited.MarginLeft).ToPoints() - (own.MarginRight ?? inherited.MarginRight).ToPoints());
+        string text = paragraph.Items is [Run only] ? only.Text : string.Concat(paragraph.Items.Select(static item => item is Run run ? run.Text : "\n"));
+        int lines = CountLines(text, room, size);
+        return (isFirst ? 0 : Space(own.SpaceBefore ?? inherited.SpaceBefore)) + (lines * line) + Space(own.SpaceAfter ?? inherited.SpaceAfter);
 
         double Space(TextSpacing spacing)
         {
@@ -78,7 +84,7 @@ internal sealed class TextRoom
     /// <returns>The number.</returns>
     internal int MostCharacters(Paragraph paragraph)
     {
-        double size = Math.Max(1, SizeOf(paragraph, paragraph.GetEffective()));
+        double size = Math.Max(1, SizeOf(paragraph, InheritedBy(paragraph)));
         double lines = Math.Ceiling(Height / (size * LineHeight)) + 1;
         return (int)Math.Min(int.MaxValue / 2, 200 + (8 * lines * Math.Ceiling(_width / (size * CharacterWidth))));
     }
@@ -105,12 +111,27 @@ internal sealed class TextRoom
     private static int CountLines(string text, double widthPoints, double sizePoints)
     {
         double perLine = widthPoints / (CharacterWidth * sizePoints);
-        if (!text.Contains('\n', StringComparison.Ordinal))
+        int lines = 0;
+        ReadOnlySpan<char> rest = text;
+        for (int end = rest.IndexOf('\n'); end >= 0; end = rest.IndexOf('\n'))
         {
-            return TextFiller.CountLines(text, perLine);
+            lines += TextFiller.CountLines(rest[..end], perLine);
+            rest = rest[(end + 1)..];
         }
 
-        return text.Split('\n').Sum(line => TextFiller.CountLines(line, perLine));
+        return lines + TextFiller.CountLines(rest, perLine);
+    }
+
+    // The properties of a paragraph that has none of its own.
+    private EffectiveParagraphProperties InheritedBy(Paragraph paragraph)
+    {
+        int level = paragraph.Level;
+        if ((uint)level >= (uint)_levels.Length || paragraph.Body is not { Owner: Shape shape } body || paragraph.Properties.DefaultRunPropertiesOrNull is not null)
+        {
+            return paragraph.GetEffective();
+        }
+
+        return _levels[level] ??= body.ListStyle.Materialize(level, shape);
     }
 
     private static double SizeOf(Paragraph paragraph, EffectiveParagraphProperties effective)

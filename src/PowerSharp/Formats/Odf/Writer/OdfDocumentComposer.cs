@@ -4,6 +4,7 @@ using System;
 using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Conversion;
@@ -52,7 +53,10 @@ internal sealed class OdfDocumentComposer
     private readonly IReadOnlyList<Slide> _slides;
     private readonly OdfTargetProfile _profile;
     private readonly List<OutputFile> _files = [];
-    private readonly HashSet<string> _paths = new(StringComparer.Ordinal);
+    // As the writers of the package compare them, with the paths that belong to the parts.
+    private readonly HashSet<string> _paths = new(
+        [OdfFormatDetection.MimetypeEntryName, OdfFormatDetection.ManifestEntryName, .. Enum.GetValues<OdfRootKind>().Select(OdfXmlPartWriter.PartName)],
+        StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _templateNames = new(StringComparer.Ordinal);
     private readonly List<OdfTableWriter> _tables = [];
     private readonly List<OdfThemeResolver> _themes = [];
@@ -885,12 +889,18 @@ internal sealed class OdfDocumentComposer
                 continue;
             }
 
-            AddFile(file.Path, file.MediaType, _presentation.Blobs.Get(file.Id));
+            if (CanKeep(file.Path, isDirectory: false))
+            {
+                AddFile(file.Path, file.MediaType, _presentation.Blobs.Get(file.Id));
+            }
         }
 
         foreach ((string path, string mediaType) in source.Directories)
         {
-            AddDirectory(path, mediaType);
+            if (CanKeep(path, isDirectory: true))
+            {
+                AddDirectory(path, mediaType);
+            }
         }
 
         // What an encrypted document signs is not what a plain one has, and the reverse.
@@ -904,13 +914,29 @@ internal sealed class OdfDocumentComposer
             keepsSignatures: !_profile.IsFlat && !source.IsEncrypted && _options.Encryption.OpenPgpRecipients.Count == 0 && _presentation.ExistingSecurity is not { HasPassword: true });
     }
 
+    // A damaged document has paths that no package can have, and an archive can have two files whose names differ only in the case of letters.
+    private bool CanKeep(string path, bool isDirectory)
+    {
+        if (OdfPackageWriter.FindPathError(path, isDirectory) is null && !_paths.Contains(path))
+        {
+            return true;
+        }
+
+        if (!_files.Exists(file => file.Path == path))
+        {
+            _profile.Omit(OdfTargetProfile.OmissionCode, "kept.path");
+        }
+
+        return false;
+    }
+
     // ---- Parts ----
 
     private IEnumerable<(OdfRootKind Kind, Action<XmlWriter> Write, IReadOnlyCollection<OdfNamespace>? Declare)> Parts()
     {
         yield return (OdfRootKind.Content, WriteContent, null);
         yield return (OdfRootKind.Styles, WriteStyles, null);
-        yield return (OdfRootKind.Meta, xml => OdfMetaWriter.Write(xml, _properties, _profile, _scope), null);
+        yield return (OdfRootKind.Meta, xml => OdfMetaWriter.Write(xml, _properties, _profile, _scope, source: _presentation.OdfSource?.Template), null);
         yield return (OdfRootKind.Settings, WriteSettings, OdfSettingsWriter.AlsoDeclare);
     }
 

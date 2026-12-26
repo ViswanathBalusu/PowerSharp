@@ -40,9 +40,9 @@ internal static class CachingRenderer
     }
 
     /// <summary>Gets the font provider that a session with these options uses, or <see langword="null"/> when each session makes its own.</summary>
-    internal static IFontProvider? SharedFonts(RenderOptions options, IFontProvider? given)
+    internal static IFontProvider? SharedFonts(Presentation presentation, RenderOptions options, IFontProvider? given)
     {
-        return given ?? (options.Fonts == FontOptions.Default ? PowerSharpTextDefaults.FontProvider : null);
+        return given ?? (options.Fonts == FontOptions.Default ? SessionFonts.OfLoad(presentation) : null);
     }
 
     /// <summary>Gets what the content of the page of a slide depends on in the options: the store and the parallelism draw nothing.</summary>
@@ -101,7 +101,7 @@ internal static class CachingRenderer
     /// <summary>Gets the key of a memo entry, or <see langword="null"/> when the slide must be built every time.</summary>
     internal static SlideMemoKey? MemoKey(Slide slide, object request, RenderOptions render, IFontProvider? fonts)
     {
-        return SlideSceneMemo.Allows(render) && SharedFonts(render, fonts) is { } provider
+        return SlideSceneMemo.Allows(render) && SharedFonts(slide.HomePresentation, render, fonts) is { } provider
             ? new SlideMemoKey(slide, request, provider, provider.Version)
             : null;
     }

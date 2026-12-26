@@ -137,3 +137,24 @@ test('the time to answer runs out in sight', async ({ app, page }) => {
   await expect(app.card.getByTestId('expiry')).toHaveText('The time to answer is over');
   await expect(app.card.getByRole('button', { name: 'The board' })).toBeDisabled();
 });
+
+test('a question of a kind that the app does not know shows the plain text of its surface', async ({ app, page }) => {
+  const answers = answersOf(page);
+  // What a later server would send: another kind, and everything else as this one does.
+  await page.route('**/interactions/*', async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...((await response.json()) as object), kind: 'poll', payload: { type: 'poll' } } });
+  });
+  await app.open('Unknown kind');
+  await app.say('Who is it for?');
+  await expect(app.card.getByTestId('unknown-kind')).toBeVisible();
+  await expect(app.card.getByTestId('surface-text')).toHaveText('- The board\n- The team');
+  // The text came with the stream, so a page that is loaded again does without it.
+  await page.reload();
+  await expect(app.card.getByTestId('unknown-kind')).toBeVisible();
+  await expect(app.card.getByTestId('surface-text')).toHaveCount(0);
+  await app.card.getByLabel('choice').selectOption('board');
+  await app.card.getByRole('button', { name: 'Answer' }).click();
+  await expect(app.log.getByText('Then I keep it to the numbers.')).toBeVisible();
+  expect(answers).toEqual([{ status: 'resolved', payload: { choice: 'board' } }]);
+});

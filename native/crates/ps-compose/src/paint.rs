@@ -420,7 +420,7 @@ impl<'a> Executor<'a, '_, '_> {
         };
         match tile {
             Tile::SubList(sub_list) => {
-                self.draw_sub_list(sub_list, &layout.transform(), &mut target)?;
+                self.draw_sub_list(sub_list, &layout.transform(), [0; 2], &mut target)?;
             }
             Tile::Image(image) => {
                 let Some(image) = entry(&self.execution.list.images, image) else {

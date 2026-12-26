@@ -249,9 +249,10 @@ namespace PowerSharp.Spreadsheet.Import;   // core assembly; the namespace is fi
 
 public sealed class Workbook : IDisposable
 {
-    public static Workbook Open(Stream stream, WorkbookOpenOptions? options = null);
-    public static Workbook Open(string path, WorkbookOpenOptions? options = null);
-    public static Workbook FromCsv(TextReader csv, CsvOptions? options = null);       // one worksheet; also from a Stream
+    // The token counts for the life of the workbook.
+    public static Workbook Open(Stream stream, WorkbookOpenOptions? options = null, CancellationToken cancellationToken = default);
+    public static Workbook Open(string path, WorkbookOpenOptions? options = null, CancellationToken cancellationToken = default);
+    public static Workbook FromCsv(TextReader csv, CsvOptions? options = null, CancellationToken cancellationToken = default);       // one worksheet; also from a Stream
     public IReadOnlyList<WorkbookSheet> Worksheets { get; }
     public IReadOnlyList<DefinedName> DefinedNames { get; }
     public DateSystem DateSystem { get; }                                          // Date1900, Date1904
@@ -1250,7 +1251,7 @@ The operations of the HTML import:
 
 - `importHtml` has `overrideLocks` as the other text operations. `images` does not take `pictures` there (PSA3805).
 - The limit of 200 slides is checked by importing into a copy when the text has more than 800 characters.
-- The hosts add `HtmlImportOperationModule.Instance` themselves (FR-IMP-470). The command line and the MCP server use `OperationRegistry.Core` and do not offer the two operations yet.
+- The hosts add `HtmlImportOperationModule.Instance` and `PdfImportOperationModule` themselves (FR-IMP-470). A host that can draw pages gives its rasterizer to `PdfImportOperationModule.Create`; without one the modes `picture` and `pictureWithText` are refused (PSA3113). A layout that is not found gives PSA3803 for a ref and PSA0712 for a name or a type. The command line and the MCP server use `OperationRegistry.Core` and do not offer these operations yet.
 
 ### 12.4 Operation error codes
 
@@ -1275,12 +1276,12 @@ The operations of the HTML import:
 
 | Rule | Severity | Package | Checks | Threshold (default) | Suggested fix |
 |---|---|---|---|---|---|
-| PSL3101 | info | core | Slide created by PDF import holds many shapes | more than 500 shapes | `deleteSlide` plus `importPdfPages` with `mode: "pictureWithText"` for the same page (needs provenance) |
-| PSL3102 | warning | core | Text contains U+FFFD or private-use characters produced by import | 1 or more | Re-import the page with `textMode: "outlines"` or `"hybrid"` |
+| PSL3101 | info | core | Slide created by PDF import holds many shapes | more than 500 shapes | Text only: import the page again with `mode: "pictureWithText"`. The finding names the page and has no suggested operation, because `importPdfPages` is in another package and the presentation does not hold the source file |
+| PSL3102 | warning | core | Text contains U+FFFD or private-use characters produced by import | 1 or more | Text only, as PSL3101: import the page again with `textMode: "outlines"` or `"hybrid"` |
 | PSL3103 | info | core | Fragmented text: adjacent single-line text boxes with the same formatting that read as one paragraph or column | 3 or more boxes | `mergeTextBoxes` with those targets |
-| PSL3104 | info | core | Imported page picture without a text layer (not searchable) | any | Re-import with `mode: "pictureWithText"` (with an OCR-capable host) |
-| PSL3105 | info | core | Chart imported without an embedded workbook (data not editable) | any | `refreshImported` with `embedWorkbook: "full"` or re-import |
-| PSL3106 | info | core | Imported text uses a font that was substituted on import | any | `formatText` with a theme font |
+| PSL3104 | info | core | Imported page picture without a text layer (not searchable) | any | Text only, as PSL3101: import again with `mode: "pictureWithText"` (with an OCR-capable host) |
+| PSL3105 | info | core | Chart imported without an embedded workbook (data not editable) | any | Text only: import again with an embedded workbook; `refreshImported` has no member for it |
+| PSL3106 | info | core | Imported text uses a font that was substituted on import: the import of a PDF page writes the names of the fonts it replaced into the slide tag `PowerSharp.Import.SubstitutedFonts`, which the rule reads | any | `formatText` with a theme font |
 
 PSL3810 ([38](38-ai-agent-interface.md)) covers missing alt text on imported pictures.
 

@@ -203,6 +203,12 @@
                     "integer",
                     "null"
                   ]
+                },
+                "prompt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 }
               },
               "required": [

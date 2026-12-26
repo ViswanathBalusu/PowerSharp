@@ -84,7 +84,7 @@ internal sealed class PptxPartReader : XmlReader, IXmlLineInfo
         _partName = partName;
         _ownedStream = ownedStream;
         _checkpoint = scope.CreateCheckpoint(cancellationInterval);
-        Path = new ElementPath();
+        Path = ElementPath.Rent();
     }
 
     /// <summary>Gets the part name that diagnostics name, or <see langword="null"/>.</summary>
@@ -426,6 +426,12 @@ internal sealed class PptxPartReader : XmlReader, IXmlLineInfo
     public override void ResolveEntity()
     {
         _inner.ResolveEntity();
+    }
+
+    /// <summary>Gives the path to the next reader of this thread. Only who opened the reader and hands it to nobody may call this, as the last thing before it is disposed.</summary>
+    internal void ReturnPath()
+    {
+        ElementPath.Return(Path);
     }
 
     /// <inheritdoc />

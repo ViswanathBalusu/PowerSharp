@@ -1,0 +1,13 @@
+<Project Sdk="MSTest.Sdk">
+
+  <!-- Tests of powersharp-soak (T35.10.01). MSTest.Sdk is pinned in global.json. -->
+  <PropertyGroup>
+    <RootNamespace>PowerSharp.Soak.Tests</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PowerSharp.Soak\PowerSharp.Soak.csproj" />
+  </ItemGroup>
+
+</Project>

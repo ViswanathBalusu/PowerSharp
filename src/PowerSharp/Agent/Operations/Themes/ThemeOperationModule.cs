@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading;
 using PowerSharp.AgentInterface.Operations.Package;
 
 namespace PowerSharp.AgentInterface.Operations.Themes;
@@ -15,7 +16,7 @@ internal sealed class ThemeOperationModule : IOperationModule
     {
     }
 
-    internal static ThemeOperationModule Instance { get; } = new();
+    internal static ThemeOperationModule Instance => LazyInitializer.EnsureInitialized(ref field, static () => new ThemeOperationModule());
 
     /// <inheritdoc/>
     public string Name => "PowerSharp.Themes";

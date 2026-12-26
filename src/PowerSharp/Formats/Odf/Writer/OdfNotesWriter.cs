@@ -185,7 +185,7 @@ internal sealed class OdfNotesWriter
         string pageLayout = _masters.PageLayoutFor(source.PageSize.Width, source.PageSize.Height);
         string? drawingPage = DrawingPageStyleName(source.Background, backgroundVisible: true, showMasterShapes: true, _theme);
         using var buffer = new MemoryStream();
-        OdfXmlPartWriter.Write(buffer, OdfRootKind.Styles, _profile.Version, xml => WriteHandout(xml, source, pageLayout, drawingPage), _scope);
+        OdfXmlPartWriter.Write(buffer, OdfRootKind.Styles, _profile.Version, OdfProfileXmlWriter.DropForbiddenCharacters(xml => WriteHandout(xml, source, pageLayout, drawingPage)), _scope);
         byte[] bytes = buffer.ToArray();
         long limit = _scope.Limits.MaxXmlPartBytes;
         if (bytes.Length > limit)

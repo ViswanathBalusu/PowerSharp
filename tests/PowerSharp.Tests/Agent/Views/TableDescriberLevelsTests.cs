@@ -111,7 +111,7 @@ public sealed class TableDescriberLevelsTests
 
         DeckViewObject cell = TableDescriberTests.Frame(deck, DetailLevel.Style)["tableStyle"].AsObject()["directCells"].AsArray().Single().AsObject();
 
-        Assert.AreEqual("""{"bottom":{"type":"solid","color":{"hex":"#000000"},"width":2}}""", cell["borders"].ToString());
+        Assert.AreEqual("""{"bottom":{"type":"solid","color":{"hex":"#000000","nearest":"tx1"},"width":2}}""", cell["borders"].ToString());
         Assert.IsFalse(cell.TryGetValue("fill", out _));
     }
 

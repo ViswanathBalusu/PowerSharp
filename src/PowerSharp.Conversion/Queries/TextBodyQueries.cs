@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
+using PowerSharp.SmartArt;
 using PowerSharp.Tables;
 
 namespace PowerSharp.Conversion;
@@ -14,7 +15,7 @@ public sealed record TextBodyQuery
     /// <summary>Gets a value indicating whether the bodies of table cells are returned, row by row; merged-away cells are left out. The default is <see langword="true"/>.</summary>
     public bool IncludeTableCells { get; init; } = true;
 
-    /// <summary>Gets a value indicating whether the bodies of SmartArt nodes are returned. The default is <see langword="true"/>. The document model has no SmartArt nodes yet, so none are returned today.</summary>
+    /// <summary>Gets a value indicating whether the bodies of SmartArt nodes are returned. The default is <see langword="true"/>. They come in the order of the tree, and nodes that the layout does not show are among them.</summary>
     public bool IncludeSmartArtNodes { get; init; } = true;
 
     /// <summary>Gets a value indicating whether the bodies of placeholders without any text are returned. The default is <see langword="false"/>.</summary>
@@ -75,7 +76,7 @@ public static partial class PresentationQueries
     }
 
     /// <summary>Gets the text bodies of a page whose plain text contains <paramref name="text"/> ordinally (FR-LOW-104).</summary>
-    /// <param name="page">The page. Table cells are searched.</param>
+    /// <param name="page">The page. Table cells and SmartArt nodes are searched.</param>
     /// <param name="text">The text to find. The empty string matches every body.</param>
     /// <param name="includePlaceholderPrompts">
     /// Whether the prompt text of the placeholders of the page's layout and master (of its master, for a layout) is searched as well;
@@ -141,6 +142,16 @@ public static partial class PresentationQueries
                     break;
                 case Table table when query.IncludeTableCells:
                     AddCellBodies(table, bodies);
+                    break;
+                case SmartArtFrame frame when query.IncludeSmartArtNodes:
+                    foreach (SmartArtNode node in SmartArtTextScope.Nodes(frame.Diagram, includeHidden: true))
+                    {
+                        if (node.Point.TextBody is { } text)
+                        {
+                            bodies.Add(text);
+                        }
+                    }
+
                     break;
                 default:
                     break;

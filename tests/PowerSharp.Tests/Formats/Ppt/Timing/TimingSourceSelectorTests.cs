@@ -40,7 +40,7 @@ public sealed class TimingSourceSelectorTests
             ("drs/timingInfo.xml", "<p:timing xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\">" + content + "</p:timing>"));
     }
 
-    private static PptDeck Create(uint roundTrip, uint extended, bool hasSettings = true, string? part = null)
+    internal static PptDeck Create(uint roundTrip, uint extended, bool hasSettings = true, string? part = null)
     {
         const string Tree =
             "<p:tnLst><p:par><p:cTn id=\"1\" dur=\"indefinite\" restart=\"never\" nodeType=\"tmRoot\"><p:childTnLst><p:par><p:cTn id=\"2\" presetID=\"31\" presetClass=\"entr\" presetSubtype=\"0\" "
@@ -82,7 +82,7 @@ public sealed class TimingSourceSelectorTests
     public void Mode_ChoosesTheSources(LegacyAnimationMode mode, string expected)
     {
         using var file = new MemoryStream(Create(Current, Current).ToFile());
-        using Presentation presentation = PptPresentationLoader.Load(file, DocumentFormat.Ppt, new LoadOptions(), pptOptions: new PptLoadOptions { LegacyAnimation = mode });
+        using var presentation = Presentation.Load(file, new LoadOptions { Ppt = new PptLoadOptions { LegacyAnimation = mode } });
 
         Assert.Contains(expected, Markup(Saved(presentation, "timing")));
     }

@@ -28,12 +28,15 @@ public readonly record struct CancellationLatency(string Operation, int Cancelle
 
 /// <summary>
 /// T05.14.03: cancels the load of a large package, the render of a 4K page and the PDF export of 200 pages at random times and reports the 99th
-/// percentile of the latency (NFR-DIA-003: under 100 ms). The times are drawn from a fixed seed over the duration of one undisturbed run.
+/// percentile of the latency (NFR-DIA-003: under 100 ms). The times are drawn from a fixed seed over the duration of an undisturbed run.
 /// </summary>
 public static class CancellationLatencyBenchmarks
 {
     /// <summary>The budget of the 99th percentile, in milliseconds.</summary>
     public const double BudgetMilliseconds = 100;
+
+    // A run that ends before its request measures nothing and is repeated, so many times for each run at most.
+    private const int MaxFinishedPerRun = 10;
 
     /// <summary>Measures the three operations.</summary>
     /// <param name="runs">The cancelled runs of each.</param>
@@ -74,7 +77,7 @@ public static class CancellationLatencyBenchmarks
         var random = new Random(1);
         var latencies = new List<double>(runs);
         int finished = 0;
-        while (latencies.Count < runs && finished < runs)
+        while (latencies.Count < runs && finished < runs * MaxFinishedPerRun)
         {
             using var source = new CancellationTokenSource();
             long requested = 0;
@@ -88,10 +91,14 @@ public static class CancellationLatencyBenchmarks
                 source.Cancel();
             });
             canceller.Start();
+            start = Stopwatch.GetTimestamp();
             try
             {
                 operation(source.Token);
                 finished++;
+
+                // The code gets faster while it is compiled again, and then most requests of the first duration come too late.
+                duration += (Stopwatch.GetElapsedTime(start).TotalMilliseconds - duration) / 4;
             }
             catch (OperationCanceledException)
             {

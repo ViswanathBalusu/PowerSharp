@@ -162,7 +162,9 @@ internal readonly struct DataLabelResolver
             return text.Rich is { } rich ? GetRichText(rich) : text.PlainText;
         }
 
-        List<string> parts = [];
+        // Most labels have one part.
+        string? first = null;
+        List<string>? parts = null;
         DataLabelResolver label = this;
         Add(ShowsCells, DataLabelField.CellRange);
         Add(ShowsSeriesName, DataLabelField.SeriesName);
@@ -170,13 +172,22 @@ internal readonly struct DataLabelResolver
         Add(ShowsValue, DataLabelField.Value);
         Add(ShowsPercentage, DataLabelField.Percentage);
         Add(ShowsBubbleSize, DataLabelField.BubbleSize);
-        return string.Join(Separator, parts);
+        return parts is null ? first ?? string.Empty : string.Join(Separator, parts);
 
         void Add(bool isShown, DataLabelField field)
         {
             if (isShown)
             {
-                parts.Add(label.GetField(field));
+                string part = label.GetField(field);
+                if (first is null)
+                {
+                    first = part;
+                }
+                else
+                {
+                    parts ??= [first];
+                    parts.Add(part);
+                }
             }
         }
     }

@@ -1,6 +1,6 @@
 //! The inner shadow (T26.09.05): what lies outside the content, moved, blurred, colored and drawn within the content.
 
-use ps_image::blur::{blur_plane, half_width};
+use ps_image::blur::support;
 use ps_raster::bands::HEAVY;
 use ps_raster::{Plane, RasterError};
 
@@ -31,7 +31,8 @@ impl InnerShadow {
         }
         let sigma = steps.radius(self.blur_radius) / 2.0;
         let pixels = *content.pixels();
-        let grown = pixels.grown(half_width(sigma));
+        // All that the blur reads, because it takes 0 beyond it.
+        let grown = pixels.grown(support(sigma));
         let mut shadow = Plane::new(steps.budget, grown, [0])?;
         let sampler = Sampler(content);
         let threads = (steps.crew, HEAVY);
@@ -45,14 +46,7 @@ impl InnerShadow {
             }
         })?;
         if grown != pixels {
-            shadow = blur_plane(
-                &shadow,
-                pixels,
-                (sigma, sigma),
-                steps.budget,
-                steps.crew,
-                steps.cancel,
-            )?;
+            shadow = steps.blurred(shadow, pixels, sigma)?;
         }
         content.each_row(&pixels, threads, steps.cancel, |y, row| {
             for (pixel, &[coverage]) in row.iter_mut().zip(shadow.row(y)) {

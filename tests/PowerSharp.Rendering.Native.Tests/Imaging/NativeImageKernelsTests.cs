@@ -73,8 +73,8 @@ public sealed class NativeImageKernelsTests
         for (int i = 0; i < 60; i++)
         {
             (int width, int height) = (random.Next(1, 60), random.Next(1, 60));
-            // Both sides of the switch to three boxes at 8 pixels.
-            float sigma = i % 2 == 0 ? random.NextSingle() * 8f : 8f + (random.NextSingle() * 20f);
+            // Both sides of the switch to reduced samples at 8 pixels, and as many levels as a large radius has.
+            float sigma = i % 2 == 0 ? random.NextSingle() * 8f : 8f + (random.NextSingle() * (i % 3 == 0 ? 312f : 20f));
             (byte[] pixels, PixelLayout layout) = RandomImage(random, width, height, padding: random.Next(9));
             using Surface expected = pool.Rent(width, height);
             for (int y = 0; y < height; y++)

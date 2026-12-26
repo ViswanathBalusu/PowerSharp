@@ -30,6 +30,10 @@ using Presentation presentation = PdfImporter.CreatePresentation(pdf);
 presentation.Save("report.pptx");
 ```
 
+## For agents
+
+`PdfImportOperationModule.Instance` has the operation `importPdfPages`. A host adds it to its `OperationRegistryBuilder`; it is not among the core operations. With `PdfImportOperationModule.Create` the host also gives what draws pages, for the picture modes.
+
 ## License
 
 MIT. Third-party notices are in `THIRD-PARTY-NOTICES.md` in this package.

@@ -5,6 +5,7 @@
 #nullable enable
 
 using System;
+using System.Threading;
 using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Graphics.Diagnostics;
@@ -13,29 +14,35 @@ namespace PowerSharp.Graphics.Diagnostics;
 internal static partial class DiagnosticDescriptors
 {
     /// <summary>PS0301 warning: The resolution of a raster island was reduced to stay within the pixel limit.</summary>
-    public static readonly DiagnosticDescriptor RasterIslandResolutionReduced = new(
+    public static DiagnosticDescriptor RasterIslandResolutionReduced => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0301"),
         "RasterIslandResolutionReduced",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("The resolution of a raster island was reduced to stay within the pixel limit."),
-        "ps0301");
+        "ps0301"));
 
     /// <summary>PS0302 info: A backend capability was missing; the content was drawn as a raster island instead.</summary>
-    public static readonly DiagnosticDescriptor RasterFallbackApplied = new(
+    public static DiagnosticDescriptor RasterFallbackApplied => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0302"),
         "RasterFallbackApplied",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("A backend capability was missing; the content was drawn as a raster island instead."),
-        "ps0302");
+        "ps0302"));
 
     /// <summary>PS0304 warning: A command whose paint transform is not invertible was dropped and draws nothing.</summary>
-    public static readonly DiagnosticDescriptor NonInvertiblePaintTransform = new(
+    public static DiagnosticDescriptor NonInvertiblePaintTransform => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0304"),
         "NonInvertiblePaintTransform",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("A command whose paint transform is not invertible was dropped and draws nothing."),
-        "ps0304");
+        "ps0304"));
+
+    // The first of several threads wins, so that a descriptor stays one object.
+    private static DiagnosticDescriptor Publish(ref DiagnosticDescriptor? location, DiagnosticDescriptor created)
+    {
+        return Interlocked.CompareExchange(ref location, created, null) ?? created;
+    }
 }

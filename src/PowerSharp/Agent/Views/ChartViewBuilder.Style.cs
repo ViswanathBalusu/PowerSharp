@@ -49,7 +49,7 @@ internal sealed partial class ChartViewBuilder
         ];
         if (run.Fill is SolidFill solid && ThemeOf(chart) is { } colors)
         {
-            font.Add(new("color", StyleContributor.ColorOf(solid.Color, colors)));
+            font.Add(new("color", ValueRendering.ColorOf(solid.Color, colors)));
         }
 
         members.Add(new("font", Object(font)));

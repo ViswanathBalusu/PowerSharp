@@ -360,7 +360,7 @@ internal static class ImportWorkbookOperations
         string? extension = Path.GetExtension(source.Name)?.ToUpperInvariant();
         bool isTabbed = type == "text/tab-separated-values" || extension == ".TSV";
         return isTabbed || type == "text/csv" || extension == ".CSV"
-            ? Workbook.FromCsv(content, new CsvOptions { Delimiter = isTabbed ? '\t' : null })
-            : Workbook.Open(content);
+            ? Workbook.FromCsv(content, new CsvOptions { Delimiter = isTabbed ? '\t' : null }, scope.Cancellation)
+            : Workbook.Open(content, null, scope.Cancellation);
     }
 }

@@ -12,7 +12,7 @@ namespace PowerSharp.Rendering.Tests.Raster.Reference;
 
 /// <summary>
 /// The effects of a layer in double precision, written from the formulas of spec 25 section 6.7 (T25.14.05, TR-RAS-005) and not from the backend: the Gaussian is the sum over its whole
-/// kernel to 3σ, also where the backend takes box blurs, and distances are searched and not transformed. Around the page is a transparent margin, because a glow or a shadow that leaves
+/// kernel to 3σ, also where the backend blurs reduced samples, and distances are searched and not transformed. Around the page is a transparent margin, because a glow or a shadow that leaves
 /// the page is blurred back into it.
 /// </summary>
 /// <remarks>
@@ -21,9 +21,6 @@ namespace PowerSharp.Rendering.Tests.Raster.Reference;
 /// </remarks>
 internal sealed class EffectReference
 {
-    /// <summary>The σ in pixels above which a backend may blur with three boxes (FR-RAS-231).</summary>
-    public const double BoxesAbove = 8.0;
-
     private const int Red = 0;
     private const int Green = 1;
     private const int Blue = 2;
@@ -34,7 +31,6 @@ internal sealed class EffectReference
     private readonly int _height;
     private readonly double _scale;
     private readonly RectangleF _contentBounds;
-    private readonly bool _usesBoxes;
     private double[][] _content;
 
     /// <summary>Starts with the content of a layer.</summary>
@@ -42,8 +38,7 @@ internal sealed class EffectReference
     /// <param name="contentBounds">The bounds of the content in points, to which scales, skews and ramps refer.</param>
     /// <param name="scale">The pixels of a point.</param>
     /// <param name="margin">The pixels around the page that the effects are computed on too: what an effect reaches beyond the page and its blur brings back.</param>
-    /// <param name="usesBoxes">Whether a blur with σ above <see cref="BoxesAbove"/> uses the three boxes that FR-RAS-231 allows there, instead of the exact kernel.</param>
-    public EffectReference(RgbaImage content, RectangleF contentBounds, double scale, int margin = 0, bool usesBoxes = false)
+    public EffectReference(RgbaImage content, RectangleF contentBounds, double scale, int margin = 0)
     {
         ArgumentNullException.ThrowIfNull(content);
         _margin = margin;
@@ -51,7 +46,6 @@ internal sealed class EffectReference
         _height = content.Height + (2 * margin);
         _scale = scale;
         _contentBounds = contentBounds.Offset((float)(margin / scale), (float)(margin / scale));
-        _usesBoxes = usesBoxes;
         _content = Empty();
         for (int i = 0; i < content.Width * content.Height; i++)
         {
@@ -340,32 +334,10 @@ internal sealed class EffectReference
         return [.. Enumerable.Range(-reach, (2 * reach) + 1).Select(d => reach == 0 ? 1.0 : Math.Exp(-(d * (double)d) / (2.0 * sigma * sigma)))];
     }
 
-    // The three boxes of feGaussianBlur in the W3C Filter Effects Module Level 1 as one kernel. For an even size the first two boxes lie half a pixel to either side and the third is a pixel wider.
-    private static double[] Boxes(double sigma)
-    {
-        int size = (int)Math.Floor((sigma * 3.0 * Math.Sqrt(2.0 * Math.PI) / 4.0) + 0.5);
-        double[] kernel = [1.0];
-        foreach (int width in (int[])[size, size, size % 2 == 0 ? size + 1 : size])
-        {
-            double[] wider = new double[kernel.Length + width - 1];
-            for (int i = 0; i < kernel.Length; i++)
-            {
-                for (int d = 0; d < width; d++)
-                {
-                    wider[i + d] += kernel[i];
-                }
-            }
-
-            kernel = wider;
-        }
-
-        return kernel;
-    }
-
     // The sum of exp(-d² / 2σ²) over all offsets to 3σ, normalized, along x and then along y.
     private double[] Gaussian(double[] plane, double sigma)
     {
-        double[] weights = _usesBoxes && sigma > BoxesAbove ? Boxes(sigma) : Exact(sigma);
+        double[] weights = Exact(sigma);
         int reach = weights.Length / 2;
         double sum = weights.Sum();
         double[] across = new double[plane.Length];

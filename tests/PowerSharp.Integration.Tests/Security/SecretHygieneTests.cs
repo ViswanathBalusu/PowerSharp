@@ -73,6 +73,8 @@ public sealed class SecretHygieneTests
     {
         ["PowerSharp.Export.Pdf.Requests.PdfEncryptionRequest.UserPasswordRef"] = "The name under which the host keeps the password (FR-PDF-483). A password in a request is refused, or taken out into a SecretValue before the request is read.",
         ["PowerSharp.Export.Pdf.Requests.PdfEncryptionRequest.OwnerPasswordRef"] = "The name under which the host keeps the password (FR-PDF-483), like UserPasswordRef.",
+        ["PowerSharp.AgentInterface.Operations.Security.SetPasswordOperation.SecretRef"] = "The name under which the host keeps the password (FR-SEC-302). The host's ISecretProvider gives the SecretValue when the operation runs, and an unknown name is refused without repeating it.",
+        ["PowerSharp.AgentInterface.Operations.Security.SetWriteProtectionOperation.SecretRef"] = "The name under which the host keeps the password (FR-SEC-302), like SetPasswordOperation.SecretRef.",
         ["PowerSharp.Provenance.Agent.AddProvenanceOperation.Credential"] = "The handle under which the host registered a signer (FR-ENH-160). The library has no credential in text form, and an unknown handle is refused without repeating it.",
     };
 

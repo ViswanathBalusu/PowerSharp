@@ -149,8 +149,9 @@ internal static class SmartArtRepair
     /// </summary>
     /// <param name="data">The model.</param>
     /// <param name="ids">What gives new transition points their IDs.</param>
+    /// <param name="isPresentationBroken">Whether a connection of the presentation points was removed, so that they are no whole tree any more (I6).</param>
     /// <returns>The model IDs of what was removed, created or renumbered, without repetitions; empty when nothing was wrong.</returns>
-    public static IReadOnlyList<string> RepairReferences(SmartArtDataModel data, DeterministicIds ids)
+    public static IReadOnlyList<string> RepairReferences(SmartArtDataModel data, DeterministicIds ids, out bool isPresentationBroken)
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(ids);
@@ -229,6 +230,7 @@ internal static class SmartArtRepair
             }
         }
 
+        isPresentationBroken = dangling.Any(static connection => connection.Type is ConnectionType.PresentationOf or ConnectionType.PresentationParentOf);
         affected.AddRange(orphans.Select(static point => point.ModelId).Order(StringComparer.Ordinal));
 
         var created = new List<SmartArtPoint>();
@@ -343,9 +345,17 @@ internal static class SmartArtRepair
         // The index of the model is built again after a change, so everything is found and every ID made before anything changes.
         var order = new Dictionary<SmartArtConnection, int>(data.Connections.Count, ReferenceEqualityComparer.Instance);
         var incoming = new Dictionary<SmartArtPoint, List<SmartArtConnection>>(ReferenceEqualityComparer.Instance);
+        var removed = new HashSet<SmartArtConnection>(ReferenceEqualityComparer.Instance);
         foreach (SmartArtConnection connection in data.Connections)
         {
             order[connection] = order.Count;
+            if (connection.Type == ConnectionType.ParentOf && connection.Destination is { IsNode: false } other)
+            {
+                // Only nodes have a place in the tree.
+                _ = removed.Add(connection);
+                affected.Add(other.ModelId);
+            }
+
             if (connection.Type == ConnectionType.ParentOf && connection.Destination is { IsNode: true } destination)
             {
                 if (!incoming.TryGetValue(destination, out List<SmartArtConnection>? list))
@@ -357,7 +367,6 @@ internal static class SmartArtRepair
             }
         }
 
-        var removed = new HashSet<SmartArtConnection>(ReferenceEqualityComparer.Instance);
         foreach (SmartArtConnection connection in incoming.GetValueOrDefault(document) ?? [])
         {
             if (connection.Source is { IsNode: true })

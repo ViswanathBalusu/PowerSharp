@@ -115,6 +115,7 @@ internal static class RegistryGenerator
         builder.Append("// `dotnet run tools/CodeRegistry/CodeRegistry.cs -- generate`.\n");
         builder.Append("#nullable enable\n\n");
         builder.Append("using System;\n");
+        builder.Append("using System.Threading;\n");
         if (!string.Equals(ns, "PowerSharp.Primitives.Diagnostics", StringComparison.Ordinal))
         {
             builder.Append("using PowerSharp.Primitives.Diagnostics;\n");
@@ -138,15 +139,19 @@ internal static class RegistryGenerator
                 builder.Append("    [Obsolete(").Append(CSharpString("Retired in " + (code.RetiredIn ?? "an earlier version") + "; the code is never reused.")).Append(")]\n");
             }
 
-            builder.Append("    public static readonly DiagnosticDescriptor ").Append(code.Name).Append(" = new(\n");
+            builder.Append("    public static DiagnosticDescriptor ").Append(code.Name).Append(" => field ?? Publish(ref field, new DiagnosticDescriptor(\n");
             builder.Append("        DiagnosticCode.Parse(").Append(CSharpString(code.Code)).Append("),\n");
             builder.Append("        ").Append(CSharpString(code.Name)).Append(",\n");
             builder.Append("        DiagnosticSeverity.").Append(Pascal(code.Severity ?? throw new RegistryException(code.Code + " has no severity."))).Append(",\n");
             builder.Append("        DiagnosticCategory.").Append(code.Category ?? throw new RegistryException(code.Code + " has no category.")).Append(",\n");
             builder.Append("        CompositeFormatTemplate.Parse(").Append(CSharpString(code.Message)).Append("),\n");
-            builder.Append("        ").Append(CSharpString(code.Anchor)).Append(");\n");
+            builder.Append("        ").Append(CSharpString(code.Anchor)).Append("));\n");
         }
 
+        // A descriptor is made at its first use (NFR-NFR-134): a program raises few of them, and all together took longer than a type initializer may.
+        builder.Append("\n    // The first of several threads wins, so that a descriptor stays one object.\n");
+        builder.Append("    private static DiagnosticDescriptor Publish(ref DiagnosticDescriptor? location, DiagnosticDescriptor created)\n    {\n");
+        builder.Append("        return Interlocked.CompareExchange(ref location, created, null) ?? created;\n    }\n");
         builder.Append("}\n");
         return builder.ToString();
     }

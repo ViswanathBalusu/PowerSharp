@@ -264,6 +264,9 @@ public sealed partial class PresentationSession : IDisposable
                 Actor = options.Actor ?? origin,
                 Layout = ReferenceEquals(options.Layout, LayoutServices.None) ? Options.Layout : options.Layout,
                 Resources = options.Resources ?? Options.Resources,
+                Secrets = options.Secrets ?? Options.Secrets,
+                Certificates = options.Certificates ?? Options.Certificates,
+                Timestamps = options.Timestamps ?? Options.Timestamps,
                 SourceDecks = options.SourceDecks ?? presentations,
             };
             result = target.Engine.Apply(target.Presentation, request.Operations, options, cancellationToken);

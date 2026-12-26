@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
-using System.Threading.Tasks;
 using PowerSharp.Ai.Export;
 using PowerSharp.Cli.Output;
 using PowerSharp.Cli.Parsing;
@@ -13,6 +12,7 @@ using PowerSharp.Cli.Security;
 using PowerSharp.Conversion;
 using PowerSharp.Conversion.Export;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Threading;
 
 namespace PowerSharp.Cli.Commands;
 
@@ -78,10 +78,7 @@ internal static class ConvertCommand
         Job[] jobs = Plan(context, settings, inputs, several);
         var results = new Result[jobs.Length];
         int parallel = settings.Parallel ?? 1;
-        _ = Parallel.For(0, jobs.Length, new ParallelOptions { MaxDegreeOfParallelism = parallel, CancellationToken = context.Token }, i =>
-        {
-            results[i] = Convert(context, settings, jobs[i], jobs.Length == 1 ? parallel : 1);
-        });
+        ParallelismPolicy.ForEach(jobs, parallel, (job, i) => results[i] = Convert(context, settings, job, jobs.Length == 1 ? parallel : 1), context.Token);
 
         // In the order of the inputs, whichever was ready first.
         foreach (Result result in results)

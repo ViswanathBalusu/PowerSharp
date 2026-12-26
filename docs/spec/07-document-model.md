@@ -458,6 +458,8 @@ public sealed record LoadOptions
     public SourceAccess SourceAccess { get; init; }
     public IResourceResolver? Resources { get; init; }       // chapter 05
     public SpreadsheetOptions? Spreadsheet { get; init; }    // chapter 16
+    public PptLoadOptions Ppt { get; init; }                 // chapter 22
+    public OdpLoadOptions Odp { get; init; }                 // chapter 23
     public string? DefaultTextLanguage { get; init; }        // BCP 47
     public bool DropEmbeddedBinaries { get; init; }
     public RepairPolicy Repair { get; init; } = RepairPolicy.Repair;
@@ -821,7 +823,7 @@ PPTX part names, content types, relationship types, element order and writing ru
 | SR-DOM-054 | `SlideAnchor` MUST map to `pc:sldMkLst` (`pc:docMk`, `pc:sldMk@cId@sldId`); `ShapeAnchor` to `ac:deMkLst` ending in `ac:spMk@id@creationId` or another drawing moniker; `TextRangeAnchor` to `ac:txMkLst` with `ac:txMk@cp@len` and optional `ac:context@len@hash`; `UnknownAnchor` to `p188:unknownAnchor` kept raw. | P0 | M1 | R |
 | SR-DOM-055 | A slide with modern comments MUST link its comment part through `p:sld/p:extLst/p:ext[@uri="{6950BFC3-D8DA-4A85-94F7-54DA5524770B}"]/p188:commentRel@r:id` ([MS-PPTX] 2.2.10). | P0 | M1 | R |
 | SR-DOM-056 | `p188:pos@x@y` MUST be kept in the units of the file (EMU per `a:CT_Point2D`) and interpreted relative to the first anchored object; the unit is confirmed by TR-DOM-012. | P1 | M1 | R |
-| SR-DOM-057 | Modern comment and author GUIDs MUST be written in braces, upper case; `created` MUST be written in UTC with a `Z` suffix and millisecond precision. | P0 | M1 | R |
+| SR-DOM-057 | Modern comment and author GUIDs MUST be written in braces, upper case; `created` MUST be written in UTC with a `Z` suffix and millisecond precision. `created` is required: without a date it is that of the comment that a reply answers, else the modified, else the created time of the presentation, else 1980-01-01T00:00:00.000Z, never the clock. | P0 | M1 | R |
 
 ### 5.6 Document properties
 

@@ -44,6 +44,7 @@ internal static class RoundTripStylesReader
         Replace(styles.Title, read.Title);
         Replace(styles.Body, read.Body);
         Replace(styles.Other, read.Other);
+        payloads.Use.TextStyles++;
         return true;
     }
 

@@ -53,6 +53,30 @@ MathItem fromMathML = MathItem.FromMathML(source.ToMathML());
 - MathML is read without DTDs and external entities; invalid MathML fails with `PSA1903`.
 - A conversion that cannot keep something reports it (`PS1909`). Formatting that LaTeX or UnicodeMath cannot express is not kept by a round trip through them.
 
+## LaTeX in text
+
+`ConvertLatexText` puts equations in the place of `$...$` and `$$...$$` in the text of a paragraph, a text body, a shape, a slide or the whole deck. Prices such as `$5` stay, and so does a span that cannot be read; the result lists both the equations and those spans.
+
+```csharp
+LatexTextResult result = presentation.ConvertLatexText();
+Console.WriteLine($"{result.Converted.Count} converted, {result.Failed.Count} not read");
+```
+
+## Equations and agents
+
+The `math` array of a paragraph in the deck view has the ref, the LaTeX and the kind of every equation; the UnicodeMath form comes on request (`DescribeOptions.UnicodeMath`, or `unicodeMath` of the describe tools).
+
+| Operation | What it does |
+|---|---|
+| `insertMath` | Adds an equation from `latex`, `mathml`, `unicodeMath` or `omml`: in the line at `para:0@5..5`, or in a paragraph of its own in a text, shape or cell |
+| `setMath` | Puts another equation in its place; `expectLatex` guards against a change that the agent has not seen |
+| `deleteMath` | Removes equations and keeps their paragraphs |
+| `setMathFormat` | Sets font, size, color, bold, italic and justification of equations, or of all in a paragraph, text, shape or slide |
+| `convertLatexText` | Does what `ConvertLatexText` does |
+| `convertMathToText` | Puts UnicodeMath or LaTeX text in the place of equations |
+
+A formula that cannot be read is refused with its position and what was expected there; the [error codes](../agents/codes/PSA19xx.md) say what to do.
+
 ## Programs without equation support
 
 When an equation is new or changed, a save writes a fallback beside its shape. `MathFallbackPolicy.Picture` draws a picture of the shape and needs a rendering service in the save options; without one, and for tables and notes pages, the text is written in the linear format. `LinearText` always writes that text, `None` writes nothing.

@@ -1,0 +1,380 @@
+{
+ "schemaVersion": 1,
+ "license": "MIT",
+ "author": "PowerSharp team",
+ "purpose": "SVG files that try to use up time or memory or to reach out (T14.26.03, TR-IMG-013). A file is its parts, one after the other, each as often as repeat says. diagnostics: codes that the load has to report.",
+ "files": [
+  {
+   "name": "entities-exponential",
+   "diagnostics": [
+    "PS1416"
+   ],
+   "note": "ten entities of ten references each: 10 thousand million characters",
+   "parts": [
+    {
+     "text": "<!DOCTYPE svg [<!ENTITY e0 \"0123456789\"><!ENTITY e1 \"&e0;&e0;&e0;&e0;&e0;&e0;&e0;&e0;&e0;&e0;\"><!ENTITY e2 \"&e1;&e1;&e1;&e1;&e1;&e1;&e1;&e1;&e1;&e1;\"><!ENTITY e3 \"&e2;&e2;&e2;&e2;&e2;&e2;&e2;&e2;&e2;&e2;\"><!ENTITY e4 \"&e3;&e3;&e3;&e3;&e3;&e3;&e3;&e3;&e3;&e3;\"><!ENTITY e5 \"&e4;&e4;&e4;&e4;&e4;&e4;&e4;&e4;&e4;&e4;\"><!ENTITY e6 \"&e5;&e5;&e5;&e5;&e5;&e5;&e5;&e5;&e5;&e5;\"><!ENTITY e7 \"&e6;&e6;&e6;&e6;&e6;&e6;&e6;&e6;&e6;&e6;\"><!ENTITY e8 \"&e7;&e7;&e7;&e7;&e7;&e7;&e7;&e7;&e7;&e7;\"><!ENTITY e9 \"&e8;&e8;&e8;&e8;&e8;&e8;&e8;&e8;&e8;&e8;\">]><svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"100\" height=\"100\"><rect width=\"9\" height=\"9\"/><desc>&e9;</desc></svg>"
+    }
+   ]
+  },
+  {
+   "name": "entities-quadratic",
+   "diagnostics": [
+    "PS1416"
+   ],
+   "note": "one entity of 50,000 characters, 5,000 times",
+   "parts": [
+    {
+     "text": "<!DOCTYPE svg [<!ENTITY a \""
+    },
+    {
+     "text": "0123456789",
+     "repeat": 5000
+    },
+    {
+     "text": "\">]><svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"100\" height=\"100\"><rect width=\"9\" height=\"9\"/><desc>"
+    },
+    {
+     "text": "&a;",
+     "repeat": 5000
+    },
+    {
+     "text": "</desc></svg>"
+    }
+   ]
+  },
+  {
+   "name": "entities-in-an-attribute",
+   "diagnostics": [
+    "PS1416"
+   ],
+   "note": "the same in an attribute",
+   "parts": [
+    {
+     "text": "<!DOCTYPE svg [<!ENTITY e0 \"0123456789\"><!ENTITY e1 \"&e0;&e0;&e0;&e0;&e0;&e0;&e0;&e0;&e0;&e0;\"><!ENTITY e2 \"&e1;&e1;&e1;&e1;&e1;&e1;&e1;&e1;&e1;&e1;\"><!ENTITY e3 \"&e2;&e2;&e2;&e2;&e2;&e2;&e2;&e2;&e2;&e2;\"><!ENTITY e4 \"&e3;&e3;&e3;&e3;&e3;&e3;&e3;&e3;&e3;&e3;\"><!ENTITY e5 \"&e4;&e4;&e4;&e4;&e4;&e4;&e4;&e4;&e4;&e4;\"><!ENTITY e6 \"&e5;&e5;&e5;&e5;&e5;&e5;&e5;&e5;&e5;&e5;\"><!ENTITY e7 \"&e6;&e6;&e6;&e6;&e6;&e6;&e6;&e6;&e6;&e6;\"><!ENTITY e8 \"&e7;&e7;&e7;&e7;&e7;&e7;&e7;&e7;&e7;&e7;\"><!ENTITY e9 \"&e8;&e8;&e8;&e8;&e8;&e8;&e8;&e8;&e8;&e8;\">]><svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"100\" height=\"100\"><rect id=\"&e9;\" width=\"9\" height=\"9\"/></svg>"
+    }
+   ]
+  },
+  {
+   "name": "entity-external",
+   "diagnostics": [],
+   "note": "entities in a file and on a server",
+   "parts": [
+    {
+     "text": "<!DOCTYPE svg [<!ENTITY x SYSTEM \"file:///etc/hosts\"><!ENTITY y SYSTEM \"https://example.org/y\">]><svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"100\" height=\"100\"><rect width=\"9\" height=\"9\"/><desc>&x;&y;</desc></svg>"
+    }
+   ]
+  },
+  {
+   "name": "entity-parameter-external",
+   "diagnostics": [],
+   "note": "a DTD on a server",
+   "parts": [
+    {
+     "text": "<!DOCTYPE svg [<!ENTITY % p SYSTEM \"https://example.org/p.dtd\"> %p;]><svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"100\" height=\"100\"><rect width=\"9\" height=\"9\"/></svg>"
+    }
+   ]
+  },
+  {
+   "name": "entity-recursive",
+   "diagnostics": [],
+   "note": "two entities that name each other",
+   "parts": [
+    {
+     "text": "<!DOCTYPE svg [<!ENTITY a \"&b;\"><!ENTITY b \"&a;\">]><svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"100\" height=\"100\"><rect width=\"9\" height=\"9\"/><desc>&a;</desc></svg>"
+    }
+   ]
+  },
+  {
+   "name": "use-exponential",
+   "diagnostics": [
+    "PS1416"
+   ],
+   "note": "nine levels of ten uses",
+   "parts": [
+    {
+     "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"100\" height=\"100\"><defs><rect id=\"u0\" width=\"1\" height=\"1\"/><g id=\"u1\"><use xlink:href=\"#u0\"/><use xlink:href=\"#u0\"/><use xlink:href=\"#u0\"/><use xlink:href=\"#u0\"/><use xlink:href=\"#u0\"/><use xlink:href=\"#u0\"/><use xlink:href=\"#u0\"/><use xlink:href=\"#u0\"/><use xlink:href=\"#u0\"/><use xlink:href=\"#u0\"/></g><g id=\"u2\"><use xlink:href=\"#u1\"/><use xlink:href=\"#u1\"/><use xlink:href=\"#u1\"/><use xlink:href=\"#u1\"/><use xlink:href=\"#u1\"/><use xlink:href=\"#u1\"/><use xlink:href=\"#u1\"/><use xlink:href=\"#u1\"/><use xlink:href=\"#u1\"/><use xlink:href=\"#u1\"/></g><g id=\"u3\"><use xlink:href=\"#u2\"/><use xlink:href=\"#u2\"/><use xlink:href=\"#u2\"/><use xlink:href=\"#u2\"/><use xlink:href=\"#u2\"/><use xlink:href=\"#u2\"/><use xlink:href=\"#u2\"/><use xlink:href=\"#u2\"/><use xlink:href=\"#u2\"/><use xlink:href=\"#u2\"/></g><g id=\"u4\"><use xlink:href=\"#u3\"/><use xlink:href=\"#u3\"/><use xlink:href=\"#u3\"/><use xlink:href=\"#u3\"/><use xlink:href=\"#u3\"/><use xlink:href=\"#u3\"/><use xlink:href=\"#u3\"/><use xlink:href=\"#u3\"/><use xlink:href=\"#u3\"/><use xlink:href=\"#u3\"/></g><g id=\"u5\"><use xlink:href=\"#u4\"/><use xlink:href=\"#u4\"/><use xlink:href=\"#u4\"/><use xlink:href=\"#u4\"/><use xlink:href=\"#u4\"/><use xlink:href=\"#u4\"/><use xlink:href=\"#u4\"/><use xlink:href=\"#u4\"/><use xlink:href=\"#u4\"/><use xlink:href=\"#u4\"/></g><g id=\"u6\"><use xlink:href=\"#u5\"/><use xlink:href=\"#u5\"/><use xlink:href=\"#u5\"/><use xlink:href=\"#u5\"/><use xlink:href=\"#u5\"/><use xlink:href=\"#u5\"/><use xlink:href=\"#u5\"/><use xlink:href=\"#u5\"/><use xlink:href=\"#u5\"/><use xlink:href=\"#u5\"/></g><g id=\"u7\"><use xlink:href=\"#u6\"/><use xlink:href=\"#u6\"/><use xlink:href=\"#u6\"/><use xlink:href=\"#u6\"/><use xlink:href=\"#u6\"/><use xlink:href=\"#u6\"/><use xlink:href=\"#u6\"/><use xlink:href=\"#u6\"/><use xlink:href=\"#u6\"/><use xlink:href=\"#u6\"/></g><g id=\"u8\"><use xlink:href=\"#u7\"/><use xlink:href=\"#u7\"/><use xlink:href=\"#u7\"/><use xlink:href=\"#u7\"/><use xlink:href=\"#u7\"/><use xlink:href=\"#u7\"/><use xlink:href=\"#u7\"/><use xlink:href=\"#u7\"/><use xlink:href=\"#u7\"/><use xlink:href=\"#u7\"/></g><g id=\"u9\"><use xlink:href=\"#u8\"/><use xlink:href=\"#u8\"/><use xlink:href=\"#u8\"/><use xlink:href=\"#u8\"/><use xlink:href=\"#u8\"/><use xlink:href=\"#u8\"/><use xlink:href=\"#u8\"/><use xlink:href=\"#u8\"/><use xlink:href=\"#u8\"/><use xlink:href=\"#u8\"/></g></defs><use xlink:href=\"#u9\"/></svg>"
+    }
+   ]
+  },
+  {
+   "name": "use-cycle",
+   "diagnostics": [
+    "PS1411"
+   ],
+   "note": "uses that contain each other",
+   "parts": [
+    {
+     "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"100\" height=\"100\"><g id=\"a\"><rect width=\"9\" height=\"9\"/><use href=\"#b\"/></g><g id=\"b\"><use href=\"#a\"/></g><use id=\"c\" href=\"#c\"/></svg>"
+    }
+   ]
+  },
+  {
+   "name": "external-references",
+   "diagnostics": [
+    "PS1412"
+   ],
+   "note": "pictures and uses on a server",
+   "parts": [
+    {
+     "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"100\" height=\"100\"><image width=\"9\" height=\"9\" xlink:href=\"https://example.org/a.png\"/><image width=\"9\" height=\"9\" href=\"file:///etc/hosts\"/><use href=\"https://example.org/b.svg#x\"/><rect width=\"9\" height=\"9\"/></svg>"
+    }
+   ]
+  },
+  {
+   "name": "external-style",
+   "diagnostics": [],
+   "note": "style sheets, a font and a paint on a server",
+   "parts": [
+    {
+     "text": "<?xml-stylesheet href=\"https://example.org/a.css\"?><svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"100\" height=\"100\"><style>@import url(\"https://example.org/b.css\"); @font-face{font-family:x;src:url(https://example.org/x.woff)} rect{fill:url(https://example.org/c.svg#g) #123}</style><rect width=\"9\" height=\"9\"/></svg>"
+    }
+   ]
+  },
+  {
+   "name": "script",
+   "diagnostics": [],
+   "note": "scripts",
+   "parts": [
+    {
+     "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"100\" height=\"100\"><script>while(true){}</script><rect width=\"9\" height=\"9\" onload=\"while(true){}\"/></svg>"
+    }
+   ]
+  },
+  {
+   "name": "nesting-deep",
+   "diagnostics": [
+    "PS1416"
+   ],
+   "note": "200,000 groups in each other",
+   "parts": [
+    {
+     "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"100\" height=\"100\"><rect width=\"9\" height=\"9\"/>"
+    },
+    {
+     "text": "<g>",
+     "repeat": 200000
+    },
+    {
+     "text": "<rect width=\"9\" height=\"9\"/>"
+    },
+    {
+     "text": "</g>",
+     "repeat": 200000
+    },
+    {
+     "text": "</svg>"
+    }
+   ]
+  },
+  {
+   "name": "nested-svg-deep",
+   "diagnostics": [
+    "PS1416"
+   ],
+   "note": "50,000 viewports in each other",
+   "parts": [
+    {
+     "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"100\" height=\"100\"><rect width=\"9\" height=\"9\"/>"
+    },
+    {
+     "text": "<svg width=\"50%\" height=\"50%\">",
+     "repeat": 50000
+    },
+    {
+     "text": "</svg>",
+     "repeat": 50000
+    },
+    {
+     "text": "</svg>"
+    }
+   ]
+  },
+  {
+   "name": "path-huge",
+   "diagnostics": [],
+   "note": "a path of 450,000 segments",
+   "parts": [
+    {
+     "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"100\" height=\"100\"><path d=\"M0 0"
+    },
+    {
+     "text": " l1 2 3-1 q1 2 3 4",
+     "repeat": 150000
+    },
+    {
+     "text": "\"/><rect width=\"9\" height=\"9\"/></svg>"
+    }
+   ]
+  },
+  {
+   "name": "path-numbers-long",
+   "diagnostics": [],
+   "note": "numbers of 500,000 digits",
+   "parts": [
+    {
+     "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"100\" height=\"100\"><path d=\"M0 0L"
+    },
+    {
+     "text": "9",
+     "repeat": 500000
+    },
+    {
+     "text": " 1e"
+    },
+    {
+     "text": "9",
+     "repeat": 1000
+    },
+    {
+     "text": " z\"/><rect width=\"9\" height=\"9\"/></svg>"
+    }
+   ]
+  },
+  {
+   "name": "points-huge",
+   "diagnostics": [],
+   "note": "a polyline of 400,000 points",
+   "parts": [
+    {
+     "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"100\" height=\"100\"><polyline fill=\"none\" stroke=\"#000\" points=\""
+    },
+    {
+     "text": "1,2 3,4 ",
+     "repeat": 200000
+    },
+    {
+     "text": "\"/></svg>"
+    }
+   ]
+  },
+  {
+   "name": "dashes-tiny",
+   "diagnostics": [],
+   "note": "more dashes than atoms",
+   "parts": [
+    {
+     "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"100\" height=\"100\"><path d=\"M0 0H100000000\" stroke=\"#000\" stroke-dasharray=\".0000001\"/><rect width=\"9\" height=\"9\"/></svg>"
+    }
+   ]
+  },
+  {
+   "name": "elements-many",
+   "diagnostics": [
+    "PS1416"
+   ],
+   "note": "1,100,000 elements",
+   "parts": [
+    {
+     "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"100\" height=\"100\">"
+    },
+    {
+     "text": "<g/>",
+     "repeat": 1100000
+    },
+    {
+     "text": "</svg>"
+    }
+   ]
+  },
+  {
+   "name": "gradient-cycle",
+   "diagnostics": [
+    "PS1411"
+   ],
+   "note": "gradients that inherit from each other",
+   "parts": [
+    {
+     "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"100\" height=\"100\"><linearGradient id=\"a\" href=\"#b\"/><linearGradient id=\"b\" href=\"#a\"/><rect width=\"9\" height=\"9\" fill=\"url(#a)\"/></svg>"
+    }
+   ]
+  },
+  {
+   "name": "pattern-cycle",
+   "diagnostics": [
+    "PS1411"
+   ],
+   "note": "a pattern painted with itself",
+   "parts": [
+    {
+     "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"100\" height=\"100\"><pattern id=\"a\" width=\"5\" height=\"5\" patternUnits=\"userSpaceOnUse\"><rect width=\"5\" height=\"5\" fill=\"url(#a)\"/></pattern><rect width=\"99\" height=\"99\" fill=\"url(#a)\"/></svg>"
+    }
+   ]
+  },
+  {
+   "name": "clip-and-mask-cycle",
+   "diagnostics": [
+    "PS1411"
+   ],
+   "note": "clips and a mask that contain themselves",
+   "parts": [
+    {
+     "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"100\" height=\"100\"><clipPath id=\"a\" clip-path=\"url(#b)\"><rect width=\"9\" height=\"9\"/></clipPath><clipPath id=\"b\" clip-path=\"url(#a)\"><rect width=\"9\" height=\"9\"/></clipPath><mask id=\"m\"><rect width=\"9\" height=\"9\" fill=\"#fff\" mask=\"url(#m)\"/></mask><rect width=\"9\" height=\"9\" clip-path=\"url(#a)\"/><rect width=\"9\" height=\"9\" mask=\"url(#m)\"/></svg>"
+    }
+   ]
+  },
+  {
+   "name": "marker-cycle",
+   "diagnostics": [],
+   "note": "a marker on its own path",
+   "parts": [
+    {
+     "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"100\" height=\"100\"><marker id=\"a\" markerWidth=\"5\" markerHeight=\"5\"><path d=\"M0 0L5 5\" stroke=\"#000\" marker-end=\"url(#a)\"/></marker><path d=\"M0 0L50 50\" stroke=\"#000\" marker-end=\"url(#a)\"/></svg>"
+    }
+   ]
+  },
+  {
+   "name": "patterns-in-patterns",
+   "diagnostics": [],
+   "note": "29 levels of two patterns",
+   "parts": [
+    {
+     "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"100\" height=\"100\"><rect id=\"r\" width=\"9\" height=\"9\"/><pattern id=\"p1\" width=\".01\" height=\".01\"><rect width=\"99\" height=\"99\" fill=\"url(#p0)\"/><rect width=\"99\" height=\"99\" fill=\"url(#p0)\"/></pattern><pattern id=\"p2\" width=\".01\" height=\".01\"><rect width=\"99\" height=\"99\" fill=\"url(#p1)\"/><rect width=\"99\" height=\"99\" fill=\"url(#p1)\"/></pattern><pattern id=\"p3\" width=\".01\" height=\".01\"><rect width=\"99\" height=\"99\" fill=\"url(#p2)\"/><rect width=\"99\" height=\"99\" fill=\"url(#p2)\"/></pattern><pattern id=\"p4\" width=\".01\" height=\".01\"><rect width=\"99\" height=\"99\" fill=\"url(#p3)\"/><rect width=\"99\" height=\"99\" fill=\"url(#p3)\"/></pattern><pattern id=\"p5\" width=\".01\" height=\".01\"><rect width=\"99\" height=\"99\" fill=\"url(#p4)\"/><rect width=\"99\" height=\"99\" fill=\"url(#p4)\"/></pattern><pattern id=\"p6\" width=\".01\" height=\".01\"><rect width=\"99\" height=\"99\" fill=\"url(#p5)\"/><rect width=\"99\" height=\"99\" fill=\"url(#p5)\"/></pattern><pattern id=\"p7\" width=\".01\" height=\".01\"><rect width=\"99\" height=\"99\" fill=\"url(#p6)\"/><rect width=\"99\" height=\"99\" fill=\"url(#p6)\"/></pattern><pattern id=\"p8\" width=\".01\" height=\".01\"><rect width=\"99\" height=\"99\" fill=\"url(#p7)\"/><rect width=\"99\" height=\"99\" fill=\"url(#p7)\"/></pattern><pattern id=\"p9\" width=\".01\" height=\".01\"><rect width=\"99\" height=\"99\" fill=\"url(#p8)\"/><rect width=\"99\" height=\"99\" fill=\"url(#p8)\"/></pattern><pattern id=\"p10\" width=\".01\" height=\".01\"><rect width=\"99\" height=\"99\" fill=\"url(#p9)\"/><rect width=\"99\" height=\"99\" fill=\"url(#p9)\"/></pattern><pattern id=\"p11\" width=\".01\" height=\".01\"><rect width=\"99\" height=\"99\" fill=\"url(#p10)\"/><rect width=\"99\" height=\"99\" fill=\"url(#p10)\"/></pattern><pattern id=\"p12\" width=\".01\" height=\".01\"><rect width=\"99\" height=\"99\" fill=\"url(#p11)\"/><rect width=\"99\" height=\"99\" fill=\"url(#p11)\"/></pattern><pattern id=\"p13\" width=\".01\" height=\".01\"><rect width=\"99\" height=\"99\" fill=\"url(#p12)\"/><rect width=\"99\" height=\"99\" fill=\"url(#p12)\"/></pattern><pattern id=\"p14\" width=\".01\" height=\".01\"><rect width=\"99\" height=\"99\" fill=\"url(#p13)\"/><rect width=\"99\" height=\"99\" fill=\"url(#p13)\"/></pattern><pattern id=\"p15\" width=\".01\" height=\".01\"><rect width=\"99\" height=\"99\" fill=\"url(#p14)\"/><rect width=\"99\" height=\"99\" fill=\"url(#p14)\"/></pattern><pattern id=\"p16\" width=\".01\" height=\".01\"><rect width=\"99\" height=\"99\" fill=\"url(#p15)\"/><rect width=\"99\" height=\"99\" fill=\"url(#p15)\"/></pattern><pattern id=\"p17\" width=\".01\" height=\".01\"><rect width=\"99\" height=\"99\" fill=\"url(#p16)\"/><rect width=\"99\" height=\"99\" fill=\"url(#p16)\"/></pattern><pattern id=\"p18\" width=\".01\" height=\".01\"><rect width=\"99\" height=\"99\" fill=\"url(#p17)\"/><rect width=\"99\" height=\"99\" fill=\"url(#p17)\"/></pattern><pattern id=\"p19\" width=\".01\" height=\".01\"><rect width=\"99\" height=\"99\" fill=\"url(#p18)\"/><rect width=\"99\" height=\"99\" fill=\"url(#p18)\"/></pattern><pattern id=\"p20\" width=\".01\" height=\".01\"><rect width=\"99\" height=\"99\" fill=\"url(#p19)\"/><rect width=\"99\" height=\"99\" fill=\"url(#p19)\"/></pattern><pattern id=\"p21\" width=\".01\" height=\".01\"><rect width=\"99\" height=\"99\" fill=\"url(#p20)\"/><rect width=\"99\" height=\"99\" fill=\"url(#p20)\"/></pattern><pattern id=\"p22\" width=\".01\" height=\".01\"><rect width=\"99\" height=\"99\" fill=\"url(#p21)\"/><rect width=\"99\" height=\"99\" fill=\"url(#p21)\"/></pattern><pattern id=\"p23\" width=\".01\" height=\".01\"><rect width=\"99\" height=\"99\" fill=\"url(#p22)\"/><rect width=\"99\" height=\"99\" fill=\"url(#p22)\"/></pattern><pattern id=\"p24\" width=\".01\" height=\".01\"><rect width=\"99\" height=\"99\" fill=\"url(#p23)\"/><rect width=\"99\" height=\"99\" fill=\"url(#p23)\"/></pattern><pattern id=\"p25\" width=\".01\" height=\".01\"><rect width=\"99\" height=\"99\" fill=\"url(#p24)\"/><rect width=\"99\" height=\"99\" fill=\"url(#p24)\"/></pattern><pattern id=\"p26\" width=\".01\" height=\".01\"><rect width=\"99\" height=\"99\" fill=\"url(#p25)\"/><rect width=\"99\" height=\"99\" fill=\"url(#p25)\"/></pattern><pattern id=\"p27\" width=\".01\" height=\".01\"><rect width=\"99\" height=\"99\" fill=\"url(#p26)\"/><rect width=\"99\" height=\"99\" fill=\"url(#p26)\"/></pattern><pattern id=\"p28\" width=\".01\" height=\".01\"><rect width=\"99\" height=\"99\" fill=\"url(#p27)\"/><rect width=\"99\" height=\"99\" fill=\"url(#p27)\"/></pattern><pattern id=\"p29\" width=\".01\" height=\".01\"><rect width=\"99\" height=\"99\" fill=\"url(#p28)\"/><rect width=\"99\" height=\"99\" fill=\"url(#p28)\"/></pattern><rect width=\"99\" height=\"99\" fill=\"url(#p29)\"/></svg>"
+    }
+   ]
+  },
+  {
+   "name": "filters-huge",
+   "diagnostics": [],
+   "note": "a region of a thousand million times the picture",
+   "parts": [
+    {
+     "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"100\" height=\"100\"><filter id=\"f\" x=\"-100000\" y=\"-100000\" width=\"200000\" height=\"200000\"><feGaussianBlur stdDeviation=\"100000\"/><feMorphology operator=\"dilate\" radius=\"100000\"/><feTurbulence numOctaves=\"100000000\" baseFrequency=\"1e9\"/></filter><rect width=\"9\" height=\"9\" filter=\"url(#f)\"/></svg>"
+    }
+   ]
+  },
+  {
+   "name": "sizes-absurd",
+   "diagnostics": [],
+   "note": "sizes without a meaning",
+   "parts": [
+    {
+     "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"1e30\" height=\"1e30\" viewBox=\"0 0 1e-30 1e-30\"><rect width=\"1e38\" height=\"NaN\"/><circle r=\"1e300\"/></svg>"
+    }
+   ]
+  },
+  {
+   "name": "selectors-many",
+   "diagnostics": [],
+   "note": "a rule of 20,000 selectors",
+   "parts": [
+    {
+     "text": "<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"100\" height=\"100\"><style>"
+    },
+    {
+     "text": "g g g g * > rect ~ rect + rect, ",
+     "repeat": 20000
+    },
+    {
+     "text": "x{fill:red}</style>"
+    },
+    {
+     "text": "<g><rect width=\"1\" height=\"1\"/><rect width=\"1\" height=\"1\"/></g>",
+     "repeat": 100
+    },
+    {
+     "text": "</svg>"
+    }
+   ]
+  }
+ ]
+}

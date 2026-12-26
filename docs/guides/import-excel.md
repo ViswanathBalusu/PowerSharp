@@ -1,6 +1,6 @@
 # Import from Excel
 
-`PowerSharp.Spreadsheet.Import` reads workbooks (`.xlsx`, `.xlsm`, `.xltx`, `.xltm`) and CSV files, and puts ranges on slides as tables and charts as charts that can be edited. Excel is not needed. A workbook is only read; nothing that is imported changes it. The code below is compiled and run by `ImportExcelGuideSnippets`. The rules are in [chapter 31 of the specification](../spec/31-import.md).
+`PowerSharp.Spreadsheet.Import` reads workbooks (`.xlsx`, `.xlsm`, `.xltx`, `.xltm`) and CSV files, and puts ranges on slides as tables and charts as charts that can be edited. Excel is not needed. A workbook is only read; nothing that is imported changes it. The code below is compiled and run by `ImportExcelGuideSnippets`, and the sample `samples/Import/ExcelReport` makes a report of a workbook. The rules are in [chapter 31 of the specification](../spec/31-import.md).
 
 <!-- snippet-context
 using PowerSharp;
@@ -96,6 +96,22 @@ A range that has grown to more than `WorkbookRefreshOptions.MaxCells` cells (10,
 ## Limits
 
 `WorkbookOpenOptions.Limits` bounds the cells, sheets and texts that are read, and `ResourceLimitExceededException` names the limit. A table has at most the rows and columns of [tables](tables.md).
+
+A workbook that takes long is stopped with the `cancellationToken` of `Workbook.Open` and `Workbook.FromCsv`. The token counts for the life of the workbook, because cells are read when they are needed.
+
+## Diagnostics
+
+`Report` of a result counts what was changed or left out, by code; see also [diagnostics and limits](diagnostics-and-limits.md).
+
+| Code | Meaning |
+|---|---|
+| `PS3150` | A formula has no saved value and cannot be calculated. |
+| `PS3151` | A part of a number format is not supported. |
+| `PS3152` | Conditional formatting was not applied. |
+| `PS3153` | A pivot chart became a plain chart, or a chart type is not supported. |
+| `PS3154` | A link to another workbook was not followed; the saved values are used. |
+| `PS3155`, `PS3156` | A rotated text or a border is only similar. |
+| `PS3157` | A reference to whole rows or columns was cut to the cells that are used. |
 
 ## For agents
 

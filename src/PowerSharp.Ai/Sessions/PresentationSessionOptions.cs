@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using System.Collections.Generic;
 using PowerSharp.AgentInterface.History;
 using PowerSharp.AgentInterface.Lint;
@@ -9,6 +10,7 @@ using PowerSharp.Primitives;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Resources;
 using PowerSharp.Rendering;
+using PowerSharp.Security;
 
 namespace PowerSharp.Ai;
 
@@ -18,8 +20,10 @@ public sealed record PresentationSessionOptions : OptionsBase
     /// <summary>The default of <see cref="MaxOpenDecks"/>.</summary>
     public const int DefaultMaxOpenDecks = 8;
 
+    private static readonly Lazy<PresentationSessionOptions> s_default = new(static () => new PresentationSessionOptions());
+
     /// <summary>Gets the defaults.</summary>
-    public static PresentationSessionOptions Default { get; } = new();
+    public static PresentationSessionOptions Default => s_default.Value;
 
     /// <summary>Gets the most decks that are open at once (FR-AIS-131).</summary>
     public int MaxOpenDecks { get; init; } = DefaultMaxOpenDecks;
@@ -38,6 +42,18 @@ public sealed record PresentationSessionOptions : OptionsBase
 
     /// <summary>Gets what reads the files that operations and outlines name, or <see langword="null"/>, the default, which refuses them all.</summary>
     public IResourceResolver? Resources { get; init; }
+
+    /// <summary>
+    /// Gets what finds the passwords that operations name with a <c>secretRef</c> (FR-SEC-302), or <see langword="null"/>, the default, which refuses them. The names come from a model, so give
+    /// only what the session may use.
+    /// </summary>
+    public ISecretProvider? Secrets { get; init; }
+
+    /// <summary>Gets what finds the certificates that <c>signPresentation</c> names, or <see langword="null"/>, the default, which refuses them.</summary>
+    public ICertificateProvider? Certificates { get; init; }
+
+    /// <summary>Gets what stamps the time on signatures of the level <c>baselineT</c>, or <see langword="null"/>, the default, for a host without such a service.</summary>
+    public ITimestampClient? Timestamps { get; init; }
 
     /// <summary>Gets the settings of the undo history of each deck.</summary>
     public HistoryOptions History { get; init; } = HistoryOptions.Default;

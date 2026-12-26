@@ -1,6 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.IO.Compression;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Operations;
@@ -10,6 +12,7 @@ using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
+using PowerSharp.Security;
 using PowerSharp.Shapes;
 using PowerSharp.SmartArt;
 using PowerSharp.Tables;
@@ -122,6 +125,13 @@ internal static class ScenarioDecks
             _ = deck.Slides.Add(deck.Masters[0].Layouts[5]);
         },
 
+        // A signature of a certificate that nobody trusts. No operation makes one without the certificates of a host.
+        ["signed"] = static deck =>
+        {
+            _ = deck.Slides.Add(deck.Masters[0].Layouts[5]);
+            deck.Security.Signatures.Add(new SignatureRequest(TestCertificate()));
+        },
+
         // A macro that starts on its own, an attached program, an object that is linked without encryption and two links that deceive.
         ["active-content"] = static deck =>
         {
@@ -168,6 +178,12 @@ internal static class ScenarioDecks
         {
             throw new InvalidOperationException(string.Join("; ", made.Errors));
         }
+    }
+
+    private static X509Certificate2 TestCertificate()
+    {
+        using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        return new CertificateRequest("CN=Scenario", key, HashAlgorithmName.SHA256).CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(1));
     }
 
     private static Rect2D Box(double x, double y)

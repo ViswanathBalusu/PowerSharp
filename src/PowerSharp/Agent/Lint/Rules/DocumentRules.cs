@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Collections.Generic;
+using System.Threading;
 
 namespace PowerSharp.AgentInterface.Lint.Rules;
 
@@ -9,7 +10,7 @@ internal static class DocumentRules
 {
     private const int MaxListed = 20;
 
-    internal static ILintRule[] All { get; } =
+    internal static ILintRule[] All => LazyInitializer.EnsureInitialized(ref field, static () =>
     [
         new UnusedLayoutsRule(),
         new UnusedMastersRule(),
@@ -23,7 +24,7 @@ internal static class DocumentRules
         new UnsafeHyperlinkRule(),
         new PersonalDataRule(),
         new HiddenSlidesRule(),
-    ];
+    ]);
 
     // The first refs of a list, for a message and a value; a long list ends with "...".
     internal static string Listed(IEnumerable<ModelNode> nodes)

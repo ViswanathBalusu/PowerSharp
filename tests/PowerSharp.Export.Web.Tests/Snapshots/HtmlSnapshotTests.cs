@@ -83,6 +83,6 @@ public sealed partial class HtmlSnapshotTests
         return deck;
     }
 
-    [GeneratedRegex(@"(?<=powersharp-|PowerSharp )\d+\.\d+\.\d+(-[0-9a-z]+)*")]
+    [GeneratedRegex(@"(?<=powersharp-|PowerSharp )\d+\.\d+\.\d+(-[0-9a-z]+(\.\d+)*)*")]
     private static partial Regex Version();
 }

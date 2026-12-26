@@ -2,6 +2,7 @@
 
 using PowerSharp.Rendering.Tests.Visual.DocumentModel;
 using PowerSharp.Rendering.Tests.Visual.Formatting;
+using PowerSharp.Rendering.Tests.Visual.Imaging;
 using PowerSharp.Rendering.Tests.Visual.Scene;
 using PowerSharp.Rendering.Tests.Visual.Shapes;
 using PowerSharp.Rendering.Tests.Visual.Text;
@@ -20,7 +21,7 @@ public sealed class VisualFixtureTests
     private static readonly VisualFixture[] s_fixtures =
     [
         ArrowheadVisualTests.Fixture, ThreeDLevelATests.Fixture, ConnectorArrangementTests.Fixture, LayoutVisualTests.Fixture, ThreeDVisualTests.Fixture, EffectDagVisualTests.Fixture,
-        SketchLineVisualTests.Fixture, NotesHandoutVisualTests.Notes, .. NotesHandoutVisualTests.Handouts,
+        SketchLineVisualTests.Fixture, ImageEffectVisualTests.Fixture, NotesHandoutVisualTests.Notes, .. NotesHandoutVisualTests.Handouts,
     ];
 
     [TestMethod]

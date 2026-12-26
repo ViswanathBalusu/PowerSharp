@@ -87,7 +87,7 @@ slide, layout, master or notes part
 
 ### 3.3 Invariants
 
-The model enforces these after load (repairing as in section 8) and after every edit:
+The model enforces these after load (repairing as in section 8) and after every edit. I6 is the exception: a load leaves presentation points as they are, and the next build restores it. When a repair removed a `presOf` or `presParOf` connection, the save makes that build.
 
 | ID | Invariant |
 |---|---|
@@ -1196,7 +1196,7 @@ Scene construction ([24](24-scene-construction.md)) asks this chapter for the ou
 |---|---|---|---|---|
 | FR-SMA-400 | A data model without a document point MUST get one, with all parentless nodes attached in `ptLst` order; with several, the first MUST be kept and the others turned into its top-level nodes; both cases report PS1802. | P0 | M4 | U |
 | FR-SMA-401 | A `parOf` cycle MUST be broken by removing the connection that closes it (the later in `cxnLst` order) and attaching the cut subtree to the document point, reporting PS1802. | P0 | M4 | U |
-| FR-SMA-402 | A node without an incoming `parOf` MUST be attached to the document point after its existing children; a node with several MUST keep the first in `cxnLst` order; both report PS1802. Model IDs that repairs at load create are seeded by the data part name, so that the same file is repaired the same way; a created document point takes the lowest unused integer. | P0 | M4 | U |
+| FR-SMA-402 | A node without an incoming `parOf` MUST be attached to the document point after its existing children; a node with several MUST keep the first in `cxnLst` order; a `parOf` connection to a point that is no node MUST be removed; all three report PS1802. Model IDs that repairs at load create are seeded by the data part name, so that the same file is repaired the same way; a created document point takes the lowest unused integer. | P0 | M4 | U |
 | FR-SMA-403 | Later duplicates of a model ID MUST get new deterministic IDs, with ambiguous references resolved to the first holder, reporting PS1803. | P0 | M4 | U |
 | FR-SMA-404 | Connections to missing points MUST be removed, missing transition points created, orphan transition points removed and `srcOrd` gaps renumbered, reporting PS1804. | P0 | M4 | U |
 | FR-SMA-405 | A missing layout, colors or quick-style part MUST be replaced by the library definition named in the document point's property set when available (PS1809), and otherwise the frame MUST fall back as in SR-SMA-001. | P1 | M4 | U |

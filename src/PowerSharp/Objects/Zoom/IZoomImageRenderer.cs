@@ -15,11 +15,13 @@ namespace PowerSharp.Objects
     /// <summary>
     /// Draws the preview images of zooms (FR-MED-166). The rendering package has one; register it with <see cref="PowerSharp.Presentation.ZoomImageRenderer"/>.
     /// </summary>
+    /// <remarks>The images are those of <c>zmPr/p166:blipFill</c> ([MS-PPTX]).</remarks>
     public interface IZoomImageRenderer
     {
         /// <summary>Draws the image of a target.</summary>
         /// <param name="request">What to show.</param>
         /// <returns>An image file in a format that <c>Presentation.Images</c> takes.</returns>
+        /// <remarks>The image is that of <c>zmPr/p166:blipFill</c> ([MS-PPTX]).</remarks>
         ReadOnlyMemory<byte> RenderImage(ZoomImageRequest request);
     }
 
@@ -30,6 +32,7 @@ namespace PowerSharp.Objects
         /// <exception cref="InvalidOperationException">
         /// No renderer is registered with <see cref="PowerSharp.Presentation.ZoomImageRenderer"/>, or the zoom has no target slide.
         /// </exception>
+        /// <remarks>Maps to <c>zmPr/p166:blipFill</c> of the zoom object ([MS-PPTX]).</remarks>
         public void RefreshImage()
         {
             Image = ZoomImages.Draw(Presentation, this switch
@@ -48,6 +51,7 @@ namespace PowerSharp.Objects
         /// <exception cref="InvalidOperationException">
         /// No renderer is registered with <see cref="PowerSharp.Presentation.ZoomImageRenderer"/>, or the section has no slide.
         /// </exception>
+        /// <remarks>Maps to <c>zmPr/p166:blipFill</c> of the zoom object ([MS-PPTX]).</remarks>
         public void RefreshImage()
         {
             Image = ZoomImages.Draw(Presentation, !IsStale && Target.Slides is [var first, ..] ? first : null, Bounds.Size, ShowBackground);

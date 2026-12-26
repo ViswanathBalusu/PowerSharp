@@ -135,7 +135,7 @@ public sealed class StructuralCheckTests
         return output.ToArray();
     }
 
-    private static PdfSourceInfo Read(byte[] file, out IReadOnlyList<Diagnostic> faults)
+    internal static PdfSourceInfo Read(byte[] file, out IReadOnlyList<Diagnostic> faults)
     {
         var sink = new CollectingDiagnosticsSink();
         PdfSourceInfo info = PdfImporter.Inspect(new MemoryStream(file, writable: false), new PdfInspectOptions { Diagnostics = new DiagnosticsOptions { Sink = sink } });

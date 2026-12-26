@@ -55,6 +55,7 @@ public sealed class TrendlineRoundTripTests
     [DataRow("movingAvg", "<c:period val=\"300\"/>", "<c:period val=\"255\"/>")]
     [DataRow("linear", "<c:forward val=\"-1\"/>", "<c:forward val=\"0\"/>")]
     [DataRow("linear", "<c:intercept val=\"x\"/>", "")]
+    [DataRow("linear", "<c:intercept val=\"x\"/><c:intercept val=\"2\"/>", "<c:intercept val=\"2\"/>")]
     public void WhatIsOutOfRange_IsReported(string type, string xml, string expected)
     {
         string start = "<c:trendline><c:trendlineType val=\"" + type + "\"/>";

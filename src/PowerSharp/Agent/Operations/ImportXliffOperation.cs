@@ -7,6 +7,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using System.Threading;
 using PowerSharp.AgentInterface.Operations.Fonts;
 using PowerSharp.Localization;
 using PowerSharp.Primitives.Diagnostics;
@@ -36,7 +37,7 @@ internal sealed class LocalizationOperationModule : IOperationModule
     {
     }
 
-    internal static LocalizationOperationModule Instance { get; } = new();
+    internal static LocalizationOperationModule Instance => LazyInitializer.EnsureInitialized(ref field, static () => new LocalizationOperationModule());
 
     public string Name => "PowerSharp.Localization";
 

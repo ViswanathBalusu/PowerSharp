@@ -14,15 +14,18 @@ public static partial class EffectPresets
 {
     private static readonly EffectClass[] s_classes = [EffectClass.Entrance, EffectClass.Exit, EffectClass.Emphasis, EffectClass.MotionPath, EffectClass.MediaCall, EffectClass.OleVerb];
 
-    private static readonly EffectPreset[] s_all = [.. CreateEntrance(), .. CreateExit(), .. CreateEmphasis(), .. CreateMotionPath(), .. CreateMediaCall(), .. CreateOleVerb()];
+    private static readonly Lazy<EffectPreset[]> s_all = new(static () =>
+        [.. CreateEntrance(), .. CreateExit(), .. CreateEmphasis(), .. CreateMotionPath(), .. CreateMediaCall(), .. CreateOleVerb()]);
 
-    private static readonly Dictionary<(EffectClass Class, int Id), EffectPreset> s_byKey = s_all.ToDictionary(static preset => (preset.Key.Class, preset.Key.PresetId));
+    private static readonly Lazy<IReadOnlyList<EffectPreset>> s_view = new(static () => Array.AsReadOnly(s_all.Value));
+
+    private static readonly Lazy<Dictionary<(EffectClass Class, int Id), EffectPreset>> s_byKey = new(static () => s_all.Value.ToDictionary(static preset => (preset.Key.Class, preset.Key.PresetId)));
 
     /// <summary>Gets the version of the catalog. It grows with each change of its content.</summary>
     public static int CatalogVersion => Version;
 
     /// <summary>Gets every preset, ordered by class and number.</summary>
-    public static IReadOnlyList<EffectPreset> All { get; } = Array.AsReadOnly(s_all);
+    public static IReadOnlyList<EffectPreset> All => s_view.Value;
 
     /// <summary>Finds a preset by its number.</summary>
     /// <param name="effectClass">The class.</param>
@@ -30,7 +33,7 @@ public static partial class EffectPresets
     /// <returns>The preset, or <see langword="null"/>.</returns>
     public static EffectPreset? Find(EffectClass effectClass, int presetId)
     {
-        return s_byKey.GetValueOrDefault((effectClass, presetId));
+        return s_byKey.Value.GetValueOrDefault((effectClass, presetId));
     }
 
     /// <summary>Finds a preset by its name or an alias, without regard to case.</summary>
@@ -41,7 +44,7 @@ public static partial class EffectPresets
     {
         ArgumentNullException.ThrowIfNull(nameOrAlias);
         EffectPreset? byAlias = null;
-        foreach (EffectPreset preset in s_all)
+        foreach (EffectPreset preset in s_all.Value)
         {
             if (effectClass is { } wanted && preset.Key.Class != wanted)
             {
@@ -72,9 +75,9 @@ public static partial class EffectPresets
     {
         ModelProperty.ThrowIfUndefined(type, nameof(type));
         ModelProperty.ThrowIfUndefined(subtype, nameof(subtype));
-        EffectPreset preset = Array.Find(s_all, candidate => (effectClass is null || candidate.Key.Class == effectClass) && Array.IndexOf(candidate.Types, type) >= 0)
+        EffectPreset preset = Array.Find(s_all.Value, candidate => (effectClass is null || candidate.Key.Class == effectClass) && Array.IndexOf(candidate.Types, type) >= 0)
             ?? throw new ArgumentException(
-                "The class " + effectClass + " has no effect " + type + ". These classes have it: " + string.Join(", ", s_classes.Where(known => Array.Exists(s_all, candidate => candidate.Key.Class == known && Array.IndexOf(candidate.Types, type) >= 0))) + ".",
+                "The class " + effectClass + " has no effect " + type + ". These classes have it: " + string.Join(", ", s_classes.Where(known => Array.Exists(s_all.Value, candidate => candidate.Key.Class == known && Array.IndexOf(candidate.Types, type) >= 0))) + ".",
                 nameof(effectClass));
         if (subtype == EffectSubtype.None)
         {

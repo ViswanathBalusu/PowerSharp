@@ -525,14 +525,14 @@ Security operations handle secrets and trust, so they follow three rules: secret
 
 | Operation | Parameters | Validation and errors |
 |---|---|---|
-| `setPassword` | `secretRef` (string), `kind` (`agile` \| `standard` \| `rc4CryptoApi`), `hash` (`sha256` \| `sha384` \| `sha512`), `keyBits` (128 \| 192 \| 256), `spinCount` (10,000–10,000,000), `encryptDocumentProperties` (PPT only) | `PSA3201` unknown secret; `PSA3205` option not valid for the current format; `PSA3206` weak settings (standard or RC4 kinds, spin count below 100,000) unless `allowWeak` is true |
+| `setPassword` | `secretRef` (string), `kind` (`agile` \| `standard` \| `rc4CryptoApi`), `hash` (`sha256` \| `sha384` \| `sha512`), `keyBits` (128 \| 192 \| 256), `spinCount` (10,000–10,000,000), `encryptDocumentProperties` (PPT only) | `PSA3201` unknown secret; `PSA3205` option not valid for the current format; `PSA3206` weak settings (standard or RC4 kinds, spin count below 100,000) unless `allowWeak` is true. The kind is `agile` when absent, and `rc4CryptoApi` for a deck from a binary PowerPoint file, which is weak and needs `allowWeak`. A deck from an OpenDocument file takes only `secretRef`; the cipher is in `odpSaveOptions` |
 | `removePassword` | none | destructive; `PSA3203` approval required or denied |
-| `setWriteProtection` | `secretRef`, `hash`, `spinCount` | `PSA3201`; `PSA3206` |
+| `setWriteProtection` | `secretRef`, `hash`, `spinCount`, `allowWeak` (boolean) | `PSA3201`; `PSA3206` |
 | `removeWriteProtection` | none | destructive; `PSA3203` |
 | `setReadOnlyRecommended`, `setMarkedAsFinal` | `value` (boolean) | none |
-| `setSensitivityLabel` | `id` (GUID), `siteId` (GUID), `method` (`standard` \| `privileged`), `contentMarkings` (array of `header`, `footer`, `watermark`, `encryption`), `enabled` (boolean, default true) | `PSA3204` malformed GUID; replacing a label with a different label of the same site counts as removal and needs approval (`PSA3203`) |
-| `removeSensitivityLabel` | `id`, `mode` (`markRemoved` \| `delete`) | destructive; `PSA3203`; `PSA3803` when the label does not exist |
-| `signPresentation` | `certificateRef`, `comments` (string, at most 1,024 characters), `xadesLevel` (`baselineB` \| `baselineT`), `algorithm` (`auto` \| `rsaPss` \| `ecdsa`) | `PSA3202` unknown certificate or no private key; `PSA3207` `baselineT` without a host timestamp client; `PSA3203` |
+| `setSensitivityLabel` | `labelId` (GUID; `id` is the correlation ID of every operation), `siteId` (GUID), `method` (`standard` \| `privileged`), `contentMarkings` (array of `header`, `footer`, `watermark`, `encryption`), `enabled` (boolean, default true) | `PSA3204` malformed GUID; destructive: it always needs an approval (`PSA3203`), because whether it replaces a label of the same site is only known when it runs |
+| `removeSensitivityLabel` | `labelId`, `mode` (`markRemoved` \| `delete`) | destructive; `PSA3203`; `PSA3803` when the label does not exist |
+| `signPresentation` | `certificateRef`, `comments` (string, at most 1,024 characters), `xadesLevel` (`baselineB` \| `baselineT`), `algorithm` (`auto` \| `rsaPss` \| `ecdsa`) | `PSA3202` unknown certificate, no private key, or a key that does not fit `algorithm`; `PSA3207` `baselineT` without a host timestamp client; `PSA3203` |
 | `removeSignatures` | `signatureIds` (array) or `all` (boolean) | destructive; `PSA3203` |
 | `verifySignatures` | none | read-only; returns the `DigitalSignature` results |
 
@@ -540,8 +540,8 @@ Security operations handle secrets and trust, so they follow three rules: secret
 
 | Rule | Severity | Checks | Fix |
 |---|---|---|---|
-| PSL3201 | warning | Encryption is weak (RC4 CryptoAPI, standard encryption, SHA-1, or spin count below 100,000) | `setPassword` with agile SHA-512 settings (suggested op, needs the existing `secretRef`) |
-| PSL3202 | warning | A signature is invalid, or pending changes will invalidate it at save | Re-sign with `signPresentation` after edits, or `removeSignatures` |
+| PSL3201 | warning | Encryption is weak (RC4 CryptoAPI, standard encryption, SHA-1, or spin count below 100,000) | None; the message names the settings. The host knows the name of the secret, so no operation is suggested |
+| PSL3202 | warning | A signature is broken (content changed, wrong value, malformed, revoked), or pending changes will invalidate it at save. A certificate that this computer does not trust, or an expired one, is no finding: it depends on the computer, and `security.signatures[].problems` of the view has it | Re-sign with `signPresentation` after edits, or `removeSignatures` |
 | PSL3203 | error | No sensitivity label although `LintOptions.Security.RequiredLabelSiteId` is set | `setSensitivityLabel` with the configured default label |
 | PSL3204 | info | Labels exist only as legacy `MSIP_Label_*` properties | Saving writes `LabelInfo` automatically; no operation needed |
 | PSL3205 | warning | An OLE object carries `Executable`, `Script`, `Shortcut` or `MacroEnabledDocument` flags | `deleteElement` on the object (suggested, destructive) |

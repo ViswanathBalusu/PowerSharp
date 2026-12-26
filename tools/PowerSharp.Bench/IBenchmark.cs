@@ -22,6 +22,9 @@ public sealed record BenchmarkDescriptor(
 
     /// <summary><c>managed</c> or <c>native</c>.</summary>
     public string Backend { get; init; } = "managed";
+
+    /// <summary>Whether the benchmark starts workers of its own and so runs with server GC (FR-NFR-007). The command line starts a process for these benchmarks.</summary>
+    public bool ServerGc { get; init; }
 }
 
 /// <summary>
@@ -47,6 +50,16 @@ public interface IBenchmark
     /// <summary>Per-iteration cleanup, excluded from timing.</summary>
     void IterationTeardown(int worker)
     {
+    }
+
+    /// <summary>
+    /// Called once between the last iteration and <see cref="Teardown"/>, untimed: the figures that are neither the time nor the allocation of the operation, such as the memory that a
+    /// loaded deck keeps (NFR-NFR-100) or the share of lock contention (NFR-NFR-122). The names are in camelCase and end in their unit.
+    /// </summary>
+    /// <returns>The figures by name, or <see langword="null"/> for none.</returns>
+    IReadOnlyDictionary<string, double>? Measure()
+    {
+        return null;
     }
 
     /// <summary>Called once after the last iteration.</summary>

@@ -15,7 +15,7 @@ namespace PowerSharp.Ai;
 
 /// <summary><c>build_from_outline</c>: a new deck from a <see cref="DeckOutline"/>. It never changes a deck that is open, which spec 39 SAF3 asks of generation.</summary>
 internal sealed class BuildFromOutlineTool(ToolsetOptions options)
-    : Tool<BuildArguments>(options.Session!.BuildTarget is null ? s_definition : s_replacing.Value, options, ToolJsonContext.Default.BuildArguments), IOutlineTool
+    : Tool<BuildArguments>(options.Session!.BuildTarget is null ? s_definition.Value : s_replacing.Value, options, ToolJsonContext.Default.BuildArguments), IOutlineTool
 {
     internal const string ToolName = "build_from_outline";
 
@@ -32,7 +32,7 @@ internal sealed class BuildFromOutlineTool(ToolsetOptions options)
         }
         """;
 
-    private static readonly ToolDefinition s_definition = new(
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         ToolName,
         "Build from outline",
         "Makes a new deck from an outline and returns its handle and a report. get_schema with deck-outline has all members. Example: {\"outline\":{\"title\":\"Plan\",\"slides\":[{\"kind\":\"title\",\"title\":\"Plan\"},{\"kind\":\"bullets\",\"title\":\"Goals\",\"bullets\":[{\"text\":\"Grow\"}]}]}}",
@@ -52,7 +52,7 @@ internal sealed class BuildFromOutlineTool(ToolsetOptions options)
             "isDryRun": { "type": "boolean", "description": "Whether the deck was only tried." }
             """,
             ["isDryRun"]),
-        new ToolAnnotations(ReadOnly: false, Destructive: false, Idempotent: false, OpenWorld: false));
+        new ToolAnnotations(ReadOnly: false, Destructive: false, Idempotent: false, OpenWorld: false)));
 
     // Where a host has one deck for the model, the outline takes the place of its slides.
     private static readonly Lazy<ToolDefinition> s_replacing = new(() => new ToolDefinition(
@@ -65,7 +65,7 @@ internal sealed class BuildFromOutlineTool(ToolsetOptions options)
             "dryRun": { "type": "boolean", "default": false, "description": "Whether to build and report without changing the deck." }
             """,
             "\"outline\""),
-        s_definition.OutputSchema,
+        s_definition.Value.OutputSchema,
         new ToolAnnotations(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: false)));
 
     private protected override async ValueTask<ToolOutcome> RunAsync(BuildArguments arguments, JsonElement json, CancellationToken cancellationToken)

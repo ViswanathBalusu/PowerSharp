@@ -576,7 +576,7 @@ public sealed class LayerLifecycleTests
     {
         var stack = new LayerStack();
         var color = SpanSource.Solid(100, 50, 0, 200);
-        SpanSource unchanged = stack.ApplyDirectOpacity(in color);
+        SpanSource unchanged = stack.ApplyDirectOpacity(in color, SimdKernelSet.Scalar);
         Assert.AreEqual(color.Red, unchanged.Red, "Nothing is flattened: the source is unchanged.");
         Assert.AreEqual(color.Alpha, unchanged.Alpha);
 
@@ -605,7 +605,7 @@ public sealed class LayerLifecycleTests
         {
             base.PushLayer(context, command);
             var color = SpanSource.Solid(100, 50, 0, 200);
-            Scaled = context.Layers.ApplyDirectOpacity(in color);
+            Scaled = context.Layers.ApplyDirectOpacity(in color, SimdKernelSet.Scalar);
         }
     }
     // ------------------------------------------------------------------ the pool

@@ -19,6 +19,7 @@ public sealed partial class Model3DFrame
     /// <summary>
     /// Gets whether the view or the model changed since <see cref="Poster"/> was set, so that the poster no longer shows what the frame shows. Setting a poster clears it. The state is not saved.
     /// </summary>
+    /// <remarks>Maps to <c>am3d:raster</c> ([MS-ODRAWXML]).</remarks>
     public bool IsPosterStale => _isPosterStale;
 
     /// <summary>Gets or sets a value that tells whether <see cref="Poster"/> is the drawing of a cube that a model without a poster gets.</summary>

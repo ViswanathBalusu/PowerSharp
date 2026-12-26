@@ -22,7 +22,7 @@ internal sealed class SmartArtLayoutService : ISmartArtLayoutService
     private readonly IFontProvider? _fonts;
 
     /// <summary>Creates the service.</summary>
-    /// <param name="fonts">The fonts, or <see langword="null"/> for those of <see cref="SharedFonts"/>, which are looked for at the first use.</param>
+    /// <param name="fonts">The fonts, or <see langword="null"/> for those that the presentation was loaded with (<see cref="SharedFonts"/>), which are looked for at the first use.</param>
     internal SmartArtLayoutService(IFontProvider? fonts = null)
     {
         _fonts = fonts;
@@ -37,7 +37,7 @@ internal sealed class SmartArtLayoutService : ISmartArtLayoutService
         var sink = new CollectingDiagnosticsSink();
         var diagnostics = new DiagnosticsReporter(sink);
         Size2D size = frame.GetLocalToSlideTransform().LocalSize;
-        SmartArtLayoutEngine.Result result = SmartArtLayoutEngine.Run(frame.Diagram, size.Width, size.Height, () => _fonts ?? SharedFonts.Provider, diagnostics, ct, request.Trace);
+        SmartArtLayoutEngine.Result result = SmartArtLayoutEngine.Run(frame.Diagram, size.Width, size.Height, () => _fonts ?? SharedFonts.Of(frame.Presentation), diagnostics, ct, request.Trace);
         _ = diagnostics.Complete();
         SmartArtLayoutTrace? trace = null;
         if (request.Trace)

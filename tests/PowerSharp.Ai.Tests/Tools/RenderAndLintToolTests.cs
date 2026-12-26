@@ -3,6 +3,9 @@
 using System.Buffers.Binary;
 using System.Text.Json;
 using Microsoft.Extensions.AI;
+using PowerSharp.Charts;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Ai.Tests.Tools;
@@ -44,6 +47,31 @@ public sealed class RenderAndLintToolTests
         Assert.IsTrue(map.GetProperty("entries").EnumerateArray().Any(entry => entry.GetProperty("ref").GetString() == shape));
         Assert.AreEqual("image/jpeg", map.GetProperty("mediaType").GetString());
         _ = await test.ErrorAsync("render_slide", "{\"slide\":\"slide#1\",\"crop\":\"" + shape + "\"}", "PSA3804");
+    }
+
+    [TestMethod]
+    [Requirement("FR-CHR-205")]
+    public async Task RenderSlide_Charts_ChangesThePictureAndNotTheDeck()
+    {
+        using TestSession test = await TestSession.CreateAsync();
+        string slide = await test.SlideAsync(1);
+        _ = await test.Session.UseAsync(test.Deck, static open => open.Presentation.Slides[1].Shapes.Shapes.AddChart(
+            ChartType.ClusteredColumn,
+            new Rect2D(Length.FromPoints(100), Length.FromPoints(100), Length.FromPoints(400), Length.FromPoints(250)),
+            new NewChartData(["a", "b"], [new NewChartSeries("North", [1, 2]), new NewChartSeries("South", [3, 4])])), CancellationToken.None);
+        long version = await test.VersionAsync();
+
+        byte[] usual = await PictureAsync(string.Empty);
+
+        CollectionAssert.AreEqual(usual, await PictureAsync(",\"charts\":{\"colorVisionSafe\":false,\"dataTable\":\"always\"}"));
+        CollectionAssert.AreNotEqual(usual, await PictureAsync(",\"charts\":{\"colorVisionSafe\":true}"));
+        Assert.AreEqual(version, await test.VersionAsync());
+
+        async Task<byte[]> PictureAsync(string charts)
+        {
+            object? result = await test.InvokeAsync("render_slide", "{\"slide\":\"" + slide + "\",\"marks\":false,\"maxLongEdge\":500" + charts + "}");
+            return ((AIContent[])result!).OfType<DataContent>().Single().Data.ToArray();
+        }
     }
 
     [TestMethod]

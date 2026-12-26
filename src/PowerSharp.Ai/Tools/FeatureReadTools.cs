@@ -14,9 +14,9 @@ namespace PowerSharp.Ai;
 
 /// <summary><c>summarize_presentation</c>: <see cref="PresentationAssistant.SummarizeAsync"/> on an open deck.</summary>
 internal sealed class SummarizePresentationTool(ToolsetOptions options, FeatureToolSettings settings)
-    : FeatureTool<SummarizeArguments>(s_definition, options, settings, ToolJsonContext.Default.SummarizeArguments)
+    : FeatureTool<SummarizeArguments>(s_definition.Value, options, settings, ToolJsonContext.Default.SummarizeArguments)
 {
-    private static readonly ToolDefinition s_definition = new(
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         FeatureTools.Summarize,
         "Summarize presentation",
         "Has the configured model summarize a deck in statements that name their slides. Do not rely on a statement without refs. Example: {\"includeSections\":true}",
@@ -37,7 +37,7 @@ internal sealed class SummarizePresentationTool(ToolsetOptions options, FeatureT
             {{UsageProperty}}
             """,
             "\"deck\",\"statements\",\"usage\""),
-        FeatureReads.Annotations);
+        FeatureReads.Annotations));
 
     private protected override async ValueTask<ToolOutcome> RunAsync(SummarizeArguments arguments, CancellationToken cancellationToken)
     {
@@ -62,9 +62,9 @@ internal sealed class SummarizePresentationTool(ToolsetOptions options, FeatureT
 }
 
 /// <summary><c>review_presentation</c>: <see cref="PresentationAssistant.ReviewAsync"/> on an open deck.</summary>
-internal sealed class ReviewPresentationTool(ToolsetOptions options, FeatureToolSettings settings) : FeatureTool<ReviewArguments>(s_definition, options, settings, ToolJsonContext.Default.ReviewArguments)
+internal sealed class ReviewPresentationTool(ToolsetOptions options, FeatureToolSettings settings) : FeatureTool<ReviewArguments>(s_definition.Value, options, settings, ToolJsonContext.Default.ReviewArguments)
 {
-    private static readonly ToolDefinition s_definition = new(
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         FeatureTools.Review,
         "Review presentation",
         "Has the configured model look at a deck next to the linter. It changes nothing: a finding can have operations for apply_operations. For the linter alone, use lint_presentation. Example: {\"maxFindings\":5}",
@@ -95,7 +95,7 @@ internal sealed class ReviewPresentationTool(ToolsetOptions options, FeatureTool
             {{UsageProperty}}
             """,
             "\"deck\",\"findings\",\"usage\""),
-        FeatureReads.Annotations);
+        FeatureReads.Annotations));
 
     private protected override async ValueTask<ToolOutcome> RunAsync(ReviewArguments arguments, CancellationToken cancellationToken)
     {
@@ -138,9 +138,9 @@ internal sealed class ReviewPresentationTool(ToolsetOptions options, FeatureTool
 }
 
 /// <summary><c>ask_presentation</c>: <see cref="PresentationAssistant.AskAsync"/> on an open deck. Without a generator for vectors the slides that share words with the question are read.</summary>
-internal sealed class AskPresentationTool(ToolsetOptions options, FeatureToolSettings settings) : FeatureTool<AskArguments>(s_definition, options, settings, ToolJsonContext.Default.AskArguments)
+internal sealed class AskPresentationTool(ToolsetOptions options, FeatureToolSettings settings) : FeatureTool<AskArguments>(s_definition.Value, options, settings, ToolJsonContext.Default.AskArguments)
 {
-    private static readonly ToolDefinition s_definition = new(
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         FeatureTools.Ask,
         "Ask presentation",
         "Has the configured model answer a question from the slides of a deck that match it, with the slides that it took the answer from. found is false when the deck does not say. Example: {\"question\":\"When does the second shop open?\"}",
@@ -158,7 +158,7 @@ internal sealed class AskPresentationTool(ToolsetOptions options, FeatureToolSet
             {{UsageProperty}}
             """,
             "\"deck\",\"found\",\"statements\",\"usage\""),
-        FeatureReads.Annotations);
+        FeatureReads.Annotations));
 
     private protected override async ValueTask<ToolOutcome> RunAsync(AskArguments arguments, CancellationToken cancellationToken)
     {

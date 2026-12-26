@@ -31,10 +31,14 @@ internal sealed class MetricsCollector
     internal void Add(ElementContext element, int firstPart, int firstText)
     {
         List<SceneText> drawn = element.Page.Texts;
-        Dictionary<string, TextMetrics>? texts = drawn.Count > firstText ? new Dictionary<string, TextMetrics>(drawn.Count - firstText, StringComparer.Ordinal) : null;
+        Dictionary<string, TextMetrics>? texts = drawn.Count > firstText ? new Dictionary<string, TextMetrics>(StringComparer.Ordinal) : null;
         for (int i = firstText; i < drawn.Count; i++)
         {
-            _ = texts!.TryAdd(drawn[i].Ref, TextMetricsBuilder.Create(drawn[i]));
+            // The first text of an element or part counts; a chart has many of one ref.
+            if (!texts!.ContainsKey(drawn[i].Ref))
+            {
+                texts.Add(drawn[i].Ref, TextMetricsBuilder.Create(drawn[i]));
+            }
         }
 
         AddElement(element, texts?.GetValueOrDefault(element.Ref));

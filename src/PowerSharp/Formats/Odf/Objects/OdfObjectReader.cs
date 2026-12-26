@@ -150,7 +150,7 @@ internal static class OdfObjectReader
                 Home = presentation,
             });
         }
-        else if (OdfDocumentContent.GetExternalTarget(href) is { } target)
+        else if (OdfDocumentContent.GetExternalTarget(content, href) is { } target)
         {
             source = new LinkedOle(target, UpdateAutomatically: false);
         }

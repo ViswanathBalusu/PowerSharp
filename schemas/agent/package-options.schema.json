@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/package-options/1.0/package-options.schema.json",
+  "title": "PackageOptions",
+  "description": "The package object in the save options of an agent: how the ZIP package of a PPTX file is written (spec 06 section 12.2). A member that is missing keeps its default.",
+  "type": "object",
+  "properties": {
+    "zip64": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "ifNecessary",
+        "always",
+        "never",
+        null
+      ],
+      "description": "When Zip64 records are written; ifNecessary by default. With never a deck that needs them is refused."
+    },
+    "compressionLevel": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 9,
+      "description": "0 stores without compression, 9 is the smallest; 6 by default."
+    },
+    "conformance": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "transitional",
+        "strict",
+        null
+      ],
+      "description": "The class of ISO/IEC 29500; transitional by default."
+    },
+    "allowContentLoss": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Lets a save as strict drop what only transitional can hold; false by default, which refuses it."
+    }
+  },
+  "additionalProperties": false
+}

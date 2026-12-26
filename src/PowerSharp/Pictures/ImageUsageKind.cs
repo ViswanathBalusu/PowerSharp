@@ -10,7 +10,8 @@ public enum ImageUsageKind
 
     /// <summary>
     /// The picture fill of a shape's formatting (<c>p:spPr</c> or <c>p:grpSpPr</c> with <c>a:blipFill</c>); <see cref="ImageUsage.Node"/> is the shape, which
-    /// for a picture frame is the fill behind its picture. For a table it is the background or the effects of the whole table (<c>a:tblPr</c>).
+    /// for a picture frame is the fill behind its picture. For a table it is the background or the effects of the whole table (<c>a:tblPr</c>), and for the frame of a chart
+    /// any picture in the chart: in the formatting or the text of its elements, or in the shapes drawn on it.
     /// </summary>
     ShapeFill = 1,
 

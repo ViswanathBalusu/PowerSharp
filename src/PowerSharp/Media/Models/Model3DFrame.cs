@@ -21,6 +21,7 @@ namespace PowerSharp.Objects;
 public readonly record struct Scale3D(double X, double Y, double Z)
 {
     /// <summary>Gets the scale that changes nothing.</summary>
+    /// <remarks>Maps to <c>am3d:scale</c> ([MS-ODRAWXML]).</remarks>
     public static Scale3D Identity { get; } = new(1, 1, 1);
 }
 
@@ -53,6 +54,7 @@ public sealed record Model3DView(
 }
 
 /// <summary>The kinds of lights around a 3D model.</summary>
+/// <remarks>Maps to the light elements of <c>am3d:model3d</c> ([MS-ODRAWXML]).</remarks>
 public enum Model3DLightKind
 {
     /// <summary>A light that the format does not define yet (<c>am3d:unkLight</c>).</summary>
@@ -102,6 +104,7 @@ public sealed partial class Model3DFrame : GraphicFrame, IPreviewImageOwner, IDe
     }
 
     /// <summary>Gets <see cref="ShapeKind.Model3D"/>.</summary>
+    /// <remarks>Maps to <c>am3d:model3d</c> ([MS-ODRAWXML]).</remarks>
     public override ShapeKind Kind => ShapeKind.Model3D;
 
     /// <summary>Gets the model, a binary glTF 2.0 file (<c>am3d:model3d@r:embed</c>).</summary>
@@ -109,6 +112,7 @@ public sealed partial class Model3DFrame : GraphicFrame, IPreviewImageOwner, IDe
 
     /// <summary>Gets what the model says about itself, or information without content for a model that is not valid or over the limits. It is read from the model on the first call.</summary>
     /// <exception cref="InvalidOperationException">The frame is not in a presentation, and the information was not read before.</exception>
+    /// <remarks>Read from the JSON chunk of a glTF 2.0 file (ISO/IEC 12113).</remarks>
     public Model3DInfo Info
     {
         get
@@ -126,6 +130,7 @@ public sealed partial class Model3DFrame : GraphicFrame, IPreviewImageOwner, IDe
 
     /// <summary>Gets or sets the camera and the transform of the model. The model itself never changes.</summary>
     /// <exception cref="ArgumentOutOfRangeException">A number of the view is not finite, or the size of a unit or of the view is not above zero.</exception>
+    /// <remarks>Maps to <c>am3d:camera</c> and <c>am3d:trans</c> ([MS-ODRAWXML]).</remarks>
     public Model3DView View
     {
         get => _view;
@@ -148,6 +153,7 @@ public sealed partial class Model3DFrame : GraphicFrame, IPreviewImageOwner, IDe
     }
 
     /// <summary>Gets the lights in file order.</summary>
+    /// <remarks>Maps to the light elements of <c>am3d:model3d</c> ([MS-ODRAWXML]).</remarks>
     public IReadOnlyList<Model3DLight> Lights => _lights;
 
     /// <summary>Gets or sets the picture of the model that is shown without a 3D renderer (<c>am3d:raster/am3d:blip</c>). Only its image and image effects are written; it fills the frame.</summary>

@@ -1,5 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Text.Json.Serialization;
+
 namespace PowerSharp.Bench;
 
 /// <summary>The result of one benchmark: the record of spec 35 section 3.5 and, below it, what comparing and reading a run needs.</summary>
@@ -36,6 +38,10 @@ public sealed record BenchmarkResult(
 
     /// <summary>The workers that ran at the same time. A time is then that of one round of this many operations.</summary>
     public int DegreeOfParallelism { get; init; } = 1;
+
+    /// <summary>What the benchmark measured beside time and allocation (<see cref="IBenchmark.Measure"/>), by the name of the figure, or <see langword="null"/> when it has nothing of the kind.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, double>? Measurements { get; init; }
 }
 
 /// <summary>The environment record of spec 35 section 3.5.</summary>

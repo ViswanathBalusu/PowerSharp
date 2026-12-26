@@ -115,6 +115,9 @@ public sealed record TemplatePlaceholder
     /// <summary>Gets the effective bounds, or <see langword="null"/> when none are inherited.</summary>
     public Rect2D? Bounds { get; init; }
 
+    /// <summary>Gets the custom prompt of the layout placeholder, or <see langword="null"/> when it has the standard one; document text.</summary>
+    public string? Prompt { get; init; }
+
     /// <summary>Gets the effective default font size in points, or <see langword="null"/> for a placeholder without text.</summary>
     public double? FontSizePoints { get; init; }
 

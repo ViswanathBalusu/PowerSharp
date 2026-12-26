@@ -3,6 +3,7 @@
 using System;
 using PowerSharp.AgentInterface.History;
 using PowerSharp.Formats.Odf;
+using PowerSharp.Formats.Ppt;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
@@ -86,8 +87,9 @@ public sealed record LoadOptions : OptionsBase
     /// <summary>
     /// Gets the font settings of the load: the font sources, the substitution and fallback rules and the default fonts that layout
     /// and rendering use for the loaded presentation (spec 12 section 3.3, FR-LYT-401, spec 07 section 3.4). The default is
-    /// <see cref="FontOptions.Default"/>. The record is plain data of <c>PowerSharp.Primitives</c>; the font provider is built from
-    /// it by <c>PowerSharp.Text</c>.
+    /// <see cref="FontOptions.Default"/>. Fonts that the options of a rendering, an export or a measurement name win over them. The
+    /// record is plain data of <c>PowerSharp.Primitives</c>; the font provider is built from it by <c>PowerSharp.Text</c>, once for
+    /// each object, so give presentations that use the same fonts the same object.
     /// </summary>
     public FontOptions Fonts { get; init; } = FontOptions.Default;
 
@@ -224,9 +226,16 @@ public sealed record LoadOptions : OptionsBase
     /// </summary>
     public OdpLoadOptions Odp { get; init; } = new();
 
+    /// <summary>
+    /// Gets the options of reading PowerPoint 97-2003 presentations (<c>.ppt</c>, <c>.pps</c>, <c>.pot</c>): the round-trip records and animation records that are used,
+    /// the recovery of a missing <c>Current User</c> stream and whether the load reports what it approximated (spec 22 section 3.3, IR-PPT-001). They have no effect on
+    /// other formats.
+    /// </summary>
+    public PptLoadOptions Ppt { get; init; } = new();
+
     /// <inheritdoc/>
     /// <exception cref="ArgumentException">
-    /// <see cref="TimeProvider"/>, <see cref="Diagnostics"/>, <see cref="Blobs"/>, <see cref="Fonts"/>, <see cref="Vba"/>, <see cref="Charts"/> or <see cref="Limits"/> is <see langword="null"/>,
+    /// <see cref="TimeProvider"/>, <see cref="Diagnostics"/>, <see cref="Blobs"/>, <see cref="Fonts"/>, <see cref="Vba"/>, <see cref="Charts"/>, <see cref="Limits"/>, <see cref="Odp"/> or <see cref="Ppt"/> is <see langword="null"/>,
     /// <see cref="Format"/> is not a native document format, <see cref="History"/> or <see cref="OperationLog"/> is <see langword="null"/> or invalid, <see cref="SourceAccess"/>, <see cref="Repair"/> or <see cref="Scope"/> is not a member of its enumeration,
     /// <see cref="DefaultTextLanguage"/> is not a well-formed language tag, <see cref="MaxDegreeOfParallelism"/> is below 1,
     /// <see cref="MaxPasswordAttempts"/> is not from 1 to 10, or a composed options value is
@@ -306,6 +315,16 @@ public sealed record LoadOptions : OptionsBase
         catch (ArgumentException exception)
         {
             ThrowInvalid(nameof(Odp), "Odp is invalid: " + exception.Message);
+        }
+
+        RequireNotNull(Ppt, nameof(Ppt));
+        try
+        {
+            Ppt.Validate();
+        }
+        catch (ArgumentException exception)
+        {
+            ThrowInvalid(nameof(Ppt), "Ppt is invalid: " + exception.Message);
         }
 
         RequireNotNull(Text, nameof(Text));

@@ -23,11 +23,13 @@ public sealed partial class OleObjectFrame
     }
 
     /// <summary>Gets whether the preview shows the object in the other form, because <see cref="DisplayAsIcon"/> changed and no new preview was given. It is not saved.</summary>
+    /// <remarks>Maps to <c>p:oleObj/p:pic</c> (ECMA-376 Part 1, PresentationML).</remarks>
     public bool IsPreviewStale => _isPreviewStale;
 
     /// <summary>Sets whether the object shows as an icon, with the preview for it.</summary>
     /// <param name="displayAsIcon">Whether the object shows as an icon.</param>
     /// <param name="preview">The preview of that form, or <see langword="null"/> to draw an icon with the registered renderer, or else to keep the preview that is there.</param>
+    /// <remarks>Maps to <c>p:oleObj@showAsIcon</c> (ECMA-376 Part 1, PresentationML).</remarks>
     public void SetDisplayAsIcon(bool displayAsIcon, PictureFill? preview = null)
     {
         bool isChanged = displayAsIcon != _displayAsIcon;

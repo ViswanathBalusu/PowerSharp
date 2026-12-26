@@ -223,4 +223,11 @@ public sealed class RegionMapSettings : ExtendedSeriesSettings
 }
 
 /// <summary>The parts of a color scale that a file has.</summary>
-internal readonly record struct ValueColorParts(ColorSpec? Min, ColorSpec? Mid, ColorSpec? Max, ColorScalePosition? MinPosition, ColorScalePosition? MidPosition, ColorScalePosition? MaxPosition);
+internal readonly record struct ValueColorParts(ColorSpec? Min, ColorSpec? Mid, ColorSpec? Max, ColorScalePosition? MinPosition, ColorScalePosition? MidPosition, ColorScalePosition? MaxPosition)
+{
+    /// <summary>Gets a value indicating whether the file has the element of the colors, which can be empty.</summary>
+    public bool HasColors { get; init; }
+
+    /// <summary>Gets a value indicating whether the file has the element of the positions, which can be empty.</summary>
+    public bool HasPositions { get; init; }
+}

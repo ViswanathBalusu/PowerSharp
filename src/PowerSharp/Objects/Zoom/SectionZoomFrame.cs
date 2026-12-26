@@ -7,6 +7,7 @@ using PowerSharp.Shapes;
 namespace PowerSharp.Objects;
 
 /// <summary>A zoom to a section (<c>…/powerpoint/2016/sectionzoom</c>, FR-MED-161).</summary>
+/// <remarks>Maps to <c>psez:sectionZm</c> ([MS-PPTX]).</remarks>
 public sealed class SectionZoomFrame : ZoomFrame, IDetachedCopy
 {
     private Section _target;
@@ -19,12 +20,14 @@ public sealed class SectionZoomFrame : ZoomFrame, IDetachedCopy
     }
 
     /// <summary>Gets <see cref="ShapeKind.SectionZoom"/>.</summary>
+    /// <remarks>Maps to <c>psez:sectionZm</c> ([MS-PPTX]).</remarks>
     public override ShapeKind Kind => ShapeKind.SectionZoom;
 
     private protected override ModelNode TargetNode => _target;
 
     /// <summary>Gets or sets the target section, held by identity (FR-MED-165). A removed section stays the target.</summary>
     /// <exception cref="ArgumentException">The section is of another presentation.</exception>
+    /// <remarks>Maps to <c>psez:sectionZmObj@sectionId</c> ([MS-PPTX]).</remarks>
     public Section Target
     {
         get => _target;

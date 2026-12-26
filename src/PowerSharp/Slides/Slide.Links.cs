@@ -1,6 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.SmartArt;
+using PowerSharp.Themes;
 
 namespace PowerSharp;
 
@@ -24,11 +26,19 @@ public sealed partial class Slide
                 return;
             }
 
+            SlideLayout? old = _layout;
+            FontScheme? fonts = SmartArtThemeFonts.FontsOf(old);
             ModelProperty.WillSet(this, ref _layout);
             _layout = value;
             if (Positions is not null)
             {
                 DependentsIndex.Add(this, value);
+            }
+
+            // A slide gets its first layout from the reader, when its shapes are there already: their drawings are those of that layout.
+            if (old is not null && ThemeOverride?.Fonts is null)
+            {
+                SmartArtThemeFonts.OnReplaced(this, fonts, SmartArtThemeFonts.FontsOf(value));
             }
 
             OnChanged(ChangeKind.Property);

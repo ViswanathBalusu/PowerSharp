@@ -14,25 +14,32 @@ namespace PowerSharp.Objects;
 public enum ActiveXPersistence
 {
     /// <summary>Not recognized.</summary>
+    /// <remarks>Maps to <c>ax:ocx@ax:persistence</c> ([MS-OFFMACRO]).</remarks>
     Unknown = 0,
 
     /// <summary><c>persistPropertyBag</c>.</summary>
+    /// <remarks>Maps to <c>ax:ocx@ax:persistence</c> ([MS-OFFMACRO]).</remarks>
     PropertyBag = 1,
 
     /// <summary><c>persistStream</c>.</summary>
+    /// <remarks>Maps to <c>ax:ocx@ax:persistence</c> ([MS-OFFMACRO]).</remarks>
     Stream = 2,
 
     /// <summary><c>persistStreamInit</c>.</summary>
+    /// <remarks>Maps to <c>ax:ocx@ax:persistence</c> ([MS-OFFMACRO]).</remarks>
     StreamInit = 3,
 
     /// <summary><c>persistStorage</c>.</summary>
+    /// <remarks>Maps to <c>ax:ocx@ax:persistence</c> ([MS-OFFMACRO]).</remarks>
     Storage = 4,
 }
 
 /// <summary>Class identifiers of controls.</summary>
+/// <remarks>Maps to <c>ax:ocx@ax:classid</c> ([MS-OFFMACRO]).</remarks>
 public static class ActiveXClassIds
 {
     /// <summary>Gets the class of Windows Media Player.</summary>
+    /// <remarks>Maps to <c>ax:ocx@ax:classid</c> ([MS-OFFMACRO]).</remarks>
     public static Guid WindowsMediaPlayer { get; } = new("6BF52A52-394A-11D3-B153-00C04F79FAA6");
 }
 
@@ -70,12 +77,15 @@ public sealed partial class ActiveXControl : ModelNode, IPreviewImageOwner
     public Guid ClassId { get; }
 
     /// <summary>Gets how the control keeps its properties.</summary>
+    /// <remarks>Maps to <c>ax:ocx@ax:persistence</c> ([MS-OFFMACRO]).</remarks>
     public ActiveXPersistence Persistence { get; }
 
     /// <summary>Gets the binary persistence part, or <see langword="null"/>. It is kept byte for byte.</summary>
+    /// <remarks>Maps to <c>ax:ocx@r:id</c> ([MS-OFFMACRO]).</remarks>
     public BlobId? BinaryData => _binaryData?.Value;
 
     /// <summary>Gets or sets the fallback picture.</summary>
+    /// <remarks>Maps to <c>p:control/p:pic</c> (ECMA-376 Part 1, PresentationML).</remarks>
     public PictureFill? Fallback
     {
         get => _fallback;

@@ -1150,7 +1150,7 @@ The shape tree and every shape kind's shell (identity, names, alternative text, 
 
 #### T09.16.01 — Content-level fields
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T38.02.05, T38.02.08, T09.01.05
 - Spec: FR-SHP-440, TR-SHP-013

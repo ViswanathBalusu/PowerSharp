@@ -9,6 +9,7 @@ using System.Text;
 namespace PowerSharp.Media;
 
 /// <summary>The caption tracks of a video frame (spec 15 section 4.5).</summary>
+/// <remarks>Maps to <c>p173:tracksInfo</c> ([MS-PPTX]).</remarks>
 public sealed partial class CaptionTrackCollection : ModelCollection<CaptionTrack>
 {
     private readonly VideoFrame _video;
@@ -63,6 +64,7 @@ public sealed partial class CaptionTrackCollection : ModelCollection<CaptionTrac
     /// <summary>Removes a track.</summary>
     /// <param name="track">The track.</param>
     /// <exception cref="ArgumentException">The track is not one of this collection.</exception>
+    /// <remarks>Maps to <c>p173:trackLst</c> ([MS-PPTX]).</remarks>
     public void Remove(CaptionTrack track)
     {
         ArgumentNullException.ThrowIfNull(track);

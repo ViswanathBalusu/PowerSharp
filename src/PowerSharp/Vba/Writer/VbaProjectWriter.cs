@@ -60,13 +60,21 @@ internal sealed class VbaTextEncoding
     /// <returns>The encodings.</returns>
     internal static VbaTextEncoding Create(int codePage, OperationScope scope)
     {
-        Encoding strict = TryGet(codePage, EncoderFallback.ExceptionFallback)
-            ?? TryGet(DirStreamReader.FallbackCodePage, EncoderFallback.ExceptionFallback)
-            ?? Encoding.GetEncoding(28591, EncoderFallback.ExceptionFallback, DecoderFallback.ReplacementFallback);
+        Encoding strict = FindStrict(codePage);
         Encoding lenient = TryGet(codePage, new EncoderReplacementFallback("?"))
             ?? TryGet(DirStreamReader.FallbackCodePage, new EncoderReplacementFallback("?"))
             ?? Encoding.GetEncoding(28591, new EncoderReplacementFallback("?"), DecoderFallback.ReplacementFallback);
         return new VbaTextEncoding(codePage, strict, lenient, scope);
+    }
+
+    /// <summary>Gets the encoding that throws for a character that a project of a code page cannot store.</summary>
+    /// <param name="codePage">The code page of the project.</param>
+    /// <returns>The encoding.</returns>
+    internal static Encoding FindStrict(int codePage)
+    {
+        return TryGet(codePage, EncoderFallback.ExceptionFallback)
+            ?? TryGet(DirStreamReader.FallbackCodePage, EncoderFallback.ExceptionFallback)
+            ?? Encoding.GetEncoding(28591, EncoderFallback.ExceptionFallback, DecoderFallback.ReplacementFallback);
     }
 
     /// <summary>

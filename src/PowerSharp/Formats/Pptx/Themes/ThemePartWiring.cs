@@ -142,7 +142,7 @@ internal sealed class MasterThemePlan
 /// </remarks>
 internal static class ThemePartWiring
 {
-    private static readonly string s_contentType = PptxPartTable.Get(PartKind.Theme).WriteContentType!;
+    private static string ContentType => PptxPartTable.Get(PartKind.Theme).WriteContentType!;
 
     /// <summary>Reads the themes of the masters of a load and gives them to the masters.</summary>
     /// <param name="context">The read context of the load.</param>
@@ -281,7 +281,7 @@ internal static class ThemePartWiring
                 sources,
                 images,
                 ((SlideBase)master).HomePresentation);
-            var part = new PlannedPart(name, s_contentType, relationships.Relationships) { Source = relationships.KeepsSource ? owner?.Part : null };
+            var part = new PlannedPart(name, ContentType, relationships.Relationships) { Source = relationships.KeepsSource ? owner?.Part : null };
             string partName = name.Value;
             Func<string, string?>? relationshipIds = relationships.RelationshipIds;
             planned.Add(new CustomDataPartContent(

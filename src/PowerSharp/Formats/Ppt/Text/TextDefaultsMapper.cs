@@ -33,7 +33,8 @@ internal sealed class MasterTextStyleSet
     /// <returns><see langword="true"/> when it has.</returns>
     internal bool Has(PptTextType type)
     {
-        return _styles[(int)type] is not null;
+        // The number comes from the file, which can be damaged.
+        return (uint)type < (uint)_styles.Length && _styles[(int)type] is not null;
     }
 
     /// <summary>Takes a <c>TextMasterStyleAtom</c>, <c>TextMasterStyle9Atom</c> or <c>TextMasterStyle10Atom</c>; the first of a type counts.</summary>

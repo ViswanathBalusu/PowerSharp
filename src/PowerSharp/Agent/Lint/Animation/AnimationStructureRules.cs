@@ -3,6 +3,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using System.Threading;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Animations;
 using PowerSharp.Animation;
@@ -14,7 +15,7 @@ namespace PowerSharp.AgentInterface.Lint.Animations;
 /// <summary>PSL2005, PSL2008, PSL2009, PSL2010 and PSL2013: effects and triggers that cannot work (spec 20 section 12.4).</summary>
 internal static class AnimationStructureRules
 {
-    internal static ILintRule[] All { get; } = [new Dangling(), new Order(), new Hidden(), new Trigger(), new Endless()];
+    internal static ILintRule[] All => LazyInitializer.EnsureInitialized(ref field, static () => [new Dangling(), new Order(), new Hidden(), new Trigger(), new Endless()]);
 
     private static RemoveAnimationOperation Remove(SlideEffect effect)
     {

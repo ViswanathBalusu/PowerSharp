@@ -66,7 +66,22 @@ end of `powersharp convert`. The job `startup-benchmarks` of the nightly workflo
   `GC.GetTotalAllocatedBytes(true)` for parallel runs (FR-NFR-004).
 - Peak managed heap comes from `GC.GetGCMemoryInfo`, peak working set from the process; they are separate fields (FR-NFR-005). The working
   set belongs to the whole process, so for a memory budget run one benchmark alone (`--filter`).
+- What is neither time nor allocation is in `measurements` of a result, a list of named figures. `memory.model.<size>` has the managed heap that a
+  deck of the size class keeps after loading and after every slide was read, the size of its XML parts, and the memory for each shape, where all that
+  the deck keeps counts as memory of its shapes, so the true value is lower (NFR-NFR-100, NFR-NFR-101).
 - Allocation is deterministic for an input and runtime and is compared without statistics.
+
+## Scaling
+
+`scaling.decks.wN` converts one M deck to PDF on each of N workers and `scaling.slides.wN` renders the slides of one M deck with a degree of
+parallelism of N, for N = 1, 2, 4 and 8. `run` starts a process with server GC for them and adds their results to its own. Read from `measurements`:
+
+- the speedup is `itemsPerSecond` divided by that of `w1` (NFR-NFR-120, NFR-NFR-121); it means something only on a computer with 8 cores for the
+  8 workers and no other work;
+- `contentionShareOfCpuPercent` is the time that threads waited for locks, from the events of the runtime, as a share of the processor time
+  (NFR-NFR-122);
+- `sharedCachesBytes` is what the process keeps when every deck is closed, less the bytes of the input. Compare `w8` with `w1`, each measured alone with
+  `--filter` (NFR-NFR-123).
 
 ## Comparing runs
 

@@ -32,7 +32,7 @@ internal static class TextMetricsBuilder
         TextLayout layout = text.Layout;
         RectangleF available = text.Available;
         RectangleF? content = null;
-        int outside = layout.Overflow.HiddenLineCount;
+        int outside = layout.HiddenLineCount;
         for (int i = 0; i < layout.Lines.Count; i++)
         {
             if (text.Lines?.Contains(i) == false)
@@ -63,13 +63,13 @@ internal static class TextMetricsBuilder
         }
 
         RectangleF box = content ?? new RectangleF(available.X, available.Y, 0, 0);
-        float excess = Math.Max(layout.Overflow.ExcessHeightPt, box.Height - available.Height);
+        float excess = Math.Max(layout.ExcessHeightPt, box.Height - available.Height);
         return new TextMetrics(
             ToPage(box, text),
             ToPage(available, text),
             excess > Tolerance ? excess : 0,
             outside,
-            (text.Lines?.Count ?? layout.Lines.Count) + layout.Overflow.HiddenLineCount,
+            (text.Lines?.Count ?? layout.Lines.Count) + layout.HiddenLineCount,
             float.IsFinite(smallest) ? smallest : 0,
             scale);
     }

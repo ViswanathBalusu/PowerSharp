@@ -18,7 +18,7 @@ namespace PowerSharp.Ai;
 /// </summary>
 internal sealed class ApplyOperationsTool(ToolsetOptions options) : BatchTool(DefinitionFor(options.Session!.Options.Operations), options)
 {
-    private static readonly ToolDefinition s_core = Define(OperationRegistry.Core);
+    private static readonly Lazy<ToolDefinition> s_core = new(static () => Define(OperationRegistry.Core));
 
     private protected override async ValueTask<ToolOutcome> RunAsync(JsonElement arguments, CancellationToken cancellationToken)
     {
@@ -39,7 +39,7 @@ internal sealed class ApplyOperationsTool(ToolsetOptions options) : BatchTool(De
 
     private static ToolDefinition DefinitionFor(OperationRegistry registry)
     {
-        return ReferenceEquals(registry, OperationRegistry.Core) ? s_core : Define(registry);
+        return ReferenceEquals(registry, OperationRegistry.Core) ? s_core.Value : Define(registry);
     }
 
     private static ToolDefinition Define(OperationRegistry registry)

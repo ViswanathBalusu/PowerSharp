@@ -80,7 +80,7 @@ internal static class FontEmbeddingOperations
                 return;
             }
 
-            source = embedder.Find(typeface);
+            source = embedder.Find(context.Presentation, typeface);
         }
         else
         {

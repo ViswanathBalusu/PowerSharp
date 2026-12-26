@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+<path d="M10 45A35 25 0 0 1 60 20" fill="none" stroke="#c22" stroke-width="3"/>
+  <path d="M10 45A35 25 0 1 0 60 20" fill="none" stroke="#22c" stroke-width="3"/>
+  <path d="M70 50a14 8 45 1 1 .1 0z" fill="#282"/>
+  <path d="M20 85a5 5 0 0 1 60 0z" fill="#a60"/>
+</svg>

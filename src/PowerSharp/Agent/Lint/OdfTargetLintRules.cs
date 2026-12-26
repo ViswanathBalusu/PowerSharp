@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text.Json;
+using System.Threading;
 using PowerSharp.AgentInterface.Lint.Rules;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Charts;
@@ -27,7 +28,7 @@ internal static class OdfTargetLintRules
     private const string MinSeverity = "minSeverity";
 
     /// <summary>Gets the rules of this file.</summary>
-    internal static ILintRule[] All { get; } =
+    internal static ILintRule[] All => LazyInitializer.EnsureInitialized(ref field, static () =>
     [
         new Rule(
             "PSL2301",
@@ -35,7 +36,7 @@ internal static class OdfTargetLintRules
             Losses),
         new Rule("PSL2302", [], ThemeReferences),
         new Rule("PSL2303", [], ChartsWithoutAClass),
-    ];
+    ]);
 
     private static void Losses(LintContext context, IReadOnlyList<ConversionLoss> losses)
     {

@@ -54,13 +54,18 @@ internal sealed class BodyLayouter
     private readonly List<PositionedBullet> _bullets = [];
     private readonly List<PositionedInlineObject> _objects = [];
 
-    internal BodyLayouter(TextLayoutInput input, IFontProvider fonts, TextLayoutOptions options)
+    /// <summary>Initializes the layout of a body.</summary>
+    /// <param name="input">The text, its formatting and the box.</param>
+    /// <param name="fonts">The provider of the fonts.</param>
+    /// <param name="options">The options.</param>
+    /// <param name="isSilent">Whether nothing is reported, because the same text was laid out before.</param>
+    internal BodyLayouter(TextLayoutInput input, IFontProvider fonts, TextLayoutOptions options, bool isSilent = false)
     {
         _input = input;
         _options = options;
         _profile = options.Compatibility;
         var provider = fonts as FontProvider;
-        _reporter = provider?.Reporter ?? new DiagnosticsReporter(DiagnosticsSinks.Null);
+        _reporter = (isSilent ? null : provider?.Reporter) ?? new DiagnosticsReporter(DiagnosticsSinks.Null);
         _itemizer = new Itemizer(fonts, provider?.Resolver ?? new FontResolver(null, _reporter), provider?.Fallback ?? new FontFallback(null, _reporter));
         _shaper = new ParagraphShaper(fonts, _reporter, options.DisableLigatures, _profile);
         _bulletLayout = new BulletLayout(_itemizer, _shaper);

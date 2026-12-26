@@ -35,7 +35,7 @@ public static partial class PresentationFontExtensions
     {
         /// <summary>Lists the characters of the slides that no available font has, and the fonts that draw each script (FR-LYT-075).</summary>
         /// <remarks>The text of shapes and table cells counts, and that of the layouts and masters that the slides show. The model does not change.</remarks>
-        /// <param name="fonts">The fonts, or <see langword="null"/> for those of the system.</param>
+        /// <param name="fonts">The fonts, or <see langword="null"/> for those that the presentation was loaded with (<see cref="LoadOptions.Fonts"/>).</param>
         /// <param name="cancellationToken">Cancels the analysis.</param>
         /// <returns>The report.</returns>
         /// <exception cref="ArgumentNullException">The presentation is <see langword="null"/>.</exception>

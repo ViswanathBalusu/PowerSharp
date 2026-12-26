@@ -616,7 +616,7 @@ public enum DoubleField { XsdDouble, XsdFloat, XsdDecimal }
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-CORE-320 | The literal grammars of §6.13 MUST be published as JSON Schema `$defs` named `length`, `angle`, `ratio`, `color` and `colorTransform` in a primitives schema shipped with the operation schemas (spec 38 §11). | P0 | M1 | C |
-| FR-CORE-321 | Every operation parameter in any chapter that takes a length, angle, ratio or color MUST reference these `$defs` and MUST be parsed by the shared literal parsers, so that all operations accept the same forms. | P0 | M1 | A |
+| FR-CORE-321 | Every operation parameter in any chapter that takes a length, angle, ratio or color MUST have the grammars of these `$defs` and MUST be parsed by the shared literal parsers, so that all operations accept the same forms. | P0 | M1 | A |
 | FR-CORE-322 | Length literals MUST accept JSON integers (EMU) and strings with the units emu, pt, in, cm, mm, pc and px (96 DPI), and a percent form only for parameters whose operation declares a reference dimension. | P0 | M1 | U |
 | FR-CORE-323 | Angle literals MUST accept JSON numbers (degrees) and strings with the units deg, rad and turn. | P0 | M1 | U |
 | FR-CORE-324 | Ratio literals MUST accept strings ending in '%' and JSON numbers interpreted as fractions (0.75 = 75%); a number above 1 for a parameter limited to [0, 1] MUST be rejected with PSA0403 and a hint suggesting the percent form. | P0 | M1 | U |
@@ -1108,8 +1108,8 @@ Document input never causes exceptions in this chapter's codecs; problems become
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-CORE-340 | Codecs and literal parsers MUST run in time linear in the input length and MUST NOT use regular expressions or backtracking. | P0 | M0 | F |
-| FR-CORE-341 | Agent literals longer than 1,024 characters MUST be rejected with PSA0401, PSA0402, PSA0403 or PSA0404 (by type) before parsing. | P0 | M1 | U |
-| FR-CORE-342 | Color resolution MUST be bounded by the recursion limit of FR-CORE-192 and the transform limit of FR-CORE-177, so that resolving any spec costs at most 8 × 256 transform steps. | P0 | M0 | F |
+| FR-CORE-341 | Agent literals longer than 1,024 characters MUST be rejected with PSA0410 before parsing. | P0 | M1 | U |
+| FR-CORE-342 | Color resolution MUST be bounded by the recursion limit of FR-CORE-192 and the transform limit of FR-CORE-177, so that resolving any spec costs at most 9 × 256 transform steps (the color and the 8 levels below it). | P0 | M0 | F |
 | FR-CORE-343 | Every diagnostic code in the table below MUST be registered in the code registry of chapter 05 with its severity, category and remediation text. | P0 | M0 | C |
 | FR-CORE-344 | Diagnostics raised while reading MUST be reported at most once per (code, part, attribute name) through the diagnostics reporter of chapter 05, which applies flood control. | P1 | M1 | U |
 
@@ -1212,14 +1212,14 @@ Primitives have no document state, so this chapter adds no operations, no `Eleme
 | Length | integer EMU; 38 adds percent of slide for bounds | points with up to 2 decimals: `72pt` | Outline (slide size), Layout, Style |
 | Angle | number in degrees, up to 3 decimals | `45deg` | Layout (rotation), Style |
 | Ratio | canonical ratio literal string: `"75%"` | `75%` | Style, Full |
-| Color | object: `{ "spec": "accent1 lumMod(75%)", "hex": "#2F5597", "alpha": "100%" }`; `spec` omitted for plain sRGB | `#2F5597 (accent1 lumMod 75%)` | Style, Full |
+| Color | object: `{ "theme": "accent1", "spec": "accent1 lumMod(75%)", "hex": "#2F5597", "alpha": 50, "nearest": "accent2" }`: `theme` is the slot that it names (FR-FMT-422); `spec` is there when the slot, or hex and alpha, do not say it all; `alpha` is a number in percent, left out when opaque; `nearest` is the theme slot of FR-CORE-329 | `#2F5597 (accent1 lumMod 75%)` | Style, Full |
 | Insets, relative rectangles | objects of lengths or ratios with `left`, `top`, `right`, `bottom` | `l 7.2pt t 3.6pt r 7.2pt b 3.6pt` | Layout, Full |
 
-`hex` is the color resolved in the element's context, quantized with FR-CORE-198. At `Full` level, colors also carry `explain` (the steps of `ColorResolver.Explain`) when `DescribeOptions` asks for it.
+`hex` is the color resolved in the element's context, quantized with FR-CORE-198. At `Full` level, colors also carry `explain` (the steps of `ColorResolver.Explain`) when `DescribeOptions.ExplainColors` asks for it. Insets, and lengths whose chapter names points, are points in JSON (`7.2pt`); positions and crops are fractions.
 
 ### 12.2 Shared parameter schemas
 
-The primitives schema (`powersharp.primitives.schema.json`) defines `$defs/length`, `$defs/angle`, `$defs/ratio`, `$defs/color` and `$defs/colorTransform` from the grammars of §6.13. Operations in every chapter reference them (FR-CORE-321), for example `setBounds.width: { "$ref": "powersharp.primitives.schema.json#/$defs/length" }`. Each operation states the allowed range and, for percent lengths, the reference dimension (for example slide width for `x` and `width`).
+The primitives schema (`primitives.schema.json`) defines `$defs/length`, `$defs/angle`, `$defs/ratio`, `$defs/color` and `$defs/colorTransform` from the grammars of §6.13. The documents of the operations are self-contained: they hold definitions of the same grammars and refer to no other file (FR-CORE-321). The schema has the canonical spelling of the names; the parsers also take other case. Each operation states the allowed range and, for percent lengths, the reference dimension (for example slide width for `x` and `width`).
 
 ### 12.3 Error codes
 

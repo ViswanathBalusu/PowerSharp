@@ -6,6 +6,7 @@ using PowerSharp.Primitives.Blobs;
 namespace PowerSharp.Media;
 
 /// <summary>Where the sound or video of a <see cref="MediaFrame"/> comes from; a frame has exactly one source (spec 15 section 3.3).</summary>
+/// <remarks>Maps to the media child of <c>p:nvPr</c> (ECMA-376 Part 1, PresentationML) and to <c>p14:media</c> ([MS-PPTX]).</remarks>
 [ModelHierarchy]
 public abstract record MediaSource
 {
@@ -20,9 +21,11 @@ public abstract record MediaSource
 /// <summary>Media that is a part of the file (FR-MED-020, FR-MED-021).</summary>
 /// <param name="Asset">The content, an item of <see cref="Presentation.Media"/>.</param>
 /// <exception cref="ArgumentNullException"><paramref name="Asset"/> is <see langword="null"/>.</exception>
+/// <remarks>Maps to <c>p14:media@r:embed</c> ([MS-PPTX]).</remarks>
 public sealed record EmbeddedMedia(MediaAsset Asset) : MediaSource
 {
     /// <summary>Gets the content, an item of <see cref="Presentation.Media"/>.</summary>
+    /// <remarks>Maps to <c>p14:media@r:embed</c> ([MS-PPTX]).</remarks>
     public MediaAsset Asset { get; } = Asset ?? throw new ArgumentNullException(nameof(Asset));
 
     internal override MediaAsset? EmbeddedAsset => Asset;
@@ -37,6 +40,7 @@ public sealed record EmbeddedMedia(MediaAsset Asset) : MediaSource
 public sealed record LinkedMedia(Uri Target) : MediaSource
 {
     /// <summary>Gets the target as it was written.</summary>
+    /// <remarks>Maps to <c>p14:media@r:link</c> ([MS-PPTX]).</remarks>
     public Uri Target { get; } = Target ?? throw new ArgumentNullException(nameof(Target));
 
     /// <summary>Compares the targets as they are written, so that links that differ only in their spelling are different.</summary>
@@ -60,6 +64,7 @@ public sealed record LinkedMedia(Uri Target) : MediaSource
 public sealed record CdAudio(AudioCdRange Range) : MediaSource
 {
     /// <summary>Gets the range.</summary>
+    /// <remarks>Maps to <c>a:audioCd/a:st</c> and <c>a:audioCd/a:end</c> (ECMA-376 Part 1, PresentationML).</remarks>
     public AudioCdRange Range { get; } = Check(Range);
 
     // a:audioCd: the track is an unsigned byte and the time an unsigned int of seconds.
@@ -87,6 +92,7 @@ public sealed record CdAudio(AudioCdRange Range) : MediaSource
 public sealed record EmbeddedWave(MediaAsset Asset, string? Name) : MediaSource
 {
     /// <summary>Gets the sound, an item of <see cref="Presentation.Media"/>.</summary>
+    /// <remarks>Maps to <c>a:wavAudioFile@r:embed</c> (ECMA-376 Part 1, PresentationML).</remarks>
     public MediaAsset Asset { get; } = Check(Asset);
 
     internal override MediaAsset? EmbeddedAsset => Asset;
@@ -103,6 +109,7 @@ public sealed record EmbeddedWave(MediaAsset Asset, string? Name) : MediaSource
 /// source; set another one to repair the frame.
 /// </summary>
 /// <param name="Target">What the file names: the part or the relationship, or <see langword="null"/> when it names nothing.</param>
+/// <remarks>Maps to the media child of <c>p:nvPr</c> (ECMA-376 Part 1, PresentationML).</remarks>
 public sealed record MissingMedia(string? Target) : MediaSource;
 
 /// <content>The source of the frame (T15.01.04).</content>
@@ -120,6 +127,7 @@ public abstract partial class MediaFrame : IMediaUser
     /// <exception cref="ArgumentException">
     /// The frame cannot play the source: a video is embedded or linked, and <see cref="MissingMedia"/> is only read. Or the asset belongs to another presentation.
     /// </exception>
+    /// <remarks>Maps to the media child of <c>p:nvPr</c> (ECMA-376 Part 1, PresentationML) and to <c>p14:media</c> ([MS-PPTX]).</remarks>
     public MediaSource Source
     {
         get => _source ?? _read!.Value;

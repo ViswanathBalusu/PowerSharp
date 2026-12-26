@@ -9,19 +9,24 @@ using PowerSharp.Shapes;
 namespace PowerSharp.Media
 {
     /// <summary>What a recording of a slide is.</summary>
+    /// <remarks>Maps to <c>p15:isNarration</c> ([MS-PPTX]).</remarks>
     public enum RecordingKind
     {
         /// <summary>Recorded narration, a sound.</summary>
+        /// <remarks>Maps to <c>p15:isNarration</c> ([MS-PPTX]).</remarks>
         Narration = 0,
 
         /// <summary>Recorded video of the presenter.</summary>
+        /// <remarks>Maps to <c>p15:isNarration</c> ([MS-PPTX]).</remarks>
         PresenterVideo,
 
         /// <summary>Ink that was drawn while the slide was recorded.</summary>
+        /// <remarks>Maps to <c>p15:isNarration</c> ([MS-PPTX]).</remarks>
         Ink,
     }
 
     /// <summary>One recording of a slide.</summary>
+    /// <remarks>Maps to <c>p15:isNarration</c> ([MS-PPTX]).</remarks>
     public sealed class RecordingEntry
     {
         internal RecordingEntry(RecordingKind kind, Shape shape, TimeSpan? duration)
@@ -32,9 +37,11 @@ namespace PowerSharp.Media
         }
 
         /// <summary>Gets what the recording is.</summary>
+        /// <remarks>Maps to <c>p15:isNarration</c> ([MS-PPTX]).</remarks>
         public RecordingKind Kind { get; }
 
         /// <summary>Gets the frame or ink shape that holds the recording; remove it to remove the recording.</summary>
+        /// <remarks>Maps to <c>p15:isNarration</c> ([MS-PPTX]).</remarks>
         public Shape Shape { get; }
 
         /// <summary>Gets the duration that the headers of the media give, or <see langword="null"/> when they give none and for ink.</summary>
@@ -42,6 +49,7 @@ namespace PowerSharp.Media
     }
 
     /// <summary>The recordings of one slide.</summary>
+    /// <remarks>Maps to <c>p15:isNarration</c> ([MS-PPTX]).</remarks>
     public sealed class SlideRecording
     {
         internal SlideRecording(Slide slide, IReadOnlyList<RecordingEntry> entries)
@@ -54,6 +62,7 @@ namespace PowerSharp.Media
         public Slide Slide { get; }
 
         /// <summary>Gets its recordings, in the order of its shapes.</summary>
+        /// <remarks>Maps to <c>p15:isNarration</c> ([MS-PPTX]).</remarks>
         public IReadOnlyList<RecordingEntry> Entries { get; }
     }
 
@@ -103,6 +112,7 @@ namespace PowerSharp
     public sealed partial class Presentation
     {
         /// <summary>Gets the recorded narration, presenter video and ink of the slides that have any, so that they can be reviewed or removed (FR-MED-223). It is read anew on each call.</summary>
+        /// <remarks>Maps to <c>p15:isNarration</c> ([MS-PPTX]).</remarks>
         public IReadOnlyList<SlideRecording> Recordings => RecordingCatalog.Read(this);
     }
 }

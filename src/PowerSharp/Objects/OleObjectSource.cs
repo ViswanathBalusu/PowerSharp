@@ -44,6 +44,7 @@ public enum OleDataKind
     Unknown = 0,
 
     /// <summary>A compound file.</summary>
+    /// <remarks>A compound file is that of [MS-CFB].</remarks>
     CompoundFile = 1,
 
     /// <summary>An OOXML package.</summary>

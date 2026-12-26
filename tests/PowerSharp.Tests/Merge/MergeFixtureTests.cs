@@ -76,7 +76,7 @@ public sealed partial class MergeFixtureTests
             return;
         }
 
-        Snapshot.Match(WithNamedIds(result.Merged.Describe(new DescribeOptions(DetailLevel.Full, IncludeHidden: true)).ToJson()), name + "-" + policy.ToString().ToLowerInvariant(), ".json");
+        Snapshot.Match(WithNamedIds(PackageSize().Replace(result.Merged.Describe(new DescribeOptions(DetailLevel.Full, IncludeHidden: true)).ToJson(), "$1\"size\"")), name + "-" + policy.ToString().ToLowerInvariant(), ".json");
         Assert.IsEmpty(result.Merged.ValidateModel());
         using Presentation again = MergeDecks.Copy(result.Merged);
         Assert.IsTrue(Presentation.Diff(result.Merged, again).IsEmpty);
@@ -139,6 +139,10 @@ public sealed partial class MergeFixtureTests
             return name;
         }
     }
+
+    // The size of the package counts the digits of those IDs, so it differs by a few bytes between runs.
+    [GeneratedRegex("(\"uncompressedBytes\":\\s*)[0-9]+")]
+    private static partial Regex PackageSize();
 
     [GeneratedRegex("(?<=\"creationId\":\\s*)(\"[^\"]*\"|[0-9]+)")]
     private static partial Regex CreationIds();

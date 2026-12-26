@@ -45,7 +45,7 @@ internal sealed class HtmlTextBlock : HtmlBlock
     internal double? SpaceAfter { get; set; }
 
     /// <summary>Gets the text, with a line feed for each line break.</summary>
-    internal string Text => string.Concat(Items.Select(static item => item.Text ?? "\n"));
+    internal string Text => field ??= Items is [var only] ? only.Text ?? "\n" : string.Concat(Items.Select(static item => item.Text ?? "\n"));
 
     /// <summary>Makes a paragraph with the formatting of this one and other content.</summary>
     /// <param name="items">The content.</param>

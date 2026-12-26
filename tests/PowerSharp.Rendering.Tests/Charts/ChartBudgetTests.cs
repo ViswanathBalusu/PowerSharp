@@ -9,7 +9,7 @@ using PowerSharp.Testing;
 
 namespace PowerSharp.Rendering.Tests.Charts;
 
-/// <summary>The budgets of the drawings of charts: commands and the time of a picture; the benchmark reports the allocated bytes (T17.28.02, NFR-CHR-005, NFR-CHR-007).</summary>
+/// <summary>The budgets of the drawings of charts: commands, the light layout of labels and the time of a picture; the benchmark reports the allocated bytes (T17.28.02, T17.29.04, NFR-CHR-005, NFR-CHR-007).</summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
 [Requirement("NFR-CHR-005")]
@@ -33,6 +33,17 @@ public sealed class ChartBudgetTests
 
         TestContext.WriteLine(best.ToString());
         Assert.IsLessThan(40.0, best.Milliseconds);
+    }
+
+    // Some 75 labels laid out in full take 690 KB with their page, and light ones about half of it. This guards the light layout; the budget of NFR-CHR-005 (256 KB) is not met yet, and the nightly benchmark reports it.
+    [TestMethod]
+    [Timeout(60_000)]
+    public void TypicalChart_LaysOutItsLabelsLightly()
+    {
+        BudgetResult typical = ChartLayoutBenchmarks.Typical(runs: 20);
+
+        TestContext.WriteLine(typical.ToString());
+        Assert.IsLessThan(500 * 1024L, typical.Bytes);
     }
 
     [TestMethod]

@@ -469,11 +469,11 @@ public static class Normalizer
     /// <summary>The primary composites: the canonical decompositions of two code points of the generated tables that are not excluded from composition.</summary>
     private static class CompositionPairs
     {
-        private static readonly Dictionary<long, int> s_pairs = Build();
+        private static readonly Lazy<Dictionary<long, int>> s_pairs = new(Build);
 
         public static bool TryGet(int first, int second, out int composite)
         {
-            return s_pairs.TryGetValue(((long)first << 21) | (uint)second, out composite);
+            return s_pairs.Value.TryGetValue(((long)first << 21) | (uint)second, out composite);
         }
 
         private static Dictionary<long, int> Build()

@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.AgentInterface.Operations;
@@ -57,11 +58,6 @@ internal static class FormattingDescriber
         return DeckViewValue.FromNumber(Math.Round(length.ToPoints(), 2, MidpointRounding.ToEven));
     }
 
-    private static DeckViewValue Fraction(Ratio ratio)
-    {
-        return DeckViewValue.FromNumber(Math.Round(ratio.Units / (double)Ratio.UnitsPerWhole, 4, MidpointRounding.ToEven));
-    }
-
     private static string KindOf(Fill fill)
     {
         return fill switch
@@ -76,7 +72,7 @@ internal static class FormattingDescriber
         };
     }
 
-    private static List<KeyValuePair<string, DeckViewValue>> FillSummary(Fill fill, EffectiveTheme theme, Presentation? presentation)
+    private static List<KeyValuePair<string, DeckViewValue>> FillSummary(Fill fill, ColorScope theme, Presentation? presentation)
     {
         var members = new List<KeyValuePair<string, DeckViewValue>> { new("type", Token(KindOf(fill))) };
         switch (fill)
@@ -94,12 +90,12 @@ internal static class FormattingDescriber
                 };
                     if (gradient.Shading is LinearShading linear)
                     {
-                        summary.Add(new("angle", DeckViewValue.FromNumber(Math.Round(linear.Angle.Degrees, 2, MidpointRounding.ToEven))));
+                        summary.Add(new("angle", ValueRendering.AngleOf(linear.Angle)));
                     }
 
                     summary.Add(new("stops", DeckViewValue.FromArray([.. gradient.Stops.Select(stop => Object(
                 [
-                    new("position", Fraction(stop.Position)),
+                    new("position", ValueRendering.FractionOf(stop.Position)),
                     new("color", ColorSummary.Of(stop.Color, theme)),
                 ]))])));
                     members.Add(new("gradient", Object(summary)));
@@ -148,13 +144,13 @@ internal static class FormattingDescriber
         summary.Add(new("mode", Token(picture.Mode is TileMode ? "tile" : "stretch")));
         if (picture.SourceRect is { } crop && (crop.Left != Ratio.Zero || crop.Top != Ratio.Zero || crop.Right != Ratio.Zero || crop.Bottom != Ratio.Zero))
         {
-            summary.Add(new("crop", Object([new("l", Fraction(crop.Left)), new("t", Fraction(crop.Top)), new("r", Fraction(crop.Right)), new("b", Fraction(crop.Bottom))])));
+            summary.Add(new("crop", ValueRendering.RelativeRectOf(crop)));
         }
 
         return summary;
     }
 
-    private static DeckViewValue? LineSummary(EffectiveLine line, EffectiveTheme theme)
+    private static DeckViewValue? LineSummary(EffectiveLine line, ColorScope theme)
     {
         if (line.Fill.Source == SourceLevel.BuiltInDefault && line.Width.Source == SourceLevel.BuiltInDefault)
         {
@@ -202,7 +198,7 @@ internal static class FormattingDescriber
         return Object(members);
     }
 
-    private static List<DeckViewValue> EffectSummaries(EffectProperties effects, EffectiveTheme theme)
+    private static List<DeckViewValue> EffectSummaries(EffectProperties effects, ColorScope theme)
     {
         var result = new List<DeckViewValue>();
         if (effects is EffectDag)
@@ -228,24 +224,19 @@ internal static class FormattingDescriber
             return ColorSummary.Of(color, theme);
         }
 
-        static DeckViewValue Degrees(Angle angle)
-        {
-            return DeckViewValue.FromNumber(Math.Round(angle.Degrees, 2, MidpointRounding.ToEven));
-        }
-
         if (list.OuterShadow is { } outer)
         {
-            Add("outerShadow", ("color", Color(outer.Color)), ("blur", Points(outer.BlurRadius)), ("distance", Points(outer.Distance)), ("direction", Degrees(outer.Direction)));
+            Add("outerShadow", ("color", Color(outer.Color)), ("blur", Points(outer.BlurRadius)), ("distance", Points(outer.Distance)), ("direction", ValueRendering.AngleOf(outer.Direction)));
         }
 
         if (list.InnerShadow is { } inner)
         {
-            Add("innerShadow", ("color", Color(inner.Color)), ("blur", Points(inner.BlurRadius)), ("distance", Points(inner.Distance)), ("direction", Degrees(inner.Direction)));
+            Add("innerShadow", ("color", Color(inner.Color)), ("blur", Points(inner.BlurRadius)), ("distance", Points(inner.Distance)), ("direction", ValueRendering.AngleOf(inner.Direction)));
         }
 
         if (list.PresetShadow is { } preset)
         {
-            Add("presetShadow", ("color", Color(preset.Color)), ("distance", Points(preset.Distance)), ("direction", Degrees(preset.Direction)));
+            Add("presetShadow", ("color", Color(preset.Color)), ("distance", Points(preset.Distance)), ("direction", ValueRendering.AngleOf(preset.Direction)));
         }
 
         if (list.Glow is { } glow)
@@ -260,7 +251,7 @@ internal static class FormattingDescriber
 
         if (list.Reflection is { } reflection)
         {
-            Add("reflection", ("blur", Points(reflection.BlurRadius)), ("distance", Points(reflection.Distance)), ("startOpacity", Fraction(reflection.StartOpacity)), ("endPosition", Fraction(reflection.EndPosition)));
+            Add("reflection", ("blur", Points(reflection.BlurRadius)), ("distance", Points(reflection.Distance)), ("startOpacity", ValueRendering.FractionOf(reflection.StartOpacity)), ("endPosition", ValueRendering.FractionOf(reflection.EndPosition)));
         }
 
         if (list.Blur is { } blur)
@@ -315,6 +306,9 @@ internal static class FormattingDescriber
         private static readonly DeckViewField s_svgImage = new("svgImage", DetailLevel.Full);
         private static readonly DeckViewField s_fillEffects = new("fillImageEffects", DetailLevel.Full);
 
+        // The names of the properties of the effective format, a fixed set, as members of the view.
+        private static readonly ConcurrentDictionary<string, string> s_sourceNames = new(StringComparer.Ordinal);
+
         public override IReadOnlyList<DeckViewField> Fields { get; } =
             [s_fill, s_line, s_effects, s_threeD, s_sources, s_effectDag, s_hidden, s_imageLayer, s_svgImage, s_fillEffects];
 
@@ -325,7 +319,7 @@ internal static class FormattingDescriber
                 return;
             }
 
-            EffectiveTheme theme = page.GetEffectiveTheme();
+            var theme = ColorScope.Of(page.GetEffectiveTheme(), builder);
             EffectiveShapeFormat format = node.GetEffectiveFormat();
             Presentation? presentation = node.Presentation;
 
@@ -358,16 +352,40 @@ internal static class FormattingDescriber
 
         private static void Full(Shape node, EffectiveShapeFormat format, DeckViewNodeBuilder builder)
         {
-            var sources = new List<KeyValuePair<string, DeckViewValue>>();
+            var sources = new List<KeyValuePair<string, DeckViewValue>>(16);
             bool ownSources = false;
-            foreach (EffectiveExplanation item in node.GetEffectiveFormatExplained())
+            void Add(string name, SourceLevel source)
             {
-                if (item.Source != SourceLevel.BuiltInDefault)
+                if (source != SourceLevel.BuiltInDefault)
                 {
-                    ownSources |= item.Source != SourceLevel.ShapeStyle;
-                    sources.Add(new(CamelCase(item.Property.Replace(".", "", StringComparison.Ordinal)), Token(CamelCase(item.Source.ToString()))));
+                    ownSources |= source != SourceLevel.ShapeStyle;
+                    sources.Add(new(name, TextStyleViewBuilder.TokenOf(source)));
                 }
             }
+
+            void Explain(FormatQuery query, ShapeFormatProperty property)
+            {
+                EffectiveExplanation item = FormatResolver.Explain(query, property);
+                Add(s_sourceNames.GetOrAdd(item.Property, static property => CamelCase(property.Replace(".", "", StringComparison.Ordinal))), item.Source);
+            }
+
+            // In the order of ShapeFormatProperty. The members of a line come from the same levels in the effective format, which is there already.
+            var query = FormatQuery.Of(node, null);
+            EffectiveLine line = format.Line;
+            Explain(query, ShapeFormatProperty.Fill);
+            Add("lineFill", line.Fill.Source);
+            Add("lineWidth", line.Width.Source);
+            Add("lineCap", line.Cap.Source);
+            Add("lineCompound", line.Compound.Source);
+            Add("lineAlignment", line.Alignment.Source);
+            Add("lineDash", line.Dash.Source);
+            Add("lineJoin", line.Join.Source);
+            Add("lineHead", line.Head.Source);
+            Add("lineTail", line.Tail.Source);
+            Add("lineSketch", line.Sketch.Source);
+            Explain(query, ShapeFormatProperty.Effects);
+            Explain(query, ShapeFormatProperty.Scene3D);
+            Explain(query, ShapeFormatProperty.Shape3D);
 
             // What only the shape style gives is not worth listing: the style fields say it already.
             if (ownSources)

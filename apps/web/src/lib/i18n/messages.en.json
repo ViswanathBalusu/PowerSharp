@@ -341,6 +341,7 @@
   "answer.declined": "You declined this.",
   "answer.comment": "“{comment}”",
   "answer.choice": "You chose “{choice}”.",
+  "answer.given": "You answered this.",
   "answer.yes": "yes",
   "answer.no": "no",
 

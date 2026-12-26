@@ -709,7 +709,7 @@ Chapter 39's `save_presentation` tool and the chapter 34 CLI take a `PptxSaveReq
 |---|---|---|---|
 | PSL2101 | warning | The deck has a VBA project and its target format is not macro-enabled | Save request with `format` = pptm |
 | PSL2102 | info | Preserved content that a non-PPTX export will drop (counts by kind) | None |
-| PSL2103 | warning | Repairs were applied on load (codes and parts) | None |
+| PSL2103 | warning | Repairs were applied on load (codes PS21xx and parts; PS2113 is PSL0601, and PSL0602 has the PS06xx repairs, so that no repair is reported twice) | None |
 | PSL2104 | warning | Strict target with content Strict cannot express | Save request with `conformance` = transitional |
 | PSL2105 | info | External relationships (linked files, web targets) listed with their targets | None; chapter 40 inspector for sanitization |
 

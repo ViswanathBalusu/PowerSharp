@@ -4,7 +4,7 @@
 <defs>
 <image id="im1" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:55192616E2BB56E1D6C82D74CC11FB0D391EE3FA4EC9AD0ADDA381B95012C225" />
 <image id="im2" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:1E4CB0CACC5034FBD0B7DB93A8FAEF770D1F1348E5697AAA8C0B7D246F66F14B" />
-<image id="im3" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:3210DA37016E623991E48E7821269FCE08509DD8E273E4EBE7782F21972AE64E" />
+<image id="im3" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:308BC846921BEC27E6E47152231040D481B3A3787893999C1A32D3DBAFAAAF34" />
 <filter id="fl1" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" x="494" y="26" width="104" height="100" color-interpolation-filters="sRGB">
 <feGaussianBlur result="r1" in="SourceGraphic" stdDeviation="6" />
 </filter>

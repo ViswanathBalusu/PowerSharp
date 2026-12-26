@@ -92,7 +92,7 @@ public sealed class InspectTests
         Assert.AreEqual(json, Inspect(File()).ToJson());
         Assert.StartsWith("{\"pdfVersion\":\"1.9\",\"pageCount\":3,\"encrypted\":false,\"encryption\":null,\"permissions\":\"all\",\"tagged\":true,\"language\":\"de-CH\",", json);
         Assert.Contains("\"title\":\"T\\u202E\\u003C/x\\u003E\"", json);
-        Assert.Contains("{\"number\":1,\"sizePoints\":{\"width\":200,\"height\":400", json);
+        Assert.Contains("{\"number\":1,\"sizePoints\":{\"width\":200,\"height\":400}", json);
         Assert.EndsWith("\"repaired\":true}", json);
     }
 

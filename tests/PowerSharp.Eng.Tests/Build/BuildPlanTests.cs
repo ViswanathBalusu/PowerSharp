@@ -283,14 +283,16 @@ public sealed class BuildPlanTests
     }
 
     [TestMethod]
-    public void Test_OfAPart_RunsItsSolutionFilter_AfterABuildOfTheWholeSolution()
+    public void Test_OfAPart_BuildsAndRunsItsSolutionFilter()
     {
         var line = BuildCommandLine.Parse(["test", "--part", "core"], "linux-x64", BuildHostOs.Linux, ciFromEnvironment: false);
 
         var plan = BuildPlan.Create(line.Command!, line.Options!);
         Assert.AreEqual("dotnet test --solution eng/test-parts/core.slnf -c Release --no-build", plan.Steps[^1].CommandLine);
         Assert.AreEqual("run the test projects of the part core (TRX report, crash and hang dumps)", plan.Steps[^1].Title);
-        Assert.StartsWith("dotnet build PowerSharp.slnx ", plan.Steps[1].CommandLine);
+        Assert.AreEqual("dotnet restore PowerSharp.slnx", plan.Steps[0].CommandLine);
+        Assert.StartsWith("dotnet build eng/test-parts/core.slnf ", plan.Steps[1].CommandLine);
+        Assert.AreEqual("build the test projects of the part core with warnings as errors", plan.Steps[1].Title);
     }
 
     [TestMethod]
@@ -298,7 +300,7 @@ public sealed class BuildPlanTests
     {
         var line = BuildCommandLine.Parse(["test", "--part", "none"], "linux-x64", BuildHostOs.Linux, ciFromEnvironment: false);
 
-        Assert.AreEqual("'none' is not a part of the test run (conformance, core, export, rendering, tools)", line.Error);
+        Assert.AreEqual("'none' is not a part of the test run (conformance, core, export, fuzz, rendering, tools)", line.Error);
     }
 
     [TestMethod]

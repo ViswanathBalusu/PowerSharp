@@ -23,7 +23,7 @@ namespace PowerSharp.Rendering;
 /// {<c>font</c>, <c>fontUsed</c>, <c>substituted</c>, <c>synthetic</c>, <c>refs</c>}. Full: <c>textLines</c> {<c>paragraph</c>, <c>lines</c>, <c>ranges</c>},
 /// <c>fallbackFonts</c> {<c>script</c>, <c>font</c>, <c>characters</c>} and <c>missingGlyphs</c> {<c>character</c>, <c>count</c>}.
 /// </summary>
-/// <param name="fonts">The fonts, or <see langword="null"/> for those of the system.</param>
+/// <param name="fonts">The fonts, or <see langword="null"/> for those that the presentation was loaded with (<see cref="LoadOptions.Fonts"/>).</param>
 internal sealed class FontViewContributor(IFontProvider? fonts) : DeckViewContributor<TextBody>
 {
     private static readonly DeckViewField s_changes = new("fontChanges", DetailLevel.Style, DeckViewFieldKind.DocumentText);
@@ -184,7 +184,7 @@ internal sealed class FontViewContributor(IFontProvider? fonts) : DeckViewContri
 /// The Style field <c>fonts</c> of the deck (chapter 12 section 12.1): <c>used</c> {<c>font</c>, <c>slots</c>, <c>characters</c>}, <c>embedded</c> {<c>font</c>,
 /// <c>styles</c>, <c>scope</c>} and <c>missing</c>, the used fonts that are not there.
 /// </summary>
-/// <param name="fonts">The fonts, or <see langword="null"/> for those of the system.</param>
+/// <param name="fonts">The fonts, or <see langword="null"/> for those that the presentation was loaded with (<see cref="LoadOptions.Fonts"/>).</param>
 internal sealed class DeckFontViewContributor(IFontProvider? fonts) : DeckViewContributor<Presentation>
 {
     private static readonly DeckViewField s_fonts = new("fonts", DetailLevel.Style, DeckViewFieldKind.DocumentText);

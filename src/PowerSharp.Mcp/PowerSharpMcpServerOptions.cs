@@ -13,8 +13,10 @@ namespace PowerSharp.Mcp;
 /// <summary>The settings of a <see cref="PowerSharpMcpServer"/>.</summary>
 public sealed record PowerSharpMcpServerOptions : OptionsBase
 {
+    private static readonly Lazy<PowerSharpMcpServerOptions> s_default = new(static () => new PowerSharpMcpServerOptions());
+
     /// <summary>Gets the default settings: no file access, sessions of the server, and clients of older revisions welcome.</summary>
-    public static PowerSharpMcpServerOptions Default { get; } = new();
+    public static PowerSharpMcpServerOptions Default => s_default.Value;
 
     /// <summary>
     /// Gets the directories in which decks can be opened and saved, as absolute paths. Links that lead out of them are refused, and nothing that a client

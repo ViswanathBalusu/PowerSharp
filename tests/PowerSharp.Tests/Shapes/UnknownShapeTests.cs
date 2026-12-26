@@ -59,7 +59,7 @@ public sealed class UnknownShapeTests
             relationshipReferences: [new PreservedRelationshipReference("r:id", Text.IndexOf("rId7", StringComparison.Ordinal), 4)]);
     }
 
-    private static PreservedPayload NewUnknownElement()
+    internal static PreservedPayload NewUnknownElement()
     {
         return PreservedPayload.CreateXml(
             PreservedFormat.Ooxml,
@@ -71,7 +71,7 @@ public sealed class UnknownShapeTests
             prefix: "f");
     }
 
-    private static PartReference NewTarget()
+    internal static PartReference NewTarget()
     {
         return new PartReference(
             "rId7",
@@ -93,7 +93,7 @@ public sealed class UnknownShapeTests
             mce: new PreservedMceContext(selectedChoice: selectedChoice));
     }
 
-    private static Shape[] NewUnknownKinds()
+    internal static Shape[] NewUnknownKinds()
     {
         return
         [

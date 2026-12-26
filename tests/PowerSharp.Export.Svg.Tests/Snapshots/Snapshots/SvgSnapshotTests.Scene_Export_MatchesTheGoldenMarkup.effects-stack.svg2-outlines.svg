@@ -2,9 +2,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760px" height="306.667px" viewBox="0 0 570 230" role="graphics-document" aria-roledescription="slide" aria-labelledby="title">
 <title id="title">effects-stack</title>
 <defs>
-<image id="im1" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:6040F21E22A2BE6161E454FBDB5FC5A5A5DA3D6B19D5DEF8A2FF4DCF6CCFC522" />
-<image id="im2" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:3BCBE4105AC85AD0BEB64B242BFD16A6D70C8A36A6BFA40C1C0EBCA16A7AF84A" />
-<image id="im3" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:34B9228A007B85F5EB0D2F0CEDF58CBFC3E8FD728727D63FE4943B7248A3059B" />
+<image id="im1" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:347B607D6DF1F01655EAE1514ABFDAAAC74E56A24981D56328371BCA52DB4E2A" />
+<image id="im2" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:84C26F527076197607B6F7255C910941F67060628A02CC5EBACA47B817E8AB6F" />
+<image id="im3" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:85936E9168ABCC5DA04F94FF8DD57F695167FCFD168A602137DF80BBF37ED34B" />
 </defs>
 <g aria-hidden="true">
 <rect width="570" height="230" fill="#ffffff" />

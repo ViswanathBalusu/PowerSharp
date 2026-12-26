@@ -10,6 +10,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PowerSharp.Export.Pdf.Writer;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Fonts;
 using PowerSharp.Rendering;
 using PowerSharp.Rendering.Export;
 using PowerSharp.RichText;
@@ -43,6 +44,34 @@ public sealed class PdfExportTests
         Assert.AreEqual(output.Length, result.Summary.BytesWritten);
         Assert.AreEqual(PdfCompliance.Pdf17, result.Compliance);
         Assert.AreEqual(16, result.FileId.Length);
+    }
+
+    [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    [Requirement("FR-LYT-401")]
+    public void SaveAsPdf_DeckLoadedWithAMemoryFont_IsWrittenWithIt_AndTheFontsOfTheOptionsWin()
+    {
+        using var created = Presentation.Create();
+        _ = created.Slides.Add(created.Layouts[^1]).Shapes.Shapes.AddTextBox(TestDeck.Box(10, 10, 300, 40), "ABBA");
+        using var stream = new MemoryStream();
+        created.Save(stream, DocumentFormat.Pptx);
+        using var deck = Presentation.Load(stream.ToArray(), new LoadOptions { Fonts = OnlyFont("Loaded") });
+
+        string loaded = TestDeck.ExportedPdfText(TestDeck.Export(deck).File);
+        string given = TestDeck.ExportedPdfText(TestDeck.Export(deck, TestDeck.Plain with { Rendering = new RenderOptions { Fonts = OnlyFont("Given") } }).File);
+
+        Assert.Contains("+Loaded", loaded);
+        Assert.Contains("+Given", given);
+        Assert.DoesNotContain("+Loaded", given);
+    }
+
+    private static FontOptions OnlyFont(string family)
+    {
+        return new FontOptions
+        {
+            Sources = new FontSources { IncludeSystemFonts = false, MemoryFonts = [Fonts.SyntheticTrueTypeFont.Build(postScriptName: family, family: family)] },
+            DefaultRegularFont = family,
+        };
     }
 
     /// <summary>An EMF of a slide is drawn with paths, or as an image of 100 x 50 points at 144 DPI.</summary>

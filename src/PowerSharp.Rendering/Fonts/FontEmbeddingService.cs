@@ -21,14 +21,13 @@ internal sealed class FontEmbeddingService(IFontProvider? provider = null) : IFo
 
     private static readonly string[] s_styles = ["regular", "bold", "italic", "boldItalic"];
 
-    private IFontProvider Provider => provider ?? SharedFonts.Provider;
-
     /// <inheritdoc/>
-    public FontSource Find(string typeface)
+    public FontSource Find(Presentation presentation, string typeface)
     {
-        FontFace?[] faces = FontFamilyStyles.Find(typeface, Provider);
+        IFontProvider fonts = provider ?? SharedFonts.Of(presentation);
+        FontFace?[] faces = FontFamilyStyles.Find(typeface, fonts);
         return Array.TrueForAll(faces, static face => face is null)
-            ? new FontSource(FontSourceStatus.NotFound, typeface, null, GetNear(typeface), [], null)
+            ? new FontSource(FontSourceStatus.NotFound, typeface, null, GetNear(typeface, fonts), [], null)
             : Check(typeface, faces);
     }
 
@@ -99,12 +98,12 @@ internal sealed class FontEmbeddingService(IFontProvider? provider = null) : IFo
         return new FontSource(FontSourceStatus.Ready, typeface, null, [], [.. s_styles.Where((_, style) => faces[style] is not null)], faces);
     }
 
-    private string[] GetNear(string typeface)
+    private static string[] GetNear(string typeface, IFontProvider fonts)
     {
         string wanted = typeface.ToUpperInvariant();
         return
         [
-            .. Provider.GetFamilies()
+            .. fonts.GetFamilies()
                 .Select(family => (family.Name, Distance: GetDistance(wanted, family.Name.ToUpperInvariant())))
                 .Where(near => near.Distance <= Math.Max(2, wanted.Length / 3))
                 .OrderBy(static near => near.Distance).ThenBy(static near => near.Name, StringComparer.Ordinal)

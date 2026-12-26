@@ -24,6 +24,10 @@ public sealed partial class DocsCodeReferenceTests
     [DataRow("svg-emf-export.md")]
     [DataRow("html-export.md")]
     [DataRow("markdown-export.md")]
+    [DataRow("../ai/formats-odf.md")]
+    [DataRow("import-pdf.md")]
+    [DataRow("import-html.md")]
+    [DataRow("import-excel.md")]
     public void Codes_OfTheGuide_AreInTheCatalog(string guide)
     {
         HashSet<string> catalog = Catalog();
@@ -36,6 +40,7 @@ public sealed partial class DocsCodeReferenceTests
     [TestMethod]
     [DataRow("ppt.md", 2240, 2264)]
     [DataRow("odp.md", 2340, 2366)]
+    [DataRow("../ai/formats-odf.md", 2340, 2366)]
     public void LossTable_HasEveryCodeOfItsRange(string guide, int first, int last)
     {
         string text = Guide(guide);

@@ -43,7 +43,7 @@ internal static class ConformanceValues
     private const string SummaryZoom = "http://schemas.microsoft.com/office/powerpoint/2016/summaryzoom";
     private const int EmuPerHundredthPoint = 127;
 
-    private static readonly FrozenDictionary<(string NamespaceUri, string Element, string Attribute), ValueKind> s_table = BuildTable();
+    private static readonly Lazy<FrozenDictionary<(string NamespaceUri, string Element, string Attribute), ValueKind>> s_table = new(BuildTable);
 
     private enum ValueKind
     {
@@ -80,7 +80,7 @@ internal static class ConformanceValues
     public static string Translate(string namespaceUri, string element, string attribute, string value, OoxmlConformance target)
     {
         ArgumentNullException.ThrowIfNull(value);
-        if (!s_table.TryGetValue((namespaceUri, element, attribute), out ValueKind kind))
+        if (!s_table.Value.TryGetValue((namespaceUri, element, attribute), out ValueKind kind))
         {
             return value;
         }

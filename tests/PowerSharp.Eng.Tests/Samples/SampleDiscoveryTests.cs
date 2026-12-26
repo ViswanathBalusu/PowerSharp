@@ -44,6 +44,16 @@ public sealed class SampleDiscoveryTests
     }
 
     [TestMethod]
+    public void Find_LeavesOutWhatRunsInAPage()
+    {
+        using TempFolder folder = new();
+        folder.Write("samples/Page/Page.csproj", "<Project Sdk=\"Microsoft.NET.Sdk.WebAssembly\">\n</Project>");
+        folder.Write("samples/Console/Console.csproj", "<Project Sdk=\"Microsoft.NET.Sdk\">\n</Project>");
+
+        Assert.AreEqual("Console", SampleDiscovery.Find(folder.Combine("samples")).Single().Name);
+    }
+
+    [TestMethod]
     public void Find_UsesTheProjectFileNameForTheExpectedFile()
     {
         using TempFolder folder = new();

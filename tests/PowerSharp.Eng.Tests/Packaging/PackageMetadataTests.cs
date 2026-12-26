@@ -33,14 +33,11 @@ public sealed class PackageMetadataTests
     [Timeout(PackableRepository.SlowTimeout)]
     public void Pack_WithoutDescription_FailsWithPspack001AndWritesNoPackage()
     {
-        using var repository = new PackableRepository();
-        string project = repository.AddPackage(description: null);
-
-        ProcessResult result = Pack(project, repository.PackageFolder);
+        ProcessResult result = SharedPacks.Rejected.Result;
 
         Assert.AreNotEqual(0, result.ExitCode, "a package without a Description must not be packed" + Environment.NewLine + result.AllOutput);
         Assert.Contains("error PSPACK001: " + PackageName + ": missing Description (spec 02 section 7, FR-PLT-042).", result.AllOutput);
-        Assert.IsEmpty(PackagesIn(repository.PackageFolder), "the check runs before GenerateNuspec, so no package exists");
+        Assert.IsEmpty(PackableRepository.PackagesIn(SharedPacks.Rejected.Folder(SharedPacks.NoDescription)), "the check runs before GenerateNuspec, so no package exists");
     }
 
     [TestMethod]
@@ -48,14 +45,9 @@ public sealed class PackageMetadataTests
     [Timeout(PackableRepository.SlowTimeout)]
     public void Pack_WithCompleteMetadata_ProducesThePackageOfFrPlt042()
     {
-        using var repository = new PackableRepository();
-        string project = repository.AddPackage();
+        string[] packages = PackableRepository.PackagesIn(SharedPacks.Good.PackedFolder(SharedPacks.Default));
 
-        ProcessResult result = Pack(project, repository.PackageFolder);
-
-        Assert.AreEqual(0, result.ExitCode, result.AllOutput);
-        Assert.DoesNotContain("PSPACK", result.AllOutput);
-        string[] packages = PackagesIn(repository.PackageFolder);
+        Assert.DoesNotContain("PSPACK", SharedPacks.Good.Result.AllOutput);
         Assert.HasCount(1, packages, string.Join(", ", packages));
         using ZipArchive archive = ZipFile.OpenRead(packages[0]);
 
@@ -253,14 +245,11 @@ public sealed class PackageMetadataTests
     [Timeout(PackableRepository.SlowTimeout)]
     public void Pack_WithoutLicenseFile_FailsWithPspack002()
     {
-        using var repository = new PackableRepository(license: false);
-        string project = repository.AddPackage();
-
-        ProcessResult result = Pack(project, repository.PackageFolder);
+        ProcessResult result = SharedPacks.Rejected.Result;
 
         Assert.AreNotEqual(0, result.ExitCode, result.AllOutput);
         Assert.Contains("error PSPACK002: " + PackageName + ": missing LICENSE at the repository root", result.AllOutput);
-        Assert.IsEmpty(PackagesIn(repository.PackageFolder));
+        Assert.IsEmpty(PackableRepository.PackagesIn(SharedPacks.Rejected.Folder(SharedPacks.NoLicense)));
     }
 
     [TestMethod]
@@ -306,16 +295,6 @@ public sealed class PackageMetadataTests
         });
 
         Assert.IsEmpty(problems, string.Join(Environment.NewLine, problems.Order(StringComparer.Ordinal)));
-    }
-
-    private static ProcessResult Pack(string project, string outputFolder)
-    {
-        return PackableRepository.Pack(project, outputFolder);
-    }
-
-    private static string[] PackagesIn(string folder)
-    {
-        return PackableRepository.PackagesIn(folder);
     }
 
     private static byte[] ReadEntry(ZipArchive archive, string name)

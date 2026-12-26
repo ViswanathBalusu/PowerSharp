@@ -53,7 +53,7 @@ public sealed partial class TextLayout
         bool inside = point.Y >= line.Bounds.Top && point.Y < line.Bounds.Bottom && point.X >= line.Bounds.Left && point.X < line.Bounds.Right;
         GraphemeBox? found = null;
         double distance = double.PositiveInfinity;
-        foreach (GraphemeBox box in GraphemeBoxes.Get(_content[index]))
+        foreach (GraphemeBox box in GraphemeBoxes.Get(Content[index]))
         {
             double away = Math.Max(0, Math.Max(box.Left - point.X, point.X - box.Right));
             if (away < distance)
@@ -82,9 +82,9 @@ public sealed partial class TextLayout
     public IReadOnlyList<TextCaret> GetCarets(int line)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(line);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(line, _content.Length);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(line, Lines.Count);
         LayoutLine at = Lines[line];
-        LineContent content = _content[line];
+        LineContent content = Content[line];
         List<GraphemeBox> boxes = GraphemeBoxes.Get(content);
         bool rightToLeft = content.Paragraph.Paragraph.Source.Style.RightToLeft;
         GraphemeBoxes.AddHangingSpaces(boxes, content, at.Bounds, rightToLeft);

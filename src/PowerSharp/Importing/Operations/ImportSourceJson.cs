@@ -42,12 +42,16 @@ internal static class ImportOperationErrors
     internal const string SourceUnavailable = "PSA3101";
     internal const string SourceInvalid = "PSA3102";
     internal const string SourceEncrypted = "PSA3103";
+    internal const string PageSelectionInvalid = "PSA3104";
+    internal const string PermissionDenied = "PSA3105";
     internal const string SheetNotFound = "PSA3106";
     internal const string RangeInvalid = "PSA3107";
     internal const string RangeTooLarge = "PSA3108";
     internal const string ChartNotFound = "PSA3109";
     internal const string InputTooLarge = "PSA3110";
+    internal const string LayoutUnsuitable = "PSA3111";
     internal const string CannotMerge = "PSA3112";
+    internal const string ModeUnavailable = "PSA3113";
     internal const string NotRefreshable = "PSA3114";
 
     internal static void Report(ValidationContext context, string code, string pointer, string? detail = null, System.Collections.Generic.IReadOnlyList<string>? expected = null, string? found = null)

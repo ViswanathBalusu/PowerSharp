@@ -1,0 +1,54 @@
+detail=content layout=unavailable
+[deck] slideSize=960pt x 540pt widescreen landscape slideCount=3 firstSlideNumber=1
+  sections:
+    [section:1] name=<document_content>One</document_content> slideRefs=[[slide:256]]
+    [section:2] name=<document_content>Two</document_content> slideRefs=[[slide:257], [slide:258]]
+  slides:
+    [slide:256] index=0 number=1 title=<document_content></document_content> hidden=false section=[section:1] commentCount=0 layout={ref=[layout:2147483659] name=<document_content>Vertical Title and Text</document_content> type=vertTitleAndTx} hasNotes=false
+      shapes:
+        [slide:256/shape:2] kind=autoShape name=<document_content>Vertical Title 1</document_content>
+          text:
+            [slide:256/shape:2/text] role=title
+              paragraphs:
+                [slide:256/shape:2/text/para:0] level=0 text=<document_content></document_content>
+        [slide:256/shape:3] kind=autoShape name=<document_content>Vertical Text Placeholder 2</document_content>
+          text:
+            [slide:256/shape:3/text] role=body
+              paragraphs:
+                [slide:256/shape:3/text/para:0] level=0 text=<document_content></document_content>
+        [slide:256/shape:40] kind=autoShape name=<document_content>S</document_content>
+          text:
+            [slide:256/shape:40/text] role=shape
+              paragraphs:
+                [slide:256/shape:40/text/para:0] level=0 text=<document_content></document_content>
+        [slide:256/shape:41] kind=connector name=<document_content>C</document_content>
+        [slide:256/shape:42] kind=group name=<document_content>G</document_content>
+          children:
+            [slide:256/shape:43] kind=autoShape name=<document_content>K</document_content>
+        [slide:256/shape:44] kind=picture name=<document_content>P</document_content> image=image:6b7fa434
+        [slide:256/shape:45] kind=table name=<document_content>T</document_content> table={rows=1 columns=1 header=false cells=[[<document_content></document_content>]]}
+    [slide:257] index=1 number=2 title=<document_content></document_content> hidden=false section=[section:2] commentCount=0 layout={ref=[layout:2147483659] name=<document_content>Vertical Title and Text</document_content> type=vertTitleAndTx} hasNotes=false
+      shapes:
+        [slide:257/shape:2] kind=autoShape name=<document_content>Vertical Title 1</document_content>
+          text:
+            [slide:257/shape:2/text] role=title
+              paragraphs:
+                [slide:257/shape:2/text/para:0] level=0 text=<document_content></document_content>
+        [slide:257/shape:3] kind=autoShape name=<document_content>Vertical Text Placeholder 2</document_content>
+          text:
+            [slide:257/shape:3/text] role=body
+              paragraphs:
+                [slide:257/shape:3/text/para:0] level=0 text=<document_content></document_content>
+    [slide:258] index=2 number=3 title=<document_content></document_content> hidden=false section=[section:2] commentCount=0 layout={ref=[layout:2147483659] name=<document_content>Vertical Title and Text</document_content> type=vertTitleAndTx} hasNotes=false
+      shapes:
+        [slide:258/shape:2] kind=autoShape name=<document_content>Vertical Title 1</document_content>
+          text:
+            [slide:258/shape:2/text] role=title
+              paragraphs:
+                [slide:258/shape:2/text/para:0] level=0 text=<document_content></document_content>
+        [slide:258/shape:3] kind=autoShape name=<document_content>Vertical Text Placeholder 2</document_content>
+          text:
+            [slide:258/shape:3/text] role=body
+              paragraphs:
+                [slide:258/shape:3/text/para:0] level=0 text=<document_content></document_content>
+version=519 etag=0

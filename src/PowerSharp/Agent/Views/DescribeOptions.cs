@@ -49,6 +49,18 @@ public sealed record DescribeOptions(
     /// <summary>Gets a value indicating whether <c>chart.summary</c> at <see cref="DetailLevel.Full"/> holds the data table of the chart.</summary>
     public bool ChartDataTables { get; init; }
 
+    /// <summary>
+    /// Gets a value indicating whether each entry of the <c>math</c> array of a paragraph also holds <c>unicodeMath</c>, the linear form of the
+    /// equation (spec 19 section 12.1).
+    /// </summary>
+    public bool UnicodeMath { get; init; }
+
+    /// <summary>
+    /// Gets a value indicating whether the colors of shapes, text and tables at <see cref="DetailLevel.Full"/> have <c>explain</c>: the base color and
+    /// each transform with the color after it (spec 04 section 12.1).
+    /// </summary>
+    public bool ExplainColors { get; init; }
+
     /// <summary>Gets the image service that measures the dominant colors of the <c>images</c> catalog at <see cref="DetailLevel.Full"/>; without one they are left out.</summary>
     public PowerSharp.Pictures.IImageProcessingService? Images { get; init; }
 

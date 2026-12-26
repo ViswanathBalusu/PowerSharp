@@ -139,7 +139,7 @@ internal sealed class StyleMapper
 
     private static void Apply(RunFormat format, RunProperties properties, string text)
     {
-        if (format == s_nothing)
+        if (ReferenceEquals(format, s_nothing))
         {
             return;
         }
@@ -326,7 +326,7 @@ internal sealed class StyleMapper
         TextDecorationLines lines = style.EffectiveTextDecoration;
         if (!_writesAll && !format.IsDecorationDeclared)
         {
-            return result;
+            return result == s_nothing ? s_nothing : result;
         }
 
         if ((lines & (TextDecorationLines.Overline | TextDecorationLines.Blink)) != 0)
@@ -336,13 +336,14 @@ internal sealed class StyleMapper
 
         // A line that the document does not draw is not mentioned beside one that it does; without any line, none takes the underline away (SR-IMP-062).
         bool isStruck = lines.HasFlag(TextDecorationLines.LineThrough);
-        return result with
+        result = result with
         {
             Underline = lines.HasFlag(TextDecorationLines.Underline) ? UnderlineOf(format) : isStruck && !_writesAll ? null : TextUnderline.None,
             Strike = !isStruck ? _writesAll ? TextStrike.None : null
                 : format.StrikeStyle == TextDecorationStyleKind.Double ? TextStrike.Double
                 : TextStrike.Single,
         };
+        return result == s_nothing ? s_nothing : result;
     }
 
     private static int SizeOf(double points)

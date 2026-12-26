@@ -6,6 +6,7 @@ using PowerSharp.Primitives;
 namespace PowerSharp.Media;
 
 /// <summary>What starts media in a slide show (FR-MED-042). Playing across slides is <see cref="MediaPlayback.PlayAcrossSlides"/>.</summary>
+/// <remarks>Maps to the start conditions of the media node (ECMA-376 Part 1, PresentationML, <c>p:audio</c> and <c>p:video</c>).</remarks>
 public enum MediaStart
 {
     /// <summary>The next click of the slide starts it.</summary>
@@ -29,6 +30,7 @@ public enum MediaStart
 /// <param name="HideWhenNotPlaying">Whether the frame is hidden while it does not play.</param>
 /// <param name="PlayAcrossSlides">The number of slides that it plays on: 1 for its own slide, and <see cref="int.MaxValue"/> for all slides until the end.</param>
 /// <param name="FullScreen">Whether a video fills the screen while it plays.</param>
+/// <remarks>Maps to <c>p:cMediaNode</c> (ECMA-376 Part 1, PresentationML).</remarks>
 public sealed record MediaPlayback(MediaStart Start, MediaVolume Volume, bool Loop, bool Rewind, bool HideWhenNotPlaying, int PlayAcrossSlides, bool FullScreen)
 {
     /// <summary>Gets the playback of media without timing of its own: in the click sequence, medium volume, once, shown, on its slide, in its frame (FR-MED-041).</summary>

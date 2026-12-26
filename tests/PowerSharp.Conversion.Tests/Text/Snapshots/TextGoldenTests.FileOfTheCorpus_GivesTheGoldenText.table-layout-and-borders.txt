@@ -1,0 +1,228 @@
+==== DocumentOrder ====
+Ag
+Ag
+Ag
+
+
+Some longer text that wraps over lines
+One Two
+Internationalization
+Ag
+Ag<TAB>Ag
+<TAB><TAB>x
+Ag<TAB>Ag<TAB>x<FF>
+L1 L2 L3 L4 L5<TAB>a<TAB>b<TAB>c
+L1 L2 L3 L4 L5<TAB>b<TAB>M1 M2 M3
+a<TAB>b<TAB>c
+a<TAB>b<TAB>c
+L1 L2 L3 L4 L5<TAB>a<TAB>b
+L1 L2 L3 L4 L5 L1 L2 L3 L4 L5<TAB>b
+b
+L1 L2 L3 L4 L5<TAB>L1 L2 L3 L4 L5
+
+z<TAB>z<FF>
+Hello vertical world<TAB>Hello vertical world<TAB>Hello vertical world<TAB>Hello vertical world<TAB>Hello vertical world<TAB>Hello vertical world
+Internationalization<TAB>Internationalization<TAB>Internationalization<TAB>Internationalization<TAB>Internationalization<TAB>Internationalization<FF>
+Hello vertical world<TAB>Hello vertical world<TAB>Hello vertical world<TAB>Hello vertical world
+Hi<TAB>Hi<TAB>x<TAB>x
+Hello vertical world and more text to fill<TAB>Hello vertical world and more text to fill<TAB>x<TAB>x
+Hello vertical world<TAB>x
+
+Hello vertical world again<TAB>x
+y<FF>
+Zero margins<TAB>abc def<TAB>Top and bottom
+x<TAB>abc def<TAB>insets ignored
+nowrap body text that is long<TAB>neighbour
+two columns of text in the body here<TAB>shrunk<FF>
+thick<TAB>thick
+thick<TAB>thick
+Over the border<TAB>Over the border<FF>
+A<TAB>B
+A<TAB>B
+A<TAB>B
+A<TAB>B
+A<TAB>B
+A<TAB>B
+A<TAB>B
+A<TAB>A<TAB>A<TAB>A<TAB>A<TAB>A
+B<TAB>B<TAB>B<TAB>B<TAB>B<TAB>B
+M<TAB>n
+n
+x<TAB>x<TAB>x<FF>
+a<TAB>a
+a<TAB>a
+a<TAB>a
+a<TAB>a
+a<TAB>a
+a<TAB>a
+a
+a<TAB>a
+a<TAB>a
+a<TAB>a
+a<TAB>a
+a<TAB>a<FF>
+a<TAB>a<TAB>a
+a<TAB>a<TAB>a
+a<TAB>a
+a<TAB>a
+a<TAB>a
+a<TAB>a
+round
+square
+zero
+grad
+inset
+arrow<FF>
+Diagonal text<TAB>n
+n<TAB>Text
+Merged
+
+a<TAB>a<FF>
+a<TAB>a<TAB>a
+a<TAB>a<TAB>a
+a<TAB>a
+a<TAB>a<TAB>a
+grown grown<TAB>a
+a<TAB>a<FF>
+c0<TAB>c1<TAB>c2
+c0<TAB>c2
+c0<TAB>c1<TAB>c2
+c0<TAB>c2
+c0<TAB>abc
+c0<TAB>c1<FF>
+One Longer<TAB>One Longer<TAB>One Longer<TAB>One Longer<TAB>One Longer
+One Longer<TAB>One Longer<TAB>One Longer<TAB>One Longer<TAB>One Longer
+Vert one two<TAB>Vert one two<TAB>Vert one two<TAB>Vert one two
+Wgy<TAB>Wgy<TAB>n
+Unbreakable<TAB>Unbreakable<TAB>n<FF>
+wide<TAB>b
+c<TAB>d
+narrow<TAB>b
+c<TAB>d
+rot<TAB>b
+c<TAB>d
+flip<TAB>b
+c<TAB>d<FF>
+a<TAB>a
+<TAB>x
+a<TAB>x
+wide merged cell text here
+<TAB>x
+x<FF>
+
+x
+x
+==== ReadingOrder ====
+Ag
+Ag
+Ag
+
+
+Some longer text that wraps over lines
+One Two
+Internationalization
+Ag
+Ag<TAB>Ag
+<TAB><TAB>x
+Ag<TAB>Ag<TAB>x<FF>
+L1 L2 L3 L4 L5<TAB>a<TAB>b<TAB>c
+L1 L2 L3 L4 L5<TAB>b<TAB>M1 M2 M3
+a<TAB>b<TAB>c
+a<TAB>b<TAB>c
+L1 L2 L3 L4 L5<TAB>a<TAB>b
+L1 L2 L3 L4 L5 L1 L2 L3 L4 L5<TAB>b
+b
+L1 L2 L3 L4 L5<TAB>L1 L2 L3 L4 L5
+
+z<TAB>z<FF>
+Hello vertical world<TAB>Hello vertical world<TAB>Hello vertical world<TAB>Hello vertical world<TAB>Hello vertical world<TAB>Hello vertical world
+Internationalization<TAB>Internationalization<TAB>Internationalization<TAB>Internationalization<TAB>Internationalization<TAB>Internationalization<FF>
+Hello vertical world<TAB>Hello vertical world<TAB>Hello vertical world<TAB>Hello vertical world
+Hi<TAB>Hi<TAB>x<TAB>x
+Hello vertical world and more text to fill<TAB>Hello vertical world and more text to fill<TAB>x<TAB>x
+Hello vertical world<TAB>x
+
+Hello vertical world again<TAB>x
+y<FF>
+Zero margins<TAB>abc def<TAB>Top and bottom
+x<TAB>abc def<TAB>insets ignored
+nowrap body text that is long<TAB>neighbour
+two columns of text in the body here<TAB>shrunk<FF>
+thick<TAB>thick
+thick<TAB>thick
+Over the border<TAB>Over the border<FF>
+A<TAB>B
+A<TAB>B
+A<TAB>B
+A<TAB>B
+A<TAB>B
+A<TAB>B
+A<TAB>B
+A<TAB>A<TAB>A<TAB>A<TAB>A<TAB>A
+B<TAB>B<TAB>B<TAB>B<TAB>B<TAB>B
+M<TAB>n
+n
+x<TAB>x<TAB>x<FF>
+a<TAB>a
+a<TAB>a
+a<TAB>a
+a<TAB>a
+a<TAB>a
+a<TAB>a
+a
+a<TAB>a
+a<TAB>a
+a<TAB>a
+a<TAB>a
+a<TAB>a<FF>
+a<TAB>a<TAB>a
+a<TAB>a<TAB>a
+a<TAB>a
+a<TAB>a
+a<TAB>a
+a<TAB>a
+round
+square
+zero
+grad
+inset
+arrow<FF>
+Diagonal text<TAB>n
+n<TAB>Text
+Merged
+
+a<TAB>a<FF>
+a<TAB>a<TAB>a
+a<TAB>a<TAB>a
+a<TAB>a
+a<TAB>a<TAB>a
+grown grown<TAB>a
+a<TAB>a<FF>
+c0<TAB>c1<TAB>c2
+c0<TAB>c2
+c0<TAB>c1<TAB>c2
+c0<TAB>c2
+c0<TAB>abc
+c0<TAB>c1<FF>
+One Longer<TAB>One Longer<TAB>One Longer<TAB>One Longer<TAB>One Longer
+One Longer<TAB>One Longer<TAB>One Longer<TAB>One Longer<TAB>One Longer
+Wgy<TAB>Wgy<TAB>n
+Unbreakable<TAB>Unbreakable<TAB>n
+Vert one two<TAB>Vert one two<TAB>Vert one two<TAB>Vert one two<FF>
+wide<TAB>b
+c<TAB>d
+narrow<TAB>b
+c<TAB>d
+rot<TAB>b
+c<TAB>d
+flip<TAB>b
+c<TAB>d<FF>
+a<TAB>a
+<TAB>x
+a<TAB>x
+wide merged cell text here
+<TAB>x
+x<FF>
+
+x
+x

@@ -2093,7 +2093,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.33.04 — Mode visual tests and default-output guard
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T17.33.02, T17.33.03
 - Spec: TR-CHR-042
@@ -2103,7 +2103,7 @@ The chart layout engine, automatic axis scaling, tick-label fitting, legend layo
 
 #### T17.33.05 — Agent access to chart render modes
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T17.33.02, T17.33.03, S38.05
 - Spec: FR-CHR-205, FR-CHR-207, FR-CHR-196

@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading;
 
 namespace PowerSharp.AgentInterface.Operations.Fonts;
 
@@ -14,7 +15,7 @@ internal sealed class FontOperationModule : IOperationModule
     {
     }
 
-    internal static FontOperationModule Instance { get; } = new();
+    internal static FontOperationModule Instance => LazyInitializer.EnsureInitialized(ref field, static () => new FontOperationModule());
 
     public string Name => "PowerSharp.Fonts";
 

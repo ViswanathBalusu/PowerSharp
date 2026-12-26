@@ -169,15 +169,15 @@ internal sealed class SpecReader(ValidationContext context)
         if (value.ValueKind == JsonValueKind.String)
         {
             string text = value.GetString()!;
-            _ = text.Length > 1024 ? (failure = ColorLiteral.TooLong(text.Length)) is null : ColorLiteral.TryParseString(text, out color, out failure);
+            _ = text.Length > 1024 ? (failure = ColorLiteralParser.TooLong(text.Length)) is null : ColorLiteralParser.TryParse(text, out color, out failure);
         }
         else if (value.ValueKind == JsonValueKind.Object)
         {
-            _ = ColorLiteral.TryParseObject(value, out color, out failure);
+            _ = ColorLiteralJson.TryParse(value, out color, out failure);
         }
         else
         {
-            failure = ColorLiteral.WrongType(value.ValueKind.ToString());
+            failure = ColorLiteralParser.WrongType(value.ValueKind.ToString());
         }
 
         if (failure is not null)

@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setMath/1.0/setMath.schema.json",
+  "title": "setMath",
+  "description": "The Math operation setMath: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setMath",
+      "target": "slide:256/shape:2/text/para:0/math:0",
+      "latex": "E = \\gamma mc^2",
+      "expectLatex": "E=mc^{2}"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setMath",
+      "description": "The operation name."
+    },
+    "target": {
+      "type": "string"
+    },
+    "latex": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 65536,
+      "description": "LaTeX math without $ signs, such as \\frac{a}{b}. Give exactly one of latex, mathml, unicodeMath and omml."
+    },
+    "mathml": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 1048576,
+      "description": "A presentation MathML math element."
+    },
+    "unicodeMath": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 65536,
+      "description": "The linear format of UnicodeMath, such as a/b."
+    },
+    "omml": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 1048576,
+      "description": "An m:oMath or m:oMathPara element of Office Math; the prefixes m, a and w need no declaration."
+    },
+    "expectLatex": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The whole latex of the equation in the view; another equation rejects the operation."
+    },
+    "overrideLocks": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "target"
+  ]
+}

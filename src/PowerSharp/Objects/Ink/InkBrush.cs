@@ -12,9 +12,11 @@ namespace PowerSharp.Objects;
 public enum InkTip
 {
     /// <summary>An elliptical tip (<c>ellipse</c>), drawn with round caps and joins.</summary>
+    /// <remarks>Maps to the brush property <c>tip</c> (W3C InkML).</remarks>
     Ellipse = 0,
 
     /// <summary>A rectangular tip (<c>rectangle</c>), drawn with square caps and miter joins.</summary>
+    /// <remarks>Maps to the brush property <c>tip</c> (W3C InkML).</remarks>
     Rectangle = 1,
 }
 
@@ -22,36 +24,47 @@ public enum InkTip
 /// An Office ink effect of a brush (FR-MED-185): the textured strokes of Microsoft 365 ink. Spec 15 section 13 maps the brush
 /// properties that carry them.
 /// </summary>
+/// <remarks>Maps to the brush property <c>inkEffects</c> ([MS-ODRAWXML]).</remarks>
 public enum InkEffect
 {
     /// <summary>A plain pen without an effect.</summary>
+    /// <remarks>Maps to the brush property <c>inkEffects</c> ([MS-ODRAWXML]).</remarks>
     None = 0,
 
     /// <summary>The bronze effect.</summary>
+    /// <remarks>Maps to the brush property <c>inkEffects</c> ([MS-ODRAWXML]).</remarks>
     Bronze = 1,
 
     /// <summary>The galaxy effect.</summary>
+    /// <remarks>Maps to the brush property <c>inkEffects</c> ([MS-ODRAWXML]).</remarks>
     Galaxy = 2,
 
     /// <summary>The gold effect.</summary>
+    /// <remarks>Maps to the brush property <c>inkEffects</c> ([MS-ODRAWXML]).</remarks>
     Gold = 3,
 
     /// <summary>The lava effect.</summary>
+    /// <remarks>Maps to the brush property <c>inkEffects</c> ([MS-ODRAWXML]).</remarks>
     Lava = 4,
 
     /// <summary>The ocean effect.</summary>
+    /// <remarks>Maps to the brush property <c>inkEffects</c> ([MS-ODRAWXML]).</remarks>
     Ocean = 5,
 
     /// <summary>The rainbow glitter effect.</summary>
+    /// <remarks>Maps to the brush property <c>inkEffects</c> ([MS-ODRAWXML]).</remarks>
     RainbowGlitter = 6,
 
     /// <summary>The rose gold effect.</summary>
+    /// <remarks>Maps to the brush property <c>inkEffects</c> ([MS-ODRAWXML]).</remarks>
     RoseGold = 7,
 
     /// <summary>The silver effect.</summary>
+    /// <remarks>Maps to the brush property <c>inkEffects</c> ([MS-ODRAWXML]).</remarks>
     Silver = 8,
 
     /// <summary>An effect token that this version does not know; <see cref="InkBrush.RawEffect"/> keeps it (FR-MED-185).</summary>
+    /// <remarks>Maps to the brush property <c>inkEffects</c> ([MS-ODRAWXML]).</remarks>
     Unknown = 9,
 }
 
@@ -105,6 +118,7 @@ public sealed record InkBrush(
     private readonly InkEffect _effect = RequireEffect(Effect);
 
     /// <summary>Gets the stroke color; never <see langword="null"/>.</summary>
+    /// <remarks>Maps to the brush property <c>color</c> (W3C InkML).</remarks>
     public ColorSpec Color
     {
         get => _color;
@@ -112,6 +126,7 @@ public sealed record InkBrush(
     }
 
     /// <summary>Gets the width of the tip; not negative.</summary>
+    /// <remarks>Maps to the brush property <c>width</c> (W3C InkML).</remarks>
     public Length Width
     {
         get => _width;
@@ -119,6 +134,7 @@ public sealed record InkBrush(
     }
 
     /// <summary>Gets the height of the tip; not negative.</summary>
+    /// <remarks>Maps to the brush property <c>height</c> (W3C InkML).</remarks>
     public Length Height
     {
         get => _height;
@@ -126,6 +142,7 @@ public sealed record InkBrush(
     }
 
     /// <summary>Gets the tip shape.</summary>
+    /// <remarks>Maps to the brush property <c>tip</c> (W3C InkML).</remarks>
     public InkTip Tip
     {
         get => _tip;
@@ -133,6 +150,7 @@ public sealed record InkBrush(
     }
 
     /// <summary>Gets the transparency as a ratio of 0 to 100 percent; the alpha of the stroke is one minus it.</summary>
+    /// <remarks>Maps to the brush property <c>transparency</c> (W3C InkML).</remarks>
     public Ratio Transparency
     {
         get => _transparency;
@@ -140,6 +158,7 @@ public sealed record InkBrush(
     }
 
     /// <summary>Gets the Office ink effect.</summary>
+    /// <remarks>Maps to the brush property <c>inkEffects</c> ([MS-ODRAWXML]).</remarks>
     public InkEffect Effect
     {
         get => _effect;

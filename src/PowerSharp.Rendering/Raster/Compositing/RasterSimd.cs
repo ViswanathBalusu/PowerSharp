@@ -14,6 +14,12 @@ internal enum SimdKernelSet : byte
 
     /// <summary>The <see cref="Vector128"/> kernels: four pixels per step in 16-bit lanes.</summary>
     Vector128 = 1,
+
+    /// <summary>The <see cref="Vector256"/> kernels: eight pixels per step in 16-bit lanes.</summary>
+    Vector256 = 2,
+
+    /// <summary>The <see cref="Vector512"/> kernels: sixteen pixels per step in 16-bit lanes.</summary>
+    Vector512 = 3,
 }
 
 /// <summary>
@@ -22,19 +28,17 @@ internal enum SimdKernelSet : byte
 /// </summary>
 /// <remarks>
 /// <para>
-/// <b>Forcing.</b> A forced width of 0 selects the scalar kernels and 128, 256 or 512 the widest kernels that exist for that width.
-/// Only the scalar and the <see cref="Vector128"/> kernels exist so far (T25.01.06), so 256 and 512 fall back to <see cref="Vector128"/>;
-/// the wide kernels of S25.17 take the two widths over without a change of the contract. A forced width is honoured whether or not the
-/// hardware accelerates it, because the kernels are correct on every machine and the equivalence tests need to run them everywhere. Any
-/// other width is refused.
+/// <b>Forcing.</b> A forced width of 0 selects the scalar kernels and 128, 256 or 512 the kernels of that width (T25.17.01). A forced
+/// width is honoured whether or not the hardware accelerates it, because the kernels are correct on every machine and the equivalence tests
+/// need to run them everywhere. Any other width is refused. A stage without kernels of its own for a wide set uses those of 128 bits.
 /// </para>
 /// <para>
-/// <b>Default.</b> Without a forced width the selection follows the hardware: <see cref="Vector128"/> when
-/// <see cref="Vector128.IsHardwareAccelerated"/> is true, otherwise scalar. The default of the forced width of a backend comes from the
+/// <b>Default.</b> Without a forced width the selection follows the hardware: the widest of <see cref="Vector512"/>,
+/// <see cref="Vector256"/> and <see cref="Vector128"/> that is accelerated, otherwise scalar. The default of the forced width of a backend comes from the
 /// <see cref="AppContext"/> value <c>PowerSharp.Rendering.Raster.ForceSimdWidth</c> (<see cref="ForceWidthSwitch"/>): an integer 0, 128,
 /// 256 or 512, given as a number or as a string of digits, read by <see cref="ReadForcedWidthSwitch"/>.
 /// </para>
-/// <para>The kernels use only the cross-platform <c>Vector128&lt;T&gt;</c> operations, so the same code runs on x64, Arm64 and browser-wasm.</para>
+/// <para>The kernels use only the cross-platform vector operations, so the same code runs on x64, Arm64 and browser-wasm.</para>
 /// </remarks>
 internal readonly struct RasterSimd : IEquatable<RasterSimd>
 {
@@ -56,13 +60,19 @@ internal readonly struct RasterSimd : IEquatable<RasterSimd>
     /// <summary>Gets the forced width that was asked for (0, 128, 256 or 512), or −1 when the selection follows the hardware.</summary>
     internal int RequestedWidth { get; }
 
-    /// <summary>Gets the width in bits of the kernels in use: 0 for the scalar kernels and 128 for the <see cref="Vector128"/> kernels.</summary>
-    internal int Width => Kernels == SimdKernelSet.Vector128 ? 128 : 0;
+    /// <summary>Gets the width in bits of the kernels in use: 0 for the scalar kernels, or 128, 256 or 512.</summary>
+    internal int Width => Kernels switch
+    {
+        SimdKernelSet.Vector512 => 512,
+        SimdKernelSet.Vector256 => 256,
+        SimdKernelSet.Vector128 => 128,
+        _ => 0,
+    };
 
     /// <summary>Names the selection for diagnostics and telemetry, for example <c>vector128 (automatic)</c> or <c>scalar (forced 0)</c>.</summary>
     internal string Describe()
     {
-        string kernels = Kernels == SimdKernelSet.Vector128 ? "vector128" : "scalar";
+        string kernels = Width == 0 ? "scalar" : string.Create(CultureInfo.InvariantCulture, $"vector{Width}");
         return RequestedWidth < 0 ? kernels + " (automatic)" : string.Create(CultureInfo.InvariantCulture, $"{kernels} (forced {RequestedWidth})");
     }
 
@@ -82,7 +92,11 @@ internal readonly struct RasterSimd : IEquatable<RasterSimd>
     {
         if (forcedWidth is not { } width)
         {
-            return new RasterSimd(Vector128.IsHardwareAccelerated ? SimdKernelSet.Vector128 : SimdKernelSet.Scalar, -1);
+            SimdKernelSet widest = Vector512.IsHardwareAccelerated ? SimdKernelSet.Vector512
+                : Vector256.IsHardwareAccelerated ? SimdKernelSet.Vector256
+                : Vector128.IsHardwareAccelerated ? SimdKernelSet.Vector128
+                : SimdKernelSet.Scalar;
+            return new RasterSimd(widest, -1);
         }
 
         if (!IsValidForcedWidth(width))
@@ -90,7 +104,14 @@ internal readonly struct RasterSimd : IEquatable<RasterSimd>
             throw new ArgumentOutOfRangeException(nameof(forcedWidth), width, "A forced SIMD width must be 0, 128, 256 or 512.");
         }
 
-        return new RasterSimd(width == 0 ? SimdKernelSet.Scalar : SimdKernelSet.Vector128, width);
+        SimdKernelSet kernels = width switch
+        {
+            512 => SimdKernelSet.Vector512,
+            256 => SimdKernelSet.Vector256,
+            128 => SimdKernelSet.Vector128,
+            _ => SimdKernelSet.Scalar,
+        };
+        return new RasterSimd(kernels, width);
     }
 
     /// <summary>

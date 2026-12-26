@@ -138,7 +138,7 @@ public sealed class RemovePreservedContentTests
     }
 
     // The minimal deck with an unknown attribute on a shape, an extension of the slide and a part that only an unknown relationship leads to, which leads to a second one.
-    private static Presentation Load()
+    internal static Presentation Load()
     {
         OpcBuilder builder = MinimalPptx.CreateBuilder();
         OpcPart slide = builder.Parts.Single(static part => part.PartName == MinimalPptx.SlidePartName);

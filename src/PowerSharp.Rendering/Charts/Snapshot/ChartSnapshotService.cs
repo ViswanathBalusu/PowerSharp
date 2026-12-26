@@ -26,7 +26,7 @@ public sealed class ChartSnapshotService : IChartSnapshotService
     private readonly IFontProvider? _fonts;
     private readonly Func<ChartFrame, ChartSnapshotRequest, CancellationToken, byte[]>? _vectors;
 
-    /// <summary>Initializes the service with the fonts of the system.</summary>
+    /// <summary>Initializes the service with the fonts that each presentation was loaded with (<see cref="LoadOptions.Fonts"/>), by default those of the system.</summary>
     public ChartSnapshotService()
     {
     }

@@ -13,7 +13,7 @@ public sealed record ChartLayoutOptions
     public static ChartLayoutOptions Default { get; } = new();
 
     /// <summary>
-    /// Gets the fonts, or <see langword="null"/> for those of the system. Give the ones that the chart is drawn with, else texts have other sizes. The same
+    /// Gets the fonts, or <see langword="null"/> for those that the presentation was loaded with (<see cref="LoadOptions.Fonts"/>). Give the ones that the chart is drawn with, else texts have other sizes. The same
     /// object should be used again, because its fonts are opened once.
     /// </summary>
     public FontOptions? Fonts { get; init; }

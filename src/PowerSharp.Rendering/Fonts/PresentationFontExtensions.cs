@@ -39,7 +39,7 @@ public static partial class PresentationFontExtensions
         /// <summary>Embeds a typeface of a provider, as <see cref="AddEmbeddedFont(PresentationFonts, string, FontEmbeddingScope)"/> does.</summary>
         /// <param name="typeface">The name of the typeface.</param>
         /// <param name="scope">Whether the font has the characters that the presentation uses or all.</param>
-        /// <param name="provider">The fonts, or <see langword="null"/> for those of the system.</param>
+        /// <param name="provider">The fonts, or <see langword="null"/> for those that the presentation was loaded with (<see cref="LoadOptions.Fonts"/>).</param>
         /// <param name="diagnostics">Receives what is reported, or <see langword="null"/>.</param>
         /// <returns>The entry.</returns>
         /// <exception cref="ArgumentException"><paramref name="typeface"/> is empty, or no font of the provider has this name.</exception>
@@ -49,7 +49,7 @@ public static partial class PresentationFontExtensions
         {
             ArgumentNullException.ThrowIfNull(fonts);
             ArgumentException.ThrowIfNullOrWhiteSpace(typeface);
-            FontFace?[] faces = FontFamilyStyles.Find(typeface, provider ?? SharedFonts.Provider);
+            FontFace?[] faces = FontFamilyStyles.Find(typeface, provider ?? SharedFonts.Of(fonts.Presentation));
             if (Array.TrueForAll(faces, static face => face is null))
             {
                 throw new ArgumentException("The provider has no font with the name \"" + MessageText.Sanitize(typeface) + "\".", nameof(typeface));

@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Threading;
 using PowerSharp.AgentInterface.Lint.Shapes;
 using PowerSharp.AgentInterface.Operations.Shapes;
 using PowerSharp.Equations;
@@ -54,7 +55,7 @@ namespace PowerSharp.AgentInterface.Lint.Rules;
 internal static class TitleRules
 {
     /// <summary>Gets the rules of this file.</summary>
-    internal static ILintRule[] All { get; } = [new MissingTitleRule(), new EmptyPlaceholderRule(), new DuplicateTitleRule()];
+    internal static ILintRule[] All => LazyInitializer.EnsureInitialized(ref field, static () => [new MissingTitleRule(), new EmptyPlaceholderRule(), new DuplicateTitleRule()]);
 
     /// <summary>Finds the title placeholder of a slide: the first <c>title</c> or <c>ctrTitle</c> in paint order.</summary>
     /// <param name="slide">The slide.</param>
@@ -188,10 +189,10 @@ internal static class TitleRules
 /// <summary>PSL3801: the slide has no title text, because it has no title placeholder or the first one is empty.</summary>
 internal sealed class MissingTitleRule : ILintRule
 {
-    private static readonly LintRuleDescriptor s_descriptor = new("PSL3801", LintRuleTarget.Slide);
+    private static readonly Lazy<LintRuleDescriptor> s_descriptor = new(static () => new LintRuleDescriptor("PSL3801", LintRuleTarget.Slide));
 
     /// <inheritdoc/>
-    public LintRuleDescriptor Descriptor => s_descriptor;
+    public LintRuleDescriptor Descriptor => s_descriptor.Value;
 
     /// <inheritdoc/>
     public void Check(LintContext context)
@@ -221,10 +222,10 @@ internal sealed class MissingTitleRule : ILintRule
 /// <summary>PSL3802: a placeholder of the slide that holds no content.</summary>
 internal sealed class EmptyPlaceholderRule : ILintRule
 {
-    private static readonly LintRuleDescriptor s_descriptor = new("PSL3802", LintRuleTarget.Slide);
+    private static readonly Lazy<LintRuleDescriptor> s_descriptor = new(static () => new LintRuleDescriptor("PSL3802", LintRuleTarget.Slide));
 
     /// <inheritdoc/>
-    public LintRuleDescriptor Descriptor => s_descriptor;
+    public LintRuleDescriptor Descriptor => s_descriptor.Value;
 
     /// <inheritdoc/>
     public void Check(LintContext context)
@@ -272,10 +273,10 @@ internal sealed class EmptyPlaceholderRule : ILintRule
 /// <summary>PSL3803: a slide whose title an earlier slide of the deck already uses.</summary>
 internal sealed class DuplicateTitleRule : ILintRule
 {
-    private static readonly LintRuleDescriptor s_descriptor = new("PSL3803", LintRuleTarget.Deck);
+    private static readonly Lazy<LintRuleDescriptor> s_descriptor = new(static () => new LintRuleDescriptor("PSL3803", LintRuleTarget.Deck));
 
     /// <inheritdoc/>
-    public LintRuleDescriptor Descriptor => s_descriptor;
+    public LintRuleDescriptor Descriptor => s_descriptor.Value;
 
     /// <inheritdoc/>
     public void Check(LintContext context)

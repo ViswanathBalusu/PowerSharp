@@ -21,6 +21,7 @@ Read-only: yes. Destructive: no. Idempotent: yes.
 | `scope` | no | Refs to describe, such as slide:256; the whole deck by default. |
 | `includeNotes` | no | Whether speaker notes are included. |
 | `includeHidden` | no | Whether hidden slides and shapes are included. |
+| `unicodeMath` | no | Whether equations also have their UnicodeMath text beside the LaTeX. |
 | `maxTokens` | no | Size budget of the result. The host sets an upper limit. |
 
 ### `describe_slide`: Describe slide
@@ -35,6 +36,7 @@ Read-only: yes. Destructive: no. Idempotent: yes.
 | `slide` | yes | Ref of the slide, such as slide:256, or slide#1 for the first slide. |
 | `detail` | no | outline: titles. content: all text. layout: also positions. style: also formatting. full: everything. |
 | `includeNotes` | no | Whether the speaker notes are included. |
+| `unicodeMath` | no | Whether equations also have their UnicodeMath text beside the LaTeX. |
 | `maxTokens` | no | Size budget of the result. The host sets an upper limit. |
 
 ### `describe_template`: Describe template
@@ -78,6 +80,7 @@ Read-only: yes. Destructive: no. Idempotent: yes.
 | `marks` | no | Whether the numbers are drawn. entries maps the shapes in either case. |
 | `markScope` | no | Which shapes get marks. |
 | `crop` | no | Ref of a shape of the slide to show alone and larger. |
+| `charts` | no | What charts have beyond what PowerPoint draws. The deck does not change. |
 | `format` | no | The image format. |
 
 ### `render_contact_sheet`: Render contact sheet
@@ -446,6 +449,7 @@ Read-only: no. Destructive: yes. Idempotent: yes.
 | `includeHidden` | no | Whether hidden slides are exported too. |
 | `layout` | no | What is on a page: slides, slides with notes, or a handout. notes and handout exist for pdf and xps, notes also for html and html5. |
 | `slideFrame` | no | Whether a thin frame is drawn around slides (pdf and xps). |
+| `charts` | no | What charts have beyond what PowerPoint draws. The deck does not change. |
 | `pdf` | no | Options of a PDF file, such as {"compliance":"pdfua-1"}. get_schema with pdf-export-request has all members. |
 | `xps` | no | Options of an XPS file, such as {"variant":"oxps"}. get_schema with xps-export-request has all members. |
 | `svg` | no | Options of SVG files, such as {"preset":"wysiwyg"}. get_schema with svg-export-request has all members. |
@@ -489,6 +493,8 @@ Read-only: no. Destructive: yes. Idempotent: yes.
 | `path` | yes | Path of the file, relative to the directory of the server or absolute, below an allowed directory. |
 | `overwrite` | no | Whether a file that exists is replaced. |
 | `odpSaveOptions` | no | Options for .odp, .otp and .fodp, with the schema odp-save-options of get_schema. {"lossPolicy":"fail"} writes nothing when the format would lose content, and reports what. |
+| `pptSaveOptions` | no | Options for .ppt, .pps and .pot, with the schema ppt-save-options of get_schema. |
+| `package` | no | Options for the files of the PPTX family, with the schema package-options of get_schema. |
 
 ### `close_presentation`: Close presentation
 

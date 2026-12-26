@@ -5,6 +5,7 @@
 #nullable enable
 
 using System;
+using System.Threading;
 using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Export.Web.Diagnostics;
@@ -13,200 +14,206 @@ namespace PowerSharp.Export.Web.Diagnostics;
 internal static partial class DiagnosticDescriptors
 {
     /// <summary>PS3001 error: The presentation changed during export.</summary>
-    public static readonly DiagnosticDescriptor PresentationChangedDuringExport2 = new(
+    public static DiagnosticDescriptor PresentationChangedDuringExport2 => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3001"),
         "PresentationChangedDuringExport2",
         DiagnosticSeverity.Error,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("The presentation changed during export."),
-        "ps3001");
+        "ps3001"));
 
     /// <summary>PS3002 warning: URL with a forbidden scheme dropped.</summary>
-    public static readonly DiagnosticDescriptor URLWithForbiddenSchemeDropped = new(
+    public static DiagnosticDescriptor URLWithForbiddenSchemeDropped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3002"),
         "URLWithForbiddenSchemeDropped",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("URL with a forbidden scheme dropped."),
-        "ps3002");
+        "ps3002"));
 
     /// <summary>PS3003 warning: Custom CSS was dropped as a whole because it has a construct that can load a resource, run script or end the style element.</summary>
-    public static readonly DiagnosticDescriptor CustomCSSSanitized = new(
+    public static DiagnosticDescriptor CustomCSSSanitized => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3003"),
         "CustomCSSSanitized",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Custom CSS was dropped as a whole because it has a construct that can load a resource, run script or end the style element."),
-        "ps3003");
+        "ps3003"));
 
     /// <summary>PS3004 warning: A hook left elements open; they were closed.</summary>
-    public static readonly DiagnosticDescriptor HookLeftElementsOpen = new(
+    public static DiagnosticDescriptor HookLeftElementsOpen => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3004"),
         "HookLeftElementsOpen",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("A hook left elements open; they were closed."),
-        "ps3004");
+        "ps3004"));
 
     /// <summary>PS3005 error: A hook threw.</summary>
-    public static readonly DiagnosticDescriptor HookThrew = new(
+    public static DiagnosticDescriptor HookThrew => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3005"),
         "HookThrew",
         DiagnosticSeverity.Error,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("A hook threw."),
-        "ps3005");
+        "ps3005"));
 
     /// <summary>PS3006 info: A resource was ignored by the resource policy.</summary>
-    public static readonly DiagnosticDescriptor ResourceWasIgnoredByResourcePolicy = new(
+    public static DiagnosticDescriptor ResourceWasIgnoredByResourcePolicy => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3006"),
         "ResourceWasIgnoredByResourcePolicy",
         DiagnosticSeverity.Info,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("A resource was ignored by the resource policy."),
-        "ps3006");
+        "ps3006"));
 
     /// <summary>PS3007 info: The output encoding cannot represent some characters; references written.</summary>
-    public static readonly DiagnosticDescriptor OutputEncodingCannotRepresentSomeCharacters = new(
+    public static DiagnosticDescriptor OutputEncodingCannotRepresentSomeCharacters => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3007"),
         "OutputEncodingCannotRepresentSomeCharacters",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("The output encoding cannot represent some characters; references written."),
-        "ps3007");
+        "ps3007"));
 
     /// <summary>PS3008 info: Clipboard format forced UTF-8.</summary>
-    public static readonly DiagnosticDescriptor ClipboardFormatForcedUTF8 = new(
+    public static DiagnosticDescriptor ClipboardFormatForcedUTF8 => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3008"),
         "ClipboardFormatForcedUTF8",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Clipboard format forced UTF-8."),
-        "ps3008");
+        "ps3008"));
 
     /// <summary>PS3009 info: Media too large to embed; linked.</summary>
-    public static readonly DiagnosticDescriptor MediaTooLargeToEmbed = new(
+    public static DiagnosticDescriptor MediaTooLargeToEmbed => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3009"),
         "MediaTooLargeToEmbed",
         DiagnosticSeverity.Info,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("Media too large to embed; linked."),
-        "ps3009");
+        "ps3009"));
 
     /// <summary>PS3010 error: Resource too large for a single-file export.</summary>
-    public static readonly DiagnosticDescriptor ResourceTooLargeForSingleFile = new(
+    public static DiagnosticDescriptor ResourceTooLargeForSingleFile => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3010"),
         "ResourceTooLargeForSingleFile",
         DiagnosticSeverity.Error,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("Resource too large for a single-file export."),
-        "ps3010");
+        "ps3010"));
 
     /// <summary>PS3011 info: Animation effects fell back (list attached).</summary>
-    public static readonly DiagnosticDescriptor AnimationEffectsFellBack = new(
+    public static DiagnosticDescriptor AnimationEffectsFellBack => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3011"),
         "AnimationEffectsFellBack",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Animation effects fell back (list attached)."),
-        "ps3011");
+        "ps3011"));
 
     /// <summary>PS3012 info: Transitions fell back to fade.</summary>
-    public static readonly DiagnosticDescriptor TransitionsFellBackToFade = new(
+    public static DiagnosticDescriptor TransitionsFellBackToFade => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3012"),
         "TransitionsFellBackToFade",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Transitions fell back to fade."),
-        "ps3012");
+        "ps3012"));
 
     /// <summary>PS3013 info: Transition sounds skipped.</summary>
-    public static readonly DiagnosticDescriptor TransitionSoundsSkipped = new(
+    public static DiagnosticDescriptor TransitionSoundsSkipped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3013"),
         "TransitionSoundsSkipped",
         DiagnosticSeverity.Info,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Transition sounds skipped."),
-        "ps3013");
+        "ps3013"));
 
     /// <summary>PS3014 error: Template render error (missing trusted value, strict-mode miss).</summary>
-    public static readonly DiagnosticDescriptor TemplateRenderError = new(
+    public static DiagnosticDescriptor TemplateRenderError => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3014"),
         "TemplateRenderError",
         DiagnosticSeverity.Error,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Template render error (missing trusted value, strict-mode miss)."),
-        "ps3014");
+        "ps3014"));
 
     /// <summary>PS3015 error: Template compile error (key, line, column).</summary>
-    public static readonly DiagnosticDescriptor TemplateCompileError = new(
+    public static DiagnosticDescriptor TemplateCompileError => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3015"),
         "TemplateCompileError",
         DiagnosticSeverity.Error,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Template compile error (key, line, column)."),
-        "ps3015");
+        "ps3015"));
 
     /// <summary>PS3016 error: Template limit exceeded.</summary>
-    public static readonly DiagnosticDescriptor TemplateLimitExceeded = new(
+    public static DiagnosticDescriptor TemplateLimitExceeded => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3016"),
         "TemplateLimitExceeded",
         DiagnosticSeverity.Error,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("Template limit exceeded."),
-        "ps3016");
+        "ps3016"));
 
     /// <summary>PS3017 info: Merged table cells flattened in Markdown.</summary>
-    public static readonly DiagnosticDescriptor MergedTableCellsFlattenedInMarkdown = new(
+    public static DiagnosticDescriptor MergedTableCellsFlattenedInMarkdown => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3017"),
         "MergedTableCellsFlattenedInMarkdown",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Merged table cells flattened in Markdown."),
-        "ps3017");
+        "ps3017"));
 
     /// <summary>PS3018 info: Links omitted in XAML.</summary>
-    public static readonly DiagnosticDescriptor LinksOmittedInXAML = new(
+    public static DiagnosticDescriptor LinksOmittedInXAML => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3018"),
         "LinksOmittedInXAML",
         DiagnosticSeverity.Info,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Links omitted in XAML."),
-        "ps3018");
+        "ps3018"));
 
     /// <summary>PS3019 error: GIF output exceeds MaxExportBytes.</summary>
-    public static readonly DiagnosticDescriptor GIFOutputExceedsMaxExportBytes = new(
+    public static DiagnosticDescriptor GIFOutputExceedsMaxExportBytes => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3019"),
         "GIFOutputExceedsMaxExportBytes",
         DiagnosticSeverity.Error,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("GIF output exceeds MaxExportBytes."),
-        "ps3019");
+        "ps3019"));
 
     /// <summary>PS3020 error: Frame count exceeds MaxFrames.</summary>
-    public static readonly DiagnosticDescriptor FrameCountExceedsMaxFrames = new(
+    public static DiagnosticDescriptor FrameCountExceedsMaxFrames => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3020"),
         "FrameCountExceedsMaxFrames",
         DiagnosticSeverity.Error,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("Frame count exceeds MaxFrames."),
-        "ps3020");
+        "ps3020"));
 
     /// <summary>PS3021 error: The selection produces no pages.</summary>
-    public static readonly DiagnosticDescriptor SelectionProducesNoPages4 = new(
+    public static DiagnosticDescriptor SelectionProducesNoPages4 => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3021"),
         "SelectionProducesNoPages4",
         DiagnosticSeverity.Error,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("The selection produces no pages."),
-        "ps3021");
+        "ps3021"));
 
     /// <summary>PS3022 info: Markdown flavor cannot express a construct ({construct}); fallback used.</summary>
-    public static readonly DiagnosticDescriptor MarkdownFlavorCannotExpressConstruct = new(
+    public static DiagnosticDescriptor MarkdownFlavorCannotExpressConstruct => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3022"),
         "MarkdownFlavorCannotExpressConstruct",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Markdown flavor cannot express a construct ({construct}); fallback used."),
-        "ps3022");
+        "ps3022"));
+
+    // The first of several threads wins, so that a descriptor stays one object.
+    private static DiagnosticDescriptor Publish(ref DiagnosticDescriptor? location, DiagnosticDescriptor created)
+    {
+        return Interlocked.CompareExchange(ref location, created, null) ?? created;
+    }
 }

@@ -126,6 +126,9 @@ public abstract class OperationDescriptor
     /// <summary>Gets a value indicating whether applying the operation twice equals applying it once (<see cref="OperationFlags.Idempotent"/>).</summary>
     public bool IsIdempotent => (Flags & OperationFlags.Idempotent) != 0;
 
+    /// <summary>Gets the operation error that a host reports when a person does not approve the operation, or <see langword="null"/> for the general one (<c>PSA3901</c>).</summary>
+    internal string? ApprovalDenied { get; init; }
+
     /// <summary>
     /// Returns the JSON schema (JSON Schema 2020-12) of the operation, as published with the package (spec 38 section 11). The accessor
     /// runs on the first call (concurrent first calls may each run it) and every call returns the element that was kept first.

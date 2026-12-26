@@ -70,11 +70,21 @@ internal static class ProgTagWriter
         ArgumentNullException.ThrowIfNull(tags);
         foreach (Tag tag in tags)
         {
-            writer.BeginContainer((ushort)RecordType.ProgStringTag);
-            WriteString(writer, 0, tag.Name);
-            WriteString(writer, 1, tag.Value);
-            writer.EndContainer();
+            WriteString(writer, tag.Name, tag.Value);
         }
+    }
+
+    /// <summary>Writes a <c>ProgStringTag</c>.</summary>
+    /// <param name="writer">The writer, in a <c>ProgTags</c> container.</param>
+    /// <param name="name">The name.</param>
+    /// <param name="value">The value.</param>
+    internal static void WriteString(RecordWriter writer, string name, string value)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        writer.BeginContainer((ushort)RecordType.ProgStringTag);
+        WriteString(writer, 0, name);
+        WriteString(writer, 1, value);
+        writer.EndContainer();
     }
 
     /// <summary>Writes a <c>CString</c>.</summary>

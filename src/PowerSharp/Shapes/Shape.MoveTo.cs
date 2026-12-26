@@ -1,6 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.SmartArt;
+using PowerSharp.Themes;
 
 namespace PowerSharp.Shapes;
 
@@ -82,7 +84,13 @@ public abstract partial class Shape
             }
             else
             {
+                FontScheme? fonts = tree?.Parent is SlideBase from ? SmartArtThemeFonts.FontsOf(from) : null;
                 source.MoveToOtherTree(this, target, index);
+                if (tree?.Parent is SlideBase && targetTree.Parent is SlideBase to)
+                {
+                    SmartArtThemeFonts.OnMoved(this, fonts, to);
+                }
+
                 if (Placeholder is not null && targetTree.Parent is SlideLayout or SlideMaster)
                 {
                     // Shapes that come to a layout or a master are no placeholders (FR-SHP-257).

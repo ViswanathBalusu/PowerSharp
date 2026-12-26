@@ -2,6 +2,7 @@
 
 using System.Text.Json;
 using PowerSharp.AgentInterface.Operations;
+using PowerSharp.Rendering.Vision;
 
 namespace PowerSharp.Rendering.Export.Requests;
 
@@ -21,6 +22,7 @@ internal static class ExportRequestSchema
             Describe<ExportRequest>("includeHidden", "Whether hidden slides are exported too; the default is false."),
             Describe<ExportRequest>("layout", "What is on a page; the default is one slide."),
             Describe<ExportRequest>("slideFrame", "Whether a thin frame is drawn around the slides (pdf and xps)."),
+            Describe<ExportRequest>("charts", "What charts have beyond what PowerPoint draws; the default is nothing."),
             Describe<ExportRequest>("output", "Where the file goes. Needed unless dryRun is set."),
             new(typeof(ExportRequest), "ifMatchVersion", """{ "minimum": 0, "description": "Export only when the deck still has this version." }"""),
             Describe<ExportRequest>("dryRun", "Whether to check the request and count the pages without writing."),
@@ -50,6 +52,7 @@ internal static class ExportRequestSchema
             Describe<ExportNotesRequest>("position", "Whether notes that are too long go on to another page (full) or are cut (truncated)."),
             Describe<ExportCommentsRequest>("position", "Where the comments are; the default is none."),
             Describe<ExportCommentsRequest>("includeNoAuthor", "Whether comments without an author are shown."),
+            .. VisionChartOptions.GetSchemaConstraints(),
             ]));
     }
 

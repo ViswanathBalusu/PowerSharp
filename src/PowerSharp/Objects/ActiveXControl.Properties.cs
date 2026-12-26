@@ -10,6 +10,7 @@ using PowerSharp.Primitives.Blobs;
 namespace PowerSharp.Objects;
 
 /// <summary>What a property of a control holds.</summary>
+/// <remarks>Maps to <c>ax:ocxPr</c> ([MS-OFFMACRO]).</remarks>
 public enum ActiveXPropertyKind
 {
     /// <summary>Text (<c>ax:value</c>).</summary>
@@ -29,11 +30,13 @@ public enum ActiveXPropertyKind
 public sealed record ActiveXProperty(string Name, string? Value, bool IsReadOnly)
 {
     /// <summary>Gets what the property holds.</summary>
+    /// <remarks>Maps to <c>ax:ocxPr</c> ([MS-OFFMACRO]).</remarks>
     public ActiveXPropertyKind Kind { get; init; }
 
     /// <summary>
     /// Gets what a font or picture property holds in short, or <see langword="null"/>: the properties of a font as <c>name=value</c> with semicolons between them, the part or the size of a picture.
     /// </summary>
+    /// <remarks>Maps to <c>ax:font</c> and <c>ax:picture</c> ([MS-OFFMACRO]).</remarks>
     public string? Summary { get; init; }
 }
 
@@ -56,6 +59,7 @@ public sealed partial class ActiveXControl
     /// <param name="value">The value, or <see langword="null"/> to remove the property.</param>
     /// <exception cref="ArgumentException"><paramref name="name"/> is empty.</exception>
     /// <exception cref="InvalidOperationException">The control is not a property-bag control, or the property is read-only.</exception>
+    /// <remarks>Maps to <c>ax:ocxPr</c> ([MS-OFFMACRO]).</remarks>
     public void SetProperty(string name, string? value)
     {
         ArgumentException.ThrowIfNullOrEmpty(name);

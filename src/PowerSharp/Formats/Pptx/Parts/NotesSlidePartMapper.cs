@@ -45,8 +45,8 @@ internal static class NotesSlidePartMapper
     private const string ShowMasterShapes = "showMasterSp";
     private const string ShowMasterPlaceholderAnimations = "showMasterPhAnim";
 
-    private static readonly string s_slideRelationshipType = PptxPartTable.Get(PartKind.Slide).RelationshipTypes[0];
-    private static readonly string s_notesMasterRelationshipType = PptxPartTable.Get(PartKind.NotesMaster).RelationshipTypes[0];
+    private static string SlideRelationshipType => PptxPartTable.Get(PartKind.Slide).RelationshipTypes[0];
+    private static string NotesMasterRelationshipType => PptxPartTable.Get(PartKind.NotesMaster).RelationshipTypes[0];
 
     /// <summary>Reads a notes-slide part into a notes slide.</summary>
     /// <param name="context">The read context of the load.</param>
@@ -99,8 +99,8 @@ internal static class NotesSlidePartMapper
     /// <exception cref="ArgumentException"><paramref name="relationships"/> is not initialized.</exception>
     public static ImmutableArray<Relationship> PlanRelationships(ImmutableArray<Relationship> relationships, PartName notesPart, PartName slidePart, PartName notesMasterPart)
     {
-        ImmutableArray<Relationship> planned = CustomerDataMapper.EnsureRelationship(relationships, s_notesMasterRelationshipType, notesPart, notesMasterPart, out _);
-        return CustomerDataMapper.EnsureRelationship(planned, s_slideRelationshipType, notesPart, slidePart, out _);
+        ImmutableArray<Relationship> planned = CustomerDataMapper.EnsureRelationship(relationships, NotesMasterRelationshipType, notesPart, notesMasterPart, out _);
+        return CustomerDataMapper.EnsureRelationship(planned, SlideRelationshipType, notesPart, slidePart, out _);
     }
 
     // SR-DOM-023.

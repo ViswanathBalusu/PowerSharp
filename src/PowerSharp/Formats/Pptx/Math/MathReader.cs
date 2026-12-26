@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
@@ -144,12 +145,21 @@ internal static class MathReader
         PptxReadContext payloadContext = context.WithMce(options);
         MathContent? content = null;
         MathReadOutcome outcome = MathReadOutcome.OtherContent;
-        using (PptxPartReader reader = OpenPayload(payloadContext, element, partName))
+        byte[] bytes = Encode(element, out int length);
+        try
         {
+            using PptxPartReader reader = OpenPayload(payloadContext, bytes, length, partName);
             if (reader.NodeType == XmlNodeType.Element)
             {
                 content = ReadContent(payloadContext, reader, host, out outcome, images, keepLinks);
             }
+
+            // A deck can have thousands of equations, each with a reader of its own.
+            reader.ReturnPath();
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(bytes);
         }
 
         return outcome == MathReadOutcome.Math && content is not null ? new MathItem(element, content) : new PreservedInline(element);
@@ -555,16 +565,19 @@ internal static class MathReader
     // m:oMath (CT_OMath): its children are the nodes of the zone, in document order (SR-MTH-003).
     private static MathZone ReadZone(MathReadState state)
     {
+        // The state holds the limits of nesting and nodes while it reads, so the nodes are not walked again as they are added.
         var zone = new MathZone();
+        int before = state.NodeCount;
         _ = MathPreservation.KeepAttributes(state, zone);
         ReadChildren(state, current =>
         {
             if (ReadNode(current) is { } node)
             {
-                zone.Add(node);
+                zone.AddForRead(node);
             }
         });
 
+        zone.NodeBound = state.NodeCount - before;
         return zone;
     }
 
@@ -615,8 +628,8 @@ internal static class MathReader
         });
     }
 
-    // Opens a part reader over the text of the element inside a wrapper that declares what the text needs from outside, positioned on the element.
-    private static PptxPartReader OpenPayload(PptxReadContext context, PreservedPayload element, string partName)
+    // Writes the text of the element inside a wrapper that declares what the text needs from outside. The array comes from the shared pool.
+    private static byte[] Encode(PreservedPayload element, out int length)
     {
         string text = element.Text!;
         string wrapper = UnusedPrefix(element.Namespaces, "psw", null);
@@ -654,11 +667,17 @@ internal static class MathReader
         // The text of the element goes from its string to the bytes that the reader takes, without a longer string in between.
         string start = builder.Append('>').ToString();
         string end = string.Concat("</", wrapper, ":p>");
-        byte[] bytes = new byte[Encoding.UTF8.GetByteCount(start) + Encoding.UTF8.GetByteCount(text) + Encoding.UTF8.GetByteCount(end)];
-        int length = Encoding.UTF8.GetBytes(start, bytes);
+        byte[] bytes = ArrayPool<byte>.Shared.Rent(Encoding.UTF8.GetByteCount(start) + Encoding.UTF8.GetByteCount(text) + Encoding.UTF8.GetByteCount(end));
+        length = Encoding.UTF8.GetBytes(start, bytes);
         length += Encoding.UTF8.GetBytes(text, bytes.AsSpan(length));
         length += Encoding.UTF8.GetBytes(end, bytes.AsSpan(length));
-        PptxPartReader reader = context.OpenStream(new MemoryStream(bytes), partName, ownsStream: true, length: length);
+        return bytes;
+    }
+
+    // Opens a part reader over the wrapper, positioned on the element inside it.
+    private static PptxPartReader OpenPayload(PptxReadContext context, byte[] bytes, int length, string partName)
+    {
+        PptxPartReader reader = context.OpenStream(new MemoryStream(bytes, 0, length, writable: false), partName, ownsStream: true, length: length);
         try
         {
             // The wrapper, then the element.

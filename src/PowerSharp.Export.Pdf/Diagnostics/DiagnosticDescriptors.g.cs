@@ -5,6 +5,7 @@
 #nullable enable
 
 using System;
+using System.Threading;
 using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Export.Pdf.Diagnostics;
@@ -13,344 +14,350 @@ namespace PowerSharp.Export.Pdf.Diagnostics;
 internal static partial class DiagnosticDescriptors
 {
     /// <summary>PS2701 error: Option conflicts with the resolved profile (unsupported combination, encryption with PDF/A, RC4 with PDF 2.0, &#x2026;).</summary>
-    public static readonly DiagnosticDescriptor OptionConflictsWithResolvedProfile = new(
+    public static DiagnosticDescriptor OptionConflictsWithResolvedProfile => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2701"),
         "OptionConflictsWithResolvedProfile",
         DiagnosticSeverity.Error,
         DiagnosticCategory.Security,
         CompositeFormatTemplate.Parse("Option conflicts with the resolved profile (unsupported combination, encryption with PDF/A, RC4 with PDF 2.0, \u2026)."),
-        "ps2701");
+        "ps2701"));
 
     /// <summary>PS2702 info: Automatic adjustment applied (setting and value named).</summary>
-    public static readonly DiagnosticDescriptor AutomaticAdjustmentApplied = new(
+    public static DiagnosticDescriptor AutomaticAdjustmentApplied => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2702"),
         "AutomaticAdjustmentApplied",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Automatic adjustment applied (setting and value named)."),
-        "ps2702");
+        "ps2702"));
 
     /// <summary>PS2703 error: Page size outside 3&#x2013;14,400 pt and /UserUnit not available.</summary>
-    public static readonly DiagnosticDescriptor PageSizeOutside314400 = new(
+    public static DiagnosticDescriptor PageSizeOutside314400 => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2703"),
         "PageSizeOutside314400",
         DiagnosticSeverity.Error,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Page size outside 3\u201314,400 pt and /UserUnit not available."),
-        "ps2703");
+        "ps2703"));
 
     /// <summary>PS2704 error: The selection produces no pages.</summary>
-    public static readonly DiagnosticDescriptor SelectionProducesNoPages = new(
+    public static DiagnosticDescriptor SelectionProducesNoPages => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2704"),
         "SelectionProducesNoPages",
         DiagnosticSeverity.Error,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("The selection produces no pages."),
-        "ps2704");
+        "ps2704"));
 
     /// <summary>PS2705 error: Export resource limit reached (pages, objects, buffered signing size).</summary>
-    public static readonly DiagnosticDescriptor ExportResourceLimitReached = new(
+    public static DiagnosticDescriptor ExportResourceLimitReached => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2705"),
         "ExportResourceLimitReached",
         DiagnosticSeverity.Error,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("Export resource limit reached (pages, objects, buffered signing size)."),
-        "ps2705");
+        "ps2705"));
 
     /// <summary>PS2706 warning: Value clamped to an implementation limit.</summary>
-    public static readonly DiagnosticDescriptor ValueClampedToImplementationLimit = new(
+    public static DiagnosticDescriptor ValueClampedToImplementationLimit => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2706"),
         "ValueClampedToImplementationLimit",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("Value clamped to an implementation limit."),
-        "ps2706");
+        "ps2706"));
 
     /// <summary>PS2707 warning: Nesting limit reached; subtree rasterized.</summary>
-    public static readonly DiagnosticDescriptor NestingLimitReached = new(
+    public static DiagnosticDescriptor NestingLimitReached => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2707"),
         "NestingLimitReached",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("Nesting limit reached; subtree rasterized."),
-        "ps2707");
+        "ps2707"));
 
     /// <summary>PS2708 warning: Display-list resource missing or invalid; command skipped.</summary>
-    public static readonly DiagnosticDescriptor DisplayListResourceMissingOrInvalid = new(
+    public static DiagnosticDescriptor DisplayListResourceMissingOrInvalid => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2708"),
         "DisplayListResourceMissingOrInvalid",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Display-list resource missing or invalid; command skipped."),
-        "ps2708");
+        "ps2708"));
 
     /// <summary>PS2709 warning: Invalid embedded ICC profile dropped.</summary>
-    public static readonly DiagnosticDescriptor InvalidEmbeddedICCProfileDropped = new(
+    public static DiagnosticDescriptor InvalidEmbeddedICCProfileDropped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2709"),
         "InvalidEmbeddedICCProfileDropped",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Invalid embedded ICC profile dropped."),
-        "ps2709");
+        "ps2709"));
 
     /// <summary>PS2710 info: Raster island resolution reduced to the pixel limit.</summary>
-    public static readonly DiagnosticDescriptor RasterIslandResolutionReducedToPixel = new(
+    public static DiagnosticDescriptor RasterIslandResolutionReducedToPixel => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2710"),
         "RasterIslandResolutionReducedToPixel",
         DiagnosticSeverity.Info,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("Raster island resolution reduced to the pixel limit."),
-        "ps2710");
+        "ps2710"));
 
     /// <summary>PS2711 info: Gradient repetition limit reached; fill rasterized.</summary>
-    public static readonly DiagnosticDescriptor GradientRepetitionLimitReached = new(
+    public static DiagnosticDescriptor GradientRepetitionLimitReached => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2711"),
         "GradientRepetitionLimitReached",
         DiagnosticSeverity.Info,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("Gradient repetition limit reached; fill rasterized."),
-        "ps2711");
+        "ps2711"));
 
     /// <summary>PS2712 info: Pattern tile too small or too many tiles; fill rasterized.</summary>
-    public static readonly DiagnosticDescriptor PatternTileTooSmallOrToo = new(
+    public static DiagnosticDescriptor PatternTileTooSmallOrToo => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2712"),
         "PatternTileTooSmallOrToo",
         DiagnosticSeverity.Info,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("Pattern tile too small or too many tiles; fill rasterized."),
-        "ps2712");
+        "ps2712"));
 
     /// <summary>PS2713 info: JPEG variant cannot pass through; re-encoded.</summary>
-    public static readonly DiagnosticDescriptor JPEGVariantCannotPassThrough = new(
+    public static DiagnosticDescriptor JPEGVariantCannotPassThrough => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2713"),
         "JPEGVariantCannotPassThrough",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("JPEG variant cannot pass through; re-encoded."),
-        "ps2713");
+        "ps2713"));
 
     /// <summary>PS2714 info: Color-key mask ignored for an image with alpha.</summary>
-    public static readonly DiagnosticDescriptor ColorKeyMaskIgnoredForImage = new(
+    public static DiagnosticDescriptor ColorKeyMaskIgnoredForImage => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2714"),
         "ColorKeyMaskIgnoredForImage",
         DiagnosticSeverity.Info,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Color-key mask ignored for an image with alpha."),
-        "ps2714");
+        "ps2714"));
 
     /// <summary>PS2715 info: Image below one pixel at target size skipped.</summary>
-    public static readonly DiagnosticDescriptor ImageBelowOnePixelAtTarget = new(
+    public static DiagnosticDescriptor ImageBelowOnePixelAtTarget => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2715"),
         "ImageBelowOnePixelAtTarget",
         DiagnosticSeverity.Info,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Image below one pixel at target size skipped."),
-        "ps2715");
+        "ps2715"));
 
     /// <summary>PS2716 warning: Image above the pixel limit downsampled.</summary>
-    public static readonly DiagnosticDescriptor ImageAbovePixelLimitDownsampled = new(
+    public static DiagnosticDescriptor ImageAbovePixelLimitDownsampled => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2716"),
         "ImageAbovePixelLimitDownsampled",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("Image above the pixel limit downsampled."),
-        "ps2716");
+        "ps2716"));
 
     /// <summary>PS2717 error: Font may not be embedded and Restricted = Error.</summary>
-    public static readonly DiagnosticDescriptor FontMayNotBeEmbedded = new(
+    public static DiagnosticDescriptor FontMayNotBeEmbedded => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2717"),
         "FontMayNotBeEmbedded",
         DiagnosticSeverity.Error,
         DiagnosticCategory.Compatibility,
         CompositeFormatTemplate.Parse("Font may not be embedded and Restricted = Error."),
-        "ps2717");
+        "ps2717"));
 
     /// <summary>PS2718 warning: Subsetting failed; font embedded in full.</summary>
-    public static readonly DiagnosticDescriptor SubsettingFailed = new(
+    public static DiagnosticDescriptor SubsettingFailed => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2718"),
         "SubsettingFailed",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Subsetting failed; font embedded in full."),
-        "ps2718");
+        "ps2718"));
 
     /// <summary>PS2719 warning: Font program unreadable; text drawn as outlines.</summary>
-    public static readonly DiagnosticDescriptor FontProgramUnreadable = new(
+    public static DiagnosticDescriptor FontProgramUnreadable => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2719"),
         "FontProgramUnreadable",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Font program unreadable; text drawn as outlines."),
-        "ps2719");
+        "ps2719"));
 
     /// <summary>PS2720 warning: Link with a forbidden scheme dropped.</summary>
-    public static readonly DiagnosticDescriptor LinkWithForbiddenSchemeDropped = new(
+    public static DiagnosticDescriptor LinkWithForbiddenSchemeDropped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2720"),
         "LinkWithForbiddenSchemeDropped",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Link with a forbidden scheme dropped."),
-        "ps2720");
+        "ps2720"));
 
     /// <summary>PS2721 info: Link to a slide that is not exported dropped.</summary>
-    public static readonly DiagnosticDescriptor LinkToSlide = new(
+    public static DiagnosticDescriptor LinkToSlide => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2721"),
         "LinkToSlide",
         DiagnosticSeverity.Info,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Link to a slide that is not exported dropped."),
-        "ps2721");
+        "ps2721"));
 
     /// <summary>PS2722 info: End-show action has no PDF equivalent; dropped.</summary>
-    public static readonly DiagnosticDescriptor EndShowActionHasNoPDF = new(
+    public static DiagnosticDescriptor EndShowActionHasNoPDF => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2722"),
         "EndShowActionHasNoPDF",
         DiagnosticSeverity.Info,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("End-show action has no PDF equivalent; dropped."),
-        "ps2722");
+        "ps2722"));
 
     /// <summary>PS2723 info: Link region with zero area dropped.</summary>
-    public static readonly DiagnosticDescriptor LinkRegionWithZeroAreaDropped = new(
+    public static DiagnosticDescriptor LinkRegionWithZeroAreaDropped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2723"),
         "LinkRegionWithZeroAreaDropped",
         DiagnosticSeverity.Info,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Link region with zero area dropped."),
-        "ps2723");
+        "ps2723"));
 
     /// <summary>PS2724 error: Document language unknown for a profile that requires it.</summary>
-    public static readonly DiagnosticDescriptor DocumentLanguageUnknownForProfile = new(
+    public static DiagnosticDescriptor DocumentLanguageUnknownForProfile => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2724"),
         "DocumentLanguageUnknownForProfile",
         DiagnosticSeverity.Error,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Document language unknown for a profile that requires it."),
-        "ps2724");
+        "ps2724"));
 
     /// <summary>PS2725 info: Characters not allowed in XML removed from metadata.</summary>
-    public static readonly DiagnosticDescriptor CharactersNotAllowedInXMLRemoved = new(
+    public static DiagnosticDescriptor CharactersNotAllowedInXMLRemoved => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2725"),
         "CharactersNotAllowedInXMLRemoved",
         DiagnosticSeverity.Info,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Characters not allowed in XML removed from metadata."),
-        "ps2725");
+        "ps2725"));
 
     /// <summary>PS2726 error: Extension added content the profile forbids.</summary>
-    public static readonly DiagnosticDescriptor ExtensionAddedContentProfileForbids = new(
+    public static DiagnosticDescriptor ExtensionAddedContentProfileForbids => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2726"),
         "ExtensionAddedContentProfileForbids",
         DiagnosticSeverity.Error,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Extension added content the profile forbids."),
-        "ps2726");
+        "ps2726"));
 
     /// <summary>PS2727 info: Formula has no MathML; alternate text only.</summary>
-    public static readonly DiagnosticDescriptor FormulaHasNoMathML = new(
+    public static DiagnosticDescriptor FormulaHasNoMathML => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2727"),
         "FormulaHasNoMathML",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Formula has no MathML; alternate text only."),
-        "ps2727");
+        "ps2727"));
 
     /// <summary>PS2728 error: Figure or formula without alternate text under an accessibility profile.</summary>
-    public static readonly DiagnosticDescriptor FigureOrFormulaWithoutAlternateText = new(
+    public static DiagnosticDescriptor FigureOrFormulaWithoutAlternateText => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2728"),
         "FigureOrFormulaWithoutAlternateText",
         DiagnosticSeverity.Error,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Figure or formula without alternate text under an accessibility profile."),
-        "ps2728");
+        "ps2728"));
 
     /// <summary>PS2729 error: Heading levels skip under PDF/UA.</summary>
-    public static readonly DiagnosticDescriptor HeadingLevelsSkipUnderPDFUA = new(
+    public static DiagnosticDescriptor HeadingLevelsSkipUnderPDFUA => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2729"),
         "HeadingLevelsSkipUnderPDFUA",
         DiagnosticSeverity.Error,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Heading levels skip under PDF/UA."),
-        "ps2729");
+        "ps2729"));
 
     /// <summary>PS2730 warning: Untagged content wrapped as an artifact.</summary>
-    public static readonly DiagnosticDescriptor UntaggedContentWrappedAsArtifact = new(
+    public static DiagnosticDescriptor UntaggedContentWrappedAsArtifact => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2730"),
         "UntaggedContentWrappedAsArtifact",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Untagged content wrapped as an artifact."),
-        "ps2730");
+        "ps2730"));
 
     /// <summary>PS2731 error: Password contains characters the algorithm cannot encode.</summary>
-    public static readonly DiagnosticDescriptor PasswordContainsCharactersAlgorithmCannotEncode = new(
+    public static DiagnosticDescriptor PasswordContainsCharactersAlgorithmCannotEncode => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2731"),
         "PasswordContainsCharactersAlgorithmCannotEncode",
         DiagnosticSeverity.Error,
         DiagnosticCategory.Security,
         CompositeFormatTemplate.Parse("Password contains characters the algorithm cannot encode."),
-        "ps2731");
+        "ps2731"));
 
     /// <summary>PS2732 warning: Owner password equals user password; permissions not enforceable.</summary>
-    public static readonly DiagnosticDescriptor OwnerPasswordEqualsUserPassword = new(
+    public static DiagnosticDescriptor OwnerPasswordEqualsUserPassword => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2732"),
         "OwnerPasswordEqualsUserPassword",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Security,
         CompositeFormatTemplate.Parse("Owner password equals user password; permissions not enforceable."),
-        "ps2732");
+        "ps2732"));
 
     /// <summary>PS2733 info: Permission flags ignored by revision 2.</summary>
-    public static readonly DiagnosticDescriptor PermissionFlagsIgnoredByRevision2 = new(
+    public static DiagnosticDescriptor PermissionFlagsIgnoredByRevision2 => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2733"),
         "PermissionFlagsIgnoredByRevision2",
         DiagnosticSeverity.Info,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Permission flags ignored by revision 2."),
-        "ps2733");
+        "ps2733"));
 
     /// <summary>PS2734 warning: High-quality print permission without print permission.</summary>
-    public static readonly DiagnosticDescriptor HighQualityPrintPermissionWithoutPrint = new(
+    public static DiagnosticDescriptor HighQualityPrintPermissionWithoutPrint => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2734"),
         "HighQualityPrintPermissionWithoutPrint",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("High-quality print permission without print permission."),
-        "ps2734");
+        "ps2734"));
 
     /// <summary>PS2735 error: Encryption not available on this platform.</summary>
-    public static readonly DiagnosticDescriptor EncryptionNotAvailableOnThisPlatform = new(
+    public static DiagnosticDescriptor EncryptionNotAvailableOnThisPlatform => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2735"),
         "EncryptionNotAvailableOnThisPlatform",
         DiagnosticSeverity.Error,
         DiagnosticCategory.Security,
         CompositeFormatTemplate.Parse("Encryption not available on this platform."),
-        "ps2735");
+        "ps2735"));
 
     /// <summary>PS2736 warning: Weak (RC4) encryption requested.</summary>
-    public static readonly DiagnosticDescriptor Weak = new(
+    public static DiagnosticDescriptor Weak => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2736"),
         "Weak",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Security,
         CompositeFormatTemplate.Parse("Weak (RC4) encryption requested."),
-        "ps2736");
+        "ps2736"));
 
     /// <summary>PS2737 info: Media not embedded; poster frames drawn.</summary>
-    public static readonly DiagnosticDescriptor MediaNotEmbedded = new(
+    public static DiagnosticDescriptor MediaNotEmbedded => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2737"),
         "MediaNotEmbedded",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Media not embedded; poster frames drawn."),
-        "ps2737");
+        "ps2737"));
 
     /// <summary>PS2738 error: Signature does not fit the reserved space (required size given).</summary>
-    public static readonly DiagnosticDescriptor SignatureDoesNotFitReservedSpace = new(
+    public static DiagnosticDescriptor SignatureDoesNotFitReservedSpace => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2738"),
         "SignatureDoesNotFitReservedSpace",
         DiagnosticSeverity.Error,
         DiagnosticCategory.Signature,
         CompositeFormatTemplate.Parse("Signature does not fit the reserved space (required size given)."),
-        "ps2738");
+        "ps2738"));
+
+    // The first of several threads wins, so that a descriptor stays one object.
+    private static DiagnosticDescriptor Publish(ref DiagnosticDescriptor? location, DiagnosticDescriptor created)
+    {
+        return Interlocked.CompareExchange(ref location, created, null) ?? created;
+    }
 }

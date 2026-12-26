@@ -18,7 +18,7 @@ namespace PowerSharp.Rendering.Export;
 /// The Full field <c>export</c> of the deck (spec 27 section 12.1, FR-PDF-490): what an agent wants to know before it exports. <c>title</c> {<c>text</c>}, <c>language</c>, the numbers <c>hiddenSlides</c>,
 /// <c>oleObjects</c> and <c>media</c>, and <c>fonts</c> {<c>name</c>, <c>style</c>, <c>embedding</c>, <c>noSubsetting</c>, <c>available</c>}, whose license decides what a file can hold.
 /// </summary>
-/// <param name="fonts">The fonts, or <see langword="null"/> for those of the system.</param>
+/// <param name="fonts">The fonts, or <see langword="null"/> for those that the presentation was loaded with (<see cref="LoadOptions.Fonts"/>).</param>
 internal sealed class ExportDeckViewContributor(IFontProvider? fonts) : DeckViewContributor<Presentation>
 {
     private static readonly DeckViewField s_export = new("export", DetailLevel.Full, DeckViewFieldKind.DocumentText);

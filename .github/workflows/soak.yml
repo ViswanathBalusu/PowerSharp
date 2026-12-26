@@ -1,0 +1,87 @@
+# The `soak` workflow (T35.10.01, NFR-NFR-150, TR-NFR-003): the soak run of spec 35 section 6.3 (tools/PowerSharp.Soak). One process loads, draws, exports
+# and disposes decks again and again; it fails when the working set grows by more than 5% after the warm-up, when handles or threads rise, when an
+# exception comes out, or when a deck gives other output than the first time.
+#
+#   every night     30 minutes on a hosted runner
+#   before a release 24 hours: started by hand with the duration 24h on the reference runner R1 (docs/perf/r1-runbook.md). A hosted runner ends a job
+#                   after six hours, so it cannot do that run.
+#
+# Rules for this file are the ones of ci.yml (`powersharp-eng lint-workflows`): read-only repository access, every third-party action pinned to a full
+# commit SHA with the release in a comment, no secrets.
+name: soak
+
+on:
+  schedule:
+    - cron: "15 4 * * *"
+  workflow_dispatch:
+    inputs:
+      duration:
+        description: How long the run takes, for example 24h or 30m
+        type: string
+        default: "30m"
+      reference-runner:
+        description: Run on the reference runner R1 (needed for more than five hours)
+        type: boolean
+        default: false
+
+concurrency:
+  group: soak-${{ inputs.reference-runner && 'r1' || 'hosted' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  CI: "true"
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+  DOTNET_GENERATE_ASPNET_CERTIFICATE: "false"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  soak:
+    name: soak (${{ inputs.duration || '30m' }})
+    # R1 runs only what is on the default branch, as in perf-nightly.yml.
+    if: ${{ !inputs.reference-runner || (vars.R1_RUNNER == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) }}
+    runs-on: ${{ inputs.reference-runner && fromJSON('["self-hosted", "Linux", "X64", "powersharp-r1"]') || 'ubuntu-latest' }}
+    timeout-minutes: ${{ inputs.reference-runner && 1500 || 330 }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Install fonts
+        if: ${{ !inputs.reference-runner }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends fonts-liberation
+      - name: Build the soak tool
+        run: |
+          dotnet restore tools/PowerSharp.Soak --locked-mode
+          bash eng/ci/annotate.sh dotnet build tools/PowerSharp.Soak -c Release --no-restore
+      - name: Run
+        env:
+          DURATION: ${{ inputs.duration || '30m' }}
+        run: bash eng/ci/annotate.sh dotnet tools/PowerSharp.Soak/bin/Release/net10.0/powersharp-soak.dll --duration "$DURATION" --out artifacts/soak
+      - name: Report the trend
+        if: ${{ !cancelled() }}
+        run: if [ -f artifacts/soak/soak.md ]; then cat artifacts/soak/soak.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: Upload the samples
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: soak
+          path: |
+            artifacts/soak/soak.json
+            artifacts/soak/soak.md
+          if-no-files-found: warn
+          retention-days: 90

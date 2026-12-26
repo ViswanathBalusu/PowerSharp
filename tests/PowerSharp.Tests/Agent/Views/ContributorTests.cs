@@ -282,6 +282,30 @@ public sealed class ContributorTests
     }
 
     [TestMethod]
+    public void IsSame_OnlyForValuesWithTheSameJson()
+    {
+        DeckViewValue[] values =
+        [
+            DeckViewValue.Null, DeckViewValue.FromBoolean(false), DeckViewValue.FromBoolean(true), DeckViewValue.FromInteger(0), DeckViewValue.FromInteger(1), DeckViewValue.FromNumber(0.5),
+            DeckViewValue.FromNumber(1.5), DeckViewValue.FromToken("a"), DeckViewValue.FromToken("b"), DeckViewValue.FromText("c"), DeckViewValue.FromRef(ElementRef.Parse("slide:256")),
+            DeckViewValue.FromRef(ElementRef.Parse("slide:257")), DeckViewValue.FromArray(DeckViewValue.FromInteger(1)), DeckViewValue.FromArray(DeckViewValue.FromInteger(2)),
+            DeckViewValue.FromArray(DeckViewValue.FromInteger(1), DeckViewValue.FromInteger(2)),
+            DeckViewValue.FromObject(new DeckViewObject([new("x", DeckViewValue.FromInteger(1))])), DeckViewValue.FromObject(new DeckViewObject([new("x", DeckViewValue.FromInteger(2))])),
+            DeckViewValue.FromObject(new DeckViewObject([new("y", DeckViewValue.FromInteger(1))])),
+            DeckViewValue.FromObject(new DeckViewObject([new("x", DeckViewValue.FromInteger(1)), new("y", DeckViewValue.FromInteger(1))])),
+        ];
+        foreach (DeckViewValue left in values)
+        {
+            foreach (DeckViewValue right in values)
+            {
+                Assert.AreEqual(left.ToString() == right.ToString(), DeckViewValue.IsSame(left, right), left + " and " + right);
+            }
+        }
+
+        Assert.IsTrue(DeckViewValue.IsSame(DeckViewValue.FromArray(DeckViewValue.FromText("c")), DeckViewValue.FromArray(DeckViewValue.FromText("c"))));
+    }
+
+    [TestMethod]
     public void Objects_KeepMemberOrderAndRejectBadNames()
     {
         var bounds = new DeckViewObject([new("y", DeckViewValue.FromInteger(2)), new("x", DeckViewValue.FromInteger(1))]);

@@ -7,14 +7,14 @@ using PowerSharp.Rendering.Raster.Surfaces;
 namespace PowerSharp.Rendering.Raster.Effects;
 
 /// <summary>
-/// An output layer of an effect stack (a shadow, a reflection, a glow or the content), which composites itself one row at a time. The stack needs one row of 16-bit samples for its
+/// An output layer of an effect stack (a shadow, a reflection, a glow or the content), which composites itself one row of a tile (<see cref="EffectTiler"/>) at a time. The stack needs one row of 16-bit samples for its
 /// result then, and not a surface.
 /// </summary>
 internal abstract class EffectLayer : IDisposable
 {
     /// <summary>Composites the row of the layer source-over onto a row of 16-bit pixels.</summary>
     /// <param name="y">The row in the device space of the parent.</param>
-    /// <param name="row">The premultiplied pixels of the row, four samples each.</param>
+    /// <param name="row">The premultiplied pixels of a part of the row, four samples each.</param>
     /// <param name="left">The column of the parent of the first pixel of <paramref name="row"/>.</param>
     internal abstract void CompositeRow(int y, Span<ushort> row, int left);
 

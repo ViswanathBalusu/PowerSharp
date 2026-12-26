@@ -224,7 +224,7 @@ public static class PresentationAssistant
         var save = new SaveOptions { Layout = new LayoutServices { FontEmbedding = RenderingLayoutServices.Default.FontEmbedding } };
         await Task.Run(() => presentation.WritePlainPackage(file, presentation.VbaProject is null ? DocumentFormat.Pptx : DocumentFormat.Pptm, save, cancellationToken), cancellationToken)
             .ConfigureAwait(false);
-        var copy = Presentation.Load(file.ToArray());
+        var copy = Presentation.Load(file.ToArray(), new LoadOptions { Fonts = presentation.LoadedFonts });
         copy.Security.TakeProtectionOf(presentation.ExistingSecurity);
         return copy;
     }

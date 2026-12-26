@@ -99,7 +99,9 @@ internal sealed class TableSceneBuilder : IElementPart
         TextLayoutOptions options = SessionFonts.LayoutOptions(page.Options);
         var measurer = new CellTextMeasurer(
             page.TextInputs,
-            input => page.Request.Caches.TextLayouts.GetOrLayout(input, page.Snapshot.Fonts, options, page.CancellationToken));
+            input => page.Request.Caches.TextLayouts.GetOrLayout(input, page.Snapshot.Fonts, options, page.CancellationToken),
+            input => page.Request.Caches.TextLayouts.GetLines(input, page.Snapshot.Fonts, options),
+            page.CancellationToken);
         TableContentLayout content = TableLayoutEngine.Build(table, measurer, page.CancellationToken);
         return new TableScene(element, table, content, Matrix3x2.CreateTranslation(GetCorner(element)));
     }

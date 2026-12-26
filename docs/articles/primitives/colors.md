@@ -4,7 +4,7 @@ Status: draft · Task: [T04.15.02](../../backlog/E04-core-primitives.md) · Spec
 
 This article explains the color model of `PowerSharp.Primitives.Colors`. It covers declared and resolved colors, the color models, the transforms, resolution, system colors and the text forms. Every code sample compiles against `PowerSharp.Primitives` and prints the output shown.
 
-Not covered here: the color literal grammar. See section 10.
+Color literals are in section 10.
 
 ## 1. Declared and resolved colors
 
@@ -384,11 +384,35 @@ Rgba32 { R = 128, G = 64, B = 255, A = 255 }
 
 Keep `ColorF` until the output encoder. Do not quantize earlier (RR-CORE-002). `Quantization.ToColorF` goes the other way, from bytes to floats.
 
-## 10. Literal grammar: not implemented
+## 10. Color literals
 
-Spec §6.13 defines a text form for colors, such as `accent1 lumMod(75%)`, and a `TryParse` and `Describe` pair for it (FR-CORE-214). Neither exists in the current code. `ColorText` has `Format` and `TryFormat` only, and there is no color literal parser. Build color specs in code, as shown in sections 1 to 3, until the grammar lands.
+A color literal is a text form of a `ColorSpec` (spec 04 section 6.13): a base color and then transform calls.
 
-The length, angle and ratio literals do exist. See [units.md](units.md) section 6.
+| Base | Example |
+|---|---|
+| Hex (`#RGB`, `#RRGGBB`, `#RRGGBBAA`) | `#36c`, `#4472C480` |
+| CSS functions | `rgb(68 114 196 / 50%)`, `hsl(210deg 50% 40%)` |
+| Linear light | `scrgb(100% 0% 50%)` |
+| Theme slot or alias | `accent1`, `tx1`, `background2` |
+| Preset color | `cornflowerBlue` |
+| System color | `sys:windowText` |
+
+Names are matched without regard to case. Transforms follow the base, separated by spaces: `accent1 lumMod(75%) lumOff(10%)`. `lighter(40%)` and `darker(25%)` expand to the `lumMod` and `lumOff` pairs that PowerPoint writes.
+
+`ColorText.TryParse` reads a literal and `ColorText.Describe` writes the canonical form:
+
+```csharp
+if (ColorText.TryParse("steelBlue lighter(40%)", out ColorSpec? spec, out ColorLiteralError error))
+{
+    Console.WriteLine(ColorText.Describe(spec)); // steelBlue lumMod(60%) lumOff(40%)
+}
+else
+{
+    Console.WriteLine($"{error.Failure} at {error.Position}");
+}
+```
+
+Operations of the agent interface also accept a JSON object: `{ "scheme": "accent1", "transforms": [ { "lumMod": "75%" } ] }`. See [units.md](units.md) section 6 for length, angle and ratio literals.
 
 ## 11. Contrast and color difference
 
@@ -461,5 +485,5 @@ unreachable: 000000
 
 ## References
 
-- Spec 04 §3.4 (color model), §4.7–§4.10 (requirements), §6.5–§6.11 (algorithms, calibration, system and preset tables), §6.13 (literal grammar, not implemented).
-- Requirement IDs: FR-CORE-130 to FR-CORE-143, FR-CORE-160 to FR-CORE-177, FR-CORE-190 to FR-CORE-199, FR-CORE-210 to FR-CORE-216.
+- Spec 04 §3.4 (color model), §4.7–§4.10 (requirements), §6.5–§6.11 (algorithms, calibration, system and preset tables), §6.13 (literal grammar).
+- Requirement IDs: FR-CORE-130 to FR-CORE-143, FR-CORE-160 to FR-CORE-177, FR-CORE-190 to FR-CORE-199, FR-CORE-210 to FR-CORE-216, FR-CORE-325.

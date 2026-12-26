@@ -1771,7 +1771,7 @@ Model types, editing operations, effective placeholder chain, deterministic iden
 
 #### T07.28.01 — TemplateView layout contributions
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T38.07.03, T38.07.04, T07.18.04
 - Spec: FR-DOM-406

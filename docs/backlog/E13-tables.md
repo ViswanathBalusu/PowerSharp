@@ -1086,7 +1086,7 @@ E11 and E24 consume this epic (E11 attaches text bodies to table cells and depen
 
 #### T13.17.03 — Scene benchmark and concurrency test
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T13.09.07
 - Spec: NFR-TBL-005, NFR-TBL-006, TR-TBL-013

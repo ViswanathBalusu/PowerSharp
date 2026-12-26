@@ -29,7 +29,7 @@ public sealed partial class DocsCatalogLinkTests
     [GeneratedRegex(@"^\|\s*`?\*{0,2}(?<code>PS[AL]?\d{4})\*{0,2}`?\s*\|", RegexOptions.Multiline | RegexOptions.CultureInvariant)]
     private static partial Regex CodeTableRow();
 
-    [GeneratedRegex(@"DiagnosticCode\.Parse\(""(?<code>PS\d{4})""\),[\s\S]*?\n\s+""(?<anchor>ps\d{4})""\);", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"DiagnosticCode\.Parse\(""(?<code>PS\d{4})""\),[\s\S]*?\n\s+""(?<anchor>ps\d{4})""\)+;", RegexOptions.CultureInvariant)]
     private static partial Regex DescriptorAnchor();
 
     [GeneratedRegex(@"^\s*href:\s*(?<href>\S+)\s*$", RegexOptions.Multiline | RegexOptions.CultureInvariant)]

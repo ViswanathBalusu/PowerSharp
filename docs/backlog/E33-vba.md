@@ -382,7 +382,7 @@ The VBA project model, the MS-OVBA compression algorithm, the `dir`, module, `PR
 
 #### T33.09.01 — DeckView fields and untrusted source
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T33.08.03
 - Spec: FR-VBA-200, FR-VBA-201
@@ -392,7 +392,7 @@ The VBA project model, the MS-OVBA compression algorithm, the `dir`, module, `PR
 
 #### T33.09.02 — Read and write operations
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T33.09.01, T33.04.01
 - Spec: FR-VBA-202, FR-VBA-203
@@ -402,7 +402,7 @@ The VBA project model, the MS-OVBA compression algorithm, the `dir`, module, `PR
 
 #### T33.09.03 — Lint rules and catalog
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T33.09.02
 - Spec: FR-VBA-204, FR-VBA-205

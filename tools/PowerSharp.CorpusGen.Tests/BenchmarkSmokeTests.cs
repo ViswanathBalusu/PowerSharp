@@ -30,6 +30,9 @@ public sealed class BenchmarkSmokeTests
             benchmark.Run(0);
             benchmark.IterationTeardown(0);
             Assert.AreNotEqual("not-built", benchmark.Descriptor.InputSha256);
+
+            // JSON has no infinity and no NaN, so a result with one could not be written.
+            Assert.IsTrue((benchmark.Measure() ?? new Dictionary<string, double>()).Values.All(double.IsFinite));
         }
         finally
         {

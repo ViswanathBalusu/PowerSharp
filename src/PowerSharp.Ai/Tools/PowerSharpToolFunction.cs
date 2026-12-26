@@ -265,7 +265,10 @@ public abstract class PowerSharpToolFunction : AIFunction
     }
 
     /// <summary>Asks for approval when the settings demand it, and ends the call when it is refused.</summary>
-    private protected async ValueTask<ApprovalDecision> RequireApprovalAsync(ApprovalRequest request, CancellationToken cancellationToken)
+    /// <param name="request">What is asked.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <param name="denied">The code of the refusal.</param>
+    private protected async ValueTask<ApprovalDecision> RequireApprovalAsync(ApprovalRequest request, CancellationToken cancellationToken, string denied = ToolError.ApprovalRefused)
     {
         if (Approval is not { } handler)
         {
@@ -286,7 +289,7 @@ public abstract class PowerSharpToolFunction : AIFunction
 
         return decision is { IsApproved: true }
             ? decision
-            : throw new ToolFailureException(ToolError.Of(ToolError.ApprovalRefused) with { Found = decision?.Reason is { Length: > 0 } reason ? MessageText.Sanitize(reason) : null });
+            : throw new ToolFailureException(ToolError.Of(denied) with { Found = decision?.Reason is { Length: > 0 } reason ? MessageText.Sanitize(reason) : null });
     }
 }
 

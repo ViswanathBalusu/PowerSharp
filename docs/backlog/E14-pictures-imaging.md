@@ -926,7 +926,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.12.04 — SIMD kernels and equivalence harness
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T14.12.03
 - Spec: FR-IMG-582, NFR-IMG-005, TR-IMG-018
@@ -1834,11 +1834,11 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.26.01 — Codec golden suites
 
-- Status: todo
+- Status: in-progress (125 files made by code; 27 open; the public suites are missing)
 - Estimate: M
 - Depends on: none
 - Spec: TR-IMG-001..008
-- Files: tests/PowerSharp.Imaging.Tests/Conformance/CodecGoldenTests.cs, corpus/imaging/codecs/manifest.json
+- Files: tests/PowerSharp.Imaging.Tests/Conformance/CodecGoldenTests.cs, tests/fixtures/imaging/codecs/manifest.json
 - Done when: PngSuite, PNG 3rd edition samples, the JPEG, Exif-orientation, GIF, BMP and TIFF corpora and the encoder round-trip set are registered with licenses and golden hashes generated once from reference decoders and committed.
 - Tests: tests/PowerSharp.Imaging.Tests/Conformance/CodecGoldenTests.cs compares every file with its golden.
 
@@ -1848,37 +1848,37 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 - Estimate: M
 - Depends on: none
 - Spec: TR-IMG-010..011
-- Files: tests/PowerSharp.Rendering.Tests/Visual/Imaging/MetafileVisualTests.cs, corpus/imaging/metafiles/manifest.json
+- Files: tests/PowerSharp.Rendering.Tests/Visual/Imaging/MetafileVisualTests.cs, tests/fixtures/imaging/metafiles/manifest.json
 - Done when: The EMF/WMF/EMF+ corpus has GDI reference renders at 150 DPI captured on the Windows runner, display-list snapshots, and SSIM ≥ 0.98 checks, including the dual and fallback fixtures.
 - Tests: tests/PowerSharp.Rendering.Tests/Visual/Imaging/MetafileVisualTests.cs runs in the S36.04 harness.
 
 #### T14.26.03 — SVG visual and security suites
 
-- Status: todo
+- Status: in-progress (26 hostile files pass; 3 of 38 SVG files open; the W3C suite is missing)
 - Estimate: M
 - Depends on: none
 - Spec: TR-IMG-012..013
-- Files: tests/PowerSharp.Rendering.Tests/Visual/Imaging/SvgVisualTests.cs, tests/PowerSharp.Imaging.Tests/Svg/SvgSecurityTests.cs, corpus/imaging/svg/manifest.json
+- Files: tests/PowerSharp.Rendering.Tests/Visual/Imaging/SvgVisualTests.cs, tests/PowerSharp.Imaging.Tests/Svg/SvgSecurityTests.cs, tests/fixtures/imaging/svg/manifest.json
 - Done when: The static W3C SVG 1.1 subset and the icon corpus have browser references at 2× and SSIM ≥ 0.98 checks; the security fixtures assert limit diagnostics without other exceptions.
 - Tests: tests/PowerSharp.Rendering.Tests/Visual/Imaging/SvgVisualTests.cs and tests/PowerSharp.Imaging.Tests/Svg/SvgSecurityTests.cs.
 
 #### T14.26.04 — ICC and CCITT suites
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: TR-IMG-009, TR-IMG-025..026
-- Files: tests/PowerSharp.Imaging.Tests/Conformance/IccConformanceTests.cs, tests/PowerSharp.Imaging.Tests/Conformance/CcittConformanceTests.cs, corpus/imaging/icc/manifest.json
+- Files: tests/PowerSharp.Imaging.Tests/Conformance/IccConformanceTests.cs, tests/PowerSharp.Imaging.Tests/Conformance/CcittConformanceTests.cs, tests/fixtures/imaging/icc/manifest.json
 - Done when: The ICC profile corpus with reference CMM values and the CCITT parameter matrix fixtures run in CI with the TR-IMG-009, TR-IMG-025 and TR-IMG-026 checks.
 - Tests: the two test files above.
 
 #### T14.26.05 — Image-effect visual tests
 
-- Status: todo
+- Status: in-progress (deck and comparison are there; the PowerPoint reference is missing)
 - Estimate: M
 - Depends on: none
 - Spec: TR-IMG-019
-- Files: tests/PowerSharp.Rendering.Tests/Visual/Imaging/ImageEffectVisualTests.cs, corpus/imaging/effects/manifest.json
+- Files: tests/PowerSharp.Rendering.Tests/Visual/Imaging/ImageEffectVisualTests.cs, tests/fixtures/imaging/effects/manifest.json
 - Done when: Team-made slides with every image effect at several parameters have PowerPoint reference renders, and per-picture-region SSIM ≥ 0.97 is checked; deviations feed open question 5 of chapter 14.
 - Tests: tests/PowerSharp.Rendering.Tests/Visual/Imaging/ImageEffectVisualTests.cs in the S36.04 harness.
 
@@ -1949,7 +1949,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.28.01 — Codec benchmarks
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: NFR-IMG-001..004, NFR-IMG-007, NFR-IMG-014, TR-IMG-020
@@ -1959,7 +1959,7 @@ Picture frames, picture locks, the image collection, image handles used by chapt
 
 #### T14.28.02 — Processing, materializer and interpreter benchmarks
 
-- Status: todo
+- Status: in-progress (EMF and SVG are within budget; the materializer was not measured since its benchmark uses the cache)
 - Estimate: S
 - Depends on: none
 - Spec: NFR-IMG-005..006, NFR-IMG-009, TR-IMG-020

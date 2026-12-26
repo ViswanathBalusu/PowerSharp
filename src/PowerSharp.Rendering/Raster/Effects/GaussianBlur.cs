@@ -12,8 +12,8 @@ namespace PowerSharp.Rendering.Raster.Effects;
 
 /// <summary>
 /// The Gaussian blur of the raster backend (spec 25 sections 6.7 and 7, FR-RAS-231, FR-RAS-238, RR-RAS-010, T25.05.06): σ = radius ÷ 2 in
-/// device pixels, a separable kernel of half-width ⌈3σ⌉ in 16-bit fixed point on 16-bit premultiplied intermediates, and the three-box
-/// approximation of the Filter Effects specification above σ = <see cref="BoxApproximationThreshold"/>.
+/// device pixels and a separable kernel of half-width ⌈3σ⌉ in 16-bit fixed point on 16-bit premultiplied intermediates, which above
+/// σ = <see cref="BlurPlan.LargestSigma"/> runs on reduced samples (<see cref="BlurPlan"/>).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -25,38 +25,24 @@ namespace PowerSharp.Rendering.Raster.Effects;
 /// within 1/65,536 of the normalized Gaussian, and the kernel is symmetric.
 /// </para>
 /// <para>
-/// <b>Passes.</b> The horizontal pass reads the 8-bit premultiplied surface and writes a <see cref="Surface16"/>: h = (Σ q_i v × 257 +
-/// 32,768) >> 16, the 16-bit value of the weighted sum rounded half up. The vertical pass reads the 16-bit rows and writes the 8-bit
-/// result: <see cref="Surface16.Narrow"/>((Σ q_i h + 32,768) >> 16). Pixels outside the source surface are transparent. All sums are
-/// unsigned 32-bit integers, which hold 65,536 × 65,535 exactly; the arithmetic is integer only, so the bytes are the same on every
-/// platform. Both passes are linear and their roundings monotonic, so a premultiplied pixel stays premultiplied, and a kernel of one
-/// weight is the identity.
+/// <b>Passes.</b> The passes are those of <see cref="BlurPasses"/>. Up to σ = <see cref="BlurPlan.LargestSigma"/> a horizontal pass gives
+/// h = (Σ q_i w + 32,768) >> 16 with w = v × 257 for an 8-bit sample v, and a vertical pass <see cref="Surface16.Narrow"/>((Σ q_i h +
+/// 32,768) >> 16). Pixels outside the source surface are transparent. All sums are unsigned 32-bit integers, which hold 65,536 × 65,535
+/// exactly; the arithmetic is integer only, so the bytes are the same on every platform. All passes are linear with weights that are not
+/// negative and their roundings are monotonic, so a premultiplied pixel stays premultiplied, and a kernel of one weight is the identity.
 /// </para>
 /// <para>
 /// <b>Bounds.</b> The result covers any rectangle of device pixels (<see cref="Blur"/>). For the <see cref="BlurEffect"/> of a layer
 /// (<see cref="Apply"/>) it is the content rectangle of the layer when the blur does not grow, so the content is blurred in place and
 /// clipped to it, and the content rectangle grown by ⌈3σ⌉ = ⌈1.5 × radius⌉ on every side (FR-RAS-238, the kernel extent that
-/// <c>EffectBounds</c> of spec 03 also uses) when it grows, cut down to the area that the composite can reach.
+/// <c>EffectBounds</c> of spec 03 also uses) when it grows, cut down to the area that the composite can reach. On reduced samples a pixel
+/// farther away than that still counts by less than a step of 8 bits (<see cref="BlurPlan.Support"/>): that is cut off.
 /// </para>
 /// </remarks>
 internal static class GaussianBlur
 {
-    /// <summary>
-    /// The σ in device pixels above which <see cref="BoxBlurApproximation"/> replaces the exact kernel (FR-RAS-231). The one switch of the
-    /// choice, so that the decision of spec 25 open question 8 changes this constant alone.
-    /// </summary>
-    internal const double BoxApproximationThreshold = 8.0;
-
     /// <summary>The fixed-point one of the kernel weights: 2^16.</summary>
     internal const int WeightOne = 65_536;
-
-    /// <summary>Tells whether a blur of a given σ uses the three-box approximation: σ above <see cref="BoxApproximationThreshold"/>.</summary>
-    /// <param name="sigma">The standard deviation in device pixels.</param>
-    /// <returns><see langword="true"/> for the box path.</returns>
-    internal static bool UsesBoxApproximation(double sigma)
-    {
-        return sigma > BoxApproximationThreshold;
-    }
 
     /// <summary>Gives the half-width of the kernel: ⌈3σ⌉, 0 for a σ that is 0, negative or not a number.</summary>
     /// <param name="sigma">The standard deviation in device pixels, at most <see cref="EffectRadius.MaxDeviceRadius"/> ÷ 2.</param>
@@ -185,10 +171,7 @@ internal static class GaussianBlur
         return new LayerContent(destination, output);
     }
 
-    /// <summary>
-    /// Blurs a surface into another, or into itself, with the exact kernel up to σ = <see cref="BoxApproximationThreshold"/> and the
-    /// three-box approximation above it.
-    /// </summary>
+    /// <summary>Blurs a surface into another, or into itself, as <see cref="BlurPlan.Create"/> plans it.</summary>
     /// <param name="context">The context of the render: pool, buffers and cancellation.</param>
     /// <param name="source">The premultiplied pixels to blur.</param>
     /// <param name="sourceBounds">The rectangle that <paramref name="source"/> covers; its size is that of the surface.</param>
@@ -198,14 +181,7 @@ internal static class GaussianBlur
     /// <exception cref="OperationCanceledException">The render was cancelled.</exception>
     internal static void Blur(RenderContext context, Surface source, LayerRect sourceBounds, Surface destination, LayerRect destinationBounds, double sigma)
     {
-        if (UsesBoxApproximation(sigma))
-        {
-            BoxBlurApproximation.Blur(context, source, sourceBounds, destination, destinationBounds, sigma);
-        }
-        else
-        {
-            BlurExact(context, source, sourceBounds, destination, destinationBounds, sigma);
-        }
+        Run(context, source, sourceBounds, destination, destinationBounds, BlurPlan.Create(sigma));
     }
 
     /// <summary>Blurs a surface with the exact kernel of <see cref="Kernel"/>, whatever σ is.</summary>
@@ -218,202 +194,33 @@ internal static class GaussianBlur
     /// <exception cref="OperationCanceledException">The render was cancelled.</exception>
     internal static void BlurExact(RenderContext context, Surface source, LayerRect sourceBounds, Surface destination, LayerRect destinationBounds, double sigma)
     {
-        ArgumentNullException.ThrowIfNull(context);
-        CheckSurfaces(source, sourceBounds, destination, destinationBounds);
-        int[] kernel = Kernel(sigma);
-        int n = kernel.Length / 2;
-        int sourceWidth = source.Width;
-        int sourceHeight = source.Height;
-        int width = destination.Width;
-        int height = destination.Height;
-        int dx = checked(destinationBounds.Left - sourceBounds.Left);
-        int dy = checked(destinationBounds.Top - sourceBounds.Top);
-
-        using Surface16 middle = context.Surfaces.Rent16(width, sourceHeight);
-
-        // Horizontal: 8-bit source rows into 16-bit rows of the destination's columns.
-        for (int y = 0; y < sourceHeight; y++)
-        {
-            CheckCancellation(context, y);
-            ReadOnlySpan<byte> from = source.GetRow(y);
-            Span<ushort> to = middle.GetRow(y);
-            for (int x = 0; x < width; x++)
-            {
-                int sx = x + dx;
-                int lo = Math.Max(-n, -sx);
-                int hi = Math.Min(n, sourceWidth - 1 - sx);
-                if (lo > hi)
-                {
-                    continue;
-                }
-
-                uint r = 0;
-                uint g = 0;
-                uint b = 0;
-                uint a = 0;
-                for (int i = lo; i <= hi; i++)
-                {
-                    uint q = (uint)kernel[i + n];
-                    int p = (sx + i) * Surface.BytesPerPixel;
-                    r += q * from[p];
-                    g += q * from[p + 1];
-                    b += q * from[p + 2];
-                    a += q * from[p + 3];
-                }
-
-                int o = x * Surface16.SamplesPerPixel;
-                to[o] = ToSixteen(r);
-                to[o + 1] = ToSixteen(g);
-                to[o + 2] = ToSixteen(b);
-                to[o + 3] = ToSixteen(a);
-            }
-        }
-
-        // Vertical: 16-bit rows into the 8-bit destination, one output row at a time.
-        int samples = width * Surface16.SamplesPerPixel;
-        using RentedBuffer<uint> sums = context.Budget.Buffers.Rent<uint>(samples);
-        Span<uint> acc = sums.Span;
-        for (int y = 0; y < height; y++)
-        {
-            CheckCancellation(context, y);
-            acc.Clear();
-            int sy = y + dy;
-            int lo = Math.Max(-n, -sy);
-            int hi = Math.Min(n, sourceHeight - 1 - sy);
-            for (int i = lo; i <= hi; i++)
-            {
-                uint q = (uint)kernel[i + n];
-                ReadOnlySpan<ushort> row = middle.GetRow(sy + i);
-                for (int k = 0; k < samples; k++)
-                {
-                    acc[k] += q * row[k];
-                }
-            }
-
-            Span<byte> to = destination.GetRow(y);
-            for (int k = 0; k < samples; k++)
-            {
-                to[k] = Surface16.Narrow((ushort)((acc[k] + 32_768u) >> 16));
-            }
-        }
+        Run(context, source, sourceBounds, destination, destinationBounds, BlurPlan.Exact(sigma));
     }
 
     /// <summary>
-    /// Blurs a 16-bit surface into another, or into itself, without narrowing: the exact kernel up to σ =
-    /// <see cref="BoxApproximationThreshold"/> and the three-box approximation above it (the 16-bit intermediates of T25.05.08).
+    /// Blurs a 16-bit surface into another, or into itself, without narrowing (the 16-bit intermediates of T25.05.08). For a surface widened
+    /// from 8 bits narrowing the result gives exactly the bytes of <see cref="Blur"/>.
     /// </summary>
-    /// <remarks>
-    /// The passes are those of <see cref="Blur"/> with 16-bit samples in and out: the horizontal pass gives (Σ q_i w + 32,768) >> 16 and
-    /// the vertical pass (Σ q_i h + 32,768) >> 16. For a surface widened from 8 bits (w = v × 257) the horizontal sums are those of the
-    /// 8-bit path, so narrowing the result gives exactly the bytes of <see cref="Blur"/>.
-    /// </remarks>
     /// <param name="context">The context of the render: pool, buffers and cancellation.</param>
     /// <param name="source">The premultiplied 16-bit samples to blur.</param>
     /// <param name="sourceBounds">The rectangle that <paramref name="source"/> covers; its size is that of the surface.</param>
     /// <param name="destination">The surface that receives the result; it may be <paramref name="source"/> when the rectangles are equal.</param>
     /// <param name="destinationBounds">The rectangle, in the space of <paramref name="sourceBounds"/>, that <paramref name="destination"/> covers.</param>
     /// <param name="sigma">The standard deviation in device pixels.</param>
+    /// <param name="outside">The value of every sample outside the source.</param>
     /// <exception cref="OperationCanceledException">The render was cancelled.</exception>
-    internal static void Blur16(RenderContext context, Surface16 source, LayerRect sourceBounds, Surface16 destination, LayerRect destinationBounds, double sigma)
-    {
-        if (UsesBoxApproximation(sigma))
-        {
-            BoxBlurApproximation.Blur16(context, source, sourceBounds, destination, destinationBounds, sigma);
-        }
-        else
-        {
-            BlurExact16(context, source, sourceBounds, destination, destinationBounds, sigma);
-        }
-    }
-
-    /// <summary>Blurs a 16-bit surface with the exact kernel of <see cref="Kernel"/>, whatever σ is, without narrowing.</summary>
-    /// <param name="context">The context of the render: pool, buffers and cancellation.</param>
-    /// <param name="source">The premultiplied 16-bit samples to blur.</param>
-    /// <param name="sourceBounds">The rectangle that <paramref name="source"/> covers; its size is that of the surface.</param>
-    /// <param name="destination">The surface that receives the result; it may be <paramref name="source"/> when the rectangles are equal.</param>
-    /// <param name="destinationBounds">The rectangle, in the space of <paramref name="sourceBounds"/>, that <paramref name="destination"/> covers.</param>
-    /// <param name="sigma">The standard deviation in device pixels.</param>
-    /// <exception cref="OperationCanceledException">The render was cancelled.</exception>
-    internal static void BlurExact16(RenderContext context, Surface16 source, LayerRect sourceBounds, Surface16 destination, LayerRect destinationBounds, double sigma)
+    internal static void Blur16(RenderContext context, Surface16 source, LayerRect sourceBounds, Surface16 destination, LayerRect destinationBounds, double sigma, ushort outside = 0)
     {
         ArgumentNullException.ThrowIfNull(context);
         CheckSurfaces16(source, sourceBounds, destination, destinationBounds);
-        int[] kernel = Kernel(sigma);
-        int n = kernel.Length / 2;
-        int sourceWidth = source.Width;
-        int sourceHeight = source.Height;
-        int width = destination.Width;
-        int height = destination.Height;
-        int dx = checked(destinationBounds.Left - sourceBounds.Left);
-        int dy = checked(destinationBounds.Top - sourceBounds.Top);
+        BlurPasses.Run(context, BlurPlan.Create(sigma), new BlurPasses.Pixels(source), sourceBounds, new BlurPasses.Pixels(destination), destinationBounds, outside);
+    }
 
-        using Surface16 middle = context.Surfaces.Rent16(width, sourceHeight);
-
-        // Horizontal: 16-bit source rows into 16-bit rows of the destination's columns; Σ q w is at most 65,536 × 65,535.
-        for (int y = 0; y < sourceHeight; y++)
-        {
-            CheckCancellation(context, y);
-            ReadOnlySpan<ushort> from = source.GetRow(y);
-            Span<ushort> to = middle.GetRow(y);
-            for (int x = 0; x < width; x++)
-            {
-                int sx = x + dx;
-                int lo = Math.Max(-n, -sx);
-                int hi = Math.Min(n, sourceWidth - 1 - sx);
-                if (lo > hi)
-                {
-                    continue;
-                }
-
-                uint r = 0;
-                uint g = 0;
-                uint b = 0;
-                uint a = 0;
-                for (int i = lo; i <= hi; i++)
-                {
-                    uint q = (uint)kernel[i + n];
-                    int p = (sx + i) * Surface16.SamplesPerPixel;
-                    r += q * from[p];
-                    g += q * from[p + 1];
-                    b += q * from[p + 2];
-                    a += q * from[p + 3];
-                }
-
-                int o = x * Surface16.SamplesPerPixel;
-                to[o] = (ushort)((r + 32_768u) >> 16);
-                to[o + 1] = (ushort)((g + 32_768u) >> 16);
-                to[o + 2] = (ushort)((b + 32_768u) >> 16);
-                to[o + 3] = (ushort)((a + 32_768u) >> 16);
-            }
-        }
-
-        // Vertical: 16-bit rows into the 16-bit destination, one output row at a time.
-        int samples = width * Surface16.SamplesPerPixel;
-        using RentedBuffer<uint> sums = context.Budget.Buffers.Rent<uint>(samples);
-        Span<uint> acc = sums.Span;
-        for (int y = 0; y < height; y++)
-        {
-            CheckCancellation(context, y);
-            acc.Clear();
-            int sy = y + dy;
-            int lo = Math.Max(-n, -sy);
-            int hi = Math.Min(n, sourceHeight - 1 - sy);
-            for (int i = lo; i <= hi; i++)
-            {
-                uint q = (uint)kernel[i + n];
-                ReadOnlySpan<ushort> row = middle.GetRow(sy + i);
-                for (int k = 0; k < samples; k++)
-                {
-                    acc[k] += q * row[k];
-                }
-            }
-
-            Span<ushort> to = destination.GetRow(y);
-            for (int k = 0; k < samples; k++)
-            {
-                to[k] = (ushort)((acc[k] + 32_768u) >> 16);
-            }
-        }
+    private static void Run(RenderContext context, Surface source, LayerRect sourceBounds, Surface destination, LayerRect destinationBounds, in BlurPlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        CheckSurfaces(source, sourceBounds, destination, destinationBounds);
+        BlurPasses.Run(context, in plan, new BlurPasses.Pixels(source), sourceBounds, new BlurPasses.Pixels(destination), destinationBounds, outside: 0);
     }
 
     /// <summary>Checks that the 16-bit surfaces have the sizes of their rectangles.</summary>
@@ -478,12 +285,6 @@ internal static class GaussianBlur
     {
         var result = new LayerRect(Math.Max(a.Left, b.Left), Math.Max(a.Top, b.Top), Math.Min(a.Right, b.Right), Math.Min(a.Bottom, b.Bottom));
         return result.IsEmpty ? default : result;
-    }
-
-    // The 16-bit value of a sum of weights (summing to 65,536) times 8-bit values: (sum × 257 + 32,768) >> 16, below 2^32.
-    private static ushort ToSixteen(uint sum)
-    {
-        return (ushort)(((sum * 257u) + 32_768u) >> 16);
     }
 
     // The side weight (offset 1..n) whose rounding error is the lowest (or the highest), the one nearest the centre on a tie.

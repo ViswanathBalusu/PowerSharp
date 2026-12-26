@@ -49,6 +49,10 @@ public sealed partial class OperationAliasTests
         ["applyColorVariant/master"] = """{ "op": "applyColorVariant", "master": "@M2", "variant": 0 }""",
         ["applyTheme/masters"] = """{ "op": "applyTheme", "theme": { "builtIn": "@theme" }, "masters": [ "@M2" ] }""",
         ["applyTypography/targets"] = """{ "op": "setText", "target": "@Text", "text": "Revenue 'grew' in 2025..." }, { "op": "applyTypography", "targets": [ "@Text" ] }""",
+        ["deleteMath/targets"] = """{ "op": "insertMath", "target": "@Text", "latex": "E=mc^2", "as": "eq" }, { "op": "deleteMath", "targets": [ "$eq" ] }""",
+        ["setMathFormat/targets"] = """{ "op": "insertMath", "target": "@Text", "latex": "E=mc^2", "as": "eq" }, { "op": "setMathFormat", "targets": [ "$eq" ], "size": 30 }""",
+        ["convertLatexText/targets"] = """{ "op": "setText", "target": "@Text", "text": "Energy $E=mc^2$ of mass" }, { "op": "convertLatexText", "targets": [ "@Text" ] }""",
+        ["convertMathToText/targets"] = """{ "op": "insertMath", "target": "@Text", "latex": "E=mc^2", "as": "eq" }, { "op": "convertMathToText", "targets": [ "$eq" ] }""",
         ["compressImages/scope"] = """{ "op": "cropImage", "target": "@Photo", "crop": { "left": 0.1 } }, { "op": "compressImages", "targetPpi": 150, "deleteCroppedAreas": true, "scope": [ "@Photo" ] }""",
         ["deleteLayout/reassignTo"] = """{ "op": "addLayout", "master": "@M", "type": "blank", "name": "Extra", "as": "l" }, { "op": "deleteLayout", "layout": "@L", "reassignTo": "$l" }""",
         ["deleteMaster/reassignTo"] = """{ "op": "deleteMaster", "master": "@M", "reassignTo": "@M2" }""",
@@ -106,7 +110,7 @@ public sealed partial class OperationAliasTests
     // Members with one of those names that hold something else.
     private static readonly HashSet<string> s_noRefs = new(StringComparer.Ordinal)
     {
-        "addSmartArt/layout", "clearAnimations/scope", "convertTextToSmartArt/layout", "cropImage/shape", "highlightText/scopes", "moveAnimation/trigger", "replaceFont/from", "replaceFont/to", "replaceText/scopes", "setAnimationTiming/trigger", "setChartLayout/layout", "setEffectBehaviors/behaviors/from", "setEffectBehaviors/behaviors/to",
+        "addSmartArt/layout", "clearAnimations/scope", "convertTextToSmartArt/layout", "cropImage/shape", "highlightText/scopes", "moveAnimation/trigger", "replaceFont/from", "replaceFont/to", "replaceText/scopes", "setAnimationTiming/trigger", "setChartLayout/layout", "setEffectBehaviors/behaviors/from", "setEffectBehaviors/behaviors/to", "setMacroSource/source",
         "setSmartArtLayout/layout", "setSmartArtNodeFormat/shape", "setWorkbookCells/anchor",
     };
 

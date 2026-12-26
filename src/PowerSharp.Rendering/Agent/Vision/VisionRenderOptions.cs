@@ -122,7 +122,7 @@ public sealed partial record VisionRenderOptions
     }
 
     /// <summary>Returns the options as compact JSON without the members that have their default; equal options give the same text.</summary>
-    /// <remarks>Of <see cref="Render"/> the page layout, the hidden slides, the color mode and ink are written; <c>AnimationPosition</c> is left out.</remarks>
+    /// <remarks>Of <see cref="Render"/> the page layout, the hidden slides, the color mode and ink are written, and what <see cref="VisionChartOptions"/> has of charts as the member <c>charts</c>; <c>AnimationPosition</c> is left out.</remarks>
     /// <returns>The JSON text.</returns>
     public string ToJson()
     {

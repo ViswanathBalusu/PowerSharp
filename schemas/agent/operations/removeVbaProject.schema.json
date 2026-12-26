@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/removeVbaProject/1.0/removeVbaProject.schema.json",
+  "title": "removeVbaProject",
+  "description": "The Vba operation removeVbaProject: destructive, idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "removeVbaProject"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "removeVbaProject",
+      "description": "The operation name."
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op"
+  ]
+}

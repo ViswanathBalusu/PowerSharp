@@ -7,6 +7,7 @@ using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using System.Xml;
+using PowerSharp.AgentInterface.Lint.Rules;
 using PowerSharp.Formats;
 using PowerSharp.Import.Pdf.Annotations;
 using PowerSharp.Import.Pdf.Conversion;
@@ -142,6 +143,11 @@ internal sealed class PdfImportRun(Presentation target, PdfImportOptions options
             OutlineSections.Add(target, slides, OutlineSections.Read(document), slideOfPage.GetValueOrDefault);
         }
 
+        if (hash is not null && converter.Substitutions.Count > 0)
+        {
+            RecordFonts(slides, converter.Substitutions);
+        }
+
         progress.Complete();
         return (slides, converter.Substitutions);
     }
@@ -155,6 +161,27 @@ internal sealed class PdfImportRun(Presentation target, PdfImportOptions options
         core.Keywords = Clean(info.Keywords) ?? core.Keywords;
         core.Created = info.Created ?? core.Created;
         core.Modified = info.Modified ?? core.Modified;
+    }
+
+    // Which families stand for others is known only when all pages are converted. A slide names those that its text has.
+    private static void RecordFonts(IReadOnlyList<Slide> slides, IReadOnlyList<FontSubstitution> substitutions)
+    {
+        HashSet<string> families = [.. substitutions.Select(static substitution => substitution.UsedFamily)];
+        foreach (Slide slide in slides)
+        {
+            string[] used =
+            [
+                .. PdfReportBuilder.ListAll(slide.Shapes.Shapes)
+                    .SelectMany(ContentRules.Bodies)
+                    .SelectMany(static body => body.Paragraphs).SelectMany(static paragraph => paragraph.Runs)
+                    .Select(static run => run.Properties.Latin?.Typeface)
+                    .OfType<string>().Where(families.Contains).Distinct().Order(StringComparer.Ordinal),
+            ];
+            if (used.Length > 0)
+            {
+                ProvenanceTags.WriteSubstitutedFonts(slide.CustomData, used);
+            }
+        }
     }
 
     private static void Record(Slide slide, int existing, ImportProvenance provenance)

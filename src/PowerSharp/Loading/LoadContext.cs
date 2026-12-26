@@ -182,21 +182,6 @@ internal sealed class LoadContext
         ReportIgnored(builder.Append('.').ToString(), nameof(LoadOptions.DropEmbeddedBinaries));
     }
 
-    /// <summary>Reports, as one PS3401 warning, the options that were given but that nothing reads for the format yet (<see cref="LoadOptions"/>); nothing when there are none.</summary>
-    internal void ReportOptionsWithoutEffect()
-    {
-        var names = new List<string>();
-        if (Options.Fonts != FontOptions.Default)
-        {
-            names.Add(nameof(LoadOptions.Fonts));
-        }
-
-        if (names.Count > 0)
-        {
-            ReportIgnored("These load options have no effect yet: " + string.Join(", ", names) + ".", string.Join(' ', names));
-        }
-    }
-
     private void ReportIgnored(string message, string options)
     {
         DiagnosticDescriptor descriptor = DiagnosticDescriptors.OptionsIgnored;

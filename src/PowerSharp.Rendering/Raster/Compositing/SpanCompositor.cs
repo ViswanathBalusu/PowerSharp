@@ -82,7 +82,7 @@ internal readonly struct SpanSource
 /// <para>
 /// <b>Arithmetic.</b> A run of coverage c from a source colour s becomes s' = div255(s × c) (<see cref="Div255"/>), and each pixel of
 /// the run becomes d = s' + div255(d × (255 − α(s'))) on every channel, so a source of alpha 255 under full coverage gives exactly s.
-/// The same arithmetic runs in the scalar kernels and in the <see cref="System.Runtime.Intrinsics.Vector128"/> kernels, and
+/// The same arithmetic runs in the scalar kernels and in those of every vector width, and
 /// <see cref="RasterSimd"/> picks the set once for the compositor, so surfaces are byte-identical whatever the hardware.
 /// </para>
 /// <para>
@@ -295,27 +295,12 @@ internal sealed class SpanCompositor
         if (alpha == 255)
         {
             FillRuns++;
-            if (Simd.Kernels == SimdKernelSet.Vector128)
-            {
-                SpanKernels.FillVector128(pixels, SpanKernels.Pack(red, green, blue, alpha));
-            }
-            else
-            {
-                SpanKernels.FillScalar(pixels, red, green, blue, alpha);
-            }
-
+            SpanKernels.Fill(Simd.Kernels, pixels, red, green, blue, alpha);
             return;
         }
 
         BlendRuns++;
-        if (Simd.Kernels == SimdKernelSet.Vector128)
-        {
-            SpanKernels.SourceOverSolidVector128(pixels, red, green, blue, alpha);
-        }
-        else
-        {
-            SpanKernels.SourceOverSolidScalar(pixels, red, green, blue, alpha);
-        }
+        SpanKernels.SourceOverSolid(Simd.Kernels, pixels, red, green, blue, alpha);
     }
 
     private void CompositeShaded(Span<byte> pixels, int x, int y, byte coverage, ISpanShader shader)
@@ -346,14 +331,7 @@ internal sealed class SpanCompositor
 
             Span<byte> shaded = segment[..(count * Surface.BytesPerPixel)];
             shader.Shade(x + done, y, shaded);
-            if (Simd.Kernels == SimdKernelSet.Vector128)
-            {
-                SpanKernels.SourceOverRowVector128(destination, shaded, coverage);
-            }
-            else
-            {
-                SpanKernels.SourceOverRowScalar(destination, shaded, coverage);
-            }
+            SpanKernels.SourceOverRow(Simd.Kernels, destination, shaded, coverage);
         }
     }
 }

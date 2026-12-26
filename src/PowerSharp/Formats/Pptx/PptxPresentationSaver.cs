@@ -137,6 +137,9 @@ internal sealed class PptxPresentationSaver
     // The output is for the library itself, so it gets no password and no signature.
     private bool _isCopy;
 
+    // Receives what Strict cannot hold instead of a diagnostic, for a save that only looks for it.
+    private ICollection<(string PartName, string Construct)>? _strictContent;
+
     // The plan of a save of a part of the slides, or null when every slide is saved.
     private SlideSubsetPlan? _subset;
 
@@ -246,6 +249,28 @@ internal sealed class PptxPresentationSaver
         {
             presentation.SourcePackage?.ReleaseCharges();
         }
+    }
+
+    /// <summary>Finds what a save as Strict would drop, by one that keeps nothing (FR-PPTX-184, FR-PKG-501).</summary>
+    /// <param name="presentation">The presentation.</param>
+    /// <param name="options">The options of the save; its class is taken as Strict.</param>
+    /// <param name="cancellationToken">Cancels the look.</param>
+    /// <returns>The parts and the constructs, in the order of the parts; none when Strict holds everything.</returns>
+    internal static IReadOnlyList<(string PartName, string Construct)> FindStrictContent(Presentation presentation, SaveOptions options, CancellationToken cancellationToken)
+    {
+        SaveOptions strict = options with { Pptx = options.Pptx with { Conformance = OoxmlConformance.Strict, Thumbnail = ThumbnailPolicy.Preserve }, Diagnostics = DiagnosticsOptions.Default };
+        using OperationScope scope = PptxWriter.CreateScope(strict, cancellationToken);
+        var found = new HashSet<(string PartName, string Construct)>();
+        try
+        {
+            scope.Run(save => new PptxPresentationSaver(presentation, DocumentFormat.Pptm, strict, save) { _isCopy = true, _strictContent = found }.Run(Stream.Null));
+        }
+        finally
+        {
+            presentation.SourcePackage?.ReleaseCharges();
+        }
+
+        return [.. found.OrderBy(static item => item.PartName, StringComparer.Ordinal).ThenBy(static item => item.Construct, StringComparer.Ordinal)];
     }
 
     // ---- the steps ----------------------------------------------------------------------------------------------------------------------------------------------------
@@ -432,6 +457,7 @@ internal sealed class PptxPresentationSaver
             if (_loaded.FindPage(page) is { } source)
             {
                 _pageNames.Add(page, source.Part.Name);
+                EnsurePageDraft(source.Part.Name, KindOf(page));
             }
             else
             {
@@ -457,6 +483,28 @@ internal sealed class PptxPresentationSaver
                 _ = _drafts.Remove(page.Value.Part.Name);
             }
         }
+
+        // What a damaged relationship or content type calls a slide or a master, and no page was read from, is kept as it is: it does not need the layout of one.
+        HashSet<PartName> pages = [.. _pageNames.Values];
+        foreach (PartDraft draft in _drafts.Values.Where(draft => draft.Kind is PartKind.Slide or PartKind.SlideMaster && !pages.Contains(draft.Name)).ToArray())
+        {
+            _drafts[draft.Name] = new PartDraft(draft.Name, PartKind.Unknown, draft.ContentType, draft.Relationships) { Source = draft.Source, Blob = draft.Blob, IsMedia = draft.IsMedia };
+        }
+    }
+
+    // A damaged content type or relationship can give the part of a page another kind, or none, although the page was read from it. It is saved as what it is.
+    private void EnsurePageDraft(PartName name, PartKind kind)
+    {
+        PartDraft? draft = _drafts.GetValueOrDefault(name);
+        if (draft?.Kind != kind)
+        {
+            _drafts[name] = new PartDraft(name, kind, ContentTypeOf(name, kind), draft?.Relationships ?? _loaded.RelationshipsOf(name)) { Source = name, Blob = draft?.Blob };
+        }
+    }
+
+    private string ContentTypeOf(PartName name, PartKind kind)
+    {
+        return _loaded.KindOf(name) == kind ? _loaded.ContentTypeOf(name) : PptxPartTable.Get(kind).WriteContentType!;
     }
 
     // A link to a slide is a relationship, which tells that its page has to be written; a link to a custom show is in the XML alone.
@@ -1063,7 +1111,7 @@ internal sealed class PptxPresentationSaver
             content.Dispose();
         }
 
-        _drafts[name] = new PartDraft(name, kind, isLoaded ? _loaded.ContentTypeOf(name) : PptxPartTable.Get(kind).WriteContentType!, used)
+        _drafts[name] = new PartDraft(name, kind, ContentTypeOf(name, kind), used)
         {
             Source = isLoaded ? name : null,
             Blob = blob,
@@ -1234,7 +1282,7 @@ internal sealed class PptxPresentationSaver
 
     private PartName PlanMain()
     {
-        PartName name = _loaded.MainName ?? _names.Allocate(PartKind.Presentation);
+        PartName name = _loaded.MainName ?? _names.AllocateFixedOrNumbered(PartKind.Presentation);
         ImmutableArray<Relationship> existing = _loaded.RelationshipsOf(_loaded.MainName);
         var targets = new List<PresentationPartTarget>();
         var missing = new List<PartKind>();
@@ -1270,7 +1318,7 @@ internal sealed class PptxPresentationSaver
 
         foreach (PartKind kind in missing)
         {
-            PartName added = _names.Allocate(kind);
+            PartName added = _names.AllocateFixedOrNumbered(kind);
             targets.Add(new PresentationPartTarget(kind, added));
             PlanSettings(kind, added);
         }
@@ -1606,7 +1654,7 @@ internal sealed class PptxPresentationSaver
             }
         }
 
-        PartName target = existing ?? _names.Allocate(kind);
+        PartName target = existing ?? _names.AllocateFixedOrNumbered(kind);
         _drafts[target] = new PartDraft(target, kind, existing is null ? PptxPartTable.Get(kind).WriteContentType! : _loaded.ContentTypeOf(target), _loaded.RelationshipsOf(existing))
         {
             Source = existing,
@@ -2005,6 +2053,12 @@ internal sealed class PptxPresentationSaver
 
     private void ReportStrictContent(string partName, string construct)
     {
+        if (_strictContent is { } found)
+        {
+            found.Add((partName, construct));
+            return;
+        }
+
         var location = new DiagnosticLocation(PartName: partName);
         if (_options.Pptx.StrictContent == StrictContentPolicy.DropWithWarning)
         {

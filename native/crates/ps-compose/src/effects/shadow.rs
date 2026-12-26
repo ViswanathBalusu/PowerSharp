@@ -1,6 +1,6 @@
 //! The outer shadow (T26.09.05): the blurred alpha of the content, transformed and colored.
 
-use ps_image::blur::{blur_plane, half_width};
+use ps_image::blur::half_width;
 use ps_raster::bands::{HEAVY, LIGHT};
 use ps_raster::{PixelBox, Plane, RasterError};
 
@@ -61,14 +61,7 @@ impl Shadow {
             }
         })?;
         if blurred != *content.pixels() {
-            alpha = blur_plane(
-                &alpha,
-                blurred,
-                (sigma, sigma),
-                steps.budget,
-                steps.crew,
-                steps.cancel,
-            )?;
+            alpha = steps.blurred(alpha, blurred, sigma)?;
         }
         let sampler = Sampler(&alpha);
         let threads = (steps.crew, HEAVY);

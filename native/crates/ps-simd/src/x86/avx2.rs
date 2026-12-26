@@ -18,7 +18,6 @@ pub(super) type Floats = __m256;
 
 memory!("avx2": load_bytes, store_bytes, [u8; 32], __m256i, _mm256_loadu_si256, _mm256_storeu_si256);
 memory!("avx2": load_u32, store_u32, [u32; 8], __m256i, _mm256_loadu_si256, _mm256_storeu_si256);
-memory!("avx2": load_half, store_half, [u16; 8], __m128i, _mm_loadu_si128, _mm_storeu_si128);
 
 /// Gives an intrinsic the name that both levels share.
 macro_rules! same {
@@ -37,13 +36,11 @@ same! {
     splat_u32 = _mm256_set1_epi32(value: i32) -> Integers;
     add_u16 = _mm256_add_epi16(a: Integers, b: Integers) -> Integers;
     add_u32 = _mm256_add_epi32(a: Integers, b: Integers) -> Integers;
-    sub_u32 = _mm256_sub_epi32(a: Integers, b: Integers) -> Integers;
     add_u8 = _mm256_add_epi8(a: Integers, b: Integers) -> Integers;
     add_saturated_u8 = _mm256_adds_epu8(a: Integers, b: Integers) -> Integers;
     multiply_u16 = _mm256_mullo_epi16(a: Integers, b: Integers) -> Integers;
     multiply_high_u16 = _mm256_mulhi_epu16(a: Integers, b: Integers) -> Integers;
     multiply_u32 = _mm256_mullo_epi32(a: Integers, b: Integers) -> Integers;
-    multiply_even_u32 = _mm256_mul_epu32(a: Integers, b: Integers) -> Integers;
     multiply_add_i16 = _mm256_madd_epi16(a: Integers, b: Integers) -> Integers;
     min_i32 = _mm256_min_epi32(a: Integers, b: Integers) -> Integers;
     max_i32 = _mm256_max_epi32(a: Integers, b: Integers) -> Integers;
@@ -97,13 +94,6 @@ pub(super) fn select(mask: Floats, a: Floats, b: Floats) -> Floats {
     _mm256_blendv_ps(b, a, mask)
 }
 
-/// Shifts each item of 32 bits to the right by the count of [`shift_count`].
-#[inline]
-#[target_feature(enable = "avx2")]
-pub(super) fn shift_u32(a: Integers, count: __m128i) -> Integers {
-    _mm256_srl_epi32(a, count)
-}
-
 #[inline]
 #[target_feature(enable = "avx2")]
 pub(super) fn shift_right_u16<const BITS: i32>(a: Integers) -> Integers {
@@ -120,19 +110,6 @@ pub(super) fn shift_right_u32<const BITS: i32>(a: Integers) -> Integers {
 #[target_feature(enable = "avx2")]
 pub(super) fn shift_right_i32<const BITS: i32>(a: Integers) -> Integers {
     _mm256_srai_epi32::<BITS>(a)
-}
-
-#[inline]
-#[target_feature(enable = "avx2")]
-pub(super) fn shift_right_u64<const BITS: i32>(a: Integers) -> Integers {
-    _mm256_srli_epi64::<BITS>(a)
-}
-
-/// The odd items of 32 bits of `odd` beside the even ones of `even`.
-#[inline]
-#[target_feature(enable = "avx2")]
-pub(super) fn interleave_u32(even: Integers, odd: Integers) -> Integers {
-    _mm256_blend_epi16::<0b1100_1100>(even, odd)
 }
 
 /// The last of each four items of 32 bits, four times.
@@ -171,22 +148,6 @@ pub(super) fn widen_u8(values: [u8; LANES]) -> Integers {
     _mm256_cvtepu8_epi32(_mm_cvtsi64_si128(i64::from_le_bytes(values)))
 }
 
-/// Each sample as an item of 32 bits.
-#[inline]
-#[target_feature(enable = "avx2")]
-pub(super) fn widen_u16(values: &[u16; LANES]) -> Integers {
-    _mm256_cvtepu16_epi32(load_half(values))
-}
-
-/// Writes items of 32 bits that are below 2^16.
-#[inline]
-#[target_feature(enable = "avx2")]
-pub(super) fn narrow_u16(values: &mut [u16; LANES], items: Integers) {
-    // The packing works within each half, so that the first and the third quarter have the samples.
-    let packed = _mm256_permute4x64_epi64::<0b00_00_10_00>(_mm256_packus_epi32(items, items));
-    store_half(values, _mm256_castsi256_si128(packed));
-}
-
 /// Pixels whose channels are items of 32 bits below 256.
 #[inline]
 #[target_feature(enable = "avx2")]
@@ -214,24 +175,6 @@ mod blend {
 }
 mod blur {
     blur_kernels!("avx2");
-
-    #[target_feature(enable = "avx2")]
-    pub(in crate::x86) fn mean(
-        line: &[u16],
-        output: &mut [u16],
-        lanes: usize,
-        reach: (usize, usize),
-    ) {
-        match (size_of(reach), lanes) {
-            // A pixel of four samples is half a register; AVX2 includes SSE4.1.
-            (Some(size), 4) => {
-                crate::x86::sse41::blur::mean_of::<1>(line, output, size, reach);
-            }
-            (Some(size), 16) => mean_of::<2>(line, output, size, reach),
-            (Some(size), 64) => mean_of::<8>(line, output, size, reach),
-            _ => crate::scalar::mean(line, output, lanes, reach),
-        }
-    }
 }
 mod composite {
     composite_kernels!("avx2");

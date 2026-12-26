@@ -280,7 +280,7 @@ internal sealed class PageWriter
 
         var context = new PageShapeContext(name, index, source.Master, _automaticStyles);
         using var buffer = new MemoryStream();
-        OdfXmlPartWriter.Write(buffer, OdfRootKind.Content, _profile.Version, xml => WritePage(xml, source, entry, context), _scope);
+        OdfXmlPartWriter.Write(buffer, OdfRootKind.Content, _profile.Version, OdfProfileXmlWriter.DropForbiddenCharacters(xml => WritePage(xml, source, entry, context)), _scope);
         byte[] bytes = buffer.ToArray();
         _fragmentBytes += bytes.Length;
         long limit = _scope.Limits.MaxXmlPartBytes;

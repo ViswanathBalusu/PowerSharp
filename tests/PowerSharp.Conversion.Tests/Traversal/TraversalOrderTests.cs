@@ -242,10 +242,30 @@ public sealed class TraversalOrderTests
     {
         var deck = new Deck();
 
-        // The public overload: the notes slide of a slide is not exposed by the model yet (T07.11.01), so notes add nothing.
         List<ShapeItem> items = [.. PresentationTraversal.Shapes(deck.Presentation, new TraversalOptions(IncludeNotes: true))];
 
         Assert.AreEqual("A,G1,B,G2,C,D,E,F,H", Names(items));
+    }
+
+    [TestMethod]
+    public void TheNotesOfTheModel_FollowTheirSlide_WithTheirText()
+    {
+        using var presentation = Presentation.Create();
+        for (int i = 1; i <= 2; i++)
+        {
+            Slide slide = presentation.Slides.Add(presentation.Layouts.First(static layout => layout.LayoutType == SlideLayoutType.Blank));
+            _ = slide.EnsureNotes();
+            slide.Notes!.Text = "Notes " + i;
+        }
+
+        var options = new TraversalOptions(IncludeNotes: true);
+
+        SlideBase[] pages = [.. PresentationTraversal.Shapes(presentation, options).Select(static item => item.Page).Distinct()];
+        string[] texts = [.. PresentationTraversal.Runs(presentation, options).Select(static item => item.Run.Text)];
+
+        CollectionAssert.IsSubsetOf(new SlideBase[] { presentation.Slides[0].Notes!, presentation.Slides[1].Notes! }, pages);
+        CollectionAssert.AreEqual((string[])["Notes 1", "Notes 2"], texts);
+        Assert.IsEmpty(PresentationTraversal.Runs(presentation));
     }
 
     [TestMethod]

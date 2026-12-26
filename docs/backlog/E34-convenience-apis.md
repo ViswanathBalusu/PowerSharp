@@ -726,7 +726,7 @@
 
 #### T34.12.01 — Requirement traceability
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T36.01.01
 - Spec: TR-LOW-001
@@ -736,7 +736,7 @@
 
 #### T34.12.02 — Conversion matrix
 
-- Status: todo
+- Status: in-progress (the matrix passes without known issues; veraPDF was not run)
 - Estimate: M
 - Depends on: T34.01.04, S36.05
 - Spec: TR-LOW-002, RR-LOW-001, RR-LOW-002
@@ -746,7 +746,7 @@
 
 #### T34.12.03 — Merge acceptance
 
-- Status: todo
+- Status: in-progress (the check in PowerPoint and its record in docs/testing/manual/merge.md are missing)
 - Estimate: S
 - Depends on: T34.03.05
 - Spec: TR-LOW-003
@@ -756,7 +756,7 @@
 
 #### T34.12.04 — Compression visual check
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T34.04.05, S36.04
 - Spec: TR-LOW-004, RR-LOW-003
@@ -766,7 +766,7 @@
 
 #### T34.12.05 — Text golden and property tests
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T34.07.07
 - Spec: TR-LOW-005, TR-LOW-006
@@ -783,6 +783,16 @@
 - Files: tests/PowerSharp.Cli.Tests/Integration/CommandIntegrationTests.cs, tests/PowerSharp.Cli.Tests/Integration/Golden/
 - Done when: Every command runs in process with golden standard output, exit codes and schema-checked JSON, and the security cases pass.
 - Tests: The integration suite.
+
+#### T34.12.07 — Faults that the conversion matrix found
+
+- Status: done
+- Estimate: M
+- Depends on: T34.12.02
+- Spec: TR-LOW-002, RR-LOW-001
+- Files: src/PowerSharp/Formats/Odf/Writer/FlatOdfWriter.cs, src/PowerSharp/Formats/Odf/Writer/OdfMetaWriter.cs, src/PowerSharp/Formats/Odf/Media/OdfDocumentContent.cs, src/PowerSharp/Formats/Pptx/Mapping/ModernCommentsMapper.cs, src/PowerSharp/Pictures/ImageCollection.Maintenance.cs
+- Done when: A flat ODF file with a chart converts to flat ODF again; a comment without a date is written with a valid `created`; `meta:template` with an empty address names no file; the address of a linked media file stays the same over conversions between ODF files; `RemoveUnused` sees the images of charts. The four entries of the harness `conversion-matrix` are gone from corpus/known-issues.json.
+- Tests: The conversion matrix passes without known issues; one regression test for each fault.
 
 ### S34.13 — Performance, documentation and samples
 

@@ -109,7 +109,7 @@ internal static class FixContrastOperations
         var buffer = new ArrayBufferWriter<byte>();
         using (var writer = new Utf8JsonWriter(buffer))
         {
-            ColorLiteral.Write(writer, color);
+            ColorLiteralJson.Write(writer, color);
         }
 
         return JsonNode.Parse(buffer.WrittenSpan)!;

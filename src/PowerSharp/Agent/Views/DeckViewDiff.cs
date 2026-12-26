@@ -240,7 +240,7 @@ internal static class DeckViewDiff
             {
                 CompareChildren(field.Key.Name, old.AsArray(), field.Value.AsArray(), left, right);
             }
-            else
+            else if (!DeckViewValue.IsSame(old, field.Value))
             {
                 string a = DeckViewJsonContext.Write(old);
                 string b = DeckViewJsonContext.Write(field.Value);

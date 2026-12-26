@@ -62,7 +62,8 @@ namespace PowerSharp.Formats.Pptx.Mapping;
 /// <para>
 /// <b>Writing.</b> <see cref="Write"/> writes the modern top-level comments of the slide in the order of the collection, each with its children in the order of the
 /// schema (anchor, then what was preserved in front of <c>p188:pos</c>, <c>p188:pos</c>, <c>p188:replyLst</c>, <c>p188:txBody</c>, <c>p188:extLst</c>). GUIDs are written in braces and in upper case; <c>created</c>,
-/// <c>startDate</c> and <c>dueDate</c> in UTC with millisecond precision and <c>Z</c> (SR-DOM-057); <c>status</c> is left out when it is <c>active</c>, and so are the
+/// <c>startDate</c> and <c>dueDate</c> in UTC with millisecond precision and <c>Z</c> (SR-DOM-057), where <c>created</c>, which is required, falls back to the comment that a
+/// reply answers, then to the modified and the created time of the presentation, then to 1980-01-01, and never to a clock; <c>status</c> is left out when it is <c>active</c>, and so are the
 /// optional attributes that are <see langword="null"/>. A comment or reply without a GUID, and an author without a modern ID, get the next deterministic one; call
 /// <see cref="EnsureIds(Slide)"/> before the authors part is written so that it holds every author a comment names. Strings are written as <c>ST_Xstring</c> so that a character that
 /// XML forbids does not fail the save.
@@ -83,6 +84,8 @@ internal static class ModernCommentsMapper
     private const string ResolvedToken = "resolved";
     private const string ClosedToken = "closed";
     private const string UnknownAuthorName = "Unknown";
+
+    private static readonly DateTimeOffset s_noDate = new(1980, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
     private static readonly XNamespace s_drawingMl = PptxNames.DrawingMl;
 
@@ -265,7 +268,7 @@ internal static class ModernCommentsMapper
         writer.WriteGuid("id", comment.ModernId!.Value);
         writer.WriteGuid("authorId", comment.Author.ModernId!.Value);
         writer.WriteAttribute("status", StatusToken(comment.Status ?? CommentStatus.Active), omitWhen: ActiveToken);
-        WriteDate(writer, "created", comment.Created);
+        WriteDate(writer, "created", CreatedOf(slide.Presentation, comment));
         WriteDate(writer, "startDate", comment.StartDate);
         WriteDate(writer, "dueDate", comment.DueDate);
         if (comment.AssignedTo is { } assignedTo)
@@ -306,7 +309,7 @@ internal static class ModernCommentsMapper
             writer.StartElement(PrefixP188, ReplyList);
             foreach (Comment reply in comment.Replies)
             {
-                WriteReply(writer, emitter, reply);
+                WriteReply(writer, emitter, slide.Presentation, reply);
             }
 
             writer.EndElement();
@@ -325,13 +328,13 @@ internal static class ModernCommentsMapper
         writer.EndElement();
     }
 
-    private static void WriteReply(PptxXmlWriter writer, PreservedXmlEmitter emitter, Comment reply)
+    private static void WriteReply(PptxXmlWriter writer, PreservedXmlEmitter emitter, Presentation? presentation, Comment reply)
     {
         writer.StartElement(PrefixP188, ReplyElement, s_replyOrder);
         writer.WriteGuid("id", reply.ModernId!.Value);
         writer.WriteGuid("authorId", reply.Author.ModernId!.Value);
         writer.WriteAttribute("status", StatusToken(reply.Status ?? CommentStatus.Active), omitWhen: ActiveToken);
-        WriteDate(writer, "created", reply.Created);
+        WriteDate(writer, "created", CreatedOf(presentation, reply));
         _ = emitter.WriteAttributes(writer.Writer, reply);
 
         // The slots: txBody 0, extLst 1; gap 2 is behind the extension list.
@@ -414,6 +417,14 @@ internal static class ModernCommentsMapper
         }
 
         writer.EndElement();
+    }
+
+    // The attribute is required ([MS-PPTX] CT_Comment and CT_CommentReply), and ODF and PPT have comments without a date. A save invents no time and does not ask a clock (IR-ARC-009),
+    // so that the date is the nearest one that the document knows: of the comment that a reply answers, else of the document, else the fixed one of the entries of a package.
+    private static DateTimeOffset CreatedOf(Presentation? presentation, Comment comment)
+    {
+        CoreProperties? core = presentation?.Properties.Core;
+        return comment.Created ?? comment.Parent?.Created ?? core?.Modified ?? core?.Created ?? s_noDate;
     }
 
     private static void WriteDate(PptxXmlWriter writer, string name, DateTimeOffset? value)

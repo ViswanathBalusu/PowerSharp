@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
+using System.Threading;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Package;
 using PowerSharp.AgentInterface.Operations.Themes;
@@ -27,8 +28,10 @@ namespace PowerSharp.AgentInterface.Lint.Rules;
 /// </summary>
 internal static class ThemeRules
 {
-    internal static ILintRule[] All { get; } =
-        [new ContrastRule(), new AccentRule(), new ScriptFontRule(), new LiteralColorRule(), new MultipleThemesRule(), new OverrideRule()];
+    internal static ILintRule[] All => LazyInitializer.EnsureInitialized(ref field, static () =>
+    [
+        new ContrastRule(), new AccentRule(), new ScriptFontRule(), new LiteralColorRule(), new MultipleThemesRule(), new OverrideRule(),
+    ]);
 
     private static string Hex(ColorF color)
     {

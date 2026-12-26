@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Collections.ObjectModel;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Xml;
 using PowerSharp.Packaging.Detection;
@@ -108,6 +109,9 @@ public sealed partial class OpcPackage : IDisposable
     /// (FR-PKG-080, FR-PKG-082); PS0615 was reported when it is set.
     /// </summary>
     public bool WasRecovered => _reader.Directory.WasRecovered;
+
+    /// <summary>Gets a value indicating whether the archive has Zip64 records, as <see cref="PackageInfo.UsesZip64"/> says without opening the package.</summary>
+    public bool UsesZip64 => _reader.Directory.EndRecords.UsesZip64 || _reader.Directory.Entries.Any(static entry => entry.UsesZip64);
 
     /// <summary>
     /// Gets the digital-signature structure of the package (FR-PKG-207), read on the first access from the origin part, the signature parts and

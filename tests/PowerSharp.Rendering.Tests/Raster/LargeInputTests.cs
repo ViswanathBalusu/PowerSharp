@@ -38,90 +38,6 @@ namespace PowerSharp.Rendering.Tests.Raster;
 public sealed class LargeInputTests
 {
     [TestMethod]
-    [DataRow(1, 0, 0)]
-    [DataRow(9, 1, 1)]
-    [DataRow(9, 7, 6)]
-    [DataRow(9, 500, 499)]
-    [DataRow(300, 40000, 40000)]
-    [DataRow(5, 70000, 69999)]
-    public void ABoxOfAnySize_IsTheRoundedMeanOfItsWindow(int length, int left, int right)
-    {
-        ushort[] input = new ushort[length * 4];
-        for (int i = 0; i < input.Length; i++)
-        {
-            input[i] = (ushort)(i % 7 == 0 ? 65535 : (i * 7919) % 65536);
-        }
-
-        ushort[] output = new ushort[input.Length];
-
-        BoxBlurApproximation.Box(input, output, left, right);
-
-        CollectionAssert.AreEqual(Mean(input, left, right), output);
-    }
-
-    [TestMethod]
-    public void ABoxBlurOfRepeatedRowsAndColumns_EqualsTheDirectDefinition()
-    {
-        const int Width = 24;
-        const int Height = 9;
-        const double Sigma = 40;
-        using var harness = new Harness(Width, Height);
-        using Surface source = harness.Pool.Rent(Width, Height);
-        using Surface destination = harness.Pool.Rent(Width, Height);
-        for (int y = 0; y < Height; y++)
-        {
-            Span<byte> row = source.GetRow(y);
-            for (int x = 0; x < Width; x++)
-            {
-                // Runs of equal columns, and every row but one equal.
-                byte value = (byte)((x / 6 * 60) + (y == 4 ? 30 : 0));
-                row.Slice(x * 4, 4).Fill(value);
-            }
-        }
-
-        var bounds = new LayerRect(0, 0, Width, Height);
-        BoxBlurApproximation.Blur(harness.Context, source, bounds, destination, bounds, Sigma);
-
-        (int Left, int Right)[] boxes = BoxBlurApproximation.Boxes(BoxBlurApproximation.BoxSize(Sigma));
-        const int Pad = 200;
-        ushort[][] rows = new ushort[Height][];
-        for (int y = 0; y < Height; y++)
-        {
-            ushort[] line = new ushort[(Width + (2 * Pad)) * 4];
-            for (int i = 0; i < Width * 4; i++)
-            {
-                line[(Pad * 4) + i] = Surface16.Widen(source.GetRow(y)[i]);
-            }
-
-            foreach ((int left, int right) in boxes)
-            {
-                line = Mean(line, left, right);
-            }
-
-            rows[y] = line.AsSpan(Pad * 4, Width * 4).ToArray();
-        }
-
-        for (int x = 0; x < Width * 4; x++)
-        {
-            ushort[] line = new ushort[(Height + (2 * Pad)) * 4];
-            for (int y = 0; y < Height; y++)
-            {
-                line[(Pad + y) * 4] = rows[y][x];
-            }
-
-            foreach ((int left, int right) in boxes)
-            {
-                line = Mean(line, left, right);
-            }
-
-            for (int y = 0; y < Height; y++)
-            {
-                Assert.AreEqual(Surface16.Narrow(line[(Pad + y) * 4]), destination.GetRow(y)[x], $"sample {x}, row {y}");
-            }
-        }
-    }
-
-    [TestMethod]
     [DataRow(37, 23, false)]
     [DataRow(37, 23, true)]
     [DataRow(3, 90, false)]
@@ -245,31 +161,6 @@ public sealed class LargeInputTests
         }
 
         CollectionAssert.AreEqual(RasterScene.Render(Page(false), Size, Size), RasterScene.Render(Page(true), Size, Size));
-    }
-
-    // The direct definition of one box over a line of pixels of four samples, zero outside the line.
-    private static ushort[] Mean(ushort[] line, int left, int right)
-    {
-        int length = line.Length / 4;
-        long size = (long)left + right + 1;
-        ushort[] result = new ushort[line.Length];
-        long[] sums = new long[(length + 1) * 4];
-        for (int i = 0; i < line.Length; i++)
-        {
-            sums[i + 4] = sums[i] + line[i];
-        }
-
-        for (int p = 0; p < length; p++)
-        {
-            long from = Math.Max(0, (long)p - left);
-            long to = Math.Min(length, (long)p + right + 1);
-            for (int c = 0; c < 4; c++)
-            {
-                result[(p * 4) + c] = (ushort)((sums[(to * 4) + c] - sums[(from * 4) + c] + (size / 2)) / size);
-            }
-        }
-
-        return result;
     }
 
     private static Path Polygon(ReadOnlySpan<Vector2> points)

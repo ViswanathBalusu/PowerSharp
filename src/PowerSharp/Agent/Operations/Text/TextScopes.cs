@@ -84,7 +84,7 @@ internal static class TextScopes
     }
 
     // Each paragraph once, in the order of the refs; the paragraphs of one body follow each other.
-    private static List<TextScopeParagraph> Collect(List<object> nodes, TextSearchOptions options)
+    internal static List<TextScopeParagraph> Collect(List<object> nodes, TextSearchOptions options)
     {
         var found = new List<TextScopeParagraph>();
         var seen = new HashSet<Paragraph>(ReferenceEqualityComparer.Instance);

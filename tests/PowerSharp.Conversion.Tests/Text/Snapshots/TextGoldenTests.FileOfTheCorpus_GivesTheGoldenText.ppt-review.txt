@@ -1,0 +1,20 @@
+==== DocumentOrder ====
+Slide 1
+--- comments ---
+Ada Example: First remark with a second line
+Ben Sample: Answer ä€<FF>
+Slide 2<FF>
+Slide 3
+--- comments ---
+Ada Example: On slide three<FF>
+Slide 4
+==== ReadingOrder ====
+Slide 1
+--- comments ---
+Ada Example: First remark with a second line
+Ben Sample: Answer ä€<FF>
+Slide 2<FF>
+Slide 3
+--- comments ---
+Ada Example: On slide three<FF>
+Slide 4

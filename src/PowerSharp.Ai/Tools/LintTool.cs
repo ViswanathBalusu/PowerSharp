@@ -14,9 +14,9 @@ using PowerSharp.Primitives.Diagnostics;
 namespace PowerSharp.Ai;
 
 /// <summary><c>lint_presentation</c>: the findings of the <see cref="DeckLinter"/>, with those that need text layout.</summary>
-internal sealed class LintTool(ToolsetOptions options) : Tool<LintArguments>(s_definition, options, ToolJsonContext.Default.LintArguments)
+internal sealed class LintTool(ToolsetOptions options) : Tool<LintArguments>(s_definition.Value, options, ToolJsonContext.Default.LintArguments)
 {
-    private static readonly ToolDefinition s_definition = new(
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         "lint_presentation",
         "Check presentation",
         "Checks a deck for problems such as text that overflows, low contrast and missing alt text. Many findings have suggestedOps to pass to apply_operations. Example: {\"minSeverity\":\"warning\"}",
@@ -30,7 +30,7 @@ internal sealed class LintTool(ToolsetOptions options) : Tool<LintArguments>(s_d
             "maxFindings": { "type": "integer", "minimum": 1, "maximum": 1000, "default": 200, "description": "The most findings to return." }
             """),
         ToolSchemas.Published("lint-report"),
-        ToolAnnotations.Reads);
+        ToolAnnotations.Reads));
 
     private protected override async ValueTask<ToolOutcome> RunAsync(LintArguments arguments, JsonElement json, CancellationToken cancellationToken)
     {

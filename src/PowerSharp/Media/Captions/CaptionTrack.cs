@@ -24,10 +24,12 @@ public sealed class CaptionTrack : ModelNode
     }
 
     /// <summary>Gets the identifier of the track.</summary>
+    /// <remarks>Maps to <c>p173:trackLst</c> ([MS-PPTX]).</remarks>
     public Guid Id { get; }
 
     /// <summary>Gets or sets the label that a player shows.</summary>
     /// <exception cref="ArgumentException">The value is empty.</exception>
+    /// <remarks>Maps to <c>p173:trackLst</c> ([MS-PPTX]).</remarks>
     public string Label
     {
         get => _label;
@@ -65,6 +67,7 @@ public sealed class CaptionTrack : ModelNode
 
     /// <summary>Parses the file. A file read from a presentation may have errors (<see cref="WebVttDocument.Errors"/>).</summary>
     /// <returns>The document.</returns>
+    /// <remarks>Follows W3C WebVTT, the rules for parsing a file.</remarks>
     public WebVttDocument Parse()
     {
         return WebVttDocument.Parse(_content);
@@ -72,6 +75,7 @@ public sealed class CaptionTrack : ModelNode
 
     /// <summary>Gets the cue text without markup, for search and agents (FR-MED-066).</summary>
     /// <returns>The text, one cue after the other, separated by <c>\n</c>.</returns>
+    /// <remarks>Follows W3C WebVTT, the cue text.</remarks>
     public string GetPlainText()
     {
         return Parse().GetPlainText();

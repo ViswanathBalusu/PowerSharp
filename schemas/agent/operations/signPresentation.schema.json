@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/signPresentation/1.0/signPresentation.schema.json",
+  "title": "signPresentation",
+  "description": "The Security operation signPresentation: destructive.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "signPresentation",
+      "certificateRef": "team-certificate",
+      "comments": "Approved"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "signPresentation",
+      "description": "The operation name."
+    },
+    "certificateRef": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "description": "The name of a certificate that the host holds. Never a certificate, key or password."
+    },
+    "comments": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 1024
+    },
+    "xadesLevel": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "baselineB",
+        "baselineT",
+        null
+      ],
+      "description": "baselineB when absent; baselineT adds a time stamp of the host."
+    },
+    "algorithm": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "auto",
+        "rsaPss",
+        "ecdsa",
+        null
+      ],
+      "description": "auto when absent: it goes by the key."
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "certificateRef"
+  ]
+}

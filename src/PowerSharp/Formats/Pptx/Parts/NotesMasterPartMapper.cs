@@ -54,7 +54,7 @@ internal sealed class NotesMasterPartReadResult
 /// </remarks>
 internal static class NotesMasterPartMapper
 {
-    private static readonly string s_themeRelationshipType = PptxPartTable.Get(PartKind.Theme).RelationshipTypes[0];
+    private static string ThemeRelationshipType => PptxPartTable.Get(PartKind.Theme).RelationshipTypes[0];
 
     /// <summary>Reads a notes-master part into a notes master.</summary>
     /// <param name="context">The read context of the load.</param>
@@ -143,6 +143,6 @@ internal static class NotesMasterPartMapper
     internal static ImmutableArray<Relationship> PlanThemeRelationship(ImmutableArray<Relationship> relationships, PartName masterPart, PartName themePart)
     {
         ImmutableArray<Relationship> kept = SlideMasterPartMapper.DropStale(relationships, PartKind.Theme, target => target == themePart);
-        return CustomerDataMapper.EnsureRelationship(kept, s_themeRelationshipType, masterPart, themePart, out _);
+        return CustomerDataMapper.EnsureRelationship(kept, ThemeRelationshipType, masterPart, themePart, out _);
     }
 }

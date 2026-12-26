@@ -21,7 +21,8 @@ namespace PowerSharp.Formats.Ppt.Writer.Losses;
 /// </para>
 /// <para>
 /// PS2249 <c>table.style</c>: a table becomes a group of cells and lines with the formatting that is in effect. With <see cref="PptSaveOptions.WriteRoundTripRecords"/> the group
-/// also has the DrawingML of the table, which names the style, and nothing is lost (FR-PPT-362). Without them the text of the cells that a merged cell covers is lost too, as <c>table.coveredText</c>.
+/// also has the DrawingML of the table, which names the style, and nothing is lost (FR-PPT-362). Without them the text of the cells that a merged cell covers is lost too, as <c>table.coveredText</c>,
+/// and a table that runs from right to left comes back with its columns in the order in which they stand on the slide, as <c>table.rightToLeft</c>.
 /// </para>
 /// </remarks>
 internal sealed class GraphicFrameLossRules : IPptLossRule
@@ -31,6 +32,9 @@ internal sealed class GraphicFrameLossRules : IPptLossRule
 
     /// <summary>The feature key of a table style that becomes direct formatting.</summary>
     internal const string TableStyleFeature = "table.style";
+
+    /// <summary>The feature key of the direction of a table, which the group of its cells does not state.</summary>
+    internal const string RightToLeftFeature = "table.rightToLeft";
 
     /// <inheritdoc/>
     public void Plan(object element, PptLossRecorder recorder)
@@ -58,6 +62,12 @@ internal sealed class GraphicFrameLossRules : IPptLossRule
         if (element is Table { Style: not NoTableStyle } && !recorder.Options.WriteRoundTripRecords)
         {
             recorder.Report("PS2249", ConversionLossKind.Flattened, LossSeverity.Info, TableStyleFeature, "written as formatting of the cells");
+        }
+
+        // One column has no order.
+        if (element is Table { Options.RightToLeft: true, Columns.Count: > 1 } && !recorder.Options.WriteRoundTripRecords)
+        {
+            recorder.Report("PS2249", ConversionLossKind.Flattened, LossSeverity.Info, RightToLeftFeature, "written with the columns in the order in which they are seen, from the left");
         }
     }
 

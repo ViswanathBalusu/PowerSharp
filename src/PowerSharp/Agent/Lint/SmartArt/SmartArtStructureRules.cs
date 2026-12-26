@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using PowerSharp.AgentInterface.Lint.Rules;
 using PowerSharp.AgentInterface.Operations.SmartArt;
 using PowerSharp.RichText;
@@ -13,7 +14,7 @@ namespace PowerSharp.AgentInterface.Lint.SmartArt;
 /// <summary>PSL1801 too many top-level nodes, PSL1802 hidden nodes and PSL1803 nodes without text (spec 18 section 12.4, T18.26.01).</summary>
 internal static class SmartArtStructureRules
 {
-    internal static ILintRule[] All { get; } = [new CapacityRule(), new HiddenNodeRule(), new EmptyNodeRule()];
+    internal static ILintRule[] All => LazyInitializer.EnsureInitialized(ref field, static () => [new CapacityRule(), new HiddenNodeRule(), new EmptyNodeRule()]);
 
     // The diagrams of a slide with their refs, those of groups too.
     internal static IEnumerable<(SmartArtFrame Frame, ElementRef Reference)> Diagrams(LintContext context)

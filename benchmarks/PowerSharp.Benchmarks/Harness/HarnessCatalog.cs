@@ -12,12 +12,14 @@ using PowerSharp.Benchmarks.Import;
 using PowerSharp.Benchmarks.Limits;
 using PowerSharp.Benchmarks.Load;
 using PowerSharp.Benchmarks.Mcp;
+using PowerSharp.Benchmarks.Memory;
 using PowerSharp.Benchmarks.Native;
 using PowerSharp.Benchmarks.Packaging;
 using PowerSharp.Benchmarks.Progress;
 using PowerSharp.Benchmarks.Rendering;
 using PowerSharp.Benchmarks.Resources;
 using PowerSharp.Benchmarks.Save;
+using PowerSharp.Benchmarks.Scaling;
 using PowerSharp.Benchmarks.Telemetry;
 using PowerSharp.Benchmarks.Text;
 using PowerSharp.Benchmarks.Values;
@@ -74,6 +76,7 @@ public static class HarnessCatalog
             .. InspectSanitizeBenchmarks.Create(),
             .. VbaBenchmarks.Create(),
             .. RenderCacheBenchmarks.Create(),
+            .. ImagingBenchmarks.Create(),
             .. MarkdownImportBenchmarks.Create(),
             .. HtmlImportBenchmarks.Create(),
             .. XliffScanBenchmarks.Create(),
@@ -81,6 +84,10 @@ public static class HarnessCatalog
             .. RunStartBenchmarks.Create(),
             .. CanvasBenchmarks.Create(),
             .. WebExportBudgetBenchmarks.Create(),
+            .. SmartArtBenchmarks.Create(),
+            .. TableBenchmarks.Create(),
+            .. ModelMemoryBenchmarks.Create(),
+            .. BatchScalingBenchmarks.Create(),
         ];
     }
 }

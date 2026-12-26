@@ -135,6 +135,30 @@ public sealed class HtmlExportTests
     }
 
     [TestMethod]
+    [TestCategory(TestCategories.Unit)]
+    [Requirement("FR-LYT-401")]
+    public void SaveAsHtml_DeckLoadedWithAMemoryFont_IsThePageOfThatFont()
+    {
+        using Presentation created = HtmlDeck.Create(["ABBA"]);
+        using var stream = new MemoryStream();
+        created.Save(stream, DocumentFormat.Pptx);
+        using var plain = Presentation.Load(stream.ToArray());
+        using var loaded = Presentation.Load(stream.ToArray(), new LoadOptions { Fonts = HtmlDeck.Hermetic().Fonts });
+
+        string expected = Export(plain, new HtmlExportOptions { Rendering = HtmlDeck.Hermetic() });
+
+        Assert.AreEqual(expected, Export(loaded, new HtmlExportOptions()));
+        Assert.AreNotEqual(expected, Export(plain, new HtmlExportOptions()));
+
+        static string Export(Presentation presentation, HtmlExportOptions options)
+        {
+            using var page = new MemoryStream();
+            _ = presentation.SaveAsHtml(page, options);
+            return Encoding.UTF8.GetString(page.ToArray());
+        }
+    }
+
+    [TestMethod]
     public void ToHtml_IsTheSectionOfOneSlide_EvenOfAHiddenOne()
     {
         using Presentation deck = HtmlDeck.Create(["A"], ["B"]);

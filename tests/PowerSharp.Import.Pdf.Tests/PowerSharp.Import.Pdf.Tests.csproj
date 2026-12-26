@@ -8,6 +8,8 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\PowerSharp.Import.Pdf\PowerSharp.Import.Pdf.csproj" />
     <ProjectReference Include="..\..\src\PowerSharp.Rendering\PowerSharp.Rendering.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Import.Html\PowerSharp.Import.Html.csproj" />
+    <ProjectReference Include="..\PowerSharp.Agent.TestKit\PowerSharp.Agent.TestKit.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
   </ItemGroup>
 
@@ -15,6 +17,11 @@
   <ItemGroup>
     <Compile Include="..\PowerSharp.Imaging.Tests\Color\IccTestLut.cs" Link="Color\IccTestLut.cs" />
     <Compile Include="..\PowerSharp.Imaging.Tests\Color\IccTestProfile.cs" Link="Color\IccTestProfile.cs" />
+  </ItemGroup>
+
+  <!-- The checker of the published schemas (T31.28.05). -->
+  <ItemGroup>
+    <Compile Include="..\..\tools\PowerSharp.SchemaGen.Tests\JsonSchemaCheck.cs" Link="Shared\JsonSchemaCheck.cs" />
   </ItemGroup>
 
 </Project>

@@ -61,15 +61,19 @@ public sealed class EffectReferenceTests
         ["five effects"] = static _ => Five(),
     };
 
-    // Blurs with σ above 8 pixels, where FR-RAS-231 allows three boxes.
-    private static readonly Dictionary<string, Func<DisplayListBuilder, Effect[]>> s_wide = new(StringComparer.Ordinal)
+    // Effects of a radius whose blurs have a σ above 8 pixels, where the backend works on reduced samples. σ is half of the radius, a third for the soft edge and a sixth for the glow.
+    private static readonly Dictionary<string, Func<float, Effect[]>> s_wide = new(StringComparer.Ordinal)
     {
-        ["blur 24"] = static _ => [new BlurEffect(24f, growBounds: true)],
-        ["outer shadow 26"] = static _ => [new OuterShadowEffect(new ColorF(0f, 0f, 0f, 0.7f), 26f, 5f, 1.57f)],
-        ["inner shadow 24"] = static _ => [new InnerShadowEffect(new ColorF(0.5f, 0f, 0f, 0.9f), 24f, 9f, 3.9f)],
-        ["glow 54"] = static _ => [new GlowEffect(new ColorF(0f, 0.2f, 1f, 1f), 54f)],
-        ["reflection 24"] = static _ => [new ReflectionEffect(24f, 0.9f, 0.1f, 0.1f, 0.8f, 4f, 1.5707964f, 1.5707964f, 1f, -0.7f, 0.2f)],
+        ["blur"] = static radius => [new BlurEffect(radius, growBounds: true)],
+        ["outer shadow"] = static radius => [new OuterShadowEffect(new ColorF(0f, 0f, 0f, 0.7f), radius, 5f, 1.57f)],
+        ["outer shadow, perspective"] = static radius => [new OuterShadowEffect(new ColorF(0.1f, 0.1f, 0.4f, 1f), radius, 3f, 0.5f, 0.9f, -0.5f, 0.4f, 0.1f, EffectAlignment.BottomLeft)],
+        ["inner shadow"] = static radius => [new InnerShadowEffect(new ColorF(0.5f, 0f, 0f, 0.9f), radius, 9f, 3.9f)],
+        ["reflection"] = static radius => [new ReflectionEffect(radius, 0.9f, 0.1f, 0.1f, 0.8f, 4f, 1.5707964f, 1.5707964f, 1f, -0.7f, 0.2f)],
+        ["glow"] = static radius => [new GlowEffect(new ColorF(0f, 0.2f, 1f, 1f), radius * 3f)],
     };
+
+    // Pixels of σ at which the number of levels changes, the worst of the former boxes (8.24), and some between and above them.
+    private static readonly float[] s_deviations = [8.01f, 8.24f, 10f, 12.5f, 16f, 16.1f, 23f, 32.5f];
 
     /// <summary>Gets or sets the context.</summary>
     public TestContext TestContext { get; set; } = null!;
@@ -94,33 +98,31 @@ public sealed class EffectReferenceTests
         Assert.IsLessThan(Required, Math.Min(plainLuminance, plainAlpha), "The content without the effect.");
     }
 
-    // With σ above 8 pixels the backend uses the approximation of FR-RAS-231: it matches the double-precision boxes at the bound. Against the exact kernel the structural similarity of
-    // the alpha of a blur, a glow or an outer shadow is 0.982 to 0.998 with σ from 8 to 30, partly below the bound of TR-RAS-005 (open question 8 of spec 25), and the largest difference stays
-    // within the 16 steps of spec 03 section 7. The worst σ is 8.24, where the size of the boxes is rounded down the most.
-    [TestMethod]
-    [DataRow("blur 24", 72)]
-    [DataRow("blur 24", 96)]
-    [DataRow("outer shadow 26", 72)]
-    [DataRow("outer shadow 26", 96)]
-    [DataRow("inner shadow 24", 72)]
-    [DataRow("inner shadow 24", 96)]
-    [DataRow("glow 54", 72)]
-    [DataRow("glow 54", 96)]
-    [DataRow("reflection 24", 72)]
-    [DataRow("reflection 24", 96)]
-    public void WideBlur_MatchesTheBoxesOfTheFilterEffects(string name, int dpi)
-    {
-        RgbaImage actual = Render(s_wide[name], dpi);
-        RgbaImage boxes = Reference(s_wide[name], dpi, WideMargin, usesBoxes: true);
-        RgbaImage exact = Reference(s_wide[name], dpi, WideMargin);
+    /// <summary>Each effect with each standard deviation.</summary>
+    public static IEnumerable<object[]> WideCases => s_wide.Keys.SelectMany(static name => s_deviations.Select(sigma => new object[] { name, sigma }));
 
-        (double luminance, double alpha) = Similarity(boxes, actual);
-        (double exactLuminance, double exactAlpha) = Similarity(exact, actual);
-        TestContext.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{name} at {dpi} dpi: boxes {luminance:F6} {alpha:F6}, exact kernel {exactLuminance:F6} {exactAlpha:F6}; the largest differences are {Largest(boxes, actual)} and {Largest(exact, actual)}"));
+    // The bound of TR-RAS-005 for every σ, and the tolerance of spec 03 section 7: 99.9 % of the pixels within 2 steps and none beyond 16.
+    [TestMethod]
+    [DynamicData(nameof(WideCases))]
+    [Requirement("FR-RAS-231")]
+    public void WideBlur_MatchesTheReference(string name, float sigma)
+    {
+        const int Dpi = 96;
+        Effect[] Effects(DisplayListBuilder builder)
+        {
+            return s_wide[name](sigma * 2f * 72f / Dpi);
+        }
+
+        RgbaImage actual = Render(Effects, Dpi);
+        RgbaImage expected = Reference(Effects, Dpi, WideMargin);
+
+        (double luminance, double alpha) = Similarity(expected, actual);
+        double near = ShareWithin(expected, actual, 2);
+        TestContext.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{name}, sigma {sigma}: SSIM {luminance:F6} luminance, {alpha:F6} alpha; {near:P3} within 2, the largest difference is {Largest(expected, actual)}"));
         Assert.IsGreaterThanOrEqualTo(Required, luminance, "luminance");
         Assert.IsGreaterThanOrEqualTo(Required, alpha, "alpha");
-        Assert.IsLessThanOrEqualTo(1, Largest(boxes, actual));
-        Assert.IsLessThanOrEqualTo(16, Largest(exact, actual));
+        Assert.IsGreaterThanOrEqualTo(0.999, near, "within 2 steps");
+        Assert.IsLessThanOrEqualTo(16, Largest(expected, actual));
     }
 
     // The bound tells the rules of section 6.7 from near ones: σ of a third of the radius instead of a half, and a glow without its dilation factor.
@@ -204,9 +206,9 @@ public sealed class EffectReferenceTests
         return SceneReference.Render(builder.Build(), dpi, null);
     }
 
-    private static RgbaImage Reference(Func<DisplayListBuilder, Effect[]> effects, int dpi, int margin = 0, bool usesBoxes = false)
+    private static RgbaImage Reference(Func<DisplayListBuilder, Effect[]> effects, int dpi, int margin = 0)
     {
-        return new EffectReference(Render(static _ => [], dpi), s_content, dpi / 72.0, margin, usesBoxes).Apply(s_overlay, effects(new DisplayListBuilder(new SizeF(Side, Side))));
+        return new EffectReference(Render(static _ => [], dpi), s_content, dpi / 72.0, margin).Apply(s_overlay, effects(new DisplayListBuilder(new SizeF(Side, Side))));
     }
 
     // Over white and over black, because a premultiplied color alone hides what is under it; the lower one counts.
@@ -243,6 +245,24 @@ public sealed class EffectReferenceTests
         }
 
         return largest;
+    }
+
+    // The share of the pixels none of whose channels differs by more.
+    private static double ShareWithin(RgbaImage expected, RgbaImage actual, int difference)
+    {
+        int count = 0;
+        for (int i = 0; i < expected.Pixels.Length; i += 4)
+        {
+            bool isNear = true;
+            for (int channel = 0; channel < 4; channel++)
+            {
+                isNear &= Math.Abs(expected.Pixels[i + channel] - actual.Pixels[i + channel]) <= difference;
+            }
+
+            count += isNear ? 1 : 0;
+        }
+
+        return count / (expected.Pixels.Length / 4.0);
     }
 
     private static string RepositoryRoot()

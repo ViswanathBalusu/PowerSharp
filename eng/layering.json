@@ -400,6 +400,13 @@
   },
   "forbidden": [
     {
+      "rule": "meta-package-without-the-analyzers",
+      "from": ["PowerSharp.All"],
+      "to": ["PowerSharp.Migration.Analyzers"],
+      "reason": "The migration analyzers and the compatibility facade are never part of the meta-package (FR-CMP-043).",
+      "requirements": ["FR-CMP-043"]
+    },
+    {
       "rule": "core-without-rendering-stack",
       "from": ["PowerSharp"],
       "to": [

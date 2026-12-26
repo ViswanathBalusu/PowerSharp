@@ -550,7 +550,7 @@ public sealed partial class ExportOperations : IPresentationExporter
         Presentation presentation, Plan plan, Stream? stream, IDiagnosticsSink sink, ExportHostServices host, ExportExecution execution, CancellationToken ct)
     {
         ExportFormatEntry format = plan.Format;
-        ConvertOptions options = execution.Apply(new ConvertOptions
+        ConvertOptions options = (execution with { Charts = plan.Request.Charts?.ToOptions() ?? execution.Charts }).Apply(new ConvertOptions
         {
             Pdf = plan.Pdf,
             Xps = plan.Xps,

@@ -64,7 +64,7 @@ internal static class OdfMediaReader
             kind = KindOf(declared) ?? known;
             source = new EmbeddedMedia(document.Presentation.Media.RegisterLoaded(id, described.ContentType, described.Extension));
         }
-        else if (OdfDocumentContent.GetExternalTarget(href) is { } target)
+        else if (OdfDocumentContent.GetExternalTarget(content, href) is { } target)
         {
             if ((KindOf(declared) ?? KindOfExtension(ExtensionOf(href))) is not { } known)
             {

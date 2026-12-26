@@ -13,9 +13,9 @@ using PowerSharp.RichText;
 namespace PowerSharp.Ai;
 
 /// <summary><c>find_text</c>: text search with refs, ranges and snippets (FR-AIS-105).</summary>
-internal sealed class FindTextTool(ToolsetOptions options) : Tool<FindTextArguments>(s_definition, options, ToolJsonContext.Default.FindTextArguments)
+internal sealed class FindTextTool(ToolsetOptions options) : Tool<FindTextArguments>(s_definition.Value, options, ToolJsonContext.Default.FindTextArguments)
 {
-    private static readonly ToolDefinition s_definition = new(
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         "find_text",
         "Find text",
         "Finds text and returns for each match the ref with its range, the text and what is around it. Example: {\"query\":\"2025\",\"wholeWords\":true}",
@@ -50,7 +50,7 @@ internal sealed class FindTextTool(ToolsetOptions options) : Tool<FindTextArgume
             "hasMore": { "type": "boolean", "description": "true when there are more matches than maxMatches." }
             """,
             "\"version\",\"matches\",\"hasMore\""),
-        ToolAnnotations.Reads);
+        ToolAnnotations.Reads));
 
     private protected override async ValueTask<ToolOutcome> RunAsync(FindTextArguments arguments, JsonElement json, CancellationToken cancellationToken)
     {

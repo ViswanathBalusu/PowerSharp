@@ -15,9 +15,10 @@ public sealed class FixLintCoverageTests
     // What to do is a decision about the content, or the file does not have what is needed; their remediation is a text. ScenarioTests checks that none of them suggests an operation.
     private static readonly string[] s_suggestNothing =
     [
-        "PSL0501", "PSL0502", "PSL0503", "PSL0705", "PSL0712", "PSL0802", "PSL1008", "PSL1009", "PSL1107", "PSL1202", "PSL1308", "PSL1401", "PSL1406", "PSL1502", "PSL1503", "PSL1504", "PSL1505",
-        "PSL1509", "PSL1612", "PSL1614", "PSL1807", "PSL2001", "PSL2201", "PSL2202", "PSL2203", "PSL2301", "PSL2302", "PSL2702", "PSL2705", "PSL2708", "PSL2709", "PSL3003", "PSL3004", "PSL3501", "PSL3503", "PSL3801", "PSL3803", "PSL3813", "PSL3814", "PSL3827",
-        "PSL3828", "PSL3829", "PSL4003",
+        "PSL0501", "PSL0502", "PSL0503", "PSL0601", "PSL0602", "PSL0603", "PSL0705", "PSL0712", "PSL0802", "PSL1008", "PSL1009", "PSL1107", "PSL1202", "PSL1308", "PSL1401", "PSL1406", "PSL1502",
+        "PSL1503", "PSL1504", "PSL1505", "PSL1509", "PSL1612", "PSL1614", "PSL1807", "PSL2001", "PSL2101", "PSL2102", "PSL2103", "PSL2104", "PSL2105", "PSL2201", "PSL2202", "PSL2203", "PSL2301",
+        "PSL2302", "PSL2402", "PSL2405", "PSL2407", "PSL2702", "PSL2705", "PSL2708", "PSL2709", "PSL3003", "PSL3004", "PSL3101", "PSL3102", "PSL3104", "PSL3105", "PSL3201", "PSL3204", "PSL3206",
+        "PSL3302", "PSL3303", "PSL3304", "PSL3305", "PSL3501", "PSL3503", "PSL3801", "PSL3803", "PSL3813", "PSL3814", "PSL3827", "PSL3828", "PSL3829", "PSL4003",
     ];
 
     // Rules that suggest operations, but not in a way that a scenario can show.
@@ -35,6 +36,7 @@ public sealed class FixLintCoverageTests
         ["PSL2706"] = "It runs only under an export profile, which a fix step does not have. CorePreflightRuleTests applies its suggestion and finds nothing afterwards.",
         ["PSL2707"] = "It runs only under an export profile, which a fix step does not have. CorePreflightRuleTests applies its suggestion and finds nothing afterwards.",
         ["PSL3002"] = "It runs only under an export profile, which a fix step does not have. WebPreflightRuleTests applies its suggestion and finds nothing afterwards.",
+        ["PSL3203"] = "It needs the label that a host requires, which is an option of the host. SecurityLintRulesTests applies its suggestion and finds nothing afterwards.",
         ["PSL4020"] = "It needs a policy of the host and the record of a model, which no operation makes. AiDisclosureRuleTests applies its suggestion and finds nothing afterwards.",
     };
 

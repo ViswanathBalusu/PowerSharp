@@ -68,8 +68,8 @@ internal static class SlidePartMapper
     private const string ShowMasterPlaceholderAnimations = "showMasterPhAnim";
     private const string Show = "show";
 
-    private static readonly string s_layoutRelationshipType = PptxPartTable.Get(PartKind.SlideLayout).RelationshipTypes[0];
-    private static readonly string s_notesRelationshipType = PptxPartTable.Get(PartKind.NotesSlide).RelationshipTypes[0];
+    private static string LayoutRelationshipType => PptxPartTable.Get(PartKind.SlideLayout).RelationshipTypes[0];
+    private static string NotesRelationshipType => PptxPartTable.Get(PartKind.NotesSlide).RelationshipTypes[0];
 
     /// <summary>Reads a slide part into a slide.</summary>
     /// <param name="context">The read context of the load.</param>
@@ -138,10 +138,10 @@ internal static class SlidePartMapper
     /// <exception cref="ArgumentException"><paramref name="relationships"/> is not initialized.</exception>
     public static ImmutableArray<Relationship> PlanRelationships(ImmutableArray<Relationship> relationships, PartName slidePart, PartName layoutPart, PartName? notesPart)
     {
-        ImmutableArray<Relationship> planned = CustomerDataMapper.EnsureRelationship(PointToLayout(relationships, slidePart, layoutPart), s_layoutRelationshipType, slidePart, layoutPart, out _);
+        ImmutableArray<Relationship> planned = CustomerDataMapper.EnsureRelationship(PointToLayout(relationships, slidePart, layoutPart), LayoutRelationshipType, slidePart, layoutPart, out _);
         if (notesPart is { } notes)
         {
-            planned = CustomerDataMapper.EnsureRelationship(planned, s_notesRelationshipType, slidePart, notes, out _);
+            planned = CustomerDataMapper.EnsureRelationship(planned, NotesRelationshipType, slidePart, notes, out _);
         }
 
         return planned;
@@ -173,7 +173,7 @@ internal static class SlidePartMapper
 
             if (!isThere)
             {
-                kept.Add(new Relationship(relationship.Id, s_layoutRelationshipType, slidePart.MakeRelative(layoutPart), TargetMode.Internal) { ResolvedTarget = layoutPart });
+                kept.Add(new Relationship(relationship.Id, LayoutRelationshipType, slidePart.MakeRelative(layoutPart), TargetMode.Internal) { ResolvedTarget = layoutPart });
                 isThere = true;
             }
         }
@@ -184,7 +184,7 @@ internal static class SlidePartMapper
     private static bool IsLayout(Relationship relationship)
     {
         return relationship.TargetMode == TargetMode.Internal
-            && (string.Equals(OoxmlNamespaces.ToTransitionalRelationshipType(relationship.Type), s_layoutRelationshipType, StringComparison.Ordinal) || string.Equals(relationship.OriginalType, s_layoutRelationshipType, StringComparison.Ordinal));
+            && (string.Equals(OoxmlNamespaces.ToTransitionalRelationshipType(relationship.Type), LayoutRelationshipType, StringComparison.Ordinal) || string.Equals(relationship.OriginalType, LayoutRelationshipType, StringComparison.Ordinal));
     }
 
     /// <summary>

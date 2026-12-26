@@ -11,16 +11,14 @@ namespace PowerSharp.Eng.Tests.Packaging;
 /// <summary>
 /// T02.06.02 (FR-PLT-043): library packages carry SourceLink metadata, embedded untracked sources and a snupkg with
 /// portable PDBs, and packing the same commit twice gives identical contents. The packages are built from fixture projects in a
-/// synthetic copy of the build infrastructure; the second half of the tests initializes a git repository with a remote in it,
+/// synthetic copy of the build infrastructure; it is a git repository with a remote,
 /// as SourceLink reads the commit and the remote from git.
 /// </summary>
 [TestClass]
 public sealed class PackageContentsTests
 {
     // A library-kind project (net10.0, AOT and trim analysis, banned-API and public-API analyzers) of the packable list.
-    private const string LibraryName = "PowerSharp.Primitives";
-    private const string RemoteUrl = "https://github.com/example-owner/example-repo.git";
-    private const string Source = "namespace Fixture { internal static class Marker { internal static int Value => 1; } }";
+    private const string LibraryName = SharedPacks.LibraryName;
 
     [TestMethod]
     public void LibraryProject_SetsTheSourceLinkAndSymbolProperties()
@@ -77,16 +75,11 @@ public sealed class PackageContentsTests
     [Timeout(PackableRepository.SlowTimeout)]
     public void Pack_OfALibraryInAGitRepository_WritesSourceLinkAndAPortableSymbolPackage()
     {
-        using var repository = new PackableRepository();
-        string project = repository.AddPackage(name: LibraryName);
-        File.WriteAllText(Path.Combine(Path.GetDirectoryName(project)!, "Marker.cs"), Source);
-        string commit = InitializeGit(repository.Root);
-
-        ProcessResult result = PackableRepository.Pack(project, repository.PackageFolder);
-
-        Assert.AreEqual(0, result.ExitCode, result.AllOutput);
-        string nupkg = Path.Combine(repository.PackageFolder, LibraryName + ".0.1.0-dev.nupkg");
-        string snupkg = Path.Combine(repository.PackageFolder, LibraryName + ".0.1.0-dev.snupkg");
+        string folder = SharedPacks.Good.PackedFolder(SharedPacks.Library);
+        string commit = SharedPacks.GoodCommit;
+        ProcessResult result = SharedPacks.Good.Result;
+        string nupkg = Path.Combine(folder, LibraryName + ".0.1.0-dev.nupkg");
+        string snupkg = Path.Combine(folder, LibraryName + ".0.1.0-dev.snupkg");
         Assert.IsTrue(File.Exists(nupkg), result.AllOutput);
         Assert.IsTrue(File.Exists(snupkg), "the symbol package of the library: " + result.AllOutput);
 
@@ -112,19 +105,8 @@ public sealed class PackageContentsTests
     [Timeout(PackableRepository.SlowTimeout)]
     public void Pack_TwiceOfTheSameCommit_GivesIdenticalPackages()
     {
-        using var repository = new PackableRepository();
-        string project = repository.AddPackage(name: LibraryName);
-        File.WriteAllText(Path.Combine(Path.GetDirectoryName(project)!, "Marker.cs"), Source);
-        _ = InitializeGit(repository.Root);
-        string first = Path.Combine(repository.Root, "pack-1");
-        string second = Path.Combine(repository.Root, "pack-2");
+        PackageComparison comparison = CompareRepeated(SharedPacks.Unchanged);
 
-        Assert.AreEqual(0, PackFromScratch(project, first).ExitCode);
-        Thread.Sleep(2100); // another zip time stamp (two-second resolution) and another file time, as on a second CI run
-        ProcessResult secondResult = PackFromScratch(project, second);
-
-        Assert.AreEqual(0, secondResult.ExitCode, secondResult.AllOutput);
-        PackageComparison comparison = PackageComparer.CompareFolders(first, second);
         Assert.AreEqual(2, comparison.PackagesCompared, "the nupkg and the snupkg");
         Assert.IsTrue(comparison.AreIdentical, string.Join(Environment.NewLine, comparison.Differences));
     }
@@ -134,58 +116,18 @@ public sealed class PackageContentsTests
     [Timeout(PackableRepository.SlowTimeout)]
     public void Pack_AfterASourceChange_IsReportedByTheComparerAsADifferentAssembly()
     {
-        using var repository = new PackableRepository();
-        string project = repository.AddPackage(name: LibraryName);
-        string marker = Path.Combine(Path.GetDirectoryName(project)!, "Marker.cs");
-        File.WriteAllText(marker, Source);
-        _ = InitializeGit(repository.Root);
-        string first = Path.Combine(repository.Root, "pack-1");
-        string second = Path.Combine(repository.Root, "pack-2");
-        Assert.AreEqual(0, PackFromScratch(project, first).ExitCode);
+        PackageComparison comparison = CompareRepeated(SharedPacks.Changed);
 
-        File.WriteAllText(marker, Source.Replace("=> 1;", "=> 2;", StringComparison.Ordinal));
-        Assert.AreEqual(0, PackFromScratch(project, second).ExitCode);
-
-        PackageComparison comparison = PackageComparer.CompareFolders(first, second);
         Assert.IsFalse(comparison.AreIdentical);
         string[] entries = [.. comparison.Differences.Select(static d => d.Package + ":" + d.Entry)];
         CollectionAssert.Contains(entries, LibraryName + ".0.1.0-dev.nupkg:lib/net10.0/" + LibraryName + ".dll");
         CollectionAssert.Contains(entries, LibraryName + ".0.1.0-dev.snupkg:lib/net10.0/" + LibraryName + ".pdb");
     }
 
-    /// <summary>Packs from a clean build (no bin and obj), the way a CI job does, with the CI build switch.</summary>
-    private static ProcessResult PackFromScratch(string project, string outputFolder)
+    private static PackageComparison CompareRepeated(string package)
     {
-        string directory = Path.GetDirectoryName(project)!;
-        foreach (string folder in new[] { "bin", "obj" })
-        {
-            string path = Path.Combine(directory, folder);
-            if (Directory.Exists(path))
-            {
-                Directory.Delete(path, recursive: true);
-            }
-        }
-
-        return PackableRepository.Pack(project, outputFolder, ["-p:ContinuousIntegrationBuild=true"]);
-    }
-
-    /// <summary>Creates a git repository with a GitHub remote and one commit; returns the commit hash.</summary>
-    private static string InitializeGit(string root)
-    {
-        // Packing is the only reason for this repository; its commit is not signed whatever the user's global git configuration says.
-        string[] commit = ["-c", "commit.gpgsign=false", "-c", "user.name=fixture", "-c", "user.email=fixture@example.test", "-c", "core.autocrlf=false"];
-        Git(root, ["init", "--quiet", "--initial-branch=main"]);
-        Git(root, ["remote", "add", "origin", RemoteUrl]);
-        Git(root, ["add", "--all"]);
-        Git(root, [.. commit, "commit", "--quiet", "--message", "fixture"]);
-        return Git(root, ["rev-parse", "HEAD"]).Trim();
-    }
-
-    private static string Git(string workingDirectory, string[] arguments)
-    {
-        ProcessResult result = ProcessRunner.Run("git", arguments, workingDirectory);
-        Assert.AreEqual(0, result.ExitCode, "git " + string.Join(' ', arguments) + ": " + result.AllOutput);
-        return result.StandardOutput;
+        (SharedPack first, SharedPack second) = SharedPacks.Repeated;
+        return PackageComparer.CompareFolders(first.PackedFolder("1/" + package), second.PackedFolder("2/" + package));
     }
 
     private static XElement ReadMetadata(ZipArchive archive)

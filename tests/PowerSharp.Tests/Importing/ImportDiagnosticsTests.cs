@@ -114,9 +114,9 @@ public sealed class ImportDiagnosticsTests
     public void Codes_EveryCodeHasAGeneratedDescriptorThatAgreesWithTheCatalog()
     {
         var descriptors = typeof(DiagnosticDescriptors)
-            .GetFields(BindingFlags.Public | BindingFlags.Static)
-            .Where(static field => field.FieldType == typeof(DiagnosticDescriptor))
-            .Select(static field => (DiagnosticDescriptor)field.GetValue(null)!)
+            .GetProperties(BindingFlags.Public | BindingFlags.Static)
+            .Where(static property => property.PropertyType == typeof(DiagnosticDescriptor))
+            .Select(static property => (DiagnosticDescriptor)property.GetValue(null)!)
             .ToDictionary(static descriptor => descriptor.Code.Value, StringComparer.Ordinal);
 
         foreach (CodeInfo info in ImportDiagnostics.Codes)

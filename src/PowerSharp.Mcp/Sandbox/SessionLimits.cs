@@ -18,6 +18,9 @@ internal sealed class SessionLimits(TimeSpan callTimeout, TimeProvider clock)
 {
     private const string OutOfTime = "PSA0507";
 
+    private static readonly Lazy<PresentationSessionOptions> s_defaultSession = new(static () =>
+        new PresentationSessionOptions { LintRules = ExportLintModules.All, Limits = ResourceLimits.Untrusted with { MaxInputBytes = MaxFileBytes } });
+
     /// <summary>The default for the size of a file: 512 MiB.</summary>
     internal const long MaxFileBytes = 512L * 1024 * 1024;
 
@@ -25,7 +28,7 @@ internal sealed class SessionLimits(TimeSpan callTimeout, TimeProvider clock)
 
     internal static TimeSpan DefaultIdleTimeout { get; } = TimeSpan.FromMinutes(30);
 
-    internal static PresentationSessionOptions DefaultSession { get; } = new() { LintRules = ExportLintModules.All, Limits = ResourceLimits.Untrusted with { MaxInputBytes = MaxFileBytes } };
+    internal static PresentationSessionOptions DefaultSession => s_defaultSession.Value;
 
     /// <summary>
     /// Runs a call. When its time is over, its token is cancelled: the tool takes its change back and stops, and the model gets the error of the time

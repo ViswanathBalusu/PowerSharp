@@ -87,7 +87,7 @@ internal sealed class BlockBuilder
         var builder = new BlockBuilder(conversion, target);
         if (style.Display != DisplayKind.None)
         {
-            InlineFormat format = new InlineFormat(conversion.Cascade.InitialStyle).Derive(html, style, isInline: false);
+            InlineFormat format = conversion.Derive(new InlineFormat(conversion.Cascade.InitialStyle), html, style, isInline: false);
             builder.Walk(new Frame(html, FrameKind.Root, format, [conversion.Document.Body]));
         }
 
@@ -164,7 +164,7 @@ internal sealed class BlockBuilder
         }
 
         bool isInline = style.Display is DisplayKind.Inline or DisplayKind.InlineBlock or DisplayKind.InlineTable or DisplayKind.Contents;
-        InlineFormat format = parent.Format.Derive(element, style, isInline);
+        InlineFormat format = _conversion.Derive(parent.Format, element, style, isInline);
         switch (element.Name)
         {
             case "br":

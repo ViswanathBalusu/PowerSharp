@@ -54,7 +54,7 @@ internal sealed record PlacedDataLabels(ImmutableArray<PlacedDataLabel> Labels, 
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(points);
-        ImmutableArray<PlacedDataLabel>.Builder labels = ImmutableArray.CreateBuilder<PlacedDataLabel>();
+        ImmutableArray<PlacedDataLabel>.Builder labels = ImmutableArray.CreateBuilder<PlacedDataLabel>(Count(context.Group.Series));
         var notes = new List<string>();
         var placer = new DataLabelPlacer(context.Text, context.Layout.Area, context.Parameters.Layout, notes, context.Trace);
         for (int i = 0; i < context.Group.Series.Length; i++)
@@ -65,7 +65,7 @@ internal sealed record PlacedDataLabels(ImmutableArray<PlacedDataLabel> Labels, 
                 continue;
             }
 
-            var shown = new List<(DataLabelInput, DataLabelAnchor)>();
+            var shown = new List<(DataLabelInput, DataLabelAnchor)>(input.Labels.Length);
             foreach (DataLabelInput label in input.Labels)
             {
                 if (points.GetAnchor(i, label.Point) is not { } anchor)
@@ -90,7 +90,18 @@ internal sealed record PlacedDataLabels(ImmutableArray<PlacedDataLabel> Labels, 
             labels.AddRange(placer.Place(series, shown, input.LeaderLines is not null, ct));
         }
 
-        return new PlacedDataLabels(labels.ToImmutable(), notes);
+        return new PlacedDataLabels(labels.DrainToImmutable(), notes);
+    }
+
+    private static int Count(ImmutableArray<PlottedSeries> series)
+    {
+        int count = 0;
+        foreach (PlottedSeries item in series)
+        {
+            count += item.Labels?.Labels.Length ?? 0;
+        }
+
+        return count;
     }
 
     /// <summary>Finds the labels that cover each other; PowerPoint moves only those of a pie (FR-CHR-088).</summary>

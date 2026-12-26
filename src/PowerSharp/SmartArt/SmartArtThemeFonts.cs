@@ -45,6 +45,72 @@ internal static class SmartArtThemeFonts
         }
     }
 
+    /// <summary>Notes that shapes with their drawings came from another page, or stayed on one that has another layout now.</summary>
+    /// <param name="shape">A shape on the page where it is now.</param>
+    /// <param name="old">The theme fonts that the shape had, from <see cref="FontsOf(SlideBase)"/>.</param>
+    /// <param name="page">The page where it is now.</param>
+    internal static void OnMoved(Shape shape, FontScheme? old, SlideBase page)
+    {
+        if (Holds(shape) && !AreSame(old, FontsOf(page)))
+        {
+            MarkStale([shape]);
+        }
+    }
+
+    /// <summary>Notes that the copy of a layout is on its master.</summary>
+    /// <param name="source">The layout that was copied.</param>
+    /// <param name="copy">The copy.</param>
+    internal static void OnCopied(SlideLayout source, SlideLayout copy)
+    {
+        foreach (Shape shape in copy.Shapes.Shapes)
+        {
+            OnMoved(shape, FontsOf(source), copy);
+        }
+    }
+
+    /// <summary>Gets the theme fonts that a page shows its shapes with, or <see langword="null"/> when it has no master yet, which means those of a new theme.</summary>
+    /// <param name="page">The page.</param>
+    /// <returns>The fonts, which are part of the model.</returns>
+    internal static FontScheme? FontsOf(SlideBase page)
+    {
+        return page switch
+        {
+            Slide slide => slide.ThemeOverride?.Fonts ?? FontsOf(slide.Layout),
+            SlideLayout layout => FontsOf(layout),
+            SlideMaster master => master.ThemeOrNull?.Fonts,
+            NotesSlide notes => notes.ThemeOverride?.Fonts ?? notes.HomePresentation.NotesMaster?.ThemeOrNull?.Fonts,
+            NotesMaster notesMaster => notesMaster.ThemeOrNull?.Fonts,
+            HandoutMaster handout => handout.ThemeOrNull?.Fonts,
+            _ => null,
+        };
+    }
+
+    /// <summary>Whether a shape is a diagram or has one inside it.</summary>
+    /// <param name="shape">The shape.</param>
+    internal static bool Holds(Shape shape)
+    {
+        return shape is SmartArtFrame || (shape is GroupShape group && group.Shapes.Any(Holds));
+    }
+
+    /// <summary>Gets the theme fonts of a layout as a slide uses them.</summary>
+    /// <param name="layout">The layout, or <see langword="null"/>.</param>
+    internal static FontScheme? FontsOf(SlideLayout? layout)
+    {
+        return layout?.ThemeOverride?.Fonts ?? layout?.Master?.ThemeOrNull?.Fonts;
+    }
+
+    private static bool AreSame(FontScheme? first, FontScheme? second)
+    {
+        if (ReferenceEquals(first, second))
+        {
+            return true;
+        }
+
+        first ??= new Theme().Fonts;
+        second ??= new Theme().Fonts;
+        return AreSame(first.Major, second.Major) && AreSame(first.Minor, second.Minor);
+    }
+
     private static bool AreSame(ThemeFontCollection first, ThemeFontCollection second)
     {
         return first.Latin == second.Latin && first.EastAsian == second.EastAsian && first.ComplexScript == second.ComplexScript && first.Scripts.SequenceEqual(second.Scripts);

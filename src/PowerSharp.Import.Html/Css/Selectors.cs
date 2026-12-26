@@ -530,6 +530,12 @@ internal sealed class RuleIndex
     /// <summary>Gets the number of selectors in the index.</summary>
     public int SelectorCount { get; private set; }
 
+    /// <summary>Gets a value indicating whether a selector names an ID.</summary>
+    public bool UsesIds { get; private set; }
+
+    /// <summary>Gets a value indicating whether a selector names a class.</summary>
+    public bool UsesClasses { get; private set; }
+
     /// <summary>Adds the selectors of a rule.</summary>
     /// <param name="rule">The rule.</param>
     public void Add(StyleRule rule)
@@ -537,6 +543,12 @@ internal sealed class RuleIndex
         ArgumentNullException.ThrowIfNull(rule);
         foreach (CssSelector selector in rule.Selectors)
         {
+            foreach (CompoundSelector compound in selector.Compounds)
+            {
+                UsesIds |= compound.Ids.Count > 0;
+                UsesClasses |= compound.Classes.Count > 0;
+            }
+
             var entry = new SelectorEntry(selector, rule);
             CompoundSelector subject = selector.Subject;
             if (subject.Ids.Count > 0)

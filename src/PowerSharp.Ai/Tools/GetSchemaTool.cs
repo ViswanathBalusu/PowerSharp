@@ -13,11 +13,11 @@ using PowerSharp.Primitives.Diagnostics;
 namespace PowerSharp.Ai;
 
 /// <summary><c>get_schema</c>: a published schema by its name.</summary>
-internal sealed class GetSchemaTool(ToolsetOptions options) : Tool<GetSchemaArguments>(s_definition, options, ToolJsonContext.Default.GetSchemaArguments)
+internal sealed class GetSchemaTool(ToolsetOptions options) : Tool<GetSchemaArguments>(s_definition.Value, options, ToolJsonContext.Default.GetSchemaArguments)
 {
     private const string OperationPrefix = "operations/";
 
-    private static readonly ToolDefinition s_definition = new(
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         "get_schema",
         "Get schema",
         "Returns a JSON Schema by name, or the list of names without one. Read operations/<name> before you use an operation of apply_operations for the first time. Example: {\"name\":\"operations/setText\"}",
@@ -31,7 +31,7 @@ internal sealed class GetSchemaTool(ToolsetOptions options) : Tool<GetSchemaArgu
             "schema": { "type": "object", "description": "The JSON Schema." }
             """,
             string.Empty),
-        ToolAnnotations.Reads);
+        ToolAnnotations.Reads));
 
     private protected override ValueTask<ToolOutcome> RunAsync(GetSchemaArguments arguments, JsonElement json, CancellationToken cancellationToken)
     {

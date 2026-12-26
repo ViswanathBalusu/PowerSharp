@@ -151,6 +151,33 @@ public sealed class GraphicFrameLossRulesTests
         }
     }
 
+    [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void Table_FromRightToLeft_KeepsItsDirectionOrIsReported(bool writesRoundTripRecords)
+    {
+        Result result = Save(
+            static slide =>
+            {
+                Table table = slide.Shapes.Shapes.AddTable(1, 2, s_bounds);
+                table.Options = table.Options with { RightToLeft = true };
+                table[0, 0].EnsureTextBody().Paragraphs[0].InsertItem(0, new Run("first"));
+                table[0, 1].EnsureTextBody().Paragraphs[0].InsertItem(0, new Run("second"));
+            },
+            s_services,
+            new PptSaveOptions { WriteRoundTripRecords = writesRoundTripRecords });
+
+        Table again = result.Slide.Shapes.Shapes.OfType<Table>().Single();
+        Assert.AreEqual(writesRoundTripRecords, again.Options.RightToLeft);
+        Assert.AreEqual(writesRoundTripRecords ? "first" : "second", again[0, 0].TextBody?.GetPlainText());
+        if (!writesRoundTripRecords)
+        {
+            result.Expect("PS2249", ConversionLossKind.Flattened, LossSeverity.Info, "table.rightToLeft");
+        }
+
+        Assert.AreEqual(!writesRoundTripRecords, result.Report.Losses.Any(static loss => loss.Feature == "table.rightToLeft"));
+    }
+
     // ---- SmartArt ----
 
     [TestMethod]

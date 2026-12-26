@@ -35,7 +35,7 @@ internal static class BinarySignaturePolicy
         ArgumentNullException.ThrowIfNull(presentation);
         ArgumentNullException.ThrowIfNull(options);
         return presentation.PptSource?.SignedFile is { } file
-            && presentation.LoadedVersion == presentation.Version
+            && presentation.IsContentAsLoaded
             && presentation.ExistingSecurity is not { Signatures.KeepsFileSignatures: false }
             && !PropertyUpdatePolicy.RemovesPersonalInfo(presentation)
             && !ChangesContent(options)

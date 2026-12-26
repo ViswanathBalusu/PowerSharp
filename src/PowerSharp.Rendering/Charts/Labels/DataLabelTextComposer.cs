@@ -18,6 +18,9 @@ internal sealed class DataLabelTextComposer(ChartAppearance appearance, ChartTex
 {
     private const int LabelsPerCheck = 1024;
 
+    // Room for the labels of a usual series; one with many points may have labels for a few of them only.
+    private const int FirstLabels = 64;
+
     /// <summary>Gets the labels of a series, or <see langword="null"/> when it has none.</summary>
     /// <param name="series">The series of the model.</param>
     /// <param name="plotted">What is drawn of it.</param>
@@ -35,7 +38,7 @@ internal sealed class DataLabelTextComposer(ChartAppearance appearance, ChartTex
         }
 
         var shares = new Lazy<DataLabelShares>(() => new DataLabelShares(series));
-        ImmutableArray<DataLabelInput>.Builder labels = ImmutableArray.CreateBuilder<DataLabelInput>();
+        ImmutableArray<DataLabelInput>.Builder labels = ImmutableArray.CreateBuilder<DataLabelInput>(Math.Min(plotted.Values.Length, FirstLabels));
         ImmutableArray<int>.Builder withoutValue = ImmutableArray.CreateBuilder<int>();
         (ChartTextStyle Text, ChartElementStyle Box)? common = null;
         for (int point = 0; point < plotted.Values.Length; point++)
@@ -96,7 +99,7 @@ internal sealed class DataLabelTextComposer(ChartAppearance appearance, ChartTex
             });
         }
 
-        return labels.Count == 0 ? null : new DataLabelSeriesInput(labels.ToImmutable(), GetLeaderLines(series), showsBeyondAxis) { WithoutValue = withoutValue.ToImmutable() };
+        return labels.Count == 0 ? null : new DataLabelSeriesInput(labels.DrainToImmutable(), GetLeaderLines(series), showsBeyondAxis) { WithoutValue = withoutValue.ToImmutable() };
     }
 
     // A rich text that is too long is drawn plain.

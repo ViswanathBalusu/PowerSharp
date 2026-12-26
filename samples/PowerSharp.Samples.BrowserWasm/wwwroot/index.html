@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PowerSharp in the browser</title>
+  <link rel="stylesheet" href="./main.css" />
+  <!-- The build fills the import map with the names of the files of the runtime. -->
+  <script type="importmap"></script>
+</head>
+<body>
+  <main>
+    <h1>PowerSharp in the browser</h1>
+    <p>Choose a presentation. It is opened, drawn and saved as PDF on this page, and is not sent anywhere.</p>
+    <p class="controls">
+      <label for="file">Presentation (PPTX)</label>
+      <input id="file" type="file" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation" disabled />
+      <button id="pdf" type="button" disabled>Save as PDF</button>
+    </p>
+    <p id="status" role="status">Loading…</p>
+    <ol id="slides"></ol>
+    <footer>Text is drawn with Noto Sans (<a id="license" href="#" download="OFL.txt">SIL Open Font License</a>).</footer>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

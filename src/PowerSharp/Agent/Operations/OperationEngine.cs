@@ -1013,7 +1013,7 @@ public sealed class OperationEngine
             var batch = new BatchInfo(_engine.Registry, VersionBefore, IsUntouched: changesBefore == 0);
             try
             {
-                var validation = new ValidationContext(_presentation, k, aliases, _engine.Resolver, diagnostics) { Resources = _options.Resources, Layout = _options.Layout, IsAtomic = _options.Atomic, Sources = _sources, Batch = batch };
+                var validation = new ValidationContext(_presentation, k, aliases, _engine.Resolver, diagnostics) { Resources = _options.Resources, Layout = _options.Layout, IsAtomic = _options.Atomic, Sources = _sources, Host = _options.Host, Batch = batch };
                 if (operation.As is { } alias && aliases.Declare(alias, k) is { } aliasError)
                 {
                     validation.Add(aliasError);
@@ -1039,7 +1039,7 @@ public sealed class OperationEngine
                 }
 
                 stage = "applied";
-                var applied = new ApplyContext(_presentation, k, aliases, _engine.Resolver, diagnostics, progress) { Recorder = _recorder, IsDryRun = _options.DryRun, Layout = _options.Layout, Resources = _options.Resources, Sources = _sources, Batch = batch };
+                var applied = new ApplyContext(_presentation, k, aliases, _engine.Resolver, diagnostics, progress) { Recorder = _recorder, IsDryRun = _options.DryRun, Layout = _options.Layout, Resources = _options.Resources, Sources = _sources, Host = _options.Host, Batch = batch };
                 descriptor.Apply(operation, applied);
 
                 // The scope ends here: what it still holds is released, and the final report of the operation is the one of the batch.

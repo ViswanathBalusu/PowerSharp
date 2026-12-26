@@ -41,18 +41,13 @@ fn every_phase_at_the_extremes_of_the_texels() {
 }
 
 #[test]
-fn weighted_sums() {
-    support::weighted_sums(Level::Neon);
+fn convolutions() {
+    support::convolutions(Level::Neon);
 }
 
 #[test]
-fn means() {
-    support::means(Level::Neon);
-}
-
-#[test]
-fn the_largest_boxes() {
-    support::the_largest_boxes(Level::Neon);
+fn levels_of_a_blur() {
+    support::levels_of_a_blur(Level::Neon);
 }
 
 #[test]

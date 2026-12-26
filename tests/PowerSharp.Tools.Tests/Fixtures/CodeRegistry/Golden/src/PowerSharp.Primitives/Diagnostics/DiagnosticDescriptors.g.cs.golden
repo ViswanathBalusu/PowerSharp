@@ -5,6 +5,7 @@
 #nullable enable
 
 using System;
+using System.Threading;
 
 namespace PowerSharp.Primitives.Diagnostics;
 
@@ -12,30 +13,36 @@ namespace PowerSharp.Primitives.Diagnostics;
 internal static partial class DiagnosticDescriptors
 {
     /// <summary>PS0101 error: A presentation was mutated from two threads at the same time.</summary>
-    public static readonly DiagnosticDescriptor ConcurrentMutation = new(
+    public static DiagnosticDescriptor ConcurrentMutation => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0101"),
         "ConcurrentMutation",
         DiagnosticSeverity.Error,
         DiagnosticCategory.KnownIssue,
         CompositeFormatTemplate.Parse("A presentation was mutated from two threads at the same time."),
-        "ps0101");
+        "ps0101"));
 
     /// <summary>PS0501 warning: {count} more diagnostics with the code {code} were left out (cap {cap}).</summary>
-    public static readonly DiagnosticDescriptor PerCodeCapReached = new(
+    public static DiagnosticDescriptor PerCodeCapReached => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0501"),
         "PerCodeCapReached",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("{count} more diagnostics with the code {code} were left out (cap {cap})."),
-        "ps0501");
+        "ps0501"));
 
     /// <summary>PS0503 error: The sink threw; it was disabled for the rest of the operation "\ {{braces}} &#xD7; 1&#xD7;1.</summary>
     [Obsolete("Retired in 1.1.0; the code is never reused.")]
-    public static readonly DiagnosticDescriptor SinkFailed = new(
+    public static DiagnosticDescriptor SinkFailed => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0503"),
         "SinkFailed",
         DiagnosticSeverity.Error,
         DiagnosticCategory.KnownIssue,
         CompositeFormatTemplate.Parse("The sink threw; it was disabled for the rest of the operation \"\\ {{braces}} \u00d7 1\u00d71."),
-        "ps0503");
+        "ps0503"));
+
+    // The first of several threads wins, so that a descriptor stays one object.
+    private static DiagnosticDescriptor Publish(ref DiagnosticDescriptor? location, DiagnosticDescriptor created)
+    {
+        return Interlocked.CompareExchange(ref location, created, null) ?? created;
+    }
 }

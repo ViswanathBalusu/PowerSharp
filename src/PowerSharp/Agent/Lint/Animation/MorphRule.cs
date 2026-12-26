@@ -2,6 +2,7 @@
 
 using System.Linq;
 using System.Text.Json;
+using System.Threading;
 using PowerSharp.AgentInterface.Operations.Animations;
 using PowerSharp.Animation.Morph;
 using PowerSharp.Transitions;
@@ -11,7 +12,7 @@ namespace PowerSharp.AgentInterface.Lint.Animations;
 /// <summary>PSL2007 (spec 20 section 12.4): a Morph transition with nothing to morph.</summary>
 internal static class MorphRule
 {
-    internal static ILintRule[] All { get; } = [new Rule()];
+    internal static ILintRule[] All => LazyInitializer.EnsureInitialized(ref field, static () => [new Rule()]);
 
     private sealed class Rule : ILintRule
     {

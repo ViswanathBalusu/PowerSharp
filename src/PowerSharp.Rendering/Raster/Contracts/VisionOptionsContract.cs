@@ -41,6 +41,8 @@ internal sealed class VisionOptionsContract
 
     public int? CropPaddingPx { get; set; }
 
+    public VisionChartOptions? Charts { get; set; }
+
     public RenderOptionsContract? Render { get; set; }
 
     internal static VisionOptionsContract From(VisionRenderOptions options)
@@ -60,6 +62,7 @@ internal sealed class VisionOptionsContract
             MaxSummaryLength = ContractValues.Set(options.MaxSummaryLength, s_defaults.MaxSummaryLength),
             Crop = options.Crop?.ToString(),
             CropPaddingPx = ContractValues.Set(options.CropPaddingPx, s_defaults.CropPaddingPx),
+            Charts = VisionChartOptions.From(options.Render.Charts),
             Render = RenderOptionsContract.From(options.Render),
         };
     }
@@ -72,6 +75,7 @@ internal sealed class VisionOptionsContract
             throw new JsonException("The value of crop is not a ref.");
         }
 
+        RenderOptions render = Render?.ToOptions() ?? new RenderOptions();
         var options = new VisionRenderOptions
         {
             MaxLongEdge = MaxLongEdge ?? s_defaults.MaxLongEdge,
@@ -87,7 +91,7 @@ internal sealed class VisionOptionsContract
             MaxSummaryLength = MaxSummaryLength ?? s_defaults.MaxSummaryLength,
             Crop = crop,
             CropPaddingPx = CropPaddingPx ?? s_defaults.CropPaddingPx,
-            Render = Render?.ToOptions() ?? new RenderOptions(),
+            Render = Charts is null ? render : render with { Charts = Charts.ToOptions() },
         };
         options.Validate();
         return options;

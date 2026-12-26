@@ -36,8 +36,10 @@ neon!(mask_row = mask::mask, (target: &mut [u8], outer: &[u8], coverage: u8));
 neon!(linear = gradient::linear, (row: &LinearRow<'_>, pixels: &mut [Pixel]));
 neon!(bilinear = sample::bilinear, (texels: &[[Pixel; 4]], weights: &[[u16; 2]], pixels: &mut [Pixel]));
 neon!(bicubic = sample::bicubic, (texels: &[[Pixel; 16]], phases: &[[u8; 2]], pixels: &mut [Pixel]));
-neon!(add_weighted = blur::add_weighted, (sums: &mut [u32], samples: &[u16], weight: u32));
-neon!(mean = blur::mean, (line: &[u16], output: &mut [u16], lanes: usize, reach: (usize, usize)));
+neon!(convolve = blur::convolve, (output: &mut [u16], samples: &[u16], stride: usize, weights: &[u32], start: u32));
+neon!(halve = blur::halve, (output: &mut [u16], taps: [&[u16]; 5]));
+neon!(double_even = blur::double_even, (output: &mut [u16], taps: [&[u16]; 3]));
+neon!(double_odd = blur::double_odd, (output: &mut [u16], taps: [&[u16]; 2]));
 neon!(blend_row = blend::blend, (mode: Separable, pixels: &mut [Pixel], alphas: &[u8], colors: &[Pixel]));
 
 pub(crate) static KERNELS: Kernels = Kernels {
@@ -49,8 +51,10 @@ pub(crate) static KERNELS: Kernels = Kernels {
     linear,
     bilinear,
     bicubic,
-    add_weighted,
-    mean,
+    convolve,
+    halve,
+    double_even,
+    double_odd,
     blend: blend_row,
 };
 
@@ -81,14 +85,6 @@ memory!(
     uint8x16_t,
     vld1q_u8,
     vst1q_u8
-);
-memory!(
-    load_u16x4,
-    store_u16x4,
-    [u16; 4],
-    uint16x4_t,
-    vld1_u16,
-    vst1_u16
 );
 memory!(
     load_u32x4,

@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using System.Threading;
 using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Ppt.Writer;
 
@@ -21,7 +22,7 @@ internal static class PptTargetLintRules
     private const string MinParagraphs = "minParagraphs";
 
     /// <summary>Gets the rules of this file.</summary>
-    internal static ILintRule[] All { get; } =
+    internal static ILintRule[] All => LazyInitializer.EnsureInitialized(ref field, static () =>
     [
         new Rule(
             "PSL2201",
@@ -29,7 +30,7 @@ internal static class PptTargetLintRules
             Losses),
         new Rule("PSL2202", [new LintThreshold(MinParagraphs, 1, 1, 1_000_000, "How many paragraphs of a shape have to be deeper than level 5.")], DeepLevels),
         new Rule("PSL2203", [], Media),
-    ];
+    ]);
 
     private static void Losses(LintContext context, IReadOnlyList<ConversionLoss> losses)
     {

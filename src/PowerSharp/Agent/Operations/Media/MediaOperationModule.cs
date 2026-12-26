@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading;
 
 namespace PowerSharp.AgentInterface.Operations.Media;
 
@@ -13,7 +14,7 @@ internal sealed class MediaOperationModule : IOperationModule
     {
     }
 
-    internal static MediaOperationModule Instance { get; } = new();
+    internal static MediaOperationModule Instance => LazyInitializer.EnsureInitialized(ref field, static () => new MediaOperationModule());
 
     public string Name => "PowerSharp.Media";
 

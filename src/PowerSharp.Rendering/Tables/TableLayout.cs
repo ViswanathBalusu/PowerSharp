@@ -15,7 +15,7 @@ public sealed record TableLayoutOptions
     /// <summary>Gets the default options.</summary>
     public static TableLayoutOptions Default { get; } = new();
 
-    /// <summary>Gets the fonts, or <see langword="null"/> for those of the system.</summary>
+    /// <summary>Gets the fonts, or <see langword="null"/> for those that the presentation was loaded with (<see cref="LoadOptions.Fonts"/>).</summary>
     public IFontProvider? Fonts { get; init; }
 
     /// <summary>Gets where diagnostics go, for example PS1304.</summary>

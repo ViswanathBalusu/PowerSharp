@@ -391,7 +391,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.07.01 — Load and model memory
 
-- Status: todo
+- Status: in-progress (the benchmark is written and was never run)
 - Estimate: S
 - Depends on: T35.03.02
 - Spec: NFR-NFR-100, NFR-NFR-101
@@ -453,7 +453,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.08.01 — Batch scaling and contention
 
-- Status: todo
+- Status: in-progress (the benchmark is written and was never run)
 - Estimate: M
 - Depends on: T35.03.02, S27.01
 - Spec: NFR-NFR-120, NFR-NFR-121, NFR-NFR-122, NFR-NFR-123
@@ -463,7 +463,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.08.02 — Sequential fallback without threads
 
-- Status: todo
+- Status: in-progress (the simulated switch passes; the browser leg must be seen on GitHub)
 - Estimate: S
 - Depends on: T02.03.02, T02.03.03
 - Spec: NFR-NFR-124
@@ -483,8 +483,8 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.08.04 — Type-initializer audit
 
-- Status: todo
-- Estimate: S
+- Status: done
+- Estimate: M
 - Depends on: T35.02.02
 - Spec: NFR-NFR-134
 - Files: tests/PowerSharp.Architecture.Tests/TypeInitializerTests.cs
@@ -493,7 +493,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.08.05 — Size budget checks
 
-- Status: todo
+- Status: in-progress (the check works; the core assembly is 21.7 MB, the budget is 12, see D-182)
 - Estimate: S
 - Depends on: T02.06.06
 - Spec: NFR-NFR-140, NFR-NFR-141, NFR-NFR-142, NFR-NFR-143, NFR-NFR-144, NFR-NFR-145
@@ -587,7 +587,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.10.01 — Soak harness
 
-- Status: todo
+- Status: in-progress (runs of 4 minutes pass; those of 30 minutes and 24 hours were not done)
 - Estimate: M
 - Depends on: T35.03.02
 - Spec: NFR-NFR-150, TR-NFR-003
@@ -607,7 +607,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.10.03 — Cancellation latency tests
 
-- Status: todo
+- Status: in-progress (30 of 32 long forms pass; Html and Html5 were corrected and not run again)
 - Estimate: S
 - Depends on: T35.03.02
 - Spec: NFR-NFR-152, TR-NFR-014
@@ -617,7 +617,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.10.04 — Corpus robustness and exception audit
 
-- Status: todo
+- Status: in-progress (the 11 faults are repaired; the long form was not run since)
 - Estimate: S
 - Depends on: T36.02.04, T36.02.06, T36.02.07, T36.02.09
 - Spec: NFR-NFR-153, NFR-NFR-157
@@ -627,7 +627,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.10.05 — Thread-safety stress
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: S25.01
 - Spec: NFR-NFR-155, TR-NFR-013
@@ -637,7 +637,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.10.06 — Native fallback test
 
-- Status: todo
+- Status: in-progress (passes on macOS; must be seen on the other platforms on GitHub)
 - Estimate: S
 - Depends on: S26.01
 - Spec: NFR-NFR-156
@@ -679,7 +679,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.11.02 — Mitigation link check
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-NFR-111, TR-NFR-009
@@ -853,7 +853,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.13.03 — Accessibility metadata round trips
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: S36.03, S22.19, S22.20, S23.16, S23.17
 - Spec: NFR-NFR-213
@@ -863,7 +863,7 @@ The benchmark harness, methodology, corpus generator and the benchmarks for ever
 
 #### T35.13.04 — Accessible defaults audit
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: S38.04, S39.01
 - Spec: NFR-NFR-214, NFR-NFR-215

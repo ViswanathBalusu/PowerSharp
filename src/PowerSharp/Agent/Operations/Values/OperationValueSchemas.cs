@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Text.Json;
@@ -14,7 +15,7 @@ namespace PowerSharp.AgentInterface.Operations;
 /// </summary>
 /// <remarks>
 /// The <c>lengthValue</c> pattern and the lists of the <c>colorValue</c> names are built from the tables that the converters use (the units of
-/// <see cref="LengthJson"/>, the theme slots and the preset and system color names of <see cref="ColorLiteral"/>), and a test checks that
+/// <see cref="LengthJson"/>, the theme slots and the preset and system color names of <see cref="ColorLiteralParser"/>), and a test checks that
 /// each sample string the pattern accepts parses and each one it rejects does not.
 /// </remarks>
 internal static class OperationValueSchemas
@@ -28,13 +29,16 @@ internal static class OperationValueSchemas
     /// <summary>The ECMAScript pattern of a hex color string.</summary>
     internal const string HexColorPattern = "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$";
 
+    /// <summary>The ECMAScript pattern of a color string with function or transform calls, such as <c>accent1 lumMod(75%)</c>.</summary>
+    internal const string ColorCallPattern = "^(?:[^()]*\\([^()]*\\))+\\s*$";
+
     private const string FractionDefinition =
         "{ \"anyOf\": [ { \"type\": \"number\" }, { \"type\": \"string\", \"pattern\": \"^[+-]?(?:\\\\d+(?:\\\\.\\\\d*)?|\\\\.\\\\d+)%$\" } ] }";
 
-    private static readonly SharedSchemaDefinition[] s_definitions = Create();
+    private static readonly Lazy<SharedSchemaDefinition[]> s_definitions = new(Create);
 
     /// <summary>Gets the shared definitions, in the order of the dependencies: a definition comes after the ones it refers to.</summary>
-    internal static IReadOnlyList<SharedSchemaDefinition> Definitions => s_definitions;
+    internal static IReadOnlyList<SharedSchemaDefinition> Definitions => s_definitions.Value;
 
     private static SharedSchemaDefinition[] Create()
     {
@@ -80,13 +84,15 @@ internal static class OperationValueSchemas
     private static string ColorValue()
     {
         var builder = new StringBuilder();
-        _ = builder.Append("{ \"description\": \"A color: a hex string, a theme slot name, a preset color name, sys: and a system color name, or an object with one base color (theme, rgb, system or hsl) and adjustments. Names are matched without regard to case. Fractions are numbers from 0 to 1 or percent strings such as 75%. Adjustments are applied in the order lumMod, lumOff, tint, shade, satMod, alpha.\", ");
+        _ = builder.Append("{ \"description\": \"A color: a hex string, a theme slot name, a preset color name, sys: and a system color name, rgb(), hsl() or scrgb(), each optionally followed by transforms such as lumMod(75%) or lighter(40%), or an object with one base color (theme, rgb, preset, system or hsl) and adjustments or a transforms array. Names are matched without regard to case. Fractions are numbers from 0 to 1 or percent strings such as 75%. Adjustments are applied in the order lumMod, lumOff, tint, shade, satMod, alpha.\", ");
         _ = builder.Append("\"anyOf\": [ ");
         _ = builder.Append("{ \"type\": \"string\", \"pattern\": \"").Append(Escape(HexColorPattern)).Append("\", \"description\": \"#RGB, #RRGGBB or #RRGGBBAA; the last two digits are an alpha.\" }, ");
-        _ = builder.Append("{ \"type\": \"string\", \"description\": \"A theme slot.\", \"enum\": ").Append(Array(ColorLiteral.ThemeNames(), string.Empty)).Append(" }, ");
-        _ = builder.Append("{ \"type\": \"string\", \"description\": \"A preset color name.\", \"enum\": ").Append(Array(ColorLiteral.PresetNames(), string.Empty)).Append(" }, ");
-        _ = builder.Append("{ \"type\": \"string\", \"description\": \"A system color: sys: and the name.\", \"enum\": ").Append(Array(ColorLiteral.SystemNames(), "sys:")).Append(" }, ");
-        _ = builder.Append("{ \"type\": \"object\", \"description\": \"A theme slot with optional adjustments.\", \"properties\": { \"theme\": { \"type\": \"string\", \"enum\": ").Append(Array(ColorLiteral.ThemeNames(), string.Empty)).Append(" }, ");
+        _ = builder.Append("{ \"type\": \"string\", \"description\": \"A theme slot.\", \"enum\": ").Append(Array(ColorLiteralParser.ThemeNames, string.Empty)).Append(" }, ");
+        _ = builder.Append("{ \"type\": \"string\", \"description\": \"A preset color name.\", \"enum\": ").Append(Array(ColorLiteralParser.PresetNames, string.Empty)).Append(" }, ");
+        _ = builder.Append("{ \"type\": \"string\", \"description\": \"A system color: sys: and the name.\", \"enum\": ").Append(Array(ColorLiteralParser.SystemNames, "sys:")).Append(" }, ");
+        _ = builder.Append("{ \"type\": \"string\", \"maxLength\": 1024, \"pattern\": \"").Append(Escape(ColorCallPattern)).Append("\", \"description\": \"A color with functions or transforms, such as accent1 lumMod(75%) lumOff(10%) or rgb(68 114 196 / 50%).\" }, ");
+        _ = builder.Append("{ \"type\": \"object\", \"description\": \"A base color with transforms in order.\", \"properties\": { \"scheme\": { \"type\": \"string\", \"enum\": ").Append(Array(ColorLiteralParser.ThemeNames, string.Empty)).Append(" }, \"theme\": { \"type\": \"string\", \"enum\": ").Append(Array(ColorLiteralParser.ThemeNames, string.Empty)).Append(" }, \"hex\": { \"type\": \"string\", \"pattern\": \"^#?[0-9a-fA-F]{6}$\" }, \"rgb\": { \"type\": \"string\", \"pattern\": \"^#?[0-9a-fA-F]{6}$\" }, \"preset\": { \"type\": \"string\" }, \"system\": { \"type\": \"string\" }, \"lastColor\": { \"type\": \"string\", \"pattern\": \"^#?[0-9a-fA-F]{6}$\" }, \"transforms\": { \"type\": \"array\", \"items\": { \"type\": \"object\", \"minProperties\": 1, \"maxProperties\": 1, \"additionalProperties\": { \"type\": [\"number\", \"string\", \"null\"] } } } }, \"oneOf\": [ { \"required\": [\"scheme\"] }, { \"required\": [\"theme\"] }, { \"required\": [\"hex\"] }, { \"required\": [\"rgb\"] }, { \"required\": [\"preset\"] }, { \"required\": [\"system\"] } ], \"additionalProperties\": false }, ");
+        _ = builder.Append("{ \"type\": \"object\", \"description\": \"A theme slot with optional adjustments.\", \"properties\": { \"theme\": { \"type\": \"string\", \"enum\": ").Append(Array(ColorLiteralParser.ThemeNames, string.Empty)).Append(" }, ");
         foreach (string name in new[] { "lumMod", "lumOff", "tint", "shade", "satMod", "alpha" })
         {
             _ = builder.Append('"').Append(name).Append("\": ").Append(FractionDefinition).Append(", ");
@@ -95,7 +101,7 @@ internal static class OperationValueSchemas
         builder.Length -= 2;
         _ = builder.Append(" }, \"required\": [\"theme\"], \"additionalProperties\": false }, ");
         _ = builder.Append("{ \"type\": \"object\", \"description\": \"An sRGB color with an optional alpha.\", \"properties\": { \"rgb\": { \"type\": \"string\", \"pattern\": \"^#?[0-9a-fA-F]{6}$\" }, \"alpha\": ").Append(FractionDefinition).Append(" }, \"required\": [\"rgb\"], \"additionalProperties\": false }, ");
-        _ = builder.Append("{ \"type\": \"object\", \"description\": \"A system color.\", \"properties\": { \"system\": { \"type\": \"string\", \"enum\": ").Append(Array(ColorLiteral.SystemNames(), string.Empty)).Append(" } }, \"required\": [\"system\"], \"additionalProperties\": false }, ");
+        _ = builder.Append("{ \"type\": \"object\", \"description\": \"A system color.\", \"properties\": { \"system\": { \"type\": \"string\", \"enum\": ").Append(Array(ColorLiteralParser.SystemNames, string.Empty)).Append(" } }, \"required\": [\"system\"], \"additionalProperties\": false }, ");
         _ = builder.Append("{ \"type\": \"object\", \"description\": \"A color by hue, saturation and lightness, with an optional alpha.\", \"properties\": { \"hsl\": { \"type\": \"array\", \"description\": \"[hue in degrees, saturation 0 to 1, lightness 0 to 1]\", \"minItems\": 3, \"maxItems\": 3, \"items\": ").Append(FractionOrNumber()).Append(" }, \"alpha\": ").Append(FractionDefinition).Append(" }, \"required\": [\"hsl\"], \"additionalProperties\": false } ");
         _ = builder.Append("] }");
         return builder.ToString();

@@ -179,6 +179,12 @@ internal sealed class ShapeCloner
     /// <summary>Copies what is kept beside the model once the copy is in its tree: the image uses of preserved content, its place in the inventory, and what the listeners keep.</summary>
     public void CopyKeptState()
     {
+        // The layouts of a copied master have the fonts that they had; one that comes to another master is checked when it is there.
+        if (_sourcePage is not null && _targetPage is not null and not SlideLayout { Master: null })
+        {
+            SmartArtThemeFonts.OnMoved(Root, SmartArtThemeFonts.FontsOf(_sourcePage), _targetPage);
+        }
+
         if (_importer is not null)
         {
             _importer.CopyKeptState(_nodes);
@@ -305,7 +311,9 @@ internal sealed class ShapeCloner
         clone.CopyHyperlinksFrom(source, _map.Target);
         clone.DeclaredGeometry = source.DeclaredGeometry;
         clone.IsFromFile = source.IsFromFile;
-        clone.AlternateContent = source.AlternateContent;
+
+        // An imported zoom, or the picture that stands for it, is written from the model, which gives it a new block with a fallback that leads to the slide of this presentation.
+        clone.AlternateContent = _importer is not null && source is ZoomFrame or SummaryZoomFrame ? null : source.AlternateContent;
         clone.Placeholder = onTemplate ? null : source.Placeholder;
         clone.IsUserDrawn = source.IsUserDrawn || onTemplate;
         if (source.BlackWhiteModeToken is { } token)

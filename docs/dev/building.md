@@ -38,7 +38,7 @@ Options:
 |---|---|
 | `--rid <rid>` | Runtime identifier of the AOT smoke app. Default: this machine, for example `win-x64` or `linux-x64`. |
 | `--configuration <c>`, `-c <c>` | Build configuration. Default `Release`. |
-| `--part <part>` | Run only one part of the test projects in the `test` step: `conformance`, `core`, `export`, `rendering` or `tools` ([ci.md](ci.md#parts-of-the-test-run)). Default: all. |
+| `--part <part>` | Build and run only one part of the test projects in the `test` command: `conformance`, `core`, `export`, `fuzz`, `rendering` or `tools` ([ci.md](ci.md#parts-of-the-test-run)). Default: all. |
 | `--coverage` | Collect Cobertura coverage in the `test` step. Always on with `--ci`. |
 | `--ci` | Run as CI does: locked restore and `CI=true`. Also on when `CI=true` is set. |
 | `--dry-run` | Print the plan (commands, environment, expected output) and run nothing. |

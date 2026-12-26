@@ -45,6 +45,53 @@ public sealed class TextLayoutEngineTests
         Assert.AreEqual((1, 2, 0, 2), (layout.GlyphRuns[^1].ParagraphIndex, layout.GlyphRuns[^1].LineIndex, layout.GlyphRuns[^1].Start, layout.GlyphRuns[^1].Length));
     }
 
+    // T13.17.02: the rows of a table grow after their texts were laid out once.
+    [TestMethod]
+    [Requirement("NFR-TBL-003")]
+    [DataRow(LayoutAnchor.Top, 30f, 90f, true)]
+    [DataRow(LayoutAnchor.Top, 100f, 60f, true)]
+    [DataRow(LayoutAnchor.Top, 30f, 40.05f, false)]
+    [DataRow(LayoutAnchor.Top, 30f, 20f, false)]
+    [DataRow(LayoutAnchor.Top, 2f, 90f, false)]
+    [DataRow(LayoutAnchor.Center, 30f, 90f, false)]
+    [DataRow(LayoutAnchor.Bottom, 30f, 90f, false)]
+    public void AnotherHeight_KeepsTheLines_WhereNothingDependsOnIt(LayoutAnchor anchor, float from, float to, bool isKept)
+    {
+        using FontProvider fonts = Provider(s_font);
+        TextLayoutInput input = InHeight(from);
+        TextLayout layout = TextLayoutEngine.Layout(input, fonts);
+        TextLayout expected = TextLayoutEngine.Layout(InHeight(to), fonts);
+
+        TextLayout? resized = layout.TryResize(InHeight(to));
+
+        Assert.HasCount(3, layout.Lines);
+        Assert.AreEqual(isKept, resized is not null);
+        if (resized is not null)
+        {
+            CollectionAssert.AreEqual(expected.Lines.ToArray(), resized.Lines.ToArray());
+            CollectionAssert.AreEqual(expected.GlyphRuns.ToArray(), resized.GlyphRuns.ToArray());
+            CollectionAssert.AreEqual(expected.Columns.ToArray(), resized.Columns.ToArray());
+            CollectionAssert.AreEqual(expected.GetClusterBoxes(2).ToArray(), resized.GetClusterBoxes(2).ToArray());
+            Assert.AreEqual(expected.ContentBounds, resized.ContentBounds);
+            Assert.AreEqual(expected.FrameTransform, resized.FrameTransform);
+            Assert.AreEqual(expected.FrameEdges, resized.FrameEdges);
+            Assert.AreEqual(expected.Overflow, resized.Overflow);
+            Assert.AreEqual(expected.Trace.Available, resized.Trace.Available);
+            Assert.AreEqual(expected.Trace.FirstOverflowParagraph, resized.Trace.FirstOverflowParagraph);
+            Assert.AreEqual(expected.HitTest(new PointF(12, 20)), resized.HitTest(new PointF(12, 20)));
+        }
+
+        TextLayoutInput InHeight(float height)
+        {
+            return new TextLayoutInput
+            {
+                TextRectangle = new SizeF(56, height),
+                Box = NoInsets with { InsetLeftPt = 3, InsetTopPt = 2, InsetRightPt = 3, InsetBottomPt = 2, Anchor = anchor },
+                Paragraphs = [Paragraph(null, ("abcd efgh abcd efgh", Style("Latin"))), Paragraph(null, ("ab", Style("Latin")))],
+            };
+        }
+    }
+
     [TestMethod]
     [Requirement("FR-LYT-240")]
     public void Insets_NarrowTheLines_AndALargeInsetLeavesOneClusterPerLine()

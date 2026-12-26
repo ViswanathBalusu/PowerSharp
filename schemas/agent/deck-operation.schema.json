@@ -77,6 +77,9 @@
       "$ref": "#/$defs/operation-alignShapes"
     },
     {
+      "$ref": "#/$defs/operation-analyzeMacros"
+    },
+    {
       "$ref": "#/$defs/operation-animateIntent"
     },
     {
@@ -134,6 +137,12 @@
       "$ref": "#/$defs/operation-convertComments"
     },
     {
+      "$ref": "#/$defs/operation-convertLatexText"
+    },
+    {
+      "$ref": "#/$defs/operation-convertMathToText"
+    },
+    {
       "$ref": "#/$defs/operation-convertSmartArtToShapes"
     },
     {
@@ -170,6 +179,9 @@
       "$ref": "#/$defs/operation-deleteMaster"
     },
     {
+      "$ref": "#/$defs/operation-deleteMath"
+    },
+    {
       "$ref": "#/$defs/operation-deleteNotes"
     },
     {
@@ -195,6 +207,9 @@
     },
     {
       "$ref": "#/$defs/operation-demoteSmartArtNode"
+    },
+    {
+      "$ref": "#/$defs/operation-describeMacros"
     },
     {
       "$ref": "#/$defs/operation-distributeShapes"
@@ -239,6 +254,9 @@
       "$ref": "#/$defs/operation-generateCaptions"
     },
     {
+      "$ref": "#/$defs/operation-getMacroSource"
+    },
+    {
       "$ref": "#/$defs/operation-group"
     },
     {
@@ -249,6 +267,9 @@
     },
     {
       "$ref": "#/$defs/operation-importHtmlSlides"
+    },
+    {
+      "$ref": "#/$defs/operation-importPdfPages"
     },
     {
       "$ref": "#/$defs/operation-importSlides"
@@ -267,6 +288,9 @@
     },
     {
       "$ref": "#/$defs/operation-insertField"
+    },
+    {
+      "$ref": "#/$defs/operation-insertMath"
     },
     {
       "$ref": "#/$defs/operation-insertParagraph"
@@ -356,10 +380,25 @@
       "$ref": "#/$defs/operation-removeHyperlinks"
     },
     {
+      "$ref": "#/$defs/operation-removeMacroReference"
+    },
+    {
+      "$ref": "#/$defs/operation-removeModule"
+    },
+    {
+      "$ref": "#/$defs/operation-removePassword"
+    },
+    {
       "$ref": "#/$defs/operation-removePreservedContent"
     },
     {
       "$ref": "#/$defs/operation-removeRedundantFormatting"
+    },
+    {
+      "$ref": "#/$defs/operation-removeSensitivityLabel"
+    },
+    {
+      "$ref": "#/$defs/operation-removeSignatures"
     },
     {
       "$ref": "#/$defs/operation-removeTransition"
@@ -378,6 +417,12 @@
     },
     {
       "$ref": "#/$defs/operation-removeUnusedMedia"
+    },
+    {
+      "$ref": "#/$defs/operation-removeVbaProject"
+    },
+    {
+      "$ref": "#/$defs/operation-removeWriteProtection"
     },
     {
       "$ref": "#/$defs/operation-renameLayout"
@@ -569,6 +614,21 @@
       "$ref": "#/$defs/operation-setLocks"
     },
     {
+      "$ref": "#/$defs/operation-setMacroReference"
+    },
+    {
+      "$ref": "#/$defs/operation-setMacroSource"
+    },
+    {
+      "$ref": "#/$defs/operation-setMarkedAsFinal"
+    },
+    {
+      "$ref": "#/$defs/operation-setMath"
+    },
+    {
+      "$ref": "#/$defs/operation-setMathFormat"
+    },
+    {
       "$ref": "#/$defs/operation-setMediaBookmarks"
     },
     {
@@ -596,6 +656,9 @@
       "$ref": "#/$defs/operation-setParagraphFormat"
     },
     {
+      "$ref": "#/$defs/operation-setPassword"
+    },
+    {
       "$ref": "#/$defs/operation-setPictureLocks"
     },
     {
@@ -614,10 +677,16 @@
       "$ref": "#/$defs/operation-setProperties"
     },
     {
+      "$ref": "#/$defs/operation-setReadOnlyRecommended"
+    },
+    {
       "$ref": "#/$defs/operation-setRotation"
     },
     {
       "$ref": "#/$defs/operation-setRowHeight"
+    },
+    {
+      "$ref": "#/$defs/operation-setSensitivityLabel"
     },
     {
       "$ref": "#/$defs/operation-setSeriesFormat"
@@ -722,6 +791,9 @@
       "$ref": "#/$defs/operation-setWorkbookCells"
     },
     {
+      "$ref": "#/$defs/operation-setWriteProtection"
+    },
+    {
       "$ref": "#/$defs/operation-setZOrder"
     },
     {
@@ -729,6 +801,9 @@
     },
     {
       "$ref": "#/$defs/operation-setZoomTarget"
+    },
+    {
+      "$ref": "#/$defs/operation-signPresentation"
     },
     {
       "$ref": "#/$defs/operation-splitCell"
@@ -747,6 +822,9 @@
     },
     {
       "$ref": "#/$defs/operation-updateCustomShow"
+    },
+    {
+      "$ref": "#/$defs/operation-verifySignatures"
     }
   ],
   "$defs": {
@@ -953,7 +1031,7 @@
       ]
     },
     "colorValue": {
-      "description": "A color: a hex string, a theme slot name, a preset color name, sys: and a system color name, or an object with one base color (theme, rgb, system or hsl) and adjustments. Names are matched without regard to case. Fractions are numbers from 0 to 1 or percent strings such as 75%. Adjustments are applied in the order lumMod, lumOff, tint, shade, satMod, alpha.",
+      "description": "A color: a hex string, a theme slot name, a preset color name, sys: and a system color name, rgb(), hsl() or scrgb(), each optionally followed by transforms such as lumMod(75%) or lighter(40%), or an object with one base color (theme, rgb, preset, system or hsl) and adjustments or a transforms array. Names are matched without regard to case. Fractions are numbers from 0 to 1 or percent strings such as 75%. Adjustments are applied in the order lumMod, lumOff, tint, shade, satMod, alpha.",
       "anyOf": [
         {
           "type": "string",
@@ -1225,6 +1303,150 @@
             "sys:menuHighlight",
             "sys:menuBar"
           ]
+        },
+        {
+          "type": "string",
+          "maxLength": 1024,
+          "pattern": "^(?:[^()]*\\([^()]*\\))+\\s*$",
+          "description": "A color with functions or transforms, such as accent1 lumMod(75%) lumOff(10%) or rgb(68 114 196 / 50%)."
+        },
+        {
+          "type": "object",
+          "description": "A base color with transforms in order.",
+          "properties": {
+            "scheme": {
+              "type": "string",
+              "enum": [
+                "accent1",
+                "accent2",
+                "accent3",
+                "accent4",
+                "accent5",
+                "accent6",
+                "dk1",
+                "lt1",
+                "dk2",
+                "lt2",
+                "tx1",
+                "tx2",
+                "bg1",
+                "bg2",
+                "hlink",
+                "folHlink",
+                "phClr",
+                "dark1",
+                "light1",
+                "dark2",
+                "light2",
+                "text1",
+                "text2",
+                "background1",
+                "background2",
+                "hyperlink",
+                "followedHyperlink",
+                "placeholderColor"
+              ]
+            },
+            "theme": {
+              "type": "string",
+              "enum": [
+                "accent1",
+                "accent2",
+                "accent3",
+                "accent4",
+                "accent5",
+                "accent6",
+                "dk1",
+                "lt1",
+                "dk2",
+                "lt2",
+                "tx1",
+                "tx2",
+                "bg1",
+                "bg2",
+                "hlink",
+                "folHlink",
+                "phClr",
+                "dark1",
+                "light1",
+                "dark2",
+                "light2",
+                "text1",
+                "text2",
+                "background1",
+                "background2",
+                "hyperlink",
+                "followedHyperlink",
+                "placeholderColor"
+              ]
+            },
+            "hex": {
+              "type": "string",
+              "pattern": "^#?[0-9a-fA-F]{6}$"
+            },
+            "rgb": {
+              "type": "string",
+              "pattern": "^#?[0-9a-fA-F]{6}$"
+            },
+            "preset": {
+              "type": "string"
+            },
+            "system": {
+              "type": "string"
+            },
+            "lastColor": {
+              "type": "string",
+              "pattern": "^#?[0-9a-fA-F]{6}$"
+            },
+            "transforms": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "minProperties": 1,
+                "maxProperties": 1,
+                "additionalProperties": {
+                  "type": [
+                    "number",
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "oneOf": [
+            {
+              "required": [
+                "scheme"
+              ]
+            },
+            {
+              "required": [
+                "theme"
+              ]
+            },
+            {
+              "required": [
+                "hex"
+              ]
+            },
+            {
+              "required": [
+                "rgb"
+              ]
+            },
+            {
+              "required": [
+                "preset"
+              ]
+            },
+            {
+              "required": [
+                "system"
+              ]
+            }
+          ],
+          "additionalProperties": false
         },
         {
           "type": "object",
@@ -5081,6 +5303,39 @@
       "title": "alignShapes",
       "description": "The Shapes operation alignShapes: idempotent."
     },
+    "operation-analyzeMacros": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "analyzeMacros"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "analyzeMacros",
+          "description": "The operation name."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "analyzeMacros",
+      "description": "The Vba operation analyzeMacros: read-only, idempotent."
+    },
     "operation-animateIntent": {
       "type": "object",
       "additionalProperties": false,
@@ -6312,6 +6567,138 @@
       "title": "convertComments",
       "description": "The Comments operation convertComments: destructive, idempotent."
     },
+    "operation-convertLatexText": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "convertLatexText",
+          "target": "slide:256"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "convertLatexText",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "targets": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 1000,
+          "description": "Scope refs; the slides and notes when both are left out."
+        },
+        "inline": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether $...$ becomes an equation in the line; true by default."
+        },
+        "display": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether $$...$$ becomes an equation in a paragraph of its own; true by default."
+        },
+        "overrideLocks": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "convertLatexText",
+      "description": "The Math operation convertLatexText: idempotent."
+    },
+    "operation-convertMathToText": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "convertMathToText",
+          "target": "slide:256/shape:2/text/para:0/math:0"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "convertMathToText",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "targets": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 1000,
+          "description": "math: refs or scope refs; the slides and notes when both are left out."
+        },
+        "format": {
+          "enum": [
+            "unicodeMath",
+            "latex",
+            null
+          ],
+          "description": "unicodeMath by default; latex is written without $ signs."
+        },
+        "overrideLocks": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "convertMathToText",
+      "description": "The Math operation convertMathToText: it changes the presentation and is not idempotent."
+    },
     "operation-convertSmartArtToShapes": {
       "type": "object",
       "additionalProperties": false,
@@ -6942,6 +7329,61 @@
       "title": "deleteMaster",
       "description": "The Layouts operation deleteMaster: destructive."
     },
+    "operation-deleteMath": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "deleteMath",
+          "target": "slide:256/shape:2/text/para:0/math:0"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "deleteMath",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "targets": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 1000,
+          "description": "math: refs, with the indexes before the operation."
+        },
+        "overrideLocks": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "deleteMath",
+      "description": "The Math operation deleteMath: destructive."
+    },
     "operation-deleteNotes": {
       "type": "object",
       "additionalProperties": false,
@@ -7365,6 +7807,39 @@
       ],
       "title": "demoteSmartArtNode",
       "description": "The SmartArt operation demoteSmartArtNode: it changes the presentation and is not idempotent."
+    },
+    "operation-describeMacros": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "describeMacros"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "describeMacros",
+          "description": "The operation name."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "describeMacros",
+      "description": "The Vba operation describeMacros: read-only, idempotent."
     },
     "operation-distributeShapes": {
       "type": "object",
@@ -8365,6 +8840,46 @@
       ],
       "title": "generateCaptions"
     },
+    "operation-getMacroSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "getMacroSource",
+          "module": "Module1"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "getMacroSource",
+          "description": "The operation name."
+        },
+        "module": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A name from describeMacros."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "module"
+      ],
+      "title": "getMacroSource",
+      "description": "The Vba operation getMacroSource: read-only, idempotent."
+    },
     "operation-group": {
       "type": "object",
       "additionalProperties": false,
@@ -8801,6 +9316,175 @@
       ],
       "title": "importHtmlSlides",
       "description": "The Slides operation importHtmlSlides: it changes the presentation and is not idempotent."
+    },
+    "operation-importPdfPages": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "importPdfPages",
+          "source": {
+            "path": "report.pdf"
+          },
+          "pages": "1-3,5"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "importPdfPages",
+          "description": "The operation name."
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "blob": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^(blob:)?[0-9a-fA-F]{8,64}$",
+              "description": "The hash of a file that the host put into the presentation."
+            },
+            "dataUri": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^data:"
+            },
+            "path": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "description": "A path that the host resolves."
+            }
+          },
+          "additionalProperties": false,
+          "description": "The PDF file. There is no member for a password: the host opens an encrypted file.",
+          "minProperties": 1,
+          "maxProperties": 1
+        },
+        "pages": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": "all",
+          "examples": [
+            "all",
+            "1-3,5,9-"
+          ],
+          "description": "Pages and ranges from 1, separated by commas; each page becomes one slide, in this order. At most 200 pages."
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "editable",
+            "picture",
+            "pictureWithText",
+            "auto"
+          ],
+          "default": "editable",
+          "description": "Shapes and text that can be edited, a picture of each page, a picture with invisible text over it, or for each page what suits it. The modes with pictures need a host that can draw pages."
+        },
+        "position": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "The index of the first new slide; at the end when absent."
+        },
+        "layout": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/layoutSelector"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The layout of the new slides; a blank one when absent."
+        },
+        "fit": {
+          "type": "string",
+          "enum": [
+            "contain",
+            "cover",
+            "stretch",
+            "none"
+          ],
+          "default": "contain",
+          "description": "How a page of another size is put on the slide."
+        },
+        "resizeSlides": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Give all slides of the presentation the size of the first page; when absent, only a presentation without slides gets it."
+        },
+        "textGrouping": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "lines",
+            "paragraphs",
+            "blocks",
+            null
+          ],
+          "default": "blocks",
+          "description": "What one text box holds."
+        },
+        "textMode": {
+          "type": "string",
+          "enum": [
+            "editable",
+            "outlines",
+            "hybrid"
+          ],
+          "default": "editable",
+          "description": "Text, the outlines of the letters as shapes, or text where the characters are known and outlines elsewhere."
+        },
+        "detectTables": {
+          "type": "boolean",
+          "description": "Make tables of text in a grid of lines; false when absent."
+        },
+        "semanticPlaceholders": {
+          "type": "boolean",
+          "description": "Put the title and the text of a page into the placeholders of layout; false when absent."
+        },
+        "recordProvenance": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Record the hash of the file and the page on the new slides and shapes; true when absent."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "source"
+      ],
+      "title": "importPdfPages",
+      "description": "The Slides operation importPdfPages: it changes the presentation and is not idempotent."
     },
     "operation-importSlides": {
       "type": "object",
@@ -9372,6 +10056,142 @@
       ],
       "title": "insertField",
       "description": "The Text operation insertField: it changes the presentation and is not idempotent."
+    },
+    "operation-insertMath": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "insertMath",
+          "target": "slide:256/shape:2/text",
+          "latex": "E = mc^2"
+        },
+        {
+          "op": "insertMath",
+          "target": "slide:256/shape:2/text/para:0@7..7",
+          "latex": "\\sqrt{2}"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "insertMath",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string",
+          "description": "A para: ref with an empty range for an equation in the line, or a text, shape or cell ref for a paragraph of its own."
+        },
+        "paragraphIndex": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "With a text, shape or cell ref: the place among the paragraphs; the end by default."
+        },
+        "latex": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 65536,
+          "description": "LaTeX math without $ signs, such as \\frac{a}{b}. Give exactly one of latex, mathml, unicodeMath and omml."
+        },
+        "mathml": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 1048576,
+          "description": "A presentation MathML math element."
+        },
+        "unicodeMath": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 65536,
+          "description": "The linear format of UnicodeMath, such as a/b."
+        },
+        "omml": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 1048576,
+          "description": "An m:oMath or m:oMathPara element of Office Math; the prefixes m, a and w need no declaration."
+        },
+        "display": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Display math has its paragraph for itself; the default where the paragraph is new or empty."
+        },
+        "justification": {
+          "enum": [
+            "left",
+            "right",
+            "center",
+            "centerGroup",
+            "unknown",
+            null
+          ],
+          "description": "Only for display math; centerGroup by default."
+        },
+        "font": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "A font for math; Cambria Math by default."
+        },
+        "size": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 4000,
+          "description": "Points."
+        },
+        "color": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/colorValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "overrideLocks": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "insertMath",
+      "description": "The Math operation insertMath: it changes the presentation and is not idempotent."
     },
     "operation-insertParagraph": {
       "type": "object",
@@ -10671,43 +11491,50 @@
               "type": [
                 "boolean",
                 "null"
-              ]
+              ],
+              "description": "Write the records from which newer versions of PowerPoint read back what the format cannot say; true by default."
             },
             "writeLegacyAnimation": {
               "type": [
                 "boolean",
                 "null"
-              ]
+              ],
+              "description": "Write the animation settings of PowerPoint 97 too; true by default."
             },
             "compressMetafiles": {
               "type": [
                 "boolean",
                 "null"
-              ]
+              ],
+              "description": "Compress EMF, WMF and PICT pictures; true by default."
             },
             "compressEmbeddedStorages": {
               "type": [
                 "boolean",
                 "null"
-              ]
+              ],
+              "description": "Compress embedded objects and the macro project; true by default."
             },
             "writeThumbnail": {
               "type": [
                 "boolean",
                 "null"
-              ]
+              ],
+              "description": "Write a picture of the first slide; true by default."
             },
             "embedFonts": {
               "type": [
                 "boolean",
                 "null"
-              ]
+              ],
+              "description": "Embed the fonts that allow it; false by default."
             },
             "preserveDowngradedOoxml": {
               "type": [
                 "boolean",
                 "null"
-              ]
+              ],
+              "description": "Keep the PPTX package that the deck came from inside the file; false by default."
             },
             "lossPolicy": {
               "type": [
@@ -11360,6 +12187,117 @@
       "title": "removeHyperlinks",
       "description": "The Shapes operation removeHyperlinks: destructive, idempotent."
     },
+    "operation-removeMacroReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "removeMacroReference",
+          "name": "stdole"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "removeMacroReference",
+          "description": "The operation name."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "name"
+      ],
+      "title": "removeMacroReference",
+      "description": "The Vba operation removeMacroReference: destructive."
+    },
+    "operation-removeModule": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "removeModule",
+          "module": "Module1"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "removeModule",
+          "description": "The operation name."
+        },
+        "module": {
+          "type": "string",
+          "minLength": 1
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "module"
+      ],
+      "title": "removeModule",
+      "description": "The Vba operation removeModule: destructive."
+    },
+    "operation-removePassword": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "removePassword"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "removePassword",
+          "description": "The operation name."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "removePassword",
+      "description": "The Security operation removePassword: destructive, idempotent."
+    },
     "operation-removePreservedContent": {
       "type": "object",
       "additionalProperties": false,
@@ -11475,6 +12413,109 @@
       ],
       "title": "removeRedundantFormatting",
       "description": "The Text operation removeRedundantFormatting: idempotent."
+    },
+    "operation-removeSensitivityLabel": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "removeSensitivityLabel",
+          "labelId": "2096f6a2-d2f7-48be-b329-b73aaa526e5d"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "removeSensitivityLabel",
+          "description": "The operation name."
+        },
+        "labelId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A GUID that the administrator of the labels gives."
+        },
+        "mode": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "markRemoved",
+            "delete",
+            null
+          ],
+          "description": "markRemoved when absent: a record of the label stays."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "labelId"
+      ],
+      "title": "removeSensitivityLabel",
+      "description": "The Security operation removeSensitivityLabel: destructive."
+    },
+    "operation-removeSignatures": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "removeSignatures",
+          "all": true
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "removeSignatures",
+          "description": "The operation name."
+        },
+        "signatureIds": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "IDs from verifySignatures. An OpenDocument or binary file loses all signatures when one is removed."
+        },
+        "all": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Instead of signatureIds."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "removeSignatures",
+      "description": "The Security operation removeSignatures: destructive."
     },
     "operation-removeTransition": {
       "type": "object",
@@ -11705,6 +12746,72 @@
       ],
       "title": "removeUnusedMedia",
       "description": "The Media operation removeUnusedMedia: destructive, idempotent."
+    },
+    "operation-removeVbaProject": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "removeVbaProject"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "removeVbaProject",
+          "description": "The operation name."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "removeVbaProject",
+      "description": "The Vba operation removeVbaProject: destructive, idempotent."
+    },
+    "operation-removeWriteProtection": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "removeWriteProtection"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "removeWriteProtection",
+          "description": "The operation name."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "removeWriteProtection",
+      "description": "The Security operation removeWriteProtection: destructive, idempotent."
     },
     "operation-renameLayout": {
       "type": "object",
@@ -17611,6 +18718,354 @@
       "title": "setLocks",
       "description": "The Shapes operation setLocks: idempotent."
     },
+    "operation-setMacroReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setMacroReference",
+          "name": "stdole",
+          "libId": "*\\G{00020430-0000-0000-C000-000000000046}#2.0#0#stdole2.tlb#OLE Automation"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setMacroReference",
+          "description": "The operation name."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "libId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "A type library, as [MS-OVBA] 2.1.1.8 writes it."
+        },
+        "libIdAbsolute": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Another project by absolute path; needs libIdRelative too."
+        },
+        "libIdRelative": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "name"
+      ],
+      "title": "setMacroReference",
+      "description": "The Vba operation setMacroReference: destructive, idempotent."
+    },
+    "operation-setMacroSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setMacroSource",
+          "module": "Module1",
+          "source": "Sub Hello()\nEnd Sub\n",
+          "kind": "standard"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setMacroSource",
+          "description": "The operation name."
+        },
+        "module": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The whole module. Attribute lines may be left out."
+        },
+        "kind": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "standard",
+            "class",
+            null
+          ],
+          "description": "Only to add a module."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "module",
+        "source"
+      ],
+      "title": "setMacroSource",
+      "description": "The Vba operation setMacroSource: destructive, idempotent."
+    },
+    "operation-setMarkedAsFinal": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setMarkedAsFinal",
+          "value": true
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setMarkedAsFinal",
+          "description": "The operation name."
+        },
+        "value": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "value"
+      ],
+      "title": "setMarkedAsFinal",
+      "description": "The Security operation setMarkedAsFinal: idempotent."
+    },
+    "operation-setMath": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setMath",
+          "target": "slide:256/shape:2/text/para:0/math:0",
+          "latex": "E = \\gamma mc^2",
+          "expectLatex": "E=mc^{2}"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setMath",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": "string"
+        },
+        "latex": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 65536,
+          "description": "LaTeX math without $ signs, such as \\frac{a}{b}. Give exactly one of latex, mathml, unicodeMath and omml."
+        },
+        "mathml": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 1048576,
+          "description": "A presentation MathML math element."
+        },
+        "unicodeMath": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 65536,
+          "description": "The linear format of UnicodeMath, such as a/b."
+        },
+        "omml": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 1048576,
+          "description": "An m:oMath or m:oMathPara element of Office Math; the prefixes m, a and w need no declaration."
+        },
+        "expectLatex": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The whole latex of the equation in the view; another equation rejects the operation."
+        },
+        "overrideLocks": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "target"
+      ],
+      "title": "setMath",
+      "description": "The Math operation setMath: idempotent."
+    },
+    "operation-setMathFormat": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setMathFormat",
+          "target": "slide:256",
+          "size": 28,
+          "color": "accent1"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setMathFormat",
+          "description": "The operation name."
+        },
+        "target": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "targets": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "maxItems": 1000,
+          "description": "math: refs, or refs of paragraphs, texts, shapes, cells or slides for every equation in them."
+        },
+        "font": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "size": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 4000,
+          "description": "Points."
+        },
+        "color": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/colorValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bold": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "italic": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "justification": {
+          "enum": [
+            "left",
+            "right",
+            "center",
+            "centerGroup",
+            "unknown",
+            null
+          ],
+          "description": "Only for display math."
+        },
+        "overrideLocks": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "setMathFormat",
+      "description": "The Math operation setMathFormat: idempotent."
+    },
     "operation-setMediaBookmarks": {
       "type": "object",
       "additionalProperties": false,
@@ -18552,6 +20007,109 @@
       "title": "setParagraphFormat",
       "description": "The Text operation setParagraphFormat: idempotent."
     },
+    "operation-setPassword": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setPassword",
+          "secretRef": "deck-password"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setPassword",
+          "description": "The operation name."
+        },
+        "secretRef": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "description": "The name of a secret that the host holds. Never the secret itself."
+        },
+        "kind": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "agile",
+            "standard",
+            "rc4CryptoApi",
+            null
+          ],
+          "description": "agile when absent; a binary PowerPoint file has only rc4CryptoApi, which is weak. Not for OpenDocument."
+        },
+        "hash": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "sha256",
+            "sha384",
+            "sha512",
+            null
+          ],
+          "description": "sha512 when absent."
+        },
+        "keyBits": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "enum": [
+            128,
+            192,
+            256,
+            null
+          ],
+          "description": "256 when absent."
+        },
+        "spinCount": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 10000,
+          "maximum": 10000000,
+          "description": "100000 when absent; fewer is weak."
+        },
+        "encryptDocumentProperties": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Only for a binary PowerPoint file."
+        },
+        "allowWeak": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Accept a weak encryption."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "secretRef"
+      ],
+      "title": "setPassword",
+      "description": "The Security operation setPassword: idempotent."
+    },
     "operation-setPictureLocks": {
       "type": "object",
       "additionalProperties": false,
@@ -19087,6 +20645,44 @@
       "title": "setProperties",
       "description": "The Deck operation setProperties: idempotent."
     },
+    "operation-setReadOnlyRecommended": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setReadOnlyRecommended",
+          "value": true
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setReadOnlyRecommended",
+          "description": "The operation name."
+        },
+        "value": {
+          "type": "boolean"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "value"
+      ],
+      "title": "setReadOnlyRecommended",
+      "description": "The Security operation setReadOnlyRecommended: idempotent."
+    },
     "operation-setRotation": {
       "type": "object",
       "additionalProperties": false,
@@ -19195,6 +20791,84 @@
       ],
       "title": "setRowHeight",
       "description": "The Tables operation setRowHeight: idempotent."
+    },
+    "operation-setSensitivityLabel": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setSensitivityLabel",
+          "labelId": "2096f6a2-d2f7-48be-b329-b73aaa526e5d",
+          "siteId": "cb46c030-1825-4e81-a295-151c039dbf02",
+          "contentMarkings": [
+            "footer"
+          ]
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setSensitivityLabel",
+          "description": "The operation name."
+        },
+        "labelId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A GUID that the administrator of the labels gives."
+        },
+        "siteId": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A GUID that the administrator of the labels gives."
+        },
+        "method": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "standard",
+            "privileged",
+            null
+          ],
+          "description": "standard when absent; privileged when a person chose the label."
+        },
+        "contentMarkings": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "Any of header, footer, watermark and encryption. Metadata only: nothing is drawn or encrypted."
+        },
+        "enabled": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "labelId",
+        "siteId"
+      ],
+      "title": "setSensitivityLabel",
+      "description": "The Security operation setSensitivityLabel: destructive, idempotent."
     },
     "operation-setSeriesFormat": {
       "type": "object",
@@ -22484,6 +24158,76 @@
       "title": "setWorkbookCells",
       "description": "The Charts operation setWorkbookCells: it changes the presentation and is not idempotent."
     },
+    "operation-setWriteProtection": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "setWriteProtection",
+          "secretRef": "edit-password"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "setWriteProtection",
+          "description": "The operation name."
+        },
+        "secretRef": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "description": "The name of a secret that the host holds. Never the secret itself."
+        },
+        "hash": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "sha256",
+            "sha384",
+            "sha512",
+            null
+          ],
+          "description": "sha512 when absent."
+        },
+        "spinCount": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 10000,
+          "maximum": 10000000,
+          "description": "100000 when absent; fewer is weak."
+        },
+        "allowWeak": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Accept a low spin count."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "secretRef"
+      ],
+      "title": "setWriteProtection",
+      "description": "The Security operation setWriteProtection: idempotent."
+    },
     "operation-setZOrder": {
       "type": "object",
       "additionalProperties": false,
@@ -22705,6 +24449,80 @@
       ],
       "title": "setZoomTarget",
       "description": "The Objects operation setZoomTarget: idempotent."
+    },
+    "operation-signPresentation": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "signPresentation",
+          "certificateRef": "team-certificate",
+          "comments": "Approved"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "signPresentation",
+          "description": "The operation name."
+        },
+        "certificateRef": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "description": "The name of a certificate that the host holds. Never a certificate, key or password."
+        },
+        "comments": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 1024
+        },
+        "xadesLevel": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "baselineB",
+            "baselineT",
+            null
+          ],
+          "description": "baselineB when absent; baselineT adds a time stamp of the host."
+        },
+        "algorithm": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "auto",
+            "rsaPss",
+            "ecdsa",
+            null
+          ],
+          "description": "auto when absent: it goes by the key."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op",
+        "certificateRef"
+      ],
+      "title": "signPresentation",
+      "description": "The Security operation signPresentation: destructive."
     },
     "operation-splitCell": {
       "type": "object",
@@ -22992,6 +24810,39 @@
       ],
       "title": "updateCustomShow",
       "description": "The Deck operation updateCustomShow: idempotent."
+    },
+    "operation-verifySignatures": {
+      "type": "object",
+      "additionalProperties": false,
+      "examples": [
+        {
+          "op": "verifySignatures"
+        }
+      ],
+      "properties": {
+        "op": {
+          "type": "string",
+          "const": "verifySignatures",
+          "description": "The operation name."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "as": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "verifySignatures",
+      "description": "The Security operation verifySignatures: read-only, idempotent."
     },
     "paragraphSource": {
       "description": "The paragraph whose formatting is taken: previous, next, none, or an index from 0.",

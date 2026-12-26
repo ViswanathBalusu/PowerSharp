@@ -288,7 +288,7 @@ internal sealed partial class PptxPresentationLoader
             ReadPages(main.Node, presentation);
             ReadSettings(main.Node, findings.Settings);
             ReadProperties(parts);
-            _content.Labels = LabelInfoWiring.Read(_context, parts.Parts, _presentation.Security, _content.Tracker, _report);
+            ReadLabels(parts);
             AttachVbaProject(main.Node);
             CheckOtherParts(parts);
             Preserve(parts, presentation, findings);
@@ -894,6 +894,13 @@ internal sealed partial class PptxPresentationLoader
         RegisterHolders([properties, properties.Core, properties.Extended]);
     }
 
+    // The label metadata part, and then the custom properties that older versions keep the labels in (FR-SEC-182).
+    private void ReadLabels(PackageRepairResult parts)
+    {
+        _content.Labels = LabelInfoWiring.Read(_context, parts.Parts, _presentation.Security, _content.Tracker, _report);
+        _ = MsipPropertyMapper.Read(_presentation.Security, _presentation.Properties.Custom, labelInfoPartExists: _content.Labels is not null, _scope.Diagnostics);
+    }
+
     // The first part of a kind that a package relationship leads to, when its XML is sound.
     private PartGraphNode? FindReadable(PackageRepairResult parts, PartKind kind)
     {
@@ -1074,7 +1081,6 @@ internal sealed partial class PptxPresentationLoader
     // Options that ask for something the load does not do are reported, so that nobody relies on them. Those that only make a load faster say so in their documentation.
     private void ReportOptions()
     {
-        _load.ReportOptionsWithoutEffect();
         if (!_load.DropEmbeddedBinaries)
         {
             return;

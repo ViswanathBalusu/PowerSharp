@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading;
 using PowerSharp.AgentInterface.Operations.Comments;
 using PowerSharp.AgentInterface.Operations.Deck;
 using PowerSharp.AgentInterface.Operations.Hyperlinks;
@@ -18,7 +19,7 @@ internal sealed class DocumentPartOperationModule : IOperationModule
     {
     }
 
-    internal static DocumentPartOperationModule Instance { get; } = new();
+    internal static DocumentPartOperationModule Instance => LazyInitializer.EnsureInitialized(ref field, static () => new DocumentPartOperationModule());
 
     /// <inheritdoc/>
     public string Name => "PowerSharp.DocumentParts";

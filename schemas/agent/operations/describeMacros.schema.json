@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/describeMacros/1.0/describeMacros.schema.json",
+  "title": "describeMacros",
+  "description": "The Vba operation describeMacros: read-only, idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "describeMacros"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "describeMacros",
+      "description": "The operation name."
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op"
+  ]
+}

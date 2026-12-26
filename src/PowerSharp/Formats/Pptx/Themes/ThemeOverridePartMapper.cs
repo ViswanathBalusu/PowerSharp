@@ -46,8 +46,8 @@ namespace PowerSharp.Formats.Pptx.Themes;
 /// </remarks>
 internal static class ThemeOverridePartMapper
 {
-    private static readonly string s_overrideRelationshipType = PptxPartTable.Get(PartKind.ThemeOverride).RelationshipTypes[0];
-    private static readonly string s_contentType = PptxPartTable.Get(PartKind.ThemeOverride).WriteContentType!;
+    private static string OverrideRelationshipType => PptxPartTable.Get(PartKind.ThemeOverride).RelationshipTypes[0];
+    private static string ContentType => PptxPartTable.Get(PartKind.ThemeOverride).WriteContentType!;
 
     /// <summary>Reads the theme override of a page and gives it to the page.</summary>
     /// <param name="context">The read context of the load.</param>
@@ -190,7 +190,7 @@ internal static class ThemeOverridePartMapper
             sources,
             images,
             ThemeRelationshipTargets.PresentationOf(themeOverride));
-        var part = new PlannedPart(name, s_contentType, relationships.Relationships) { Source = relationships.KeepsSource ? owner?.Part : null };
+        var part = new PlannedPart(name, ContentType, relationships.Relationships) { Source = relationships.KeepsSource ? owner?.Part : null };
         string partName = name.Value;
         Func<string, string?>? relationshipIds = relationships.RelationshipIds;
         return new CustomDataPartContent(
@@ -244,7 +244,7 @@ internal static class ThemeOverridePartMapper
             PartKind.ThemeOverride,
             target => target == overridePart || (sources is not null && sources.IsUnusable(target)));
         return overridePart is { } target
-            ? CustomerDataMapper.EnsureRelationship(kept, s_overrideRelationshipType, pagePart, target, out _)
+            ? CustomerDataMapper.EnsureRelationship(kept, OverrideRelationshipType, pagePart, target, out _)
             : kept;
     }
 

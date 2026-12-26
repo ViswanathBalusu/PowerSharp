@@ -28,7 +28,7 @@ internal static class RoundTripThemeReader
             return false;
         }
 
-        return payloads.Read(record.Offset, "theme", () =>
+        bool isRead = payloads.Read(record.Offset, "theme", () =>
         {
             RoundTripPackage package = payloads.Open(records.GetContent(record));
             if (FindPart(package, "theme") is not { } part)
@@ -44,6 +44,8 @@ internal static class RoundTripThemeReader
                 images: new ThemeImages(package.Images, master.HomePresentation));
             return sources.TryGet(master, out LoadedThemePart? loaded) ? loaded : null;
         }) is not null;
+        payloads.Use.Themes += isRead ? 1 : 0;
+        return isRead;
     }
 
     /// <summary>Reads the theme override of a slide, layout or notes page. The record is there without one too, as a package without a theme part.</summary>

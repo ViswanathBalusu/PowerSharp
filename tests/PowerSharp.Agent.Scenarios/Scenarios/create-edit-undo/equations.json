@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "create-edit-undo/equations",
+  "goal": "Put the energy formula on the slide, correct it, make it larger, and turn the dollar signs in the text into equations.",
+  "start": { "outline": { "title": "Physics", "slides": [ { "kind": "bullets", "title": "Energy", "bullets": [ { "text": "The mass $m$ is at rest" }, { "text": "It costs $5" } ] } ] } },
+  "steps": [
+    { "do": "describe", "bind": { "slide": { "at": "/deck/slides/0/ref" } } },
+    { "do": "checkpoint", "name": "before" },
+    {
+      "do": "apply",
+      "note": "The equation gets a text box of its own",
+      "ops": [
+        { "op": "addShape", "parent": "${slide}", "kind": "textBox", "bounds": { "x": "20%", "y": "60%", "width": "60%", "height": "20%" }, "as": "box" },
+        { "op": "insertMath", "target": "$box", "latex": "E = mc^3", "as": "energy" }
+      ],
+      "expect": [ { "at": "/status", "equals": "applied" } ],
+      "bind": { "energy": { "at": "/operations/1/created/0" } }
+    },
+    {
+      "do": "apply",
+      "note": "The guard takes the LaTeX that the view shows",
+      "ops": [
+        { "op": "setMath", "target": "${energy}", "latex": "E = mc^2", "expectLatex": "E=mc^{3}" },
+        { "op": "setMathFormat", "target": "${energy}", "size": 40 },
+        { "op": "convertLatexText", "target": "${slide}" }
+      ],
+      "expect": [ { "at": "/status", "equals": "applied" }, { "at": "/operations/2/data/converted", "equals": 1 }, { "at": "/operations/2/data/failed", "equals": 0 } ]
+    },
+    { "do": "describe", "expect": [ { "ref": "${energy}", "exists": true } ] },
+    { "do": "undo", "to": "before" },
+    { "do": "describe", "expect": [ { "ref": "${energy}", "exists": false } ] }
+  ]
+}

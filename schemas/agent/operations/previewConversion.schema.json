@@ -41,43 +41,50 @@
           "type": [
             "boolean",
             "null"
-          ]
+          ],
+          "description": "Write the records from which newer versions of PowerPoint read back what the format cannot say; true by default."
         },
         "writeLegacyAnimation": {
           "type": [
             "boolean",
             "null"
-          ]
+          ],
+          "description": "Write the animation settings of PowerPoint 97 too; true by default."
         },
         "compressMetafiles": {
           "type": [
             "boolean",
             "null"
-          ]
+          ],
+          "description": "Compress EMF, WMF and PICT pictures; true by default."
         },
         "compressEmbeddedStorages": {
           "type": [
             "boolean",
             "null"
-          ]
+          ],
+          "description": "Compress embedded objects and the macro project; true by default."
         },
         "writeThumbnail": {
           "type": [
             "boolean",
             "null"
-          ]
+          ],
+          "description": "Write a picture of the first slide; true by default."
         },
         "embedFonts": {
           "type": [
             "boolean",
             "null"
-          ]
+          ],
+          "description": "Embed the fonts that allow it; false by default."
         },
         "preserveDowngradedOoxml": {
           "type": [
             "boolean",
             "null"
-          ]
+          ],
+          "description": "Keep the PPTX package that the deck came from inside the file; false by default."
         },
         "lossPolicy": {
           "type": [

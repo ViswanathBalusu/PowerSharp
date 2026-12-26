@@ -178,7 +178,7 @@ internal static class MathAlphanumerics
     // phi, rho and pi symbols.
     private static readonly int[] s_greekBases = CreateGreekBases();
 
-    private static readonly Tables s_tables = new();
+    private static readonly Lazy<Tables> s_tables = new(static () => new Tables());
 
     /// <summary>Gets the number of alphabets, <see cref="MathAlphabet.Monospace"/> plus one.</summary>
     public static int AlphabetCount => s_latinStarts.Length;
@@ -251,12 +251,12 @@ internal static class MathAlphanumerics
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="alphabet"/> is not a defined value.</exception>
     public static bool TryMap(MathAlphabet alphabet, int baseCodePoint, out int mapped)
     {
-        if ((uint)alphabet >= (uint)s_tables.Forward.Length)
+        if ((uint)alphabet >= (uint)s_tables.Value.Forward.Length)
         {
             throw new ArgumentOutOfRangeException(nameof(alphabet), alphabet, "The alphabet is not defined.");
         }
 
-        return s_tables.Forward[(int)alphabet].TryGetValue(baseCodePoint, out mapped);
+        return s_tables.Value.Forward[(int)alphabet].TryGetValue(baseCodePoint, out mapped);
     }
 
     /// <summary>Takes a stored alphanumeric character apart.</summary>
@@ -266,7 +266,7 @@ internal static class MathAlphanumerics
     /// <returns><see langword="true"/> when the character is a styled letter, digit or symbol.</returns>
     public static bool TryDecode(int codePoint, out int baseCodePoint, out MathAlphabet alphabet)
     {
-        if (s_tables.Reverse.TryGetValue(codePoint, out Decoded decoded))
+        if (s_tables.Value.Reverse.TryGetValue(codePoint, out Decoded decoded))
         {
             baseCodePoint = decoded.Base;
             alphabet = decoded.Alphabet;
@@ -283,7 +283,7 @@ internal static class MathAlphanumerics
     /// <returns><see langword="true"/> for a stored alphanumeric character.</returns>
     public static bool IsStyledAlphanumeric(int codePoint)
     {
-        return s_tables.Reverse.ContainsKey(codePoint);
+        return s_tables.Value.Reverse.ContainsKey(codePoint);
     }
 
     /// <summary>Gets the Letterlike Symbols character that stands for a reserved code point of the block.</summary>

@@ -1,8 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
-using System;
 using System.Collections.Generic;
-using System.Globalization;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
@@ -32,35 +30,6 @@ internal static class StyleContributor
 
     /// <summary>Gets the contributors in registration order: shape, slide, paragraph.</summary>
     internal static IDeckViewContributor[] All { get; } = [FormattingDescriber.Shapes, FormattingDescriber.Slides, TextStyleViewBuilder.Style];
-
-    /// <summary>Returns a color as {theme, hex, alpha}.</summary>
-    /// <param name="color">The color.</param>
-    /// <param name="theme">The theme of the page.</param>
-    /// <returns>The object.</returns>
-    internal static DeckViewValue ColorOf(ColorSpec color, EffectiveTheme theme)
-    {
-        var members = new List<KeyValuePair<string, DeckViewValue>>(3);
-
-        // phClr stands for the color of whoever uses a style; where nothing gives one it is the text color, and it is never named.
-        if (color.Kind == ColorKind.Scheme && color.Scheme == SchemeColor.PlaceholderColor)
-        {
-            color = PlaceholderColorBinding.Bind(color, ColorSpec.FromScheme(SchemeColor.Text1));
-        }
-
-        if (color.Kind == ColorKind.Scheme && color.Scheme != SchemeColor.Unknown)
-        {
-            members.Add(new("theme", DeckViewValue.FromToken(ColorTokens.GetSchemeToken(color.Scheme))));
-        }
-
-        ColorF resolved = theme.Resolve(color);
-        members.Add(new("hex", DeckViewValue.FromToken("#" + Hex(resolved.R) + Hex(resolved.G) + Hex(resolved.B))));
-        if (resolved.A < 1f)
-        {
-            members.Add(new("alpha", DeckViewValue.FromNumber(Math.Round(resolved.A * 100.0, 1, MidpointRounding.ToEven))));
-        }
-
-        return DeckViewValue.FromObject(new DeckViewObject(members));
-    }
 
     /// <summary>Returns the declared or theme-style fill and line of a shape, with the inheritance of placeholders.</summary>
     /// <param name="shape">The shape.</param>
@@ -94,29 +63,41 @@ internal static class StyleContributor
         return (fill, line);
     }
 
-    private static string Hex(float channel)
+    /// <summary>Returns the token of the kind of a fill.</summary>
+    /// <param name="fill">The fill.</param>
+    /// <returns>The token.</returns>
+    internal static string FillType(Fill fill)
     {
-        return ((int)Math.Round(Math.Clamp(channel, 0f, 1f) * 255.0, MidpointRounding.AwayFromZero)).ToString("X2", CultureInfo.InvariantCulture);
+        return fill switch
+        {
+            NoFill => "none",
+            SolidFill => "solid",
+            GradientFill => "gradient",
+            PatternFill => "pattern",
+            PictureFill => "picture",
+            GroupFill => "group",
+            _ => "unknown",
+        };
     }
 
-    internal static List<KeyValuePair<string, DeckViewValue>> FillMembers(Fill fill, EffectiveTheme theme)
+    /// <summary>Returns a color as <c>#RRGGBB</c> in a theme.</summary>
+    /// <param name="color">The color.</param>
+    /// <param name="theme">The theme.</param>
+    /// <returns>The value.</returns>
+    internal static DeckViewValue HexOf(ColorSpec color, EffectiveTheme theme)
+    {
+        return DeckViewValue.FromToken(ValueRendering.Hex(theme.Resolve(color)));
+    }
+
+    internal static List<KeyValuePair<string, DeckViewValue>> FillMembers(Fill fill, ColorScope theme)
     {
         var members = new List<KeyValuePair<string, DeckViewValue>>(3)
         {
-            new("type", DeckViewValue.FromToken(fill switch
-            {
-                NoFill => "none",
-                SolidFill => "solid",
-                GradientFill => "gradient",
-                PatternFill => "pattern",
-                PictureFill => "picture",
-                GroupFill => "group",
-                _ => "unknown",
-            })),
+            new("type", DeckViewValue.FromToken(FillType(fill))),
         };
         if (fill is SolidFill solid)
         {
-            members.Add(new("color", ColorOf(solid.Color, theme)));
+            members.Add(new("color", ValueRendering.ColorOf(solid.Color, theme)));
         }
         else if (fill is GradientFill gradient)
         {
@@ -126,7 +107,7 @@ internal static class StyleContributor
                 stops.Add(DeckViewValue.FromObject(new DeckViewObject(
                 [
                     new("position", DeckViewValue.FromNumber(stop.Position.Percent)),
-                    new("color", ColorOf(stop.Color, theme)),
+                    new("color", ValueRendering.ColorOf(stop.Color, theme)),
                 ])));
             }
 

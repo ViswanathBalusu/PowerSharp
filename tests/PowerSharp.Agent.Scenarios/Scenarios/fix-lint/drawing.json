@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-lint/drawing",
+  "goal": "Show what is hidden on the slides, on the notes pages and on a print.",
+  "start": { "empty": {} },
+  "steps": [
+    {
+      "do": "apply",
+      "note": "A small box behind a large one",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Hidden box" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "2in", "y": "3in", "width": "1in", "height": "1in" }, "text": "Key" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "2in", "width": "5in", "height": "3in" } }
+      ]
+    },
+    { "do": "fix", "rule": "PSL2401" },
+    {
+      "do": "apply",
+      "note": "A button that leads to a hidden slide",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Details" }, "as": "d" },
+        { "op": "setSlideHidden", "slides": [ "$d" ], "hidden": true },
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Menu" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "2in", "width": "3in", "height": "1in" }, "text": "Go", "as": "x" },
+        { "op": "setHyperlink", "target": "$x", "event": "click", "link": { "slide": "$d" } }
+      ]
+    },
+    { "do": "fix", "rule": "PSL2403" },
+    {
+      "do": "apply",
+      "note": "More notes than the notes page has room for",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Notes" }, "as": "s" },
+        { "op": "setNotes", "slide": "$s", "text": "word word word\nword word word\nword word word\nword word word\nword word word\nword word word\nword word word\nword word word\nword word word\nword word word\nword word word\nword word word\nword word word\nword word word\nword word word\nword word word\nword word word\nword word word\nword word word\nword word word\nword word word\nword word word\nword word word\nword word word\nword word word\nword word word\nword word word\nword word word\nword word word\nword word word\nword word word\nword word word\nword word word\nword word word\nword word word\nword word word\nword word word\nword word word\nword word word\nword word word" }
+      ],
+      "bind": { "notes": { "at": "/operations/1/created/0" } }
+    },
+    { "do": "apply", "ops": [ { "op": "setAutofit", "target": "${notes}/shape:3/text", "mode": "none" } ] },
+    { "do": "fix", "rule": "PSL2404" },
+    {
+      "do": "apply",
+      "note": "A box that a black-and-white print leaves out",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "titleOnly" }, "placeholders": { "title": "Print" }, "as": "s" },
+        { "op": "addShape", "parent": "$s", "kind": "autoShape", "preset": "rect", "bounds": { "x": "1in", "y": "2in", "width": "3in", "height": "1in" }, "text": "Seen", "as": "x" },
+        { "op": "setBlackWhiteMode", "targets": [ "$x" ], "mode": "hidden" }
+      ]
+    },
+    { "do": "fix", "rule": "PSL2406" }
+  ]
+}

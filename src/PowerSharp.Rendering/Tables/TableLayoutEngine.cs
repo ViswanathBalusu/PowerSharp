@@ -111,9 +111,13 @@ public static class TableLayoutEngine
                 new Length(Sum(widths, area.Column, area.ColumnSpan)),
                 new Length(height));
             CellText? text = texts[i];
-            if (text is null || height != Sum(declared, area.Row, area.RowSpan))
+            if (text is null)
             {
                 text = measurer.Measure(cell.Cell, cell.Box, new SizeF(Points(bounds.Width.Emu), Points(height)));
+            }
+            else if (height != Sum(declared, area.Row, area.RowSpan))
+            {
+                text = measurer.Resize(text, Points(height));
             }
 
             shown[i] = text;

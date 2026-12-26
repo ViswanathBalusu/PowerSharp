@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using PowerSharp.Primitives.Fonts;
 using PowerSharp.RichText;
 
 namespace PowerSharp
@@ -15,6 +16,9 @@ namespace PowerSharp
 
         /// <summary>Gets the text options that the presentation was created or loaded with (<see cref="CreateOptions.Text"/>, <see cref="LoadOptions.Text"/>).</summary>
         internal TextOptions TextOptions { get; private set; } = TextOptions.Default;
+
+        /// <summary>Gets or sets the fonts that the presentation was loaded with (<see cref="LoadOptions.Fonts"/>): layout and rendering use them when a call names none.</summary>
+        internal FontOptions LoadedFonts { get; set; } = FontOptions.Default;
     }
 }
 

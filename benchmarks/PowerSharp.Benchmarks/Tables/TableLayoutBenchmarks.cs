@@ -1,7 +1,10 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
+using PowerSharp.Benchmarks.DocumentModel;
 using PowerSharp.Rendering.Tables;
 using PowerSharp.Tables;
 
@@ -28,9 +31,22 @@ public static class TableLayoutBenchmarks
     {
         ArgumentOutOfRangeException.ThrowIfNegative(warmup);
         ArgumentOutOfRangeException.ThrowIfLessThan(iterations, 1);
-        using var presentation = Presentation.Create();
+        using Presentation presentation = CreateDeck(out Table table);
+
+        // A change of the options before each run empties the region caches, as the first read after an edit finds them.
+        double formats = TableMappingBenchmarks.Time(() => ResolveAll(table), () => Touch(table), warmup, iterations);
+        double layout = TableMappingBenchmarks.Time(() => TableLayoutEngine.Layout(table), null, warmup, iterations);
+        return new TableLayoutResult(formats, layout);
+    }
+
+    /// <summary>Makes a deck with a styled 100 x 20 table, every cell of which has a short text.</summary>
+    /// <param name="table">The table.</param>
+    /// <returns>The deck; the caller disposes of it.</returns>
+    internal static Presentation CreateDeck(out Table table)
+    {
+        var presentation = Presentation.Create();
         _ = presentation.Slides.Add(presentation.Masters[0].Layouts[0]);
-        Table table = presentation.Slides[0].Shapes.Shapes.AddTable(TableMappingBenchmarks.Rows, TableMappingBenchmarks.Columns, BuiltInTableStyle.MediumStyle2Accent1);
+        table = presentation.Slides[0].Shapes.Shapes.AddTable(TableMappingBenchmarks.Rows, TableMappingBenchmarks.Columns, BuiltInTableStyle.MediumStyle2Accent1);
         for (int r = 0; r < table.Rows.Count; r++)
         {
             for (int c = 0; c < table.Columns.Count; c++)
@@ -40,13 +56,19 @@ public static class TableLayoutBenchmarks
             }
         }
 
-        // A change of the options before each run empties the region caches, as the first read after an edit finds them.
-        double formats = TableMappingBenchmarks.Time(() => ResolveAll(table), () => table.Options = table.Options with { LastColumn = !table.Options.LastColumn }, warmup, iterations);
-        double layout = TableMappingBenchmarks.Time(() => TableLayoutEngine.Layout(table), null, warmup, iterations);
-        return new TableLayoutResult(formats, layout);
+        return presentation;
     }
 
-    private static void ResolveAll(Table table)
+    /// <summary>Changes an option of the table, which empties its region caches.</summary>
+    /// <param name="table">The table.</param>
+    internal static void Touch(Table table)
+    {
+        table.Options = table.Options with { LastColumn = !table.Options.LastColumn };
+    }
+
+    /// <summary>Reads the effective format of every cell.</summary>
+    /// <param name="table">The table.</param>
+    internal static void ResolveAll(Table table)
     {
         for (int r = 0; r < table.Rows.Count; r++)
         {
@@ -63,6 +85,13 @@ public static class TableLayoutBenchmarks
 /// <param name="Layout">The layout of the table.</param>
 public readonly record struct TableLayoutResult(double Formats, double Layout)
 {
+    /// <summary>Gets each time with its budget.</summary>
+    public IReadOnlyList<BudgetResult> Budgets =>
+    [
+        new("NFR-TBL-002 effective formats of a 100 x 20 table", Formats, 0, TableLayoutBenchmarks.FormatBudgetMilliseconds, 0),
+        new("NFR-TBL-003 layout of a 100 x 20 table", Layout, 0, TableLayoutBenchmarks.LayoutBudgetMilliseconds, 0),
+    ];
+
     /// <summary>Gets a value indicating whether the budgets of NFR-TBL-002 and NFR-TBL-003 hold.</summary>
-    public bool WithinBudget => Formats <= TableLayoutBenchmarks.FormatBudgetMilliseconds && Layout <= TableLayoutBenchmarks.LayoutBudgetMilliseconds;
+    public bool WithinBudget => Budgets.All(static result => result.WithinBudget);
 }

@@ -156,6 +156,39 @@
       ],
       "description": "Whether a thin frame is drawn around the slides (pdf and xps)."
     },
+    "charts": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "colorVisionSafe": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether patterns, dashes and symbols tell the series of charts apart besides their colors; the default is false."
+        },
+        "resolveLabelCollisions": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether data labels of charts that cover each other move to a free place; the default is false."
+        },
+        "dataTable": {
+          "enum": [
+            "off",
+            "auto",
+            "always",
+            null
+          ],
+          "description": "When a tagged file has the data of each chart as a table for screen readers: auto, the default, in a tagged PDF; always; or off. Images have none."
+        }
+      },
+      "additionalProperties": false,
+      "description": "What charts have beyond what PowerPoint draws; the default is nothing."
+    },
     "output": {
       "type": [
         "object",

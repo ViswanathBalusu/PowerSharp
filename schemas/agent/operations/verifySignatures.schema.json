@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/verifySignatures/1.0/verifySignatures.schema.json",
+  "title": "verifySignatures",
+  "description": "The Security operation verifySignatures: read-only, idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "verifySignatures"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "verifySignatures",
+      "description": "The operation name."
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op"
+  ]
+}

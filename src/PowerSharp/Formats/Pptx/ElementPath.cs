@@ -41,6 +41,9 @@ internal sealed class ElementPath
     // A parent with at most this many distinct child names counts them in a short array; more use a dictionary.
     private const int LinearNames = 8;
 
+    [ThreadStatic]
+    private static ElementPath? s_spare;
+
     private Frame[] _frames = new Frame[16];
     private int _depth;
 
@@ -197,6 +200,35 @@ internal sealed class ElementPath
         }
     }
 
+    /// <summary>Gets an empty path: the one that was returned last on this thread, or a new one.</summary>
+    /// <returns>The path.</returns>
+    internal static ElementPath Rent()
+    {
+        ElementPath path = s_spare ?? new ElementPath();
+        s_spare = null;
+        return path;
+    }
+
+    /// <summary>Keeps a path that nothing uses any more for <see cref="Rent"/>, with its arrays and without the names in them.</summary>
+    /// <param name="path">The path.</param>
+    internal static void Return(ElementPath path)
+    {
+        ArgumentNullException.ThrowIfNull(path);
+        path._depth = 0;
+        foreach (Frame? frame in path._frames)
+        {
+            // The frames are made from the front.
+            if (frame is null)
+            {
+                break;
+            }
+
+            frame.Forget();
+        }
+
+        s_spare = path;
+    }
+
     // An open element: its name, and the count of its children by name, for the index of the next child.
     private sealed class Frame
     {
@@ -207,6 +239,15 @@ internal sealed class ElementPath
         public int ChildCount;
         public ElementTally? Tally;
         public readonly SiblingCounter Children = new();
+
+        public void Forget()
+        {
+            NamespaceUri = string.Empty;
+            LocalName = string.Empty;
+            Prefix = string.Empty;
+            Tally = null;
+            Children.Forget();
+        }
     }
 
     // Counts the children of one element by expanded name. A few names are kept in arrays and searched in order; more move to a dictionary.
@@ -259,6 +300,14 @@ internal sealed class ElementPath
             _counts[_size] = 1;
             _size++;
             return 1;
+        }
+
+        // Clears the arrays too.
+        public void Forget()
+        {
+            Clear();
+            Array.Clear(_namespaces);
+            Array.Clear(_names);
         }
 
         public void Clear()

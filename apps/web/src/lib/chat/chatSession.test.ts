@@ -35,6 +35,7 @@ describe('a stored conversation', () => {
     [{ kind: 'approval', status: 'cancelled', isExpired: true }, 'Nobody answered in time.'],
     [{ kind: 'choice', response: '{"choice":"board"}' }, 'You chose “board”.'],
     [{ kind: 'input', response: '{"speaker":"Ada","handout":true}' }, 'Ada, yes'],
+    [{ kind: 'signOff', response: '{"by":[1]}' }, 'You answered this.'],
   ])('says the answer %j in words', (changes, words) => {
     const item = { role: 'interaction', id: 'i', createdAt: at, interactionId: 'x', title: 'T', status: 'resolved', ...changes } as ThreadMessage;
     expect(toItems([item])).toMatchObject([{ answer: words }]);
@@ -113,6 +114,14 @@ describe('ChatSession', () => {
       expect(store.snapshot).toHaveBeenCalledTimes(text.filter((event) => event.type === 'state').length);
       expect(store.patch).toHaveBeenCalledTimes(text.filter((event) => event.type === 'patch').length);
     }
+  });
+
+  it('keeps what a question says as plain text', async () => {
+    const surface = { type: 'ACTIVITY_SNAPSHOT', messageId: 'q1_a2ui', activityType: 'powersharp:a2ui', replace: true, content: { surfaceId: 'q1', interactionId: 'q1', text: 'Sign it off?', messages: [] } };
+    const { chat } = setUp([[{ type: 'started' }, toAgentEvent(surface)!, { type: 'finished', outcome: 'interrupt' }]]);
+    chat.draft = 'x';
+    await chat.send();
+    expect([...chat.questionTexts]).toEqual([['q1', 'Sign it off?']]);
   });
 
   it('answers questions without a message', async () => {

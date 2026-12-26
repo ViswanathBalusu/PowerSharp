@@ -38,11 +38,11 @@ public sealed class ColorValueJsonConverter : JsonConverter<ColorValueJson>
                 int raw = reader.HasValueSequence ? (int)Math.Min(reader.ValueSequence.Length, int.MaxValue) : reader.ValueSpan.Length;
                 if (raw > MaxRawBytes)
                 {
-                    throw new ValueLiteralException(ColorLiteral.TooLong(raw));
+                    throw new ValueLiteralException(ColorLiteralParser.TooLong(raw));
                 }
 
                 string text = reader.GetString() ?? string.Empty;
-                if (ColorLiteral.TryParseString(text.AsSpan(), out ColorSpec? fromText, out failure))
+                if (ColorLiteralParser.TryParse(text.AsSpan(), out ColorSpec? fromText, out failure))
                 {
                     return ColorValueJson.Wrap(fromText);
                 }
@@ -50,14 +50,14 @@ public sealed class ColorValueJsonConverter : JsonConverter<ColorValueJson>
                 throw new ValueLiteralException(failure);
             case JsonTokenType.StartObject:
                 var element = JsonElement.ParseValue(ref reader);
-                if (ColorLiteral.TryParseObject(element, out ColorSpec? fromObject, out failure))
+                if (ColorLiteralJson.TryParse(element, out ColorSpec? fromObject, out failure))
                 {
                     return ColorValueJson.Wrap(fromObject);
                 }
 
                 throw new ValueLiteralException(failure);
             default:
-                throw new ValueLiteralException(ColorLiteral.WrongType(Kind(reader.TokenType)));
+                throw new ValueLiteralException(ColorLiteralParser.WrongType(Kind(reader.TokenType)));
         }
     }
 
@@ -66,7 +66,7 @@ public sealed class ColorValueJsonConverter : JsonConverter<ColorValueJson>
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(value);
-        ColorLiteral.Write(writer, value.Color);
+        ColorLiteralJson.Write(writer, value.Color);
     }
 
     private static string Kind(JsonTokenType token)

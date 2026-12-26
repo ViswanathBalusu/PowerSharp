@@ -11,6 +11,7 @@ using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Progress;
 using PowerSharp.Rendering.Raster.Clipping;
 using PowerSharp.Rendering.Raster.Compositing;
+using PowerSharp.Rendering.Raster.Effects;
 using PowerSharp.Rendering.Raster.Execution;
 using PowerSharp.Rendering.Raster.Layers;
 using PowerSharp.Rendering.Raster.Paints;
@@ -131,6 +132,16 @@ internal sealed class RenderContext
 
     /// <summary>Gets the resampling filter that replaces the one of every image command, or <see langword="null"/> to honour each command.</summary>
     internal ImageInterpolation? InterpolationOverride { get; }
+
+    /// <summary>Gets the side of the tiles that the passes of effects run in (<see cref="EffectTiler"/>). It never changes a pixel.</summary>
+    internal int EffectTileSize { get; init; } = EffectTiler.TileSize;
+
+    /// <summary>
+    /// Gets or sets the pixel of the page, or of the tile, that pixel (0, 0) of the surface being drawn is. Wide blurs count their reduced
+    /// samples from the page, so an island and a mask, whose surfaces begin elsewhere, have the pixels of the whole page. Only the low bits
+    /// matter, so it may wrap around.
+    /// </summary>
+    internal (int X, int Y) GridOrigin { get; set; }
 
     /// <summary>Gets the token of the caller.</summary>
     internal CancellationToken Cancellation { get; }

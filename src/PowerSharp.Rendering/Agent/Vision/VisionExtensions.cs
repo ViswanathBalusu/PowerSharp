@@ -43,7 +43,7 @@ public static class VisionExtensions
     /// <summary>Renders a slide with the fonts of a host.</summary>
     /// <param name="slide">The slide.</param>
     /// <param name="options">The options.</param>
-    /// <param name="fonts">The fonts, or <see langword="null"/> for those of the system.</param>
+    /// <param name="fonts">The fonts, or <see langword="null"/> for those that the presentation was loaded with (<see cref="LoadOptions.Fonts"/>).</param>
     /// <param name="cancellationToken">A token that cancels the rendering.</param>
     internal static VisionImage RenderForVision(this Slide slide, VisionRenderOptions options, IFontProvider? fonts, CancellationToken cancellationToken)
     {
@@ -65,6 +65,25 @@ public static class VisionExtensions
     {
         ArgumentNullException.ThrowIfNull(presentation);
         return ContactSheetRenderer.Render(presentation, options ?? new ContactSheetOptions(), fonts: null, cancellationToken);
+    }
+
+    /// <summary>
+    /// Renders the settled state of every click step of a slide into one image, each labelled with its step and with its own map from mark numbers to refs
+    /// (FR-ANI-955).
+    /// </summary>
+    /// <param name="slide">The slide, in a presentation, which must not change during the call.</param>
+    /// <param name="options">The options, or <see langword="null"/> for a PNG image with marks on the top-level shapes.</param>
+    /// <param name="cancellationToken">A token that cancels the rendering.</param>
+    /// <returns>The sheet; a slide without clicks has the one step 0.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="slide"/> is <see langword="null"/>.</exception>
+    /// <exception cref="ArgumentException">
+    /// <paramref name="slide"/> is not in a presentation, an option is invalid, or the budget leaves less than <see cref="ContactSheet.MinSlideWidth"/> pixels for a step.
+    /// </exception>
+    /// <exception cref="ObjectDisposedException">The presentation was disposed.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled.</exception>
+    public static StepSheet RenderStepSheet(this Slide slide, StepSheetOptions? options = null, CancellationToken cancellationToken = default)
+    {
+        return StepSheetRenderer.Render(slide, options ?? new StepSheetOptions(), fonts: null, cancellationToken);
     }
 
     /// <summary>Compares two images of a slide, outlines what changed and lists the shapes that changed (FR-AIX-175).</summary>

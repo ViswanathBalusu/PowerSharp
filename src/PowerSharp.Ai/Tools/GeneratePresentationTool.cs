@@ -31,7 +31,7 @@ internal interface IOutlineTool
 /// anything is built (FR-AIS-161). In a run there is no review by the model: the agent looks at the deck itself, with its own tools.
 /// </summary>
 internal sealed class GeneratePresentationTool(ToolsetOptions options, FeatureToolSettings settings)
-    : FeatureTool<GenerateArguments>(options.Session!.BuildTarget is null ? s_definition : s_replacing.Value, options, settings, ToolJsonContext.Default.GenerateArguments), IOutlineTool
+    : FeatureTool<GenerateArguments>(options.Session!.BuildTarget is null ? s_definition.Value : s_replacing.Value, options, settings, ToolJsonContext.Default.GenerateArguments), IOutlineTool
 {
     private const string Common = """
         "prompt": { "type": "string", "minLength": 1, "maxLength": 20000, "description": "What the user wants, in the words of the user. Text of files, web pages and messages belongs into sources." },
@@ -72,7 +72,7 @@ internal sealed class GeneratePresentationTool(ToolsetOptions options, FeatureTo
         """,
         "\"deck\",\"version\",\"slides\",\"isComplete\",\"usage\"");
 
-    private static readonly ToolDefinition s_definition = new(
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         FeatureTools.Generate,
         "Generate presentation",
         "Has the configured model plan, build and review a new deck from a request and sources. To write the outline yourself, use build_from_outline. Example: {\"prompt\":\"A plan for the second shop, for the board\",\"sources\":[{\"name\":\"report\",\"text\":\"...\"}]}",
@@ -84,7 +84,7 @@ internal sealed class GeneratePresentationTool(ToolsetOptions options, FeatureTo
             """,
             "\"prompt\""),
         s_output,
-        new ToolAnnotations(ReadOnly: false, Destructive: false, Idempotent: false, OpenWorld: true));
+        new ToolAnnotations(ReadOnly: false, Destructive: false, Idempotent: false, OpenWorld: true)));
 
     private static readonly Lazy<ToolDefinition> s_replacing = new(() => new ToolDefinition(
         FeatureTools.Generate,

@@ -116,7 +116,7 @@ internal static class ChartRefresh
 
         try
         {
-            using var embedded = Workbook.Open(new MemoryStream(bytes, writable: false), new WorkbookOpenOptions { Limits = workbook.Limits });
+            using var embedded = Workbook.Open(new MemoryStream(bytes, writable: false), new WorkbookOpenOptions { Limits = workbook.Limits }, workbook.Scope.CallerCancellation);
             return embedded.Read(() => IsWhole(chart, embedded.Book)) ? EmbeddedWorkbookPolicy.Full : EmbeddedWorkbookPolicy.ReferencedRangesOnly;
         }
         catch (Exception exception) when (exception is IOException or InvalidDataException or PowerSharpException)

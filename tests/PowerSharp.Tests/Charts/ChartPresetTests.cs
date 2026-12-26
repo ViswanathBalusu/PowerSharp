@@ -61,6 +61,45 @@ public sealed class ChartPresetTests
         Assert.AreEqual(expected, string.Join(", ", DataCharts.New(type).PlotArea.Axes.Select(static axis => axis.Kind + " " + axis.Position + (axis.IsDeleted ? " deleted" : ""))));
     }
 
+    [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
+    [Requirement("FR-CHM-230")]
+    public void AddChart_EveryType_DeclaresThatThereAreNoTickMarks()
+    {
+        foreach (ChartType type in ChartTypes.All.Where(static type => type < ChartType.Combination))
+        {
+            Chart chart = DataCharts.New(type);
+
+            foreach (Chart read in new[] { chart, DataCharts.Reload(chart) })
+            {
+                Assert.AreEqual(ChartTypes.GetTraits(type).HasAxes, read.PlotArea.Axes.Count > 0, type.ToString());
+                Assert.IsTrue(read.PlotArea.Axes.All(static axis => axis is { MajorTickMark: TickMark.None, MinorTickMark: TickMark.None }), type.ToString());
+            }
+
+            if (chart.Kind == ChartKind.Classic)
+            {
+                string written = PowerSharp.Tests.Formats.Pptx.Charts.ChartWriting.Write(chart);
+                Assert.AreEqual(chart.PlotArea.Axes.Count, written.Split("<c:majorTickMark val=\"none\"").Length - 1, type.ToString());
+                Assert.AreEqual(chart.PlotArea.Axes.Count, written.Split("<c:minorTickMark val=\"none\"").Length - 1, type.ToString());
+            }
+        }
+    }
+
+    [TestMethod]
+    [DataRow(TickMark.None)]
+    [DataRow(TickMark.Outside)]
+    public void SecondaryAxis_New_HasTheTickMarksOfThePrimaryOne(TickMark ticks)
+    {
+        Chart chart = DataCharts.New(ChartType.ClusteredColumn);
+        chart.PlotArea.Axes.Single(static axis => axis.Kind == AxisKind.Value).MajorTickMark = ticks;
+
+        chart.Series[1].SetAxisGroup(AxisGroup.Secondary);
+
+        ChartAxis secondary = chart.PlotArea.Axes.Last(static axis => axis.Kind == AxisKind.Value);
+        Assert.AreEqual((AxisPosition.Right, ticks, TickMark.None), (secondary.Position, secondary.MajorTickMark, secondary.MinorTickMark));
+    }
+
     // PowerPoint takes a missing c:rAngAx as 1, which draws a contour from the side, and gives all bands of a surface the format of its first series.
     [TestMethod]
     [DataRow(ChartType.Contour, true)]

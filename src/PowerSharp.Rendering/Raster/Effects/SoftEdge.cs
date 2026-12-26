@@ -45,7 +45,7 @@ internal static class SoftEdge
             return content;
         }
 
-        Apply(context, content.Surface, radius);
+        Apply(context, content.Surface, radius, content.Bounds);
         return content;
     }
 
@@ -53,10 +53,11 @@ internal static class SoftEdge
     /// <param name="context">The context of the render.</param>
     /// <param name="surface">The premultiplied pixels.</param>
     /// <param name="radius">The radius in device pixels; 0 or less changes nothing.</param>
+    /// <param name="place">Where the surface lies on the one around the layer, or <see langword="null"/> for its corner.</param>
     /// <exception cref="ArgumentNullException"><paramref name="context"/> or <paramref name="surface"/> is <see langword="null"/>.</exception>
     /// <exception cref="OperationCanceledException">The render was cancelled.</exception>
     /// <exception cref="PowerSharp.Primitives.Diagnostics.ResourceLimitExceededException">The mask or the grid does not fit in the memory budget.</exception>
-    internal static void Apply(RenderContext context, Surface surface, double radius)
+    internal static void Apply(RenderContext context, Surface surface, double radius, LayerRect? place = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(surface);
@@ -65,7 +66,7 @@ internal static class SoftEdge
             return;
         }
 
-        var bounds = new LayerRect(0, 0, surface.Width, surface.Height);
+        LayerRect bounds = place ?? new LayerRect(0, 0, surface.Width, surface.Height);
         using Surface mask = context.Surfaces.Rent(surface.Width, surface.Height);
         AlphaMorphology.Erode(context, surface, mask, (radius * AlphaMorphology.SoftEdgeErosionFactor) + AlphaMorphology.PixelEdge);
         GaussianBlur.Blur(context, mask, bounds, mask, bounds, radius * AlphaMorphology.SoftEdgeSigmaFactor);
@@ -76,24 +77,22 @@ internal static class SoftEdge
     private static void Multiply(RenderContext context, Surface surface, Surface mask)
     {
         int width = surface.Width;
+        SimdKernelSet kernels = context.Simd.Kernels;
+        Span<byte> values = stackalloc byte[256];
         for (int y = 0; y < surface.Height; y++)
         {
             GaussianBlur.CheckCancellation(context, y);
             Span<byte> row = surface.GetRow(y);
             ReadOnlySpan<byte> factors = mask.GetRow(y);
-            for (int x = 0; x < width; x++)
+            for (int x = 0; x < width; x += values.Length)
             {
-                int p = x * Surface.BytesPerPixel;
-                byte m = factors[p + 3];
-                if (m == AlphaMorphology.Opaque)
+                int count = Math.Min(values.Length, width - x);
+                for (int i = 0; i < count; i++)
                 {
-                    continue;
+                    values[i] = factors[((x + i) * Surface.BytesPerPixel) + 3];
                 }
 
-                row[p] = Div255.Multiply(row[p], m);
-                row[p + 1] = Div255.Multiply(row[p + 1], m);
-                row[p + 2] = Div255.Multiply(row[p + 2], m);
-                row[p + 3] = Div255.Multiply(row[p + 3], m);
+                SpanKernels.MultiplyMask(kernels, row.Slice(x * Surface.BytesPerPixel, count * Surface.BytesPerPixel), values[..count]);
             }
         }
     }

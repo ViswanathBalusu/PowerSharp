@@ -42,7 +42,7 @@ internal static class OdfFontReader
                 if (!content.TryGetFile(href, out BlobId id, out _))
                 {
                     // A font outside the document is not fetched; the text falls back like for any font that is not there.
-                    if (OdfDocumentContent.GetExternalTarget(href) is null)
+                    if (OdfDocumentContent.GetExternalTarget(content, href) is null)
                     {
                         document.Scope.Diagnostics.Report(DiagnosticDescriptors.UnresolvedOrDuplicateReference, deduplicationKey: "odf.font:" + href);
                     }

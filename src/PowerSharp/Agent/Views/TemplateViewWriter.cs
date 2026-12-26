@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -17,11 +18,12 @@ namespace PowerSharp.AgentInterface.Views;
 /// </summary>
 internal static class TemplateViewWriter
 {
-    private static readonly TemplateViewJsonContext s_context = new(new JsonSerializerOptions(TemplateViewJsonContext.Default.Options) { Encoder = DeckViewJsonContext.Encoder });
+    private static readonly Lazy<TemplateViewJsonContext> s_context =
+        new(static () => new TemplateViewJsonContext(new JsonSerializerOptions(TemplateViewJsonContext.Default.Options) { Encoder = DeckViewJsonContext.Encoder }));
 
     internal static string ToJson(TemplateView view)
     {
-        return JsonSerializer.Serialize(Of(view), s_context.TemplateViewContract);
+        return JsonSerializer.Serialize(Of(view), s_context.Value.TemplateViewContract);
     }
 
     /// <summary>
@@ -212,6 +214,7 @@ internal static class TemplateViewWriter
             FontSizePt = placeholder.FontSizePoints,
             CapacityCharacters = placeholder.CapacityCharacters,
             CapacityLines = placeholder.CapacityLines,
+            Prompt = placeholder.Prompt,
         };
     }
 }
@@ -293,6 +296,8 @@ internal sealed class TemplatePlaceholderContract
     public int? CapacityCharacters { get; init; }
 
     public int? CapacityLines { get; init; }
+
+    public string? Prompt { get; init; }
 }
 
 internal sealed class TemplateBoundsContract

@@ -67,6 +67,32 @@ describe.each<[string, (send: Send) => AgentTransport]>([
     expect(events).toEqual([{ type: 'started' }, { type: 'failed', code: 'PSA4109', message: 'The model did not answer.', hint: 'Try again.' }]);
   });
 
+  it('takes the plain text of a question, and nothing of a report or of another activity', async () => {
+    const activity = (interactionId: string | null, activityType = 'powersharp:a2ui') => ({
+      type: 'ACTIVITY_SNAPSHOT',
+      messageId: `${interactionId ?? 'report'}_a2ui`,
+      activityType,
+      replace: true,
+      content: { surfaceId: interactionId ?? 'report', interactionId, text: 'Sign it off?', messages: [] },
+    });
+    const events = await collect(
+      create(() =>
+        Promise.resolve(
+          answer(
+            toSse([
+              { type: 'RUN_STARTED', threadId: request.threadId, runId: request.runId, protocolVersion: '1.0' },
+              activity(null),
+              activity('other', 'example:chart'),
+              activity('q1'),
+              { type: 'RUN_FINISHED', threadId: request.threadId, runId: request.runId, outcome: { type: 'success' } },
+            ]),
+          ),
+        ),
+      ),
+    );
+    expect(events).toEqual([{ type: 'started' }, { type: 'questionText', interactionId: 'q1', text: 'Sign it off?' }, { type: 'finished', outcome: 'success' }]);
+  });
+
   it('sends the request in the form of the protocol, with what the person looks at', async () => {
     const send = vi.fn<Send>(() => Promise.resolve(answer(toSse(segmentsOf('approval-accepted')[1]!))));
     await collect(create(send), undefined, {
@@ -87,7 +113,7 @@ describe.each<[string, (send: Send) => AgentTransport]>([
       threadId: request.threadId,
       runId: request.runId,
       state: { client: request.client },
-      forwardedProps: { powersharp: { workspaceId: 'w_1' } },
+      forwardedProps: { powersharp: { workspaceId: 'w_1', a2ui: ['https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json'] } },
       resume: [{ interruptId: 'i_1', status: 'resolved', payload: { approved: true } }],
     });
     const messages = body['messages'] as { id: string; content: unknown }[];

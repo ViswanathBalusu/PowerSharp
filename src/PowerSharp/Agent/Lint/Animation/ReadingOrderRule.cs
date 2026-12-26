@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Animations;
 using PowerSharp.Animation;
@@ -15,7 +16,7 @@ namespace PowerSharp.AgentInterface.Lint.Animations;
 /// </summary>
 internal static class ReadingOrderRule
 {
-    internal static ILintRule[] All { get; } = [new Rule()];
+    internal static ILintRule[] All => LazyInitializer.EnsureInitialized(ref field, static () => [new Rule()]);
 
     private sealed class Rule : ILintRule
     {

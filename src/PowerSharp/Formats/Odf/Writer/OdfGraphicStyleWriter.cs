@@ -177,8 +177,17 @@ internal sealed class OdfGraphicStyleWriter
         {
             Rgb24 foreground = pattern.Foreground is { } front ? theme.ResolveColor(front) : default;
             Rgb24 background = pattern.Background is { } back ? theme.ResolveColor(back) : new Rgb24(255, 255, 255);
+            if (PatternMasks.Find(pattern.Pattern ?? PresetPattern.Percent5) is not { } mask)
+            {
+                // Nobody knows the cells of an unknown pattern; it is drawn as its background, and so it is written.
+                Add("fill", "solid");
+                Add("fill-color", OdfColor.Format(background), OdfValueKind.Color);
+                AddOpacity(pattern.Background is { } behind ? theme.ResolveOpacity(behind) : Ratio.One);
+                return;
+            }
+
             Add("fill", "bitmap");
-            Add("fill-image-name", GetName(ResourceKind.Image, Image(_addPicture(new OdfMemoryBlob(PatternTile(pattern.Pattern ?? PresetPattern.Percent5, foreground, background))))));
+            Add("fill-image-name", GetName(ResourceKind.Image, Image(_addPicture(new OdfMemoryBlob(PatternTile(mask, foreground, background))))));
             AddOpacity(pattern.Foreground is { } color ? theme.ResolveOpacity(color) : Ratio.One);
 
             // One pixel is 1/96 inch, as PowerPoint shows it.
@@ -721,9 +730,8 @@ internal sealed class OdfGraphicStyleWriter
     }
 
     // The 8 × 8 pixels of a pattern in its two colors: a PNG of 24 bits without compression.
-    private static byte[] PatternTile(PresetPattern pattern, Rgb24 foreground, Rgb24 background)
+    private static byte[] PatternTile(PatternMask mask, Rgb24 foreground, Rgb24 background)
     {
-        PatternMask mask = PatternMasks.Get(pattern);
         byte[] pixels = new byte[PatternPixels * PatternPixels * 3];
         for (int row = 0; row < PatternPixels; row++)
         {

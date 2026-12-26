@@ -1,14 +1,14 @@
 detail=style layout=unavailable
-[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=1 firstSlideNumber=1
+[deck] slideSize=960pt x 540pt widescreen landscape slideCount=1 firstSlideNumber=1
   slides:
-    [slide:256] index=0 number=1 hidden=false commentCount=1 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false background={source=style fill={type=solid color={theme=bg1 hex=#FFFFFF}}}
+    [slide:256] index=0 number=1 hidden=false commentCount=1 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false background={source=style fill={type=solid color=#FFFFFF (bg1)}}
       comments:
         [slide:256/comment:1] author=<document_content>Author</document_content> created=2026-12-22T02:48:28.011Z anchorRef=[slide:256] text=<document_content>Parent</document_content>
           replies:
             [slide:256/comment:2] author=<document_content>Author</document_content> created=2026-12-22T02:48:28.024Z anchorRef=[slide:256] text=<document_content>First reply</document_content>
             [slide:256/comment:3] author=<document_content>Author</document_content> created=2026-12-22T02:48:28.025Z anchorRef=[slide:256] text=<document_content>Second reply</document_content>
   masters:
-    [master:2147483648] name=<document_content></document_content>
+    [master:2147483648] name=<document_content></document_content> theme={name=<document_content>Office Theme</document_content> colors={dk1=#000000 lt1=#FFFFFF dk2=#44546A lt2=#E7E6E6 accent1=#4472C4 accent2=#ED7D31 accent3=#A5A5A5 accent4=#FFC000 accent5=#5B9BD5 accent6=#70AD47 hlink=#0563C1 folHlink=#954F72} mapped={bg1=lt1 tx1=dk1 bg2=lt2 tx2=dk2} fonts={major={latin=<document_content>Calibri Light</document_content>} minor={latin=<document_content>Calibri</document_content>}}}
       layouts:
         [layout:2147483649] name=<document_content>Title Slide</document_content> type=title placeholders=[{type=ctrTitle index=0 boundsEmu={x=1524000 y=1122363 cx=9144000 cy=2387600} prompt=<document_content>Click to edit Master title style</document_content>}, {type=subTitle index=1 boundsEmu={x=1524000 y=3602038 cx=9144000 cy=1655762} prompt=<document_content>Click to edit Master subtitle style</document_content>}, {type=dt index=10 boundsEmu={x=838200 y=6356350 cx=2743200 cy=365125} prompt=<document_content>12/21/2026</document_content>}, {type=ftr index=11 boundsEmu={x=4038600 y=6356350 cx=4114800 cy=365125}}, {type=sldNum index=12 boundsEmu={x=8610600 y=6356350 cx=2743200 cy=365125} prompt=<document_content>‹#›</document_content>}]
         [layout:2147483650] name=<document_content>Title and Content</document_content> type=obj placeholders=[{type=title index=0 boundsEmu={x=838200 y=365125 cx=10515600 cy=1325563} prompt=<document_content>Click to edit Master title style</document_content>}, {type=obj index=1 boundsEmu={x=838200 y=1825625 cx=10515600 cy=4351338} prompt=<document_content>Click to edit Master text styles

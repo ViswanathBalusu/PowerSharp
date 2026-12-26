@@ -149,6 +149,13 @@
         "degreeOfParallelism": {
           "type": "integer",
           "minimum": 1
+        },
+        "measurements": {
+          "description": "Figures of the benchmark that are neither its time nor its allocation, by name. Left out when it has none.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
         }
       }
     },

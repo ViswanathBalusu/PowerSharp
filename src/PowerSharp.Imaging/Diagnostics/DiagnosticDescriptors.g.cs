@@ -5,6 +5,7 @@
 #nullable enable
 
 using System;
+using System.Threading;
 using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Imaging.Diagnostics;
@@ -13,227 +14,233 @@ namespace PowerSharp.Imaging.Diagnostics;
 internal static partial class DiagnosticDescriptors
 {
     /// <summary>PS1401 warning: Image relationship dangling or image part missing or empty.</summary>
-    public static readonly DiagnosticDescriptor ImageMissing = new(
+    public static DiagnosticDescriptor ImageMissing => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1401"),
         "ImageMissing",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Image relationship dangling or image part missing or empty."),
-        "ps1401");
+        "ps1401"));
 
     /// <summary>PS1402 warning: Image data truncated or corrupt; partial decode.</summary>
-    public static readonly DiagnosticDescriptor ImageDataCorrupt = new(
+    public static DiagnosticDescriptor ImageDataCorrupt => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1402"),
         "ImageDataCorrupt",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Image data truncated or corrupt; partial decode."),
-        "ps1402");
+        "ps1402"));
 
     /// <summary>PS1403 warning: PNG chunk CRC mismatch.</summary>
-    public static readonly DiagnosticDescriptor PngCrcMismatch = new(
+    public static DiagnosticDescriptor PngCrcMismatch => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1403"),
         "PngCrcMismatch",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("PNG chunk CRC mismatch."),
-        "ps1403");
+        "ps1403"));
 
     /// <summary>PS1404 warning: Unsupported codec feature, chunk or format; image preserved, placeholder rendered.</summary>
-    public static readonly DiagnosticDescriptor ImageFeatureUnsupported = new(
+    public static DiagnosticDescriptor ImageFeatureUnsupported => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1404"),
         "ImageFeatureUnsupported",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Unsupported codec feature, chunk or format; image preserved, placeholder rendered."),
-        "ps1404");
+        "ps1404"));
 
     /// <summary>PS1405 warning: Linked image could not be resolved.</summary>
-    public static readonly DiagnosticDescriptor LinkedImageUnresolved = new(
+    public static DiagnosticDescriptor LinkedImageUnresolved => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1405"),
         "LinkedImageUnresolved",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Linked image could not be resolved."),
-        "ps1405");
+        "ps1405"));
 
     /// <summary>PS1406 warning: Image could not be decoded at render time; placeholder drawn.</summary>
-    public static readonly DiagnosticDescriptor ImageUndecodable = new(
+    public static DiagnosticDescriptor ImageUndecodable => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1406"),
         "ImageUndecodable",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Image could not be decoded at render time; placeholder drawn."),
-        "ps1406");
+        "ps1406"));
 
     /// <summary>PS1407 info: ICC profile invalid or unsupported; treated as sRGB.</summary>
-    public static readonly DiagnosticDescriptor IccProfileIgnored = new(
+    public static DiagnosticDescriptor IccProfileIgnored => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1407"),
         "IccProfileIgnored",
         DiagnosticSeverity.Info,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("ICC profile invalid or unsupported; treated as sRGB."),
-        "ps1407");
+        "ps1407"));
 
     /// <summary>PS1408 warning: Malformed metafile record skipped.</summary>
-    public static readonly DiagnosticDescriptor MetafileRecordMalformed = new(
+    public static DiagnosticDescriptor MetafileRecordMalformed => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1408"),
         "MetafileRecordMalformed",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Malformed metafile record skipped."),
-        "ps1408");
+        "ps1408"));
 
     /// <summary>PS1409 info: Unsupported metafile feature approximated or skipped: {feature}.</summary>
-    public static readonly DiagnosticDescriptor MetafileFeatureApproximated = new(
+    public static DiagnosticDescriptor MetafileFeatureApproximated => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1409"),
         "MetafileFeatureApproximated",
         DiagnosticSeverity.Info,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Unsupported metafile feature approximated or skipped: {feature}."),
-        "ps1409");
+        "ps1409"));
 
     /// <summary>PS1410 info: Unsupported SVG feature ignored (filter primitive, foreignObject, missing namespace, SVG 2 feature).</summary>
-    public static readonly DiagnosticDescriptor SvgFeatureIgnored = new(
+    public static DiagnosticDescriptor SvgFeatureIgnored => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1410"),
         "SvgFeatureIgnored",
         DiagnosticSeverity.Info,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Unsupported SVG feature ignored (filter primitive, foreignObject, missing namespace, SVG 2 feature)."),
-        "ps1410");
+        "ps1410"));
 
     /// <summary>PS1411 warning: SVG reference cycle or self-reference.</summary>
-    public static readonly DiagnosticDescriptor SvgReferenceCycle = new(
+    public static DiagnosticDescriptor SvgReferenceCycle => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1411"),
         "SvgReferenceCycle",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("SVG reference cycle or self-reference."),
-        "ps1411");
+        "ps1411"));
 
     /// <summary>PS1412 info: External resource blocked (no resolver, policy denial, linked ICC profile).</summary>
-    public static readonly DiagnosticDescriptor ExternalImageResourceBlocked = new(
+    public static DiagnosticDescriptor ExternalImageResourceBlocked => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1412"),
         "ExternalImageResourceBlocked",
         DiagnosticSeverity.Info,
         DiagnosticCategory.Security,
         CompositeFormatTemplate.Parse("External resource blocked (no resolver, policy denial, linked ICC profile)."),
-        "ps1412");
+        "ps1412"));
 
     /// <summary>PS1413 warning: SVG fallback could not be generated; 1&#xD7;1 placeholder written.</summary>
-    public static readonly DiagnosticDescriptor SvgFallbackPlaceholder = new(
+    public static DiagnosticDescriptor SvgFallbackPlaceholder => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1413"),
         "SvgFallbackPlaceholder",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("SVG fallback could not be generated; 1\u00d71 placeholder written."),
-        "ps1413");
+        "ps1413"));
 
     /// <summary>PS1414 info: Declared content type disagrees with the image bytes.</summary>
-    public static readonly DiagnosticDescriptor ImageContentTypeMismatch = new(
+    public static DiagnosticDescriptor ImageContentTypeMismatch => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1414"),
         "ImageContentTypeMismatch",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Declared content type disagrees with the image bytes."),
-        "ps1414");
+        "ps1414"));
 
     /// <summary>PS1415 info: Value clamped (crop, DPI, zero-size inherited transform).</summary>
-    public static readonly DiagnosticDescriptor PictureValueClamped = new(
+    public static DiagnosticDescriptor PictureValueClamped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1415"),
         "PictureValueClamped",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Value clamped (crop, DPI, zero-size inherited transform)."),
-        "ps1415");
+        "ps1415"));
 
     /// <summary>PS1416 warning: Image limit reached; decode refused or interpretation truncated.</summary>
-    public static readonly DiagnosticDescriptor ImageLimitReached = new(
+    public static DiagnosticDescriptor ImageLimitReached => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1416"),
         "ImageLimitReached",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("Image limit reached; decode refused or interpretation truncated."),
-        "ps1416");
+        "ps1416"));
 
     /// <summary>PS1417 info: Image format PowerPoint may not display, stored unchanged.</summary>
-    public static readonly DiagnosticDescriptor ImageFormatLimitedSupport = new(
+    public static DiagnosticDescriptor ImageFormatLimitedSupport => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1417"),
         "ImageFormatLimitedSupport",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Image format PowerPoint may not display, stored unchanged."),
-        "ps1417");
+        "ps1417"));
 
     /// <summary>PS1418 warning: EMF+ playback failed; EMF records used instead.</summary>
-    public static readonly DiagnosticDescriptor EmfPlusFallbackToEmf = new(
+    public static DiagnosticDescriptor EmfPlusFallbackToEmf => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1418"),
         "EmfPlusFallbackToEmf",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("EMF+ playback failed; EMF records used instead."),
-        "ps1418");
+        "ps1418"));
 
     /// <summary>PS1419 info: Duplicate loaded image parts merged on save (Full deduplication).</summary>
-    public static readonly DiagnosticDescriptor DuplicateImagePartsMerged = new(
+    public static DiagnosticDescriptor DuplicateImagePartsMerged => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1419"),
         "DuplicateImagePartsMerged",
         DiagnosticSeverity.Info,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Duplicate loaded image parts merged on save (Full deduplication)."),
-        "ps1419");
+        "ps1419"));
 
     /// <summary>PS1420 warning: Save-time compression skipped: image processing service unavailable.</summary>
-    public static readonly DiagnosticDescriptor PictureCompressionSkipped = new(
+    public static DiagnosticDescriptor PictureCompressionSkipped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1420"),
         "PictureCompressionSkipped",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Save-time compression skipped: image processing service unavailable."),
-        "ps1420");
+        "ps1420"));
 
     /// <summary>PS1421 info: Alpha flattened while encoding JPEG.</summary>
-    public static readonly DiagnosticDescriptor JpegAlphaFlattened = new(
+    public static DiagnosticDescriptor JpegAlphaFlattened => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1421"),
         "JpegAlphaFlattened",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Alpha flattened while encoding JPEG."),
-        "ps1421");
+        "ps1421"));
 
     /// <summary>PS1422 info: Image transcoded to PNG or JPEG on insertion for compatibility.</summary>
-    public static readonly DiagnosticDescriptor ImageTranscoded = new(
+    public static DiagnosticDescriptor ImageTranscoded => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1422"),
         "ImageTranscoded",
         DiagnosticSeverity.Info,
         DiagnosticCategory.Compatibility,
         CompositeFormatTemplate.Parse("Image transcoded to PNG or JPEG on insertion for compatibility."),
-        "ps1422");
+        "ps1422"));
 
     /// <summary>PS1423 warning: Picture without p:blipFill repaired.</summary>
-    public static readonly DiagnosticDescriptor PictureFillRepaired = new(
+    public static DiagnosticDescriptor PictureFillRepaired => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1423"),
         "PictureFillRepaired",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Picture without p:blipFill repaired."),
-        "ps1423");
+        "ps1423"));
 
     /// <summary>PS1424 info: The image {image} was compressed from {before} bytes to {after} bytes.</summary>
-    public static readonly DiagnosticDescriptor PictureRecompressed = new(
+    public static DiagnosticDescriptor PictureRecompressed => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1424"),
         "PictureRecompressed",
         DiagnosticSeverity.Info,
         DiagnosticCategory.Compatibility,
         CompositeFormatTemplate.Parse("The image {image} was compressed from {before} bytes to {after} bytes."),
-        "ps1424");
+        "ps1424"));
 
     /// <summary>PS1425 info: The cropped areas of a picture stay in the file, because cropped copies would not make it smaller.</summary>
-    public static readonly DiagnosticDescriptor PictureCropKept = new(
+    public static DiagnosticDescriptor PictureCropKept => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1425"),
         "PictureCropKept",
         DiagnosticSeverity.Info,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("The cropped areas of a picture stay in the file, because cropped copies would not make it smaller."),
-        "ps1425");
+        "ps1425"));
+
+    // The first of several threads wins, so that a descriptor stays one object.
+    private static DiagnosticDescriptor Publish(ref DiagnosticDescriptor? location, DiagnosticDescriptor created)
+    {
+        return Interlocked.CompareExchange(ref location, created, null) ?? created;
+    }
 }

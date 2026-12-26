@@ -91,6 +91,12 @@ internal sealed class HtmlNode
     /// <summary>Gets or sets a value indicating whether the element is on the tree builder's stack of open elements; used only while the tree is built.</summary>
     internal bool IsOpen { get; set; }
 
+    /// <summary>Gets or sets what gave the element its <see cref="Path"/>.</summary>
+    internal ElementPaths? PathOwner { get; set; }
+
+    /// <summary>Gets or sets the number that <see cref="ElementPaths"/> gave the element.</summary>
+    internal int Path { get; set; }
+
     /// <summary>Gets the first child, or <see langword="null"/> when there is none.</summary>
     public HtmlNode? FirstChild => _children is { Count: > 0 } children ? children[0] : null;
 

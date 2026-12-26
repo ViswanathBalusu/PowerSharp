@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Diagnostics;
+using PowerSharp.Testing;
 
 namespace PowerSharp.Eng.Tests.Support;
 
@@ -36,7 +37,8 @@ internal static class ProcessRunner
     /// <summary>
     /// Runs <paramref name="fileName"/>. The environment is the one of the test process without the CI
     /// variables and the MSBuild locations of an outer dotnet host, plus <paramref name="environment"/>
-    /// (a null value removes a variable).
+    /// (a null value removes a variable). A coverage run measures only a child process that runs an assembly of this repository,
+    /// which is one that gets its path.
     /// </summary>
     public static ProcessResult Run(string fileName, IEnumerable<string> arguments, string workingDirectory, IReadOnlyDictionary<string, string?>? environment = null, int timeoutSeconds = 600)
     {
@@ -58,6 +60,11 @@ internal static class ProcessRunner
         foreach (string variable in s_removedVariables)
         {
             startInfo.Environment.Remove(variable);
+        }
+
+        if (startInfo.ArgumentList.FirstOrDefault()?.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) != true)
+        {
+            CoverageEnvironment.Remove(startInfo.Environment);
         }
 
         startInfo.Environment["DOTNET_NOLOGO"] = "1";

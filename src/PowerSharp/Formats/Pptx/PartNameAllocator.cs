@@ -67,8 +67,8 @@ internal sealed class PartNameAllocator
     // The longest run of digits that is read as a number: nine digits always fit an int, and a longer one is no name this allocator generates.
     private const int MaxDigits = 9;
 
-    private static readonly Family[] s_families = BuildFamilies();
-    private static readonly Family?[] s_familyOfKind = BuildFamilyOfKind();
+    private static readonly Lazy<Family[]> s_families = new(BuildFamilies);
+    private static readonly Lazy<Family?[]> s_familyOfKind = new(BuildFamilyOfKind);
 
     private readonly HashSet<PartName> _names = [];
     private readonly FamilyState[] _states = CreateStates();
@@ -97,9 +97,10 @@ internal sealed class PartNameAllocator
         }
 
         string value = name.Value;
-        for (int i = 0; i < s_families.Length; i++)
+        Family[] families = s_families.Value;
+        for (int i = 0; i < families.Length; i++)
         {
-            if (TryMatch(s_families[i], value, out int number))
+            if (TryMatch(families[i], value, out int number))
             {
                 _states[i].Used.Add(number);
             }
@@ -146,9 +147,36 @@ internal sealed class PartNameAllocator
                 throw new ArgumentException("The name of a " + row.DisplayName + " part is kept as read or chosen by its owner chapter, not generated.", nameof(kind));
         }
 
-        Family family = s_familyOfKind[(int)kind]!;
+        Family family = s_familyOfKind.Value[(int)kind]!;
         string? suffix = family.HasExtension ? "." + NormalizeExtension(extension, nameof(extension)) : family.Suffix;
         return AllocateNumbered(family, _states[family.Index], suffix);
+    }
+
+    /// <summary>
+    /// Gives a new part of a kind with a fixed name that name, or, when a part that the save has no use for or does not know as this kind has it already (as in a damaged file), the
+    /// name with the smallest free number from two on: <c>/ppt/viewProps2.xml</c>. The kind of a part comes from its relationship and content type, never from its name.
+    /// </summary>
+    /// <param name="kind">The kind of the part, which has a fixed name.</param>
+    /// <returns>The new name, which is recorded as taken.</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="kind"/> is not a part kind.</exception>
+    /// <exception cref="ArgumentException"><paramref name="kind"/> has no fixed name.</exception>
+    public PartName AllocateFixedOrNumbered(PartKind kind)
+    {
+        PptxPartRow row = GetRow(kind);
+        if (row.Naming != PartNamingFamily.Fixed)
+        {
+            throw new ArgumentException("A " + row.DisplayName + " part has no fixed name.", nameof(kind));
+        }
+
+        string pattern = row.NamePattern!;
+        var name = PartName.Parse(pattern);
+        int dot = pattern.LastIndexOf('.');
+        for (int number = 2; !Reserve(name); number++)
+        {
+            name = PartName.Parse(pattern[..dot] + number.ToString(CultureInfo.InvariantCulture) + pattern[dot..]);
+        }
+
+        return name;
     }
 
     /// <summary>Gives the new parts of one object the smallest number that is free in the families of all of them (SR-SMA-004), and records the names as taken.</summary>
@@ -162,7 +190,7 @@ internal sealed class PartNameAllocator
             bool isFree = true;
             for (int i = 0; i < kinds.Length && isFree; i++)
             {
-                Family family = s_familyOfKind[(int)kinds[i]]!;
+                Family family = s_familyOfKind.Value[(int)kinds[i]]!;
                 names[i] = PartName.Parse(family.Prefix + number.ToString(CultureInfo.InvariantCulture) + family.Suffix);
                 isFree = !_states[family.Index].Used.Contains(number) && !_names.Contains(names[i]);
             }
@@ -307,7 +335,7 @@ internal sealed class PartNameAllocator
 
     private static int FamilyIndexOf(PartKind kind)
     {
-        return kind == PartKind.ModernComments ? s_families.Length : s_familyOfKind[(int)kind]!.Index;
+        return kind == PartKind.ModernComments ? s_families.Value.Length : s_familyOfKind.Value[(int)kind]!.Index;
     }
 
     private static PptxPartRow GetRow(PartKind kind)
@@ -434,7 +462,7 @@ internal sealed class PartNameAllocator
 
     private static FamilyState[] CreateStates()
     {
-        var states = new FamilyState[s_families.Length];
+        var states = new FamilyState[s_families.Value.Length];
         for (int i = 0; i < states.Length; i++)
         {
             states[i] = new FamilyState();
@@ -475,7 +503,7 @@ internal sealed class PartNameAllocator
             }
 
             Family parsed = ParsePattern(row, 0);
-            byKind[(int)row.Kind] = Array.Find(s_families, family => string.Equals(family.Prefix, parsed.Prefix, StringComparison.OrdinalIgnoreCase));
+            byKind[(int)row.Kind] = Array.Find(s_families.Value, family => string.Equals(family.Prefix, parsed.Prefix, StringComparison.OrdinalIgnoreCase));
         }
 
         return byKind;

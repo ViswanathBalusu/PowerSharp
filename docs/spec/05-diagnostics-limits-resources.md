@@ -138,8 +138,8 @@ public sealed record DiagnosticDescriptor(
 // Generated per assembly, for example in PowerSharp.Primitives:
 internal static partial class DiagnosticDescriptors
 {
-    public static readonly DiagnosticDescriptor ValueClamped;     // PS0411
-    public static readonly DiagnosticDescriptor LimitExceeded;    // PS0511
+    public static DiagnosticDescriptor ValueClamped { get; } // PS0411, made at the first use (NFR-NFR-134)
+    public static DiagnosticDescriptor LimitExceeded { get; } // PS0511, made at the first use (NFR-NFR-134)
 }
 ```
 

@@ -1,5 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using PowerSharp.Formats.Odf.Scripts;
@@ -14,6 +15,12 @@ namespace PowerSharp.Formats.Odf;
 /// <param name="Id">The content in the blob store of the presentation.</param>
 internal sealed record OdfKeptFile(string Path, string MediaType, BlobId Id);
 
+/// <summary>The template that a document names (<c>meta:template</c>). The model has the name only, which is no address.</summary>
+/// <param name="Name">The name, as the properties of the presentation have it.</param>
+/// <param name="Address">The address as the file has it, possibly empty.</param>
+/// <param name="Target">What the address leads to outside the document, or <see langword="null"/>.</param>
+internal sealed record OdfTemplateLink(string Name, string Address, Uri? Target);
+
 /// <summary>
 /// What is known about the ODF file that a presentation was loaded from and that has no place in the model: its version and producer, and the files that are kept
 /// (spec 23 FR-ODP-012, FR-ODP-393, FR-ODP-500). It does not change after the load.
@@ -25,6 +32,9 @@ internal sealed record OdfSourceDocument
 
     /// <summary>Gets the producer that <c>meta.xml</c> names.</summary>
     public OdfGenerator Generator { get; init; } = OdfGenerator.Unknown;
+
+    /// <summary>Gets where <c>meta.xml</c> says that the template of the document is, or <see langword="null"/> when it names no template.</summary>
+    public OdfTemplateLink? Template { get; init; }
 
     /// <summary>Gets a value indicating whether the markers of PowerSharp were found and used (<see cref="OdpLoadOptions.UseRoundTripMarkers"/>).</summary>
     public bool UsedMarkers { get; init; }

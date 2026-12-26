@@ -3030,3 +3030,85 @@ static readonly PowerSharp.Primitives.Limits.LimitIds.MaxChartHierarchyLevels ->
 PowerSharp.Primitives.Limits.ResourceLimits.MaxChartUserShapes.get -> int
 PowerSharp.Primitives.Limits.ResourceLimits.MaxChartUserShapes.init -> void
 static readonly PowerSharp.Primitives.Limits.LimitIds.MaxChartUserShapes -> PowerSharp.Primitives.Limits.LimitId
+PowerSharp.Primitives.Colors.ColorLiteralError
+PowerSharp.Primitives.Colors.ColorLiteralError.ColorLiteralError() -> void
+PowerSharp.Primitives.Colors.ColorLiteralError.ColorLiteralError(PowerSharp.Primitives.Colors.ColorLiteralFailure Failure, int Position, int Length) -> void
+PowerSharp.Primitives.Colors.ColorLiteralError.Deconstruct(out PowerSharp.Primitives.Colors.ColorLiteralFailure Failure, out int Position, out int Length) -> void
+PowerSharp.Primitives.Colors.ColorLiteralError.Equals(PowerSharp.Primitives.Colors.ColorLiteralError other) -> bool
+PowerSharp.Primitives.Colors.ColorLiteralError.Failure.get -> PowerSharp.Primitives.Colors.ColorLiteralFailure
+PowerSharp.Primitives.Colors.ColorLiteralError.Failure.init -> void
+PowerSharp.Primitives.Colors.ColorLiteralError.Length.get -> int
+PowerSharp.Primitives.Colors.ColorLiteralError.Length.init -> void
+PowerSharp.Primitives.Colors.ColorLiteralError.Position.get -> int
+PowerSharp.Primitives.Colors.ColorLiteralError.Position.init -> void
+~override PowerSharp.Primitives.Colors.ColorLiteralError.Equals(object obj) -> bool
+override PowerSharp.Primitives.Colors.ColorLiteralError.GetHashCode() -> int
+~override PowerSharp.Primitives.Colors.ColorLiteralError.ToString() -> string
+static PowerSharp.Primitives.Colors.ColorLiteralError.operator ==(PowerSharp.Primitives.Colors.ColorLiteralError left, PowerSharp.Primitives.Colors.ColorLiteralError right) -> bool
+static PowerSharp.Primitives.Colors.ColorLiteralError.operator !=(PowerSharp.Primitives.Colors.ColorLiteralError left, PowerSharp.Primitives.Colors.ColorLiteralError right) -> bool
+PowerSharp.Primitives.Colors.ColorLiteralFailure
+PowerSharp.Primitives.Colors.ColorLiteralFailure.None = 0 -> PowerSharp.Primitives.Colors.ColorLiteralFailure
+PowerSharp.Primitives.Colors.ColorLiteralFailure.Empty = 1 -> PowerSharp.Primitives.Colors.ColorLiteralFailure
+PowerSharp.Primitives.Colors.ColorLiteralFailure.TooLong = 2 -> PowerSharp.Primitives.Colors.ColorLiteralFailure
+PowerSharp.Primitives.Colors.ColorLiteralFailure.InvalidHex = 3 -> PowerSharp.Primitives.Colors.ColorLiteralFailure
+PowerSharp.Primitives.Colors.ColorLiteralFailure.UnknownName = 4 -> PowerSharp.Primitives.Colors.ColorLiteralFailure
+PowerSharp.Primitives.Colors.ColorLiteralFailure.UnknownSystemName = 5 -> PowerSharp.Primitives.Colors.ColorLiteralFailure
+PowerSharp.Primitives.Colors.ColorLiteralFailure.InvalidColor = 6 -> PowerSharp.Primitives.Colors.ColorLiteralFailure
+PowerSharp.Primitives.Colors.ColorLiteralFailure.ComponentOutOfRange = 7 -> PowerSharp.Primitives.Colors.ColorLiteralFailure
+PowerSharp.Primitives.Colors.ColorLiteralFailure.UnknownTransform = 8 -> PowerSharp.Primitives.Colors.ColorLiteralFailure
+PowerSharp.Primitives.Colors.ColorLiteralFailure.InvalidTransformCall = 9 -> PowerSharp.Primitives.Colors.ColorLiteralFailure
+PowerSharp.Primitives.Colors.ColorLiteralFailure.TransformOutOfRange = 10 -> PowerSharp.Primitives.Colors.ColorLiteralFailure
+const PowerSharp.Primitives.Colors.ColorText.MaxLiteralLength = 1024 -> int
+static PowerSharp.Primitives.Colors.ColorText.Describe(PowerSharp.Primitives.Colors.ColorSpec! spec) -> string!
+static PowerSharp.Primitives.Colors.ColorText.TryParse(System.ReadOnlySpan<char> literal, out PowerSharp.Primitives.Colors.ColorSpec? spec, out PowerSharp.Primitives.Colors.ColorLiteralError error) -> bool
+PowerSharp.Primitives.UnitParseError
+PowerSharp.Primitives.UnitParseError.UnitParseError() -> void
+PowerSharp.Primitives.UnitParseError.UnitParseError(PowerSharp.Primitives.UnitParseFailure Failure, int Position) -> void
+PowerSharp.Primitives.UnitParseError.Deconstruct(out PowerSharp.Primitives.UnitParseFailure Failure, out int Position) -> void
+PowerSharp.Primitives.UnitParseError.Equals(PowerSharp.Primitives.UnitParseError other) -> bool
+PowerSharp.Primitives.UnitParseError.Failure.get -> PowerSharp.Primitives.UnitParseFailure
+PowerSharp.Primitives.UnitParseError.Failure.init -> void
+PowerSharp.Primitives.UnitParseError.Position.get -> int
+PowerSharp.Primitives.UnitParseError.Position.init -> void
+~override PowerSharp.Primitives.UnitParseError.Equals(object obj) -> bool
+override PowerSharp.Primitives.UnitParseError.GetHashCode() -> int
+~override PowerSharp.Primitives.UnitParseError.ToString() -> string
+static PowerSharp.Primitives.UnitParseError.operator ==(PowerSharp.Primitives.UnitParseError left, PowerSharp.Primitives.UnitParseError right) -> bool
+static PowerSharp.Primitives.UnitParseError.operator !=(PowerSharp.Primitives.UnitParseError left, PowerSharp.Primitives.UnitParseError right) -> bool
+PowerSharp.Primitives.UnitParseFailure
+PowerSharp.Primitives.UnitParsing
+PowerSharp.Primitives.UnitParseFailure.None = 0 -> PowerSharp.Primitives.UnitParseFailure
+PowerSharp.Primitives.UnitParseFailure.Empty = 1 -> PowerSharp.Primitives.UnitParseFailure
+PowerSharp.Primitives.UnitParseFailure.TooLong = 2 -> PowerSharp.Primitives.UnitParseFailure
+PowerSharp.Primitives.UnitParseFailure.InvalidNumber = 3 -> PowerSharp.Primitives.UnitParseFailure
+PowerSharp.Primitives.UnitParseFailure.BarePlusSign = 4 -> PowerSharp.Primitives.UnitParseFailure
+PowerSharp.Primitives.UnitParseFailure.BareNotInteger = 5 -> PowerSharp.Primitives.UnitParseFailure
+PowerSharp.Primitives.UnitParseFailure.BareDecimalForm = 6 -> PowerSharp.Primitives.UnitParseFailure
+PowerSharp.Primitives.UnitParseFailure.UnknownUnit = 7 -> PowerSharp.Primitives.UnitParseFailure
+PowerSharp.Primitives.UnitParseFailure.PercentLength = 8 -> PowerSharp.Primitives.UnitParseFailure
+PowerSharp.Primitives.UnitParseFailure.SpaceBeforePercent = 9 -> PowerSharp.Primitives.UnitParseFailure
+PowerSharp.Primitives.UnitParseFailure.OutOfRange = 10 -> PowerSharp.Primitives.UnitParseFailure
+static PowerSharp.Primitives.UnitParsing.TryParseLength(System.ReadOnlySpan<char> text, out PowerSharp.Primitives.Length result, out PowerSharp.Primitives.UnitParseError error) -> bool
+static PowerSharp.Primitives.UnitParsing.TryParseAngle(System.ReadOnlySpan<char> text, out PowerSharp.Primitives.Angle result, out PowerSharp.Primitives.UnitParseError error) -> bool
+static PowerSharp.Primitives.UnitParsing.TryParseRatio(System.ReadOnlySpan<char> text, out PowerSharp.Primitives.Ratio result, out PowerSharp.Primitives.UnitParseError error) -> bool
+static PowerSharp.Primitives.Colors.ColorText.SchemeNames.get -> System.Collections.Generic.IReadOnlyList<string!>!
+PowerSharp.Primitives.LengthLiteralJsonConverter
+PowerSharp.Primitives.LengthLiteralJsonConverter.LengthLiteralJsonConverter() -> void
+override PowerSharp.Primitives.LengthLiteralJsonConverter.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> PowerSharp.Primitives.Length
+override PowerSharp.Primitives.LengthLiteralJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, PowerSharp.Primitives.Length value, System.Text.Json.JsonSerializerOptions! options) -> void
+PowerSharp.Primitives.AngleLiteralJsonConverter
+PowerSharp.Primitives.AngleLiteralJsonConverter.AngleLiteralJsonConverter() -> void
+override PowerSharp.Primitives.AngleLiteralJsonConverter.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> PowerSharp.Primitives.Angle
+override PowerSharp.Primitives.AngleLiteralJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, PowerSharp.Primitives.Angle value, System.Text.Json.JsonSerializerOptions! options) -> void
+PowerSharp.Primitives.RatioLiteralJsonConverter
+PowerSharp.Primitives.RatioLiteralJsonConverter.RatioLiteralJsonConverter() -> void
+override PowerSharp.Primitives.RatioLiteralJsonConverter.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> PowerSharp.Primitives.Ratio
+override PowerSharp.Primitives.RatioLiteralJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, PowerSharp.Primitives.Ratio value, System.Text.Json.JsonSerializerOptions! options) -> void
+PowerSharp.Primitives.Colors.ColorSpecJsonConverter
+PowerSharp.Primitives.Colors.ColorSpecJsonConverter.ColorSpecJsonConverter() -> void
+override PowerSharp.Primitives.Colors.ColorSpecJsonConverter.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> PowerSharp.Primitives.Colors.ColorSpec?
+override PowerSharp.Primitives.Colors.ColorSpecJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, PowerSharp.Primitives.Colors.ColorSpec! value, System.Text.Json.JsonSerializerOptions! options) -> void
+PowerSharp.Primitives.Colors.ColorTransformJsonConverter
+PowerSharp.Primitives.Colors.ColorTransformJsonConverter.ColorTransformJsonConverter() -> void
+override PowerSharp.Primitives.Colors.ColorTransformJsonConverter.Read(ref System.Text.Json.Utf8JsonReader reader, System.Type! typeToConvert, System.Text.Json.JsonSerializerOptions! options) -> PowerSharp.Primitives.Colors.ColorTransform
+override PowerSharp.Primitives.Colors.ColorTransformJsonConverter.Write(System.Text.Json.Utf8JsonWriter! writer, PowerSharp.Primitives.Colors.ColorTransform value, System.Text.Json.JsonSerializerOptions! options) -> void

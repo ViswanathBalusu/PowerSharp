@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading;
 using PowerSharp.AgentInterface.Lint;
 using PowerSharp.AgentInterface.Lint.Rules;
 using PowerSharp.AgentInterface.Operations.Shapes;
@@ -39,7 +40,7 @@ internal sealed class BrandOperationModule : IOperationModule
     {
     }
 
-    internal static BrandOperationModule Instance { get; } = new();
+    internal static BrandOperationModule Instance => LazyInitializer.EnsureInitialized(ref field, static () => new BrandOperationModule());
 
     public string Name => "PowerSharp.Brand";
 

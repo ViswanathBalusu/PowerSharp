@@ -61,24 +61,7 @@ public static class MacroHyperlinkResolver
     {
         ArgumentNullException.ThrowIfNull(presentation);
 
-        VbaProject? project = presentation.VbaProject;
-        IReadOnlyList<VbaMacro>? macros = null;
-        var unresolved = new List<HyperlinkUse>();
-        foreach (HyperlinkUse use in HyperlinkQuery.OfPresentation(presentation, null))
-        {
-            if (use.Value.ActionType != HyperlinkActionType.Macro)
-            {
-                continue;
-            }
-
-            // The scan is done once, and only when a macro link exists.
-            macros ??= project is null ? [] : MacroEnumerator.Enumerate(project);
-            if (Resolve(macros, project?.Name, use.Value.MacroName) is null)
-            {
-                unresolved.Add(use);
-            }
-        }
-
+        List<HyperlinkUse> unresolved = FindUnresolved(presentation, presentation.VbaProject);
         if (unresolved.Count > 0 && presentation.EditDiagnostics is { } reporter)
         {
             foreach (HyperlinkUse use in unresolved)
@@ -151,6 +134,32 @@ public static class MacroHyperlinkResolver
         }
 
         return reset;
+    }
+
+    /// <summary>Finds the hyperlinks that run a macro which a project does not have, without a diagnostic.</summary>
+    /// <param name="presentation">The presentation.</param>
+    /// <param name="project">Its project, or <see langword="null"/> when it has none.</param>
+    /// <returns>The hyperlinks.</returns>
+    internal static List<HyperlinkUse> FindUnresolved(Presentation presentation, VbaProject? project)
+    {
+        IReadOnlyList<VbaMacro>? macros = null;
+        var unresolved = new List<HyperlinkUse>();
+        foreach (HyperlinkUse use in HyperlinkQuery.OfPresentation(presentation, null))
+        {
+            if (use.Value.ActionType != HyperlinkActionType.Macro)
+            {
+                continue;
+            }
+
+            // The scan is done once, and only when a macro link exists.
+            macros ??= project is null ? [] : MacroEnumerator.Enumerate(project);
+            if (Resolve(macros, project?.Name, use.Value.MacroName) is null)
+            {
+                unresolved.Add(use);
+            }
+        }
+
+        return unresolved;
     }
 
     private static VbaMacro? Resolve(IReadOnlyList<VbaMacro> macros, string? projectName, string? macroName)

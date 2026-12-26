@@ -9,7 +9,7 @@ namespace PowerSharp.Rendering.Lint;
 
 /// <summary>
 /// The lint rules that need layout (spec 38 section 7, FR-AIX-051, FR-AIX-160): PSL3820 to PSL3827 (overflow, off-slide, overlap, contrast,
-/// minimum size, near-alignment, distortion and resolution). The module takes a layout measurement service and gives it to its rules, so
+/// minimum size, near-alignment, distortion and resolution) and, from the scenes that are drawn, PSL2401 to PSL2407 (spec 24 section 12.3). The module takes a layout measurement service and gives it to its rules, so
 /// that what lint says comes from the engine that renders.
 /// </summary>
 /// <remarks>
@@ -69,6 +69,8 @@ public sealed class RenderingLintModule : ILintRuleModule
         return [.. SmartArt.SmartArtFitRules.All, .. Tables.TableLayoutRules.Create(), new UndecodableImageRule(), new NearDuplicateImageRule(), new PictureDistortionMeasure(drawn), new PictureResolutionMeasure(drawn), new WholeFontRule(),
             new FlashRule(), new OffSlideMotionRule(), new OverflowRule(measurement), new OffSlideRule(measurement), new TextOverlapRule(measurement), new ContrastRule(measurement), new SmallTextRule(measurement), new NearAlignmentRule(measurement), .. FontResolutionRules.Create(measurement), .. TextLayoutRules.Create(measurement), new PseudoLocalizedOverflowRule(measurement),
             .. Charts.ChartLayoutRules.Create(measurement),
+            new OccludedElementRule(measurement), new EmptySlideRule(measurement), new BrokenSlideLinkRule(), new NotesOverflowRule(measurement), new HueOnlyDistinctionRule(measurement),
+            new InvisibleInBlackWhiteRule(measurement), new RenderComplexityRule(measurement),
             new FontNotEmbeddableRule(measurement), new FlatteningRule(measurement), new ExcessResolutionRule()];
     }
 

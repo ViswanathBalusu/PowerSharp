@@ -16,7 +16,7 @@ namespace PowerSharp.Ai;
 
 /// <summary><c>describe_presentation</c>: the <see cref="DeckView"/> of a deck.</summary>
 internal sealed class DescribePresentationTool(ToolsetOptions options)
-    : Tool<DescribePresentationArguments>(s_definition, options, ToolJsonContext.Default.DescribePresentationArguments)
+    : Tool<DescribePresentationArguments>(s_definition.Value, options, ToolJsonContext.Default.DescribePresentationArguments)
 {
     internal const string Detail = """
         "detail": { "type": "string", "enum": ["outline", "content", "layout", "style", "full"], "default": "content", "description": "outline: titles. content: all text. layout: also positions. style: also formatting. full: everything." }
@@ -26,7 +26,11 @@ internal sealed class DescribePresentationTool(ToolsetOptions options)
         "maxTokens": { "type": "integer", "minimum": 256, "description": "Size budget of the result. The host sets an upper limit." }
         """;
 
-    private static readonly ToolDefinition s_definition = new(
+    internal const string UnicodeMath = """
+        "unicodeMath": { "type": "boolean", "default": false, "description": "Whether equations also have their UnicodeMath text beside the LaTeX." }
+        """;
+
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         "describe_presentation",
         "Describe presentation",
         "Reads a deck: slides, shapes and text with the refs that other tools take, and the version. Start here. Example: {\"detail\":\"outline\"}",
@@ -36,10 +40,11 @@ internal sealed class DescribePresentationTool(ToolsetOptions options)
             "scope": { "type": "array", "items": { "type": "string" }, "description": "Refs to describe, such as slide:256; the whole deck by default." },
             "includeNotes": { "type": "boolean", "default": true, "description": "Whether speaker notes are included." },
             "includeHidden": { "type": "boolean", "default": false, "description": "Whether hidden slides and shapes are included." },
+            {{UnicodeMath}},
             {{MaxTokens}}
             """),
         ToolSchemas.Published("deck-view"),
-        ToolAnnotations.Reads);
+        ToolAnnotations.Reads));
 
     /// <summary>Describes a deck within the budget, and names the slides that found no room.</summary>
     internal static ToolOutcome Describe(OpenDeck deck, DescribeOptions describe, ToolsetOptions options, int? maxTokens)
@@ -75,7 +80,7 @@ internal sealed class DescribePresentationTool(ToolsetOptions options)
             ResolveDeck(arguments.Deck),
             deck => Describe(
                 deck,
-                new DescribeOptions(arguments.Detail, ResolveRefs(deck.Presentation, arguments.Scope, "/scope"), arguments.IncludeNotes, arguments.IncludeHidden),
+                new DescribeOptions(arguments.Detail, ResolveRefs(deck.Presentation, arguments.Scope, "/scope"), arguments.IncludeNotes, arguments.IncludeHidden) { UnicodeMath = arguments.UnicodeMath },
                 Options,
                 arguments.MaxTokens),
             cancellationToken).ConfigureAwait(false);
@@ -96,13 +101,13 @@ internal sealed class DescribePresentationTool(ToolsetOptions options)
 
 /// <summary><c>describe_slide</c>: the part of the view for one slide.</summary>
 internal sealed class DescribeSlideTool(ToolsetOptions options)
-    : Tool<DescribeSlideArguments>(s_definition, options, ToolJsonContext.Default.DescribeSlideArguments)
+    : Tool<DescribeSlideArguments>(s_definition.Value, options, ToolJsonContext.Default.DescribeSlideArguments)
 {
     internal const string SlideProperty = """
         "slide": { "type": "string", "description": "Ref of the slide, such as slide:256, or slide#1 for the first slide." }
         """;
 
-    private static readonly ToolDefinition s_definition = new(
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         "describe_slide",
         "Describe slide",
         "Reads one slide: its shapes, text and refs. Use detail layout before you move or resize shapes. Example: {\"slide\":\"slide:256\",\"detail\":\"layout\"}",
@@ -112,11 +117,12 @@ internal sealed class DescribeSlideTool(ToolsetOptions options)
             {{SlideProperty}},
             {{DescribePresentationTool.Detail}},
             "includeNotes": { "type": "boolean", "default": true, "description": "Whether the speaker notes are included." },
+            {{DescribePresentationTool.UnicodeMath}},
             {{DescribePresentationTool.MaxTokens}}
             """,
             "\"slide\""),
         ToolSchemas.Published("deck-view"),
-        ToolAnnotations.Reads);
+        ToolAnnotations.Reads));
 
     private protected override async ValueTask<ToolOutcome> RunAsync(DescribeSlideArguments arguments, JsonElement json, CancellationToken cancellationToken)
     {
@@ -126,7 +132,7 @@ internal sealed class DescribeSlideTool(ToolsetOptions options)
             {
                 var slide = ElementRef.Of(ResolveSlide(deck.Presentation, arguments.Slide, "/slide"));
                 ToolOutcome outcome = DescribePresentationTool.Describe(
-                    deck, new DescribeOptions(arguments.Detail, [slide], arguments.IncludeNotes, IncludeHidden: true), Options, arguments.MaxTokens);
+                    deck, new DescribeOptions(arguments.Detail, [slide], arguments.IncludeNotes, IncludeHidden: true) { UnicodeMath = arguments.UnicodeMath }, Options, arguments.MaxTokens);
                 return outcome with { Slide = slide };
             },
             cancellationToken).ConfigureAwait(false);
@@ -134,15 +140,15 @@ internal sealed class DescribeSlideTool(ToolsetOptions options)
 }
 
 /// <summary><c>describe_template</c>: the <see cref="TemplateView"/> of a deck.</summary>
-internal sealed class DescribeTemplateTool(ToolsetOptions options) : Tool<DeckArguments>(s_definition, options, ToolJsonContext.Default.DeckArguments)
+internal sealed class DescribeTemplateTool(ToolsetOptions options) : Tool<DeckArguments>(s_definition.Value, options, ToolJsonContext.Default.DeckArguments)
 {
-    private static readonly ToolDefinition s_definition = new(
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         "describe_template",
         "Describe template",
         "Reads what a deck offers for new slides: slide size, theme colors and fonts, and the layouts with their placeholders and how much text fits. Example: {}",
         ToolSchemas.Input(ToolSchemas.DeckProperty),
         ToolSchemas.Published("template-view"),
-        ToolAnnotations.Reads);
+        ToolAnnotations.Reads));
 
     private protected override async ValueTask<ToolOutcome> RunAsync(DeckArguments arguments, JsonElement json, CancellationToken cancellationToken)
     {

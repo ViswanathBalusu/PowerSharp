@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setMacroReference/1.0/setMacroReference.schema.json",
+  "title": "setMacroReference",
+  "description": "The Vba operation setMacroReference: destructive, idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setMacroReference",
+      "name": "stdole",
+      "libId": "*\\G{00020430-0000-0000-C000-000000000046}#2.0#0#stdole2.tlb#OLE Automation"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setMacroReference",
+      "description": "The operation name."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "libId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "A type library, as [MS-OVBA] 2.1.1.8 writes it."
+    },
+    "libIdAbsolute": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Another project by absolute path; needs libIdRelative too."
+    },
+    "libIdRelative": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "name"
+  ]
+}

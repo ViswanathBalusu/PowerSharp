@@ -118,6 +118,10 @@ internal sealed class PresentationVersion
     private int _batchDepth;
     private bool _batchChanged;
 
+    // The version of the first change since the load that touched more than the signatures, or 0, and whether the open batches have made such a change.
+    private long _contentChange;
+    private bool _batchContentChanged;
+
     private object _cacheOwner = new();
 
     // The detector of concurrent mutation (FR-ARC-071); null when it is off, which is the Release default.
@@ -316,6 +320,20 @@ internal sealed class PresentationVersion
         }
 
         Volatile.Write(ref _current, version);
+        if (_contentChange > version)
+        {
+            _contentChange = 0;
+        }
+    }
+
+    /// <summary>Gets a value indicating whether more than the signatures changed since <see cref="ForgetContentChanges"/>, also in a batch that is still open.</summary>
+    internal bool HasContentChanged => _contentChange != 0 || _batchContentChanged;
+
+    /// <summary>Makes the content as it is now the one that <see cref="HasContentChanged"/> compares with; the last step of a load.</summary>
+    internal void ForgetContentChanges()
+    {
+        _contentChange = 0;
+        _batchContentChanged = false;
     }
 
     /// <summary>Goes back to version 0, for a presentation that <c>Create</c> has read from a template and that nobody has seen yet.</summary>
@@ -323,6 +341,7 @@ internal sealed class PresentationVersion
     {
         _highest = 0;
         Volatile.Write(ref _current, 0);
+        ForgetContentChanges();
     }
 
     /// <summary>
@@ -359,10 +378,12 @@ internal sealed class PresentationVersion
     /// </summary>
     /// <param name="scope">The node or presentation whose content the batch changed.</param>
     /// <param name="changed"><see langword="true"/> to record the change even when no mutation inside the batch was recorded.</param>
-    internal void EndBatch(object scope, bool changed)
+    /// <param name="onlySignatures"><see langword="true"/> when <paramref name="changed"/> is about nothing but the signatures.</param>
+    internal void EndBatch(object scope, bool changed, bool onlySignatures = false)
     {
         UpdateConnectors();
         _batchChanged |= changed;
+        _batchContentChanged |= changed && !onlySignatures;
         if (--_batchDepth > 0 || !_batchChanged)
         {
             return;
@@ -436,6 +457,7 @@ internal sealed class PresentationVersion
         {
             // Inside a change batch the mutation is part of the one change that the batch records when it ends.
             _batchChanged = true;
+            _batchContentChanged |= scope is not Security.Signatures.SignatureEdits;
             return Current;
         }
 
@@ -446,6 +468,13 @@ internal sealed class PresentationVersion
         }
 
         long version = Interlocked.Increment(ref _current);
+        bool isContent = endsBatch ? _batchContentChanged : scope is not Security.Signatures.SignatureEdits;
+        _batchContentChanged = false;
+        if (isContent && _contentChange == 0)
+        {
+            _contentChange = version;
+        }
+
         Changed?.Invoke(new PresentationChange(version, kind, scope, node, index, previousIndex, previous, removed));
         return version;
     }

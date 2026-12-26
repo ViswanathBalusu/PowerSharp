@@ -8,6 +8,7 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Fonts;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering;
+using PowerSharp.Rendering.Charts;
 using PowerSharp.Rendering.Export;
 using PowerSharp.Rendering.Raster;
 
@@ -34,6 +35,9 @@ internal sealed record ExportExecution
     /// <summary>Gets what receives the diagnostics too, or <see langword="null"/>.</summary>
     public IDiagnosticsSink? Diagnostics { get; init; }
 
+    /// <summary>Gets what charts have beyond what PowerPoint draws, which a request sets, or <see langword="null"/> for the options of the formats.</summary>
+    public ChartRenderOptions? Charts { get; init; }
+
     /// <summary>Gets the files of an export that can write several, or <see langword="null"/> when the output of the request takes the one file.</summary>
     public AtomicOutputSet? Files { get; init; }
 
@@ -43,7 +47,7 @@ internal sealed record ExportExecution
     /// <summary>Gets the pattern of the names of <see cref="Files"/> for a format with one file for each slide.</summary>
     public string NamePattern { get; init; } = ConvertOptions.DefaultNamePattern;
 
-    /// <summary>Sets the fonts, the renderer and the limits in the options of every format, and leaves the rest of them as it is.</summary>
+    /// <summary>Sets the fonts, the renderer, the limits and the options of charts in the options of every format, and leaves the rest of them as it is.</summary>
     public ConvertOptions Apply(ConvertOptions options)
     {
         RasterOptions raster = options.Raster ?? new RasterOptions();
@@ -75,10 +79,11 @@ internal sealed record ExportExecution
         };
     }
 
-    /// <summary>Sets the fonts.</summary>
+    /// <summary>Sets the fonts and the options of charts.</summary>
     public RenderOptions Own(RenderOptions rendering)
     {
-        return Fonts == FontOptions.Default ? rendering : rendering with { Fonts = Fonts };
+        rendering = Fonts == FontOptions.Default ? rendering : rendering with { Fonts = Fonts };
+        return Charts is null ? rendering : rendering with { Charts = Charts };
     }
 
     /// <summary>Sets the renderer.</summary>

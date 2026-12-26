@@ -3,6 +3,7 @@
 using System.Text.Json;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Primitives.Resources;
+using PowerSharp.Security;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Ai.Tests.Tools;
@@ -70,6 +71,44 @@ public sealed class MutatingToolTests
         CollectionAssert.AreEqual((string[])["deleteSlide"], request.DestructiveOperations.ToArray());
         Assert.IsTrue(request.DryRun!.IsDryRun);
         Assert.AreEqual("deleteSlide", request.Arguments.GetProperty("ops")[0].GetProperty("op").GetString());
+    }
+
+    [TestMethod]
+    [Requirement("FR-SEC-303")]
+    [Requirement("FR-VBA-202")]
+    [DataRow("""{"op":"removePassword"}""", "PSA3203")]
+    [DataRow("""{"op":"removeWriteProtection"}""", "PSA3203")]
+    [DataRow("""{"op":"setSensitivityLabel","labelId":"2c6f3a10-1111-4222-8333-444455556666","siteId":"7d1e2b20-aaaa-4bbb-8ccc-ddddeeeeffff"}""", "PSA3203")]
+    [DataRow("""{"op":"removeSignatures","all":true}""", "PSA3203")]
+    [DataRow("""{"op":"setMacroSource","module":"Tools","source":"Sub A()\nEnd Sub","kind":"standard"}""", "PSA3303")]
+    [DataRow("""{"op":"removeVbaProject"}""", "PSA3303")]
+    public async Task ApplyOperations_ProtectionOrMacrosAndRefused_HasItsOwnCode(string operation, string code)
+    {
+        var handler = new Handler(static _ => ApprovalDecision.Refuse());
+        using TestSession test = await TestSession.CreateAsync(new ToolsetOptions { Approval = handler });
+        long before = await test.VersionAsync();
+
+        _ = await test.ErrorAsync("apply_operations", "{\"ops\":[" + operation + "]}", code);
+
+        Assert.HasCount(1, handler.Requests);
+        Assert.AreEqual(before, await test.VersionAsync());
+    }
+
+    [TestMethod]
+    [Requirement("FR-SEC-302")]
+    public async Task ApplyOperations_ThePasswordOfAnOperation_ComesFromTheHostOfTheSession()
+    {
+        const string Batch = """{"ops":[{"op":"setPassword","secretRef":"deck"}]}""";
+        using TestSession without = await TestSession.CreateAsync();
+        using TestSession test = await TestSession.CreateAsync(session: new PresentationSessionOptions { Secrets = new Secrets() });
+
+        JsonElement refused = await without.CallAsync("apply_operations", Batch);
+        JsonElement applied = await test.CallAsync("apply_operations", Batch);
+
+        Assert.AreEqual("PSA3201", refused.GetProperty("errors")[0].GetProperty("code").GetString());
+        Assert.AreEqual("applied", applied.GetProperty("status").GetString());
+        Assert.DoesNotContain("Canary", applied.GetRawText());
+        Assert.IsTrue(await test.Session.ReadAsync(test.Deck, static presentation => presentation.Security.HasPassword));
     }
 
     [TestMethod]
@@ -237,6 +276,14 @@ public sealed class MutatingToolTests
     private static string SetText(string shape, string text)
     {
         return "{\"ops\":[{\"op\":\"setText\",\"target\":\"" + shape + "\",\"text\":\"" + text + "\"}]}";
+    }
+
+    private sealed class Secrets : ISecretProvider
+    {
+        public SecretValue? GetSecret(string reference)
+        {
+            return reference == "deck" ? SecretValue.FromChars("Canary-Phrase-41") : null;
+        }
     }
 
     private sealed class Handler(Func<ApprovalRequest, ApprovalDecision> decide) : IApprovalHandler

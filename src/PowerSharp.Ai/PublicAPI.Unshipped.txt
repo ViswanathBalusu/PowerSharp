@@ -263,6 +263,12 @@ PowerSharp.Ai.PresentationSessionOptions.Operations.init -> void
 PowerSharp.Ai.PresentationSessionOptions.PresentationSessionOptions() -> void
 PowerSharp.Ai.PresentationSessionOptions.Resources.get -> PowerSharp.Primitives.Resources.IResourceResolver?
 PowerSharp.Ai.PresentationSessionOptions.Resources.init -> void
+PowerSharp.Ai.PresentationSessionOptions.Secrets.get -> PowerSharp.Security.ISecretProvider?
+PowerSharp.Ai.PresentationSessionOptions.Secrets.init -> void
+PowerSharp.Ai.PresentationSessionOptions.Certificates.get -> PowerSharp.Security.ICertificateProvider?
+PowerSharp.Ai.PresentationSessionOptions.Certificates.init -> void
+PowerSharp.Ai.PresentationSessionOptions.Timestamps.get -> PowerSharp.Security.ITimestampClient?
+PowerSharp.Ai.PresentationSessionOptions.Timestamps.init -> void
 PowerSharp.Ai.RedactionMatch
 PowerSharp.Ai.RedactionMatch.Deconstruct(out int Start, out int Length, out string! Kind) -> void
 PowerSharp.Ai.RedactionMatch.Equals(PowerSharp.Ai.RedactionMatch other) -> bool

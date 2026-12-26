@@ -2,6 +2,7 @@
 
 using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface.Operations;
+using PowerSharp.Rendering.Charts;
 
 namespace PowerSharp.Rendering.Export.Requests;
 
@@ -14,6 +15,7 @@ namespace PowerSharp.Rendering.Export.Requests;
     [
         typeof(ExportRequestJson.Names<ExportLayoutKind>), typeof(ExportRequestJson.Names<ExportHandoutOrder>),
         typeof(ExportRequestJson.Names<ExportNotesPosition>), typeof(ExportRequestJson.Names<ExportCommentsPosition>),
+        typeof(ExportRequestJson.Names<HiddenDataTableMode>),
     ])]
 [JsonSerializable(typeof(ExportRequest))]
 internal sealed partial class ExportJsonContext : JsonSerializerContext;

@@ -5,6 +5,7 @@ using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Threading;
 using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.AgentInterface.Lint;
@@ -15,6 +16,8 @@ namespace PowerSharp.AgentInterface.Lint;
 /// </summary>
 public sealed class LintRuleRegistry
 {
+    private static readonly Lazy<LintRuleRegistry> s_core = new(static () => new LintRuleRegistryBuilder().AddCore().Build());
+
     private readonly FrozenDictionary<string, LintRuleDescriptor> _byId;
 
     /// <summary>Creates a registry from checked parts.</summary>
@@ -32,7 +35,7 @@ public sealed class LintRuleRegistry
     }
 
     /// <summary>Gets the registry of the core rules, which run without <c>PowerSharp.Rendering</c> (FR-AIX-050).</summary>
-    public static LintRuleRegistry Core { get; } = new LintRuleRegistryBuilder().AddCore().Build();
+    public static LintRuleRegistry Core => s_core.Value;
 
     /// <summary>Gets the registered modules, in registration order.</summary>
     public IReadOnlyList<ILintRuleModule> Modules { get; }
@@ -170,5 +173,5 @@ public sealed class LintRuleRegistryBuilder
 internal static class CoreLintModules
 {
     /// <summary>Gets the modules: <see cref="Rules.CoreLintModule"/>, which lists the core rules, and the modules of core chapters that bring their own.</summary>
-    internal static ILintRuleModule[] All { get; } = [Rules.CoreLintModule.Instance, Media.MediaLintModule.Instance];
+    internal static ILintRuleModule[] All => LazyInitializer.EnsureInitialized(ref field, static () => [Rules.CoreLintModule.Instance, Media.MediaLintModule.Instance]);
 }

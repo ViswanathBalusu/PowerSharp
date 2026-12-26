@@ -1,0 +1,818 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/primitives/1.0/primitives.schema.json",
+  "title": "Primitives",
+  "description": "The literals of lengths, angles, ratios, colors and color transforms: $defs length, angle, ratio, color and colorTransform. Names are listed in their canonical spelling; the string of a color is also read with names in other case. A member states the range that it allows and, for a percent length, the dimension of the percent.",
+  "$defs": {
+    "length": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "maxLength": 256,
+      "pattern": "^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) ?(?:[eE][mM][uU]|[pP][tT]|[iI][nN]|[cC][mM]|[mM][mM]|[pP][cC]|[pP][xX])$|^-?\\d+$|^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$",
+      "description": "A length: a whole number of EMU (914400 are one inch), or a string with a number and a unit: 72pt, 1in, 2.54cm, 10mm, 6pc, 96px or 914400emu. A percent such as 50% is for a member that names the dimension of the percent."
+    },
+    "angle": {
+      "type": [
+        "number",
+        "string"
+      ],
+      "maxLength": 256,
+      "pattern": "^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) *(?:[dD][eE][gG]|[rR][aA][dD]|[tT][uU][rR][nN])$|^-?\\d+(?:\\.\\d+)?$",
+      "description": "An angle: a number of degrees, or a string with a number and a unit: 45deg, 1.5rad or 0.25turn."
+    },
+    "ratio": {
+      "type": [
+        "number",
+        "string"
+      ],
+      "maxLength": 256,
+      "pattern": "^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$",
+      "description": "A ratio: a number that is a fraction of a whole (0.75), or a string that ends in % (75%)."
+    },
+    "color": {
+      "description": "A color: a string with a hex color, a theme slot, a preset color name, sys: and a system color name, rgb(), hsl() or scrgb(), followed by any number of transforms such as lumMod(75%) or lighter(40%); or an object with one base color and a list of transforms.",
+      "anyOf": [
+        {
+          "type": "string",
+          "description": "#RGB, #RRGGBB or #RRGGBBAA; the last two digits are an alpha.",
+          "pattern": "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+        },
+        {
+          "type": "string",
+          "description": "A theme slot or an alias of one.",
+          "enum": [
+            "accent1",
+            "accent2",
+            "accent3",
+            "accent4",
+            "accent5",
+            "accent6",
+            "dk1",
+            "lt1",
+            "dk2",
+            "lt2",
+            "tx1",
+            "tx2",
+            "bg1",
+            "bg2",
+            "hlink",
+            "folHlink",
+            "phClr",
+            "dark1",
+            "light1",
+            "dark2",
+            "light2",
+            "text1",
+            "text2",
+            "background1",
+            "background2",
+            "hyperlink",
+            "followedHyperlink",
+            "placeholderColor"
+          ]
+        },
+        {
+          "type": "string",
+          "description": "A preset color name.",
+          "enum": [
+            "aliceBlue",
+            "antiqueWhite",
+            "aqua",
+            "aquamarine",
+            "azure",
+            "beige",
+            "bisque",
+            "black",
+            "blanchedAlmond",
+            "blue",
+            "blueViolet",
+            "brown",
+            "burlyWood",
+            "cadetBlue",
+            "chartreuse",
+            "chocolate",
+            "coral",
+            "cornflowerBlue",
+            "cornsilk",
+            "crimson",
+            "cyan",
+            "darkBlue",
+            "darkCyan",
+            "darkGoldenrod",
+            "darkGray",
+            "darkGreen",
+            "darkGrey",
+            "darkKhaki",
+            "darkMagenta",
+            "darkOliveGreen",
+            "darkOrange",
+            "darkOrchid",
+            "darkRed",
+            "darkSalmon",
+            "darkSeaGreen",
+            "darkSlateBlue",
+            "darkSlateGray",
+            "darkSlateGrey",
+            "darkTurquoise",
+            "darkViolet",
+            "deepPink",
+            "deepSkyBlue",
+            "dimGray",
+            "dimGrey",
+            "dkBlue",
+            "dkCyan",
+            "dkGoldenrod",
+            "dkGray",
+            "dkGreen",
+            "dkGrey",
+            "dkKhaki",
+            "dkMagenta",
+            "dkOliveGreen",
+            "dkOrange",
+            "dkOrchid",
+            "dkRed",
+            "dkSalmon",
+            "dkSeaGreen",
+            "dkSlateBlue",
+            "dkSlateGray",
+            "dkSlateGrey",
+            "dkTurquoise",
+            "dkViolet",
+            "dodgerBlue",
+            "firebrick",
+            "floralWhite",
+            "forestGreen",
+            "fuchsia",
+            "gainsboro",
+            "ghostWhite",
+            "gold",
+            "goldenrod",
+            "gray",
+            "green",
+            "greenYellow",
+            "grey",
+            "honeydew",
+            "hotPink",
+            "indianRed",
+            "indigo",
+            "ivory",
+            "khaki",
+            "lavender",
+            "lavenderBlush",
+            "lawnGreen",
+            "lemonChiffon",
+            "lightBlue",
+            "lightCoral",
+            "lightCyan",
+            "lightGoldenrodYellow",
+            "lightGray",
+            "lightGreen",
+            "lightGrey",
+            "lightPink",
+            "lightSalmon",
+            "lightSeaGreen",
+            "lightSkyBlue",
+            "lightSlateGray",
+            "lightSlateGrey",
+            "lightSteelBlue",
+            "lightYellow",
+            "lime",
+            "limeGreen",
+            "linen",
+            "ltBlue",
+            "ltCoral",
+            "ltCyan",
+            "ltGoldenrodYellow",
+            "ltGray",
+            "ltGreen",
+            "ltGrey",
+            "ltPink",
+            "ltSalmon",
+            "ltSeaGreen",
+            "ltSkyBlue",
+            "ltSlateGray",
+            "ltSlateGrey",
+            "ltSteelBlue",
+            "ltYellow",
+            "magenta",
+            "maroon",
+            "medAquamarine",
+            "medBlue",
+            "medOrchid",
+            "medPurple",
+            "medSeaGreen",
+            "medSlateBlue",
+            "medSpringGreen",
+            "medTurquoise",
+            "medVioletRed",
+            "mediumAquamarine",
+            "mediumBlue",
+            "mediumOrchid",
+            "mediumPurple",
+            "mediumSeaGreen",
+            "mediumSlateBlue",
+            "mediumSpringGreen",
+            "mediumTurquoise",
+            "mediumVioletRed",
+            "midnightBlue",
+            "mintCream",
+            "mistyRose",
+            "moccasin",
+            "navajoWhite",
+            "navy",
+            "oldLace",
+            "olive",
+            "oliveDrab",
+            "orange",
+            "orangeRed",
+            "orchid",
+            "paleGoldenrod",
+            "paleGreen",
+            "paleTurquoise",
+            "paleVioletRed",
+            "papayaWhip",
+            "peachPuff",
+            "peru",
+            "pink",
+            "plum",
+            "powderBlue",
+            "purple",
+            "red",
+            "rosyBrown",
+            "royalBlue",
+            "saddleBrown",
+            "salmon",
+            "sandyBrown",
+            "seaGreen",
+            "seaShell",
+            "sienna",
+            "silver",
+            "skyBlue",
+            "slateBlue",
+            "slateGray",
+            "slateGrey",
+            "snow",
+            "springGreen",
+            "steelBlue",
+            "tan",
+            "teal",
+            "thistle",
+            "tomato",
+            "turquoise",
+            "violet",
+            "wheat",
+            "white",
+            "whiteSmoke",
+            "yellow",
+            "yellowGreen"
+          ]
+        },
+        {
+          "type": "string",
+          "description": "A system color.",
+          "enum": [
+            "sys:scrollBar",
+            "sys:background",
+            "sys:activeCaption",
+            "sys:inactiveCaption",
+            "sys:menu",
+            "sys:window",
+            "sys:windowFrame",
+            "sys:menuText",
+            "sys:windowText",
+            "sys:captionText",
+            "sys:activeBorder",
+            "sys:inactiveBorder",
+            "sys:appWorkspace",
+            "sys:highlight",
+            "sys:highlightText",
+            "sys:btnFace",
+            "sys:btnShadow",
+            "sys:grayText",
+            "sys:btnText",
+            "sys:inactiveCaptionText",
+            "sys:btnHighlight",
+            "sys:3dDkShadow",
+            "sys:3dLight",
+            "sys:infoText",
+            "sys:infoBk",
+            "sys:hotLight",
+            "sys:gradientActiveCaption",
+            "sys:gradientInactiveCaption",
+            "sys:menuHighlight",
+            "sys:menuBar"
+          ]
+        },
+        {
+          "type": "string",
+          "description": "A color with functions or transforms, such as accent1 lumMod(75%) lumOff(10%) or rgb(68 114 196 / 50%).",
+          "maxLength": 1024,
+          "pattern": "^(?:#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})|rgba?\\( *(?:\\+?(?:100(?:\\.0*)?|\\d{1,2}(?:\\.\\d*)?|\\.\\d+)%|255(?:\\.0+)?|(?:25[0-4]|2[0-4]\\d|1\\d\\d|\\d{1,2})(?:\\.\\d+)?)(?: *, *| +)(?:\\+?(?:100(?:\\.0*)?|\\d{1,2}(?:\\.\\d*)?|\\.\\d+)%|255(?:\\.0+)?|(?:25[0-4]|2[0-4]\\d|1\\d\\d|\\d{1,2})(?:\\.\\d+)?)(?: *, *| +)(?:\\+?(?:100(?:\\.0*)?|\\d{1,2}(?:\\.\\d*)?|\\.\\d+)%|255(?:\\.0+)?|(?:25[0-4]|2[0-4]\\d|1\\d\\d|\\d{1,2})(?:\\.\\d+)?)(?: *[,/] *(?:\\+?(?:100(?:\\.0*)?|\\d{1,2}(?:\\.\\d*)?|\\.\\d+)%|(?:0(?:\\.\\d+)?|1(?:\\.0+)?)))? *\\)|hsla?\\( *(?:[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)deg|-?\\d+(?:\\.\\d+)?)(?: *, *| +)\\+?(?:100(?:\\.0*)?|\\d{1,2}(?:\\.\\d*)?|\\.\\d+)%(?: *, *| +)\\+?(?:100(?:\\.0*)?|\\d{1,2}(?:\\.\\d*)?|\\.\\d+)%(?: *[,/] *(?:\\+?(?:100(?:\\.0*)?|\\d{1,2}(?:\\.\\d*)?|\\.\\d+)%|(?:0(?:\\.\\d+)?|1(?:\\.0+)?)))? *\\)|scrgb\\( *[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%(?: *, *| +)[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%(?: *, *| +)[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)% *\\)|accent1|accent2|accent3|accent4|accent5|accent6|dk1|lt1|dk2|lt2|tx1|tx2|bg1|bg2|hlink|folHlink|phClr|dark1|light1|dark2|light2|text1|text2|background1|background2|hyperlink|followedHyperlink|placeholderColor|sys:scrollBar|sys:background|sys:activeCaption|sys:inactiveCaption|sys:menu|sys:window|sys:windowFrame|sys:menuText|sys:windowText|sys:captionText|sys:activeBorder|sys:inactiveBorder|sys:appWorkspace|sys:highlight|sys:highlightText|sys:btnFace|sys:btnShadow|sys:grayText|sys:btnText|sys:inactiveCaptionText|sys:btnHighlight|sys:3dDkShadow|sys:3dLight|sys:infoText|sys:infoBk|sys:hotLight|sys:gradientActiveCaption|sys:gradientInactiveCaption|sys:menuHighlight|sys:menuBar|aliceBlue|antiqueWhite|aqua|aquamarine|azure|beige|bisque|black|blanchedAlmond|blue|blueViolet|brown|burlyWood|cadetBlue|chartreuse|chocolate|coral|cornflowerBlue|cornsilk|crimson|cyan|darkBlue|darkCyan|darkGoldenrod|darkGray|darkGreen|darkGrey|darkKhaki|darkMagenta|darkOliveGreen|darkOrange|darkOrchid|darkRed|darkSalmon|darkSeaGreen|darkSlateBlue|darkSlateGray|darkSlateGrey|darkTurquoise|darkViolet|deepPink|deepSkyBlue|dimGray|dimGrey|dkBlue|dkCyan|dkGoldenrod|dkGray|dkGreen|dkGrey|dkKhaki|dkMagenta|dkOliveGreen|dkOrange|dkOrchid|dkRed|dkSalmon|dkSeaGreen|dkSlateBlue|dkSlateGray|dkSlateGrey|dkTurquoise|dkViolet|dodgerBlue|firebrick|floralWhite|forestGreen|fuchsia|gainsboro|ghostWhite|gold|goldenrod|gray|green|greenYellow|grey|honeydew|hotPink|indianRed|indigo|ivory|khaki|lavender|lavenderBlush|lawnGreen|lemonChiffon|lightBlue|lightCoral|lightCyan|lightGoldenrodYellow|lightGray|lightGreen|lightGrey|lightPink|lightSalmon|lightSeaGreen|lightSkyBlue|lightSlateGray|lightSlateGrey|lightSteelBlue|lightYellow|lime|limeGreen|linen|ltBlue|ltCoral|ltCyan|ltGoldenrodYellow|ltGray|ltGreen|ltGrey|ltPink|ltSalmon|ltSeaGreen|ltSkyBlue|ltSlateGray|ltSlateGrey|ltSteelBlue|ltYellow|magenta|maroon|medAquamarine|medBlue|medOrchid|medPurple|medSeaGreen|medSlateBlue|medSpringGreen|medTurquoise|medVioletRed|mediumAquamarine|mediumBlue|mediumOrchid|mediumPurple|mediumSeaGreen|mediumSlateBlue|mediumSpringGreen|mediumTurquoise|mediumVioletRed|midnightBlue|mintCream|mistyRose|moccasin|navajoWhite|navy|oldLace|olive|oliveDrab|orange|orangeRed|orchid|paleGoldenrod|paleGreen|paleTurquoise|paleVioletRed|papayaWhip|peachPuff|peru|pink|plum|powderBlue|purple|red|rosyBrown|royalBlue|saddleBrown|salmon|sandyBrown|seaGreen|seaShell|sienna|silver|skyBlue|slateBlue|slateGray|slateGrey|snow|springGreen|steelBlue|tan|teal|thistle|tomato|turquoise|violet|wheat|white|whiteSmoke|yellow|yellowGreen)(?: +(?:(?:tint|shade|alpha|lighter|darker)\\( *(?:\\+?(?:100(?:\\.0*)?|\\d{1,2}(?:\\.\\d*)?|\\.\\d+)%|(?:0(?:\\.\\d+)?|1(?:\\.0+)?)) *\\)|(?:alphaOff)\\( *(?:[+-]?(?:100(?:\\.0*)?|\\d{1,2}(?:\\.\\d*)?|\\.\\d+)%|-?(?:0(?:\\.\\d+)?|1(?:\\.0+)?)) *\\)|(?:alphaMod|hueMod)\\( *(?:\\+?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%|\\d+(?:\\.\\d+)?) *\\)|(?:hue|hueOff)\\( *(?:[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) *(?:[dD][eE][gG]|[rR][aA][dD]|[tT][uU][rR][nN])|-?\\d+(?:\\.\\d+)?) *\\)|(?:sat|satOff|satMod|lum|lumOff|lumMod|red|redOff|redMod|green|greenOff|greenMod|blue|blueOff|blueMod)\\( *(?:[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%|-?\\d+(?:\\.\\d+)?) *\\)|(?:comp|inv|gray|gamma|invGamma)\\( *\\)))*$"
+        },
+        {
+          "type": "object",
+          "description": "A theme color.",
+          "properties": {
+            "scheme": {
+              "type": "string",
+              "enum": [
+                "accent1",
+                "accent2",
+                "accent3",
+                "accent4",
+                "accent5",
+                "accent6",
+                "dk1",
+                "lt1",
+                "dk2",
+                "lt2",
+                "tx1",
+                "tx2",
+                "bg1",
+                "bg2",
+                "hlink",
+                "folHlink",
+                "phClr",
+                "dark1",
+                "light1",
+                "dark2",
+                "light2",
+                "text1",
+                "text2",
+                "background1",
+                "background2",
+                "hyperlink",
+                "followedHyperlink",
+                "placeholderColor"
+              ]
+            },
+            "transforms": {
+              "type": "array",
+              "description": "The transforms in the order in which they are applied.",
+              "items": {
+                "$ref": "#/$defs/colorTransform"
+              }
+            }
+          },
+          "required": [
+            "scheme"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "description": "An sRGB color.",
+          "properties": {
+            "hex": {
+              "type": "string",
+              "pattern": "^#?[0-9a-fA-F]{6}$"
+            },
+            "transforms": {
+              "type": "array",
+              "description": "The transforms in the order in which they are applied.",
+              "items": {
+                "$ref": "#/$defs/colorTransform"
+              }
+            }
+          },
+          "required": [
+            "hex"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "description": "A preset color.",
+          "properties": {
+            "preset": {
+              "type": "string",
+              "enum": [
+                "aliceBlue",
+                "antiqueWhite",
+                "aqua",
+                "aquamarine",
+                "azure",
+                "beige",
+                "bisque",
+                "black",
+                "blanchedAlmond",
+                "blue",
+                "blueViolet",
+                "brown",
+                "burlyWood",
+                "cadetBlue",
+                "chartreuse",
+                "chocolate",
+                "coral",
+                "cornflowerBlue",
+                "cornsilk",
+                "crimson",
+                "cyan",
+                "darkBlue",
+                "darkCyan",
+                "darkGoldenrod",
+                "darkGray",
+                "darkGreen",
+                "darkGrey",
+                "darkKhaki",
+                "darkMagenta",
+                "darkOliveGreen",
+                "darkOrange",
+                "darkOrchid",
+                "darkRed",
+                "darkSalmon",
+                "darkSeaGreen",
+                "darkSlateBlue",
+                "darkSlateGray",
+                "darkSlateGrey",
+                "darkTurquoise",
+                "darkViolet",
+                "deepPink",
+                "deepSkyBlue",
+                "dimGray",
+                "dimGrey",
+                "dkBlue",
+                "dkCyan",
+                "dkGoldenrod",
+                "dkGray",
+                "dkGreen",
+                "dkGrey",
+                "dkKhaki",
+                "dkMagenta",
+                "dkOliveGreen",
+                "dkOrange",
+                "dkOrchid",
+                "dkRed",
+                "dkSalmon",
+                "dkSeaGreen",
+                "dkSlateBlue",
+                "dkSlateGray",
+                "dkSlateGrey",
+                "dkTurquoise",
+                "dkViolet",
+                "dodgerBlue",
+                "firebrick",
+                "floralWhite",
+                "forestGreen",
+                "fuchsia",
+                "gainsboro",
+                "ghostWhite",
+                "gold",
+                "goldenrod",
+                "gray",
+                "green",
+                "greenYellow",
+                "grey",
+                "honeydew",
+                "hotPink",
+                "indianRed",
+                "indigo",
+                "ivory",
+                "khaki",
+                "lavender",
+                "lavenderBlush",
+                "lawnGreen",
+                "lemonChiffon",
+                "lightBlue",
+                "lightCoral",
+                "lightCyan",
+                "lightGoldenrodYellow",
+                "lightGray",
+                "lightGreen",
+                "lightGrey",
+                "lightPink",
+                "lightSalmon",
+                "lightSeaGreen",
+                "lightSkyBlue",
+                "lightSlateGray",
+                "lightSlateGrey",
+                "lightSteelBlue",
+                "lightYellow",
+                "lime",
+                "limeGreen",
+                "linen",
+                "ltBlue",
+                "ltCoral",
+                "ltCyan",
+                "ltGoldenrodYellow",
+                "ltGray",
+                "ltGreen",
+                "ltGrey",
+                "ltPink",
+                "ltSalmon",
+                "ltSeaGreen",
+                "ltSkyBlue",
+                "ltSlateGray",
+                "ltSlateGrey",
+                "ltSteelBlue",
+                "ltYellow",
+                "magenta",
+                "maroon",
+                "medAquamarine",
+                "medBlue",
+                "medOrchid",
+                "medPurple",
+                "medSeaGreen",
+                "medSlateBlue",
+                "medSpringGreen",
+                "medTurquoise",
+                "medVioletRed",
+                "mediumAquamarine",
+                "mediumBlue",
+                "mediumOrchid",
+                "mediumPurple",
+                "mediumSeaGreen",
+                "mediumSlateBlue",
+                "mediumSpringGreen",
+                "mediumTurquoise",
+                "mediumVioletRed",
+                "midnightBlue",
+                "mintCream",
+                "mistyRose",
+                "moccasin",
+                "navajoWhite",
+                "navy",
+                "oldLace",
+                "olive",
+                "oliveDrab",
+                "orange",
+                "orangeRed",
+                "orchid",
+                "paleGoldenrod",
+                "paleGreen",
+                "paleTurquoise",
+                "paleVioletRed",
+                "papayaWhip",
+                "peachPuff",
+                "peru",
+                "pink",
+                "plum",
+                "powderBlue",
+                "purple",
+                "red",
+                "rosyBrown",
+                "royalBlue",
+                "saddleBrown",
+                "salmon",
+                "sandyBrown",
+                "seaGreen",
+                "seaShell",
+                "sienna",
+                "silver",
+                "skyBlue",
+                "slateBlue",
+                "slateGray",
+                "slateGrey",
+                "snow",
+                "springGreen",
+                "steelBlue",
+                "tan",
+                "teal",
+                "thistle",
+                "tomato",
+                "turquoise",
+                "violet",
+                "wheat",
+                "white",
+                "whiteSmoke",
+                "yellow",
+                "yellowGreen"
+              ]
+            },
+            "transforms": {
+              "type": "array",
+              "description": "The transforms in the order in which they are applied.",
+              "items": {
+                "$ref": "#/$defs/colorTransform"
+              }
+            }
+          },
+          "required": [
+            "preset"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "description": "A system color, with the color that it had when it was last shown.",
+          "properties": {
+            "system": {
+              "type": "string",
+              "enum": [
+                "scrollBar",
+                "background",
+                "activeCaption",
+                "inactiveCaption",
+                "menu",
+                "window",
+                "windowFrame",
+                "menuText",
+                "windowText",
+                "captionText",
+                "activeBorder",
+                "inactiveBorder",
+                "appWorkspace",
+                "highlight",
+                "highlightText",
+                "btnFace",
+                "btnShadow",
+                "grayText",
+                "btnText",
+                "inactiveCaptionText",
+                "btnHighlight",
+                "3dDkShadow",
+                "3dLight",
+                "infoText",
+                "infoBk",
+                "hotLight",
+                "gradientActiveCaption",
+                "gradientInactiveCaption",
+                "menuHighlight",
+                "menuBar"
+              ]
+            },
+            "lastColor": {
+              "type": "string",
+              "pattern": "^#?[0-9a-fA-F]{6}$"
+            },
+            "transforms": {
+              "type": "array",
+              "description": "The transforms in the order in which they are applied.",
+              "items": {
+                "$ref": "#/$defs/colorTransform"
+              }
+            }
+          },
+          "required": [
+            "system"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "colorTransform": {
+      "type": "object",
+      "description": "One color transform: its DrawingML name and its value, a ratio, an angle for hue and hueOff, or null for a transform without a value.",
+      "properties": {
+        "tint": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "string",
+              "pattern": "^\\+?(?:100(?:\\.0*)?|\\d{1,2}(?:\\.\\d*)?|\\.\\d+)%$"
+            }
+          ]
+        },
+        "shade": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "string",
+              "pattern": "^\\+?(?:100(?:\\.0*)?|\\d{1,2}(?:\\.\\d*)?|\\.\\d+)%$"
+            }
+          ]
+        },
+        "comp": {
+          "type": "null"
+        },
+        "inv": {
+          "type": "null"
+        },
+        "gray": {
+          "type": "null"
+        },
+        "alpha": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "string",
+              "pattern": "^\\+?(?:100(?:\\.0*)?|\\d{1,2}(?:\\.\\d*)?|\\.\\d+)%$"
+            }
+          ]
+        },
+        "alphaOff": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1
+            },
+            {
+              "type": "string",
+              "pattern": "^[+-]?(?:100(?:\\.0*)?|\\d{1,2}(?:\\.\\d*)?|\\.\\d+)%$"
+            }
+          ]
+        },
+        "alphaMod": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "string",
+              "pattern": "^\\+?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$"
+            }
+          ]
+        },
+        "hue": {
+          "description": "An angle from 0 degrees to less than 360.",
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "exclusiveMaximum": 360
+            },
+            {
+              "type": "string",
+              "pattern": "^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+) *(?:[dD][eE][gG]|[rR][aA][dD]|[tT][uU][rR][nN])$|^-?\\d+(?:\\.\\d+)?$"
+            }
+          ]
+        },
+        "hueOff": {
+          "$ref": "#/$defs/angle"
+        },
+        "hueMod": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "string",
+              "pattern": "^\\+?(?:\\d+(?:\\.\\d*)?|\\.\\d+)%$"
+            }
+          ]
+        },
+        "sat": {
+          "$ref": "#/$defs/ratio"
+        },
+        "satOff": {
+          "$ref": "#/$defs/ratio"
+        },
+        "satMod": {
+          "$ref": "#/$defs/ratio"
+        },
+        "lum": {
+          "$ref": "#/$defs/ratio"
+        },
+        "lumOff": {
+          "$ref": "#/$defs/ratio"
+        },
+        "lumMod": {
+          "$ref": "#/$defs/ratio"
+        },
+        "red": {
+          "$ref": "#/$defs/ratio"
+        },
+        "redOff": {
+          "$ref": "#/$defs/ratio"
+        },
+        "redMod": {
+          "$ref": "#/$defs/ratio"
+        },
+        "green": {
+          "$ref": "#/$defs/ratio"
+        },
+        "greenOff": {
+          "$ref": "#/$defs/ratio"
+        },
+        "greenMod": {
+          "$ref": "#/$defs/ratio"
+        },
+        "blue": {
+          "$ref": "#/$defs/ratio"
+        },
+        "blueOff": {
+          "$ref": "#/$defs/ratio"
+        },
+        "blueMod": {
+          "$ref": "#/$defs/ratio"
+        },
+        "gamma": {
+          "type": "null"
+        },
+        "invGamma": {
+          "type": "null"
+        }
+      },
+      "minProperties": 1,
+      "maxProperties": 1,
+      "additionalProperties": false
+    }
+  }
+}

@@ -90,14 +90,15 @@ internal sealed class TextFiller(OverflowPolicy policy, ITextFitService? service
     }
 
     /// <summary>Counts the lines of a text whose lines hold a number of characters; words are not cut unless they are longer than a line.</summary>
-    internal static int CountLines(string text, double perLine)
+    internal static int CountLines(ReadOnlySpan<char> text, double perLine)
     {
         double most = Math.Max(1, perLine + Tolerance);
         int lines = 1;
         double used = 0;
-        foreach (string word in text.Split(' '))
+        while (true)
         {
-            double length = word.Length;
+            int end = text.IndexOf(' ');
+            double length = end < 0 ? text.Length : end;
             if (used > 0 && used + 1 + length > most)
             {
                 lines++;
@@ -110,9 +111,14 @@ internal sealed class TextFiller(OverflowPolicy policy, ITextFitService? service
                 lines++;
                 used -= Math.Floor(most);
             }
-        }
 
-        return lines;
+            if (end < 0)
+            {
+                return lines;
+            }
+
+            text = text[(end + 1)..];
+        }
     }
 
     private static TextBody BodyOf(Shape shape)

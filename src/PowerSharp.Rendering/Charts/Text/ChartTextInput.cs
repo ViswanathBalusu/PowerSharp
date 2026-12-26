@@ -15,6 +15,8 @@ internal sealed class ChartTextStyle
 {
     private readonly RunProperties _run = new();
     private readonly TextSpacing? _lineSpacing;
+    private readonly (double Size, bool IsBold, Fill Color, double Scale) _automatic;
+    private readonly ChartTextFormat?[] _chain;
 
     /// <summary>Resolves the formatting: every property comes from the first of the formats that declares it, else from the defaults.</summary>
     /// <param name="size">The size when none declares one, in points.</param>
@@ -34,6 +36,8 @@ internal sealed class ChartTextStyle
     /// <param name="chain">The formats, the closest first.</param>
     internal ChartTextStyle(double size, bool bold, Fill color, double inheritedScale, params ReadOnlySpan<ChartTextFormat?> chain)
     {
+        _automatic = (size, bold, color, inheritedScale);
+        _chain = GetPresent(chain);
         for (int i = 0; i < chain.Length; i++)
         {
             if (chain[i] is not { } format)
@@ -73,6 +77,31 @@ internal sealed class ChartTextStyle
     internal bool IsBold => _run.Bold == true;
 
     internal Fill Color => _run.Fill!;
+
+    // A format that a file does not have, and that nothing changed, adds nothing.
+    private static ChartTextFormat?[] GetPresent(ReadOnlySpan<ChartTextFormat?> chain)
+    {
+        ChartTextFormat?[] present = [];
+        for (int i = 0; i < chain.Length; i++)
+        {
+            if (chain[i] is { IsPresent: true } format)
+            {
+                if (present.Length == 0)
+                {
+                    present = new ChartTextFormat?[chain.Length];
+                }
+
+                present[i] = format;
+            }
+        }
+
+        return present;
+    }
+
+    /// <summary>Finds styles that were made of the same formats, such as those of the labels of several series: texts with them have the same layout (NFR-CHR-005).</summary>
+    internal static IEqualityComparer<ChartTextStyle> SourceComparer { get; } = EqualityComparer<ChartTextStyle>.Create(
+        static (a, b) => ReferenceEquals(a, b) || (a is not null && b is not null && a._automatic.Equals(b._automatic) && a._chain.AsSpan().SequenceEqual(b._chain)),
+        static style => HashCode.Combine(style._automatic.Size, style._automatic.IsBold, style._automatic.Scale, style._chain.Length));
 
     /// <summary>Gets a rotation, or <see langword="null"/> for the value of -1000 degrees, which files have for an automatic one.</summary>
     internal static Angle? OrAutomatic(Angle? rotation)

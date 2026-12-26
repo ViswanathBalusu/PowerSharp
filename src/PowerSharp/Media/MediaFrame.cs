@@ -26,6 +26,7 @@ public abstract partial class MediaFrame : PictureFrame, IDetachedCopy
     }
 
     /// <summary>Gets whether the frame plays sound or video.</summary>
+    /// <remarks>Maps to <c>a:audioFile</c> and <c>a:videoFile</c> (ECMA-376 Part 1, PresentationML).</remarks>
     public abstract MediaKind MediaKind { get; }
 
     // The shape cloner copies what every picture has.

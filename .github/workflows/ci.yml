@@ -129,18 +129,18 @@ jobs:
 
   # Every unit and integration test project on the Tier 1 RIDs (FR-PLT-011). Each leg runs on a runner of its own
   # RID: windows-latest (x64), ubuntu-latest (x64), ubuntu-24.04-arm (arm64) and macos-latest (arm64). One runner needs more than 40 minutes
-  # for all test projects, so each RID has a leg for each part of them: the solution filters eng/test-parts/<part>.slnf, which hold every test
-  # project once (TestPartsTests of tests/PowerSharp.Eng.Tests).
+  # for all test projects, so each RID has a leg for each part of them (osx-arm64 one for three parts): the solution filters eng/test-parts/<part>.slnf, which hold every test
+  # project once (TestPartsTests of tests/PowerSharp.Eng.Tests). A leg builds only its part; the jobs `build` and `layering` build all of it.
   test:
     name: test (${{ matrix.rid }}, ${{ matrix.part }})
     runs-on: ${{ matrix.os }}
     # More than the 40 minutes of the test step, so that a step that runs out of time still gets its summary.
-    timeout-minutes: 50
+    timeout-minutes: ${{ matrix.rid == 'osx-arm64' && 100 || 50 }}
     strategy:
       fail-fast: false
       matrix:
-        rid: [win-x64, linux-x64, linux-arm64, osx-arm64]
-        part: [conformance, core, export, rendering, tools]
+        rid: [win-x64, linux-x64, linux-arm64]
+        part: [conformance, core, export, fuzz, rendering, tools]
         include:
           - rid: win-x64
             os: windows-latest
@@ -148,8 +148,15 @@ jobs:
             os: ubuntu-latest
           - rid: linux-arm64
             os: ubuntu-24.04-arm
+          # GitHub has few arm64 Macs and cancels a job that gets none within about 50 minutes, so a push starts only three jobs on them (the third
+          # is aot-smoke). Each of these two runs its parts one after the other. `conformance` and `export` are not together: tests of both write
+          # to the file of the hashes below.
           - rid: osx-arm64
             os: macos-latest
+            part: core+conformance+fuzz
+          - rid: osx-arm64
+            os: macos-latest
+            part: export+rendering+tools
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -202,7 +209,7 @@ jobs:
           & (Join-Path $bin "qpdf.exe") --version
       # T27.24.03: the leg of the conformance tests writes the hash of every deterministic output for the determinism job.
       - name: Ask the conformance tests for the hashes of the outputs
-        if: matrix.part == 'conformance'
+        if: contains(matrix.part, 'conformance')
         env:
           RID: ${{ matrix.rid }}
         run: |
@@ -212,7 +219,7 @@ jobs:
           echo "POWERSHARP_DETERMINISM_HASHES=$file" >> "$GITHUB_ENV"
       # T25.13.04: the leg of the rendering tests writes the hash of every scene of the raster backend, for the same job.
       - name: Ask the rendering tests for the hashes of the surfaces
-        if: matrix.part == 'rendering'
+        if: contains(matrix.part, 'rendering')
         env:
           RID: ${{ matrix.rid }}
         run: |
@@ -229,13 +236,25 @@ jobs:
       # TR-AIS-002) and tests/PowerSharp.Ai.RedTeam (T39.18.03, TR-AIS-003, TR-AGT-010), whose test Gate_WholeSuite_HasNoViolation
       # fails with every violation. SuiteWiringTests of tests/PowerSharp.Eng.Tests holds both.
       - name: Test
-        timeout-minutes: 40
+        timeout-minutes: ${{ matrix.rid == 'osx-arm64' && 90 || 40 }}
         env:
           RID: ${{ matrix.rid }}
           PART: ${{ matrix.part }}
-        run: bash eng/ci/annotate.sh dotnet run tools/Build/Build.cs -- test --ci --rid "$RID" --part "$PART"
+        run: |
+          # A part that fails does not keep the next one from running. On a runner of several parts the results of each go into a folder of its name.
+          status=0
+          for part in ${PART//+/ }; do
+            bash eng/ci/annotate.sh dotnet run tools/Build/Build.cs -- test --ci --rid "$RID" --part "$part" || status=1
+            if [ "$part" != "$PART" ]; then
+              mkdir -p "artifacts/test-results/$part"
+              for result in attempt1 attempt2 outcomes.json flaky.md; do
+                if [ -e "artifacts/test-results/$result" ]; then mv "artifacts/test-results/$result" "artifacts/test-results/$part/"; fi
+              done
+            fi
+          done
+          exit "$status"
       - name: Upload the hashes of the outputs
-        if: matrix.part == 'conformance' && !cancelled()
+        if: contains(matrix.part, 'conformance') && !cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: determinism-${{ matrix.rid }}
@@ -243,7 +262,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Upload the hashes of the surfaces
-        if: matrix.part == 'rendering' && !cancelled()
+        if: contains(matrix.part, 'rendering') && !cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: raster-hashes-${{ matrix.rid }}
@@ -260,8 +279,15 @@ jobs:
           RID: ${{ matrix.rid }}
           PART: ${{ matrix.part }}
         run: |
-          dotnet run --project tools/PowerSharp.Eng -c Release -- summarize-trx --html artifacts/test-summary --title "Test results $RID $PART" --annotate
-          if [ -f artifacts/test-results/flaky.md ]; then cat artifacts/test-results/flaky.md >> "$GITHUB_STEP_SUMMARY"; fi
+          summarize() {
+            dotnet run --project tools/PowerSharp.Eng -c Release -- summarize-trx --input "$1/attempt1" --retry "$1/attempt2" --html "$2" --title "Test results $RID $3" --annotate
+            if [ -f "$1/flaky.md" ]; then cat "$1/flaky.md" >> "$GITHUB_STEP_SUMMARY"; fi
+          }
+          for part in ${PART//+/ }; do
+            if [ -d "artifacts/test-results/$part" ]; then summarize "artifacts/test-results/$part" "artifacts/test-summary/$part" "$part"; fi
+          done
+          # The only part of the runner, or the one that ran out of time.
+          if [ -d artifacts/test-results/attempt1 ]; then summarize artifacts/test-results artifacts/test-summary "$PART"; fi
           # T39.18.03: what each class of the red-team corpus came to.
           report=$(find artifacts/test-results -name redteam-report.md -print -quit)
           if [ -n "$report" ]; then cat "$report" >> "$GITHUB_STEP_SUMMARY"; fi
@@ -493,19 +519,19 @@ jobs:
           exit 1
 
   # What is published with NativeAOT, on every Tier 1 RID (NativeAOT cannot cross-compile, so each leg runs on a runner of its own RID).
-  # Every IL2xxx/IL3xxx warning is an error, and each program must print "SMOKE DONE PASS". A hosted Mac needs more than 45 minutes for
-  # all of it, so each part has a leg of its own:
+  # Every IL2xxx/IL3xxx warning is an error, and each program must print "SMOKE DONE PASS". One runner needs up to an hour for
+  # all of it, so each part has a leg of its own, except on the Mac:
   #   library   tests/PowerSharp.Aot.Smoke, which has every library in it (Build.cs aot: restore, publish, run)
   #   servers   the agent server and powersharp-mcp, each started and asked by a client
   #   pdf-size  what the PDF export adds to the size of an app
   aot-smoke:
     name: aot-smoke (${{ matrix.rid }}, ${{ matrix.part }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    timeout-minutes: ${{ matrix.rid == 'osx-arm64' && 100 || 45 }}
     strategy:
       fail-fast: false
       matrix:
-        rid: [win-x64, linux-x64, linux-arm64, osx-arm64]
+        rid: [win-x64, linux-x64, linux-arm64]
         part: [library, servers, pdf-size]
         include:
           - rid: win-x64
@@ -514,8 +540,10 @@ jobs:
             os: ubuntu-latest
           - rid: linux-arm64
             os: ubuntu-24.04-arm
+          # One Mac for all parts, like the legs of the job `test`.
           - rid: osx-arm64
             os: macos-latest
+            part: library+servers+pdf-size
     steps:
       - name: Check out the repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -543,7 +571,7 @@ jobs:
             sudo apt-get install -y --no-install-recommends clang zlib1g-dev
           fi
       - name: Publish and run the AOT smoke app
-        if: matrix.part == 'library'
+        if: contains(matrix.part, 'library')
         env:
           RID: ${{ matrix.rid }}
         run: |
@@ -552,7 +580,7 @@ jobs:
       # T16.30.03, FR-CHM-437: the chart samples publish with NativeAOT and the settings of the smoke app (samples/Charts/NativeAot.props), and what
       # comes out prints what <Name>.expected.txt says. Their files are checked against the schemas by tests/PowerSharp.Samples.Tests.
       - name: Publish and run the chart samples
-        if: matrix.rid == 'linux-x64'
+        if: matrix.rid == 'linux-x64' && matrix.part == 'library'
         env:
           RID: ${{ matrix.rid }}
         run: |
@@ -563,7 +591,7 @@ jobs:
       # T41.17.04, NFR-AGT-012: the agent server publishes with NativeAOT without a warning, and what comes out starts, is healthy and completes
       # a run against a loopback stub of a model service (tests/PowerSharp.AgentServer.Smoke).
       - name: Publish the agent server and run its smoke test
-        if: matrix.part == 'servers'
+        if: ${{ !cancelled() && contains(matrix.part, 'servers') }}
         env:
           RID: ${{ matrix.rid }}
         run: |
@@ -577,7 +605,7 @@ jobs:
       # T02.04.07, FR-PLT-063: powersharp-mcp publishes as one file with NativeAOT and answers server/discover and tools/list over standard input and
       # output (tests/PowerSharp.Mcp.Smoke). The target is the one of the release (eng/McpBinaries.targets).
       - name: Publish powersharp-mcp and run its smoke test
-        if: matrix.part == 'servers'
+        if: ${{ !cancelled() && contains(matrix.part, 'servers') }}
         env:
           RID: ${{ matrix.rid }}
         run: |
@@ -589,11 +617,22 @@ jobs:
           grep -qx 'SMOKE DONE PASS' <(tr -d '\r' < "artifacts/aot/mcp-smoke-$RID.log")
       # T27.25.04, NFR-PDF-008: the PDF export adds less than 3 MB to a trimmed NativeAOT app.
       - name: Gate the size that the PDF export adds
-        if: matrix.part == 'pdf-size'
+        if: ${{ !cancelled() && contains(matrix.part, 'pdf-size') }}
         env:
           RID: ${{ matrix.rid }}
         run: |
           bash eng/ci/annotate.sh dotnet run tools/aot/PdfSize.cs -- --rid "$RID" --out "artifacts/aot-size/pdf-$RID.json"
+      # T35.08.05, NFR-NFR-141: an app that loads and saves, the app above with rendering and the PDF export, and the MCP server, against eng/size-budgets.json.
+      - name: Gate the sizes of NativeAOT apps
+        if: matrix.rid == 'linux-x64'
+        env:
+          RID: ${{ matrix.rid }}
+        run: |
+          bash eng/ci/annotate.sh dotnet publish tools/aot/LoadSaveProbe.cs -c Release -r "$RID" -p:RestoreLockedMode=false -o artifacts/size/load-save
+          artifacts/size/load-save/LoadSaveProbe
+          bash eng/ci/annotate.sh dotnet msbuild src/PowerSharp.Mcp.Tool -t:PublishMcpBinary -p:Configuration=Release -p:McpRuntimeIdentifier="$RID"
+          dotnet run tools/SizeCheck/SizeCheck.cs -- --check aot-load-save,aot-render-pdf,mcp-binary --out artifacts/aot-size/budgets.md
+          cat artifacts/aot-size/budgets.md >> "$GITHUB_STEP_SUMMARY"
       - name: Report the SMOKE lines
         if: always() && matrix.part != 'pdf-size'
         env:
@@ -609,6 +648,7 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Record the sizes
+        if: ${{ !cancelled() }}
         env:
           RID: ${{ matrix.rid }}
         run: |
@@ -815,6 +855,19 @@ jobs:
             nuget-${{ runner.os }}-${{ runner.arch }}-
       - name: Pack, compare, verify and install the tools
         run: bash eng/ci/annotate.sh dotnet run tools/Build/Build.cs -- package --ci
+      # T35.08.05, NFR-NFR-143, NFR-NFR-144: the embedded data of all libraries and the packages against eng/size-budgets.json.
+      - name: Gate the sizes of the assemblies and packages
+        run: |
+          bash eng/ci/annotate.sh dotnet run tools/SizeCheck/SizeCheck.cs -- --check embedded-data,package,native-package --out artifacts/size-budgets.md
+          cat artifacts/size-budgets.md >> "$GITHUB_STEP_SUMMARY"
+      # The core assembly is above its budget (D-182), which stands. The step shows the size on each run and becomes a gate when the budget holds (T35.08.05).
+      - name: Show the size of the core assembly
+        continue-on-error: true
+        run: |
+          code=0
+          dotnet run tools/SizeCheck/SizeCheck.cs -- --check core-assembly --out artifacts/core-size.md || code=$?
+          cat artifacts/core-size.md >> "$GITHUB_STEP_SUMMARY"
+          exit "$code"
       - name: Upload packages and SBOMs
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

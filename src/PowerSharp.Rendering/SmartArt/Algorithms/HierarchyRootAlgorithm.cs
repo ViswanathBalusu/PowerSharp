@@ -159,11 +159,11 @@ internal static class HierarchyRootAlgorithm
     {
         HierarchyUnit rootUnit = parts[0];
         var rootBlock = new PlacedBlock(rootUnit.Block.ToBlock(), rootUnit.X, rootUnit.Y);
-        HierarchyOutline outline = HierarchyOutline.Empty;
+        var outline = HierarchyOutline.Create();
         var placed = new Dictionary<LayoutItem, PlacedBlock>();
         foreach (HierarchyUnit part in parts)
         {
-            outline = outline.Join(part.Block.Outline, part.X, part.Y);
+            outline.Add(part.Block.Outline, part.X, part.Y);
             if (part != rootUnit && !scale.Probe)
             {
                 Connect(scale, part, rootBlock, new ConnectorTarget(box, root.RootItem));

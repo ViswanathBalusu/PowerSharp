@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading;
 
 namespace PowerSharp.AgentInterface.Operations.Workbooks;
 
@@ -14,7 +15,7 @@ internal sealed class WorkbookImportOperationModule : IOperationModule
     {
     }
 
-    internal static WorkbookImportOperationModule Instance { get; } = new();
+    internal static WorkbookImportOperationModule Instance => LazyInitializer.EnsureInitialized(ref field, static () => new WorkbookImportOperationModule());
 
     public string Name => "PowerSharp.Spreadsheet.Import";
 

@@ -630,7 +630,10 @@ internal sealed class PlainXmlReader : XmlReader, IXmlLineInfo, IXmlNamespaceRes
             if (name.IsDeclaration)
             {
                 _scopeNames.Add(name);
-                _scopeUris.Add(_names.Intern(ValueOf(attribute)));
+                _scopeUris.Add(
+                    attribute.Flags == PlainXmlFlags.None && _names.TryGetNamespace(_document.Bytes.Slice(attribute.Start, attribute.Length), out string known, out _)
+                        ? known
+                        : _names.Intern(ValueOf(attribute)));
             }
         }
     }

@@ -40,6 +40,10 @@
     <Compile Include="..\..\benchmarks\PowerSharp.Benchmarks\Animation\*.cs;..\..\benchmarks\PowerSharp.Benchmarks\Charts\*.cs;..\..\benchmarks\PowerSharp.Benchmarks\Math\*.cs;..\..\benchmarks\PowerSharp.Benchmarks\DocumentModel\BudgetResult.cs" Link="Benchmarks\Sources\%(Filename).cs" />
     <!-- T10.24.02 to T10.24.04: the benchmarks of paints, image effects and 3D. -->
     <Compile Include="..\..\benchmarks\PowerSharp.Benchmarks\Formatting\PaintConstructionBenchmarks.cs;..\..\benchmarks\PowerSharp.Benchmarks\Formatting\ImageEffectBenchmarks.cs;..\..\benchmarks\PowerSharp.Benchmarks\Formatting\ThreeDBenchmarks.cs" Link="Benchmarks\Sources\%(Filename).cs" />
+    <!-- T18.29.01 to T18.29.04: the benchmarks of SmartArt; the one of the load is compiled into PowerSharp.Tests. -->
+    <Compile Include="..\..\benchmarks\PowerSharp.Benchmarks\SmartArt\*.cs" Exclude="..\..\benchmarks\PowerSharp.Benchmarks\SmartArt\LoadBenchmarks.cs" Link="Benchmarks\Sources\SmartArt\%(Filename).cs" />
+    <!-- T24.27.01: the decks of the scene benchmarks, with the generator of spec 35 section 3.3. -->
+    <Compile Include="..\..\benchmarks\PowerSharp.Benchmarks\Scene\SceneBenchmarkDecks.cs;..\..\tools\PowerSharp.CorpusGen\CorpusGen.cs;..\..\tools\PowerSharp.CorpusGen\CorpusRandom.cs;..\..\tools\PowerSharp.CorpusGen\SizeClasses.cs;..\..\tools\PowerSharp.CorpusGen\TypicalSlide.cs" Link="Benchmarks\Sources\Scene\%(Filename).cs" />
   </ItemGroup>
 
 </Project>

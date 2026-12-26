@@ -28,3 +28,4 @@ Length.TryParse 1.5: False 0
 Length.TryParse 50%: False 0
 Length.TryParse 1.5tw: False 0
 Length.TryParse 2.54cm: True 914400
+ColorText.TryParse: accent1 lumMod(75%) lumOff(10%) is 3C6ABD

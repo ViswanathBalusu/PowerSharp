@@ -28,14 +28,9 @@ namespace PowerSharp.Conversion;
 /// touches the call stack. Arguments are checked when the method is called, not when the result is enumerated.
 /// </para>
 /// <para>
-/// <b>Model parts that are reached through seams.</b> The enumerations visit only parts the document model exposes today. Two
-/// parts are not public yet: the notes slide of a slide (<c>Slide.Notes</c>, T07.11.01) and the text body of a shape
-/// (<c>TextBody</c> of an auto shape, E09, and of a table cell, E13). They are read through an internal seam (<c>TraversalSources</c>), which
-/// reports none until those tasks land, so <see cref="TraversalOptions.IncludeNotes"/> adds nothing and <see cref="Paragraphs"/>
-/// and <see cref="Runs"/> are empty on a deck whose shapes cannot hold text. Those tasks must extend
-/// <c>TraversalSources.Default</c>; table cells and the notes master, the handout master and the shapes of a table need
-/// their own steps in the same place. Charts, SmartArt and other graphic frames are visited as shapes; their inner text is not
-/// part of this enumeration.
+/// <b>What is visited.</b> The shapes of the slides and, when the options ask for them, those of the notes slides, layouts and masters. The paragraphs are those of the text
+/// body of an auto shape. The notes master and the handout master are not visited. Tables, charts, SmartArt and other graphic frames are visited as shapes; their inner text
+/// is not part of this enumeration.
 /// </para>
 /// <para>
 /// <b>Mutation (FR-LOW-082).</b> The caller may add, remove, move and edit anything while an enumeration runs, and nothing the
@@ -441,15 +436,13 @@ public static partial class PresentationTraversal
 }
 
 /// <summary>
-/// Reads the two parts of the model that the traversal visits but that the document model does not expose publicly yet: the notes
-/// slide of a slide and the paragraphs of a shape's text body. It is the one place that must grow when those parts arrive.
+/// Reads the parts of the model that the traversal and the text extraction visit beside the shapes: the notes slide of a slide and the paragraphs of a shape's text body. Tests
+/// give their own.
 /// </summary>
 /// <param name="NotesOf">Gets the notes slide of a slide, or <see langword="null"/> when the slide has none.</param>
 /// <param name="ParagraphsOf">Gets the paragraphs of the text body of a shape, or <see langword="null"/> when the shape has no text body.</param>
 /// <remarks>
-/// <see cref="LayoutOf"/> is a third seam that only the text extraction reads (T34.07.03): the layout a slide is bound to
-/// (<c>Slide.Layout</c>, T07.09.01, does not exist yet). It is an initializer so that the constructor of the first two seams stays
-/// as it was; <c>Default</c> reports no layout until that task lands and changes exactly one lambda.
+/// Only the text extraction reads <see cref="LayoutOf"/> (T34.07.03): the layout a slide is bound to.
 /// </remarks>
 internal sealed record TraversalSources(Func<Slide, NotesSlide?> NotesOf, Func<Shape, IReadOnlyList<Paragraph>?> ParagraphsOf)
 {
@@ -457,10 +450,9 @@ internal sealed record TraversalSources(Func<Slide, NotesSlide?> NotesOf, Func<S
     internal Func<Slide, SlideLayout?> LayoutOf { get; init; } = static _ => null;
 
     /// <summary>
-    /// Gets the sources over the public model: the text body of an auto shape and the layout of a slide. Until
-    /// <c>Slide.Notes</c> (T07.11.01) exists they report no notes slide; table cells are not reported as paragraphs of their table.
+    /// Gets the sources over the public model: the notes slide and the layout of a slide, and the text body of an auto shape. Table cells are not reported as paragraphs of their table.
     /// </summary>
-    internal static TraversalSources Default { get; } = new(static _ => null, static shape => (shape as AutoShape)?.TextBody?.Paragraphs)
+    internal static TraversalSources Default { get; } = new(static slide => slide.Notes, static shape => (shape as AutoShape)?.TextBody?.Paragraphs)
     {
         LayoutOf = static slide => slide.Layout,
     };

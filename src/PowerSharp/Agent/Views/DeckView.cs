@@ -21,7 +21,7 @@ namespace PowerSharp.AgentInterface.Views;
 /// </remarks>
 public sealed class DeckView
 {
-    private static readonly JsonTypeInfo<DeckView> s_typeInfo = DeckViewJsonContext.CreateOutputTypeInfo();
+    private static readonly Lazy<JsonTypeInfo<DeckView>> s_typeInfo = new(DeckViewJsonContext.CreateOutputTypeInfo);
 
     /// <summary>Creates a view; the describe pipeline is the only producer.</summary>
     /// <param name="detail">The detail level.</param>
@@ -97,6 +97,6 @@ public sealed class DeckView
     /// </remarks>
     public string ToJson()
     {
-        return JsonSerializer.Serialize(this, s_typeInfo);
+        return JsonSerializer.Serialize(this, s_typeInfo.Value);
     }
 }

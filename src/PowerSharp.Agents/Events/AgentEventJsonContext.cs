@@ -44,11 +44,11 @@ internal sealed partial class AgentEventJsonContext : JsonSerializerContext
 /// <summary>Writes the events of a run.</summary>
 internal static class AgentEventJson
 {
-    private static JsonTypeInfo<AgentEvent> Event { get; } = CreateOutput();
+    private static readonly Lazy<JsonTypeInfo<AgentEvent>> s_event = new(CreateOutput);
 
     internal static string ToJson(AgentEvent item)
     {
-        return Encoding.UTF8.GetString(JsonSerializer.SerializeToUtf8Bytes(item, Event));
+        return Encoding.UTF8.GetString(JsonSerializer.SerializeToUtf8Bytes(item, s_event.Value));
     }
 
     private static JsonTypeInfo<AgentEvent> CreateOutput()

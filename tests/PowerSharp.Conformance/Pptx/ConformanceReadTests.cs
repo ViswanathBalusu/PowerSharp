@@ -115,6 +115,7 @@ public sealed class ConformanceReadTests
         Assert.IsGreaterThan(300, view.ToJsonString().Length, deck);
         _ = view.Remove("version");
         _ = view.Remove("etag");
+        ConformanceClassMembers.CheckAndRemove(view, conformance, deck);
         RemoveKeptSizes(view);
         if (!withSections)
         {
@@ -141,8 +142,9 @@ public sealed class ConformanceReadTests
 
             _ = value.Remove("unknownExtensions");
 
-            // The creation identifiers of slides, and the identifiers of table columns and rows, are stored in extension lists too.
+            // The creation identifiers of slides, the family of a theme, and the identifiers of table columns and rows, are stored in extension lists too.
             _ = value.Remove("creationId");
+            _ = value.Remove("themeFamily");
 
             // The exact duration of a transition is an attribute of the 2010 namespace; the first edition only knows a speed.
             if (value["transition"] is JsonObject transition)

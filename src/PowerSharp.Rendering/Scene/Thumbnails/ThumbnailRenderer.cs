@@ -21,7 +21,7 @@ internal static class ThumbnailRenderer
     /// <summary>Renders a slide. A picture that is small enough is drawn at a whole multiple of its size, and each pixel is the mean of those that it covers.</summary>
     /// <param name="slide">The slide.</param>
     /// <param name="maxLongEdge">The pixels of the longer side.</param>
-    /// <param name="fonts">The fonts, or <see langword="null"/> for those of the system.</param>
+    /// <param name="fonts">The fonts, or <see langword="null"/> for those that the presentation was loaded with (<see cref="LoadOptions.Fonts"/>).</param>
     /// <param name="ct">A token that cancels the rendering.</param>
     internal static RenderedImage Render(Slide slide, int maxLongEdge, IFontProvider? fonts, CancellationToken ct)
     {

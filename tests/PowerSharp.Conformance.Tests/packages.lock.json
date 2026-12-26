@@ -211,6 +211,7 @@
           "Microsoft.Testing.Extensions.HangDump": "[2.5.3, )",
           "Microsoft.Testing.Extensions.TrxReport": "[2.5.3, )",
           "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Conversion": "[0.1.0-dev, )",
           "PowerSharp.Export.Pdf": "[0.1.0-dev, )",
           "PowerSharp.Export.Svg": "[0.1.0-dev, )",
           "PowerSharp.Export.Web": "[0.1.0-dev, )",

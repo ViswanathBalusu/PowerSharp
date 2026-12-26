@@ -89,4 +89,9 @@
     <Compile Include="..\..\tools\release\FuzzGate.cs" Link="FuzzCampaign\FuzzGate.cs" />
   </ItemGroup>
 
+  <!-- tools/SizeCheck is a file-based app too: the check is compiled into this project, apart from the entry file (T35.08.05). -->
+  <ItemGroup>
+    <Compile Include="..\..\tools\SizeCheck\SizeBudgets.cs" Link="SizeCheck\SizeBudgets.cs" />
+  </ItemGroup>
+
 </Project>

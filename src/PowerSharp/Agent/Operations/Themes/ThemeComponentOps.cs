@@ -723,8 +723,8 @@ internal static class ThemeComponentOps
             ColorSpec? color = null;
             _ = member.Value.ValueKind switch
             {
-                JsonValueKind.String => member.Value.GetString()!.Length <= 1024 && ColorLiteral.TryParseString(member.Value.GetString()!, out color, out _),
-                JsonValueKind.Object => ColorLiteral.TryParseObject(member.Value, out color, out _),
+                JsonValueKind.String => member.Value.GetString()!.Length <= 1024 && ColorLiteralParser.TryParse(member.Value.GetString()!, out color, out _),
+                JsonValueKind.Object => ColorLiteralJson.TryParse(member.Value, out color, out _),
                 _ => false,
             };
             if (color is null || color.Kind == ColorKind.Scheme)

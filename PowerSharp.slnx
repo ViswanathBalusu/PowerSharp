@@ -164,6 +164,9 @@
     <Project Path="samples/VbaMacros/VbaMacros.csproj" />
     <Project Path="samples/XpsExport/XpsExport.csproj" />
     <Project Path="samples/Themes/Rebrand/Rebrand.csproj" />
+    <Project Path="samples/Import/ExcelReport/ExcelReport.csproj" />
+    <Project Path="samples/Import/HtmlToSlides/HtmlToSlides.csproj" />
+    <Project Path="samples/Import/PdfToDeck/PdfToDeck.csproj" />
     <Project Path="samples/Math/EquationsFromLatex/EquationsFromLatex.csproj" />
     <Project Path="samples/Math/BuilderApi/BuilderApi.csproj" />
     <Project Path="samples/PptConversion/PptConversion.csproj" />
@@ -202,6 +205,8 @@
     <Project Path="tools/PowerSharp.Eng/PowerSharp.Eng.csproj" />
     <Project Path="tools/PowerSharp.SchemaGen.Tests/PowerSharp.SchemaGen.Tests.csproj" />
     <Project Path="tools/PowerSharp.SchemaGen/PowerSharp.SchemaGen.csproj" />
+    <Project Path="tools/PowerSharp.Soak.Tests/PowerSharp.Soak.Tests.csproj" />
+    <Project Path="tools/PowerSharp.Soak/PowerSharp.Soak.csproj" />
     <Project Path="tools/PowerSharp.SpecTool/PowerSharp.SpecTool.csproj" />
     <Project Path="tools/reference-render/ReferenceRender.csproj" />
     <Project Path="tools/reports/Reports.csproj" />

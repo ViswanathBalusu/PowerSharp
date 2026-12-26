@@ -8,6 +8,7 @@ using PowerSharp.Media;
 using PowerSharp.Objects;
 using PowerSharp.Pictures;
 using PowerSharp.Primitives;
+using PowerSharp.Primitives.Colors;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.AgentInterface.Views;
@@ -63,7 +64,7 @@ internal static class MediaObjectDescriber
         return DeckViewValue.FromToken(CamelCase(value.ToString()));
     }
 
-    private static DeckViewValue Media(MediaFrame frame)
+    private static DeckViewValue Media(MediaFrame frame, bool captionText)
     {
         var members = new List<KeyValuePair<string, DeckViewValue>>
         {
@@ -99,7 +100,7 @@ internal static class MediaObjectDescriber
 
         if (frame is VideoFrame { Captions.Count: > 0 } video)
         {
-            members.Add(Member("captions", DeckViewValue.FromArray(video.Captions.Select(Caption))));
+            members.Add(Member("captions", DeckViewValue.FromArray(video.Captions.Select(track => Caption(track, captionText)))));
         }
 
         if (frame.Bookmarks.Count > 0)
@@ -120,7 +121,7 @@ internal static class MediaObjectDescriber
         }
     }
 
-    private static DeckViewValue Caption(CaptionTrack track)
+    private static DeckViewValue Caption(CaptionTrack track, bool withText)
     {
         var members = new List<KeyValuePair<string, DeckViewValue>> { Member("label", DeckViewValue.FromText(track.Label)) };
         if (track.Language is { } language)
@@ -128,7 +129,11 @@ internal static class MediaObjectDescriber
             members.Add(Member("language", DeckViewValue.FromText(language)));
         }
 
-        members.Add(Member("text", DeckViewValue.FromText(CaptionText.Get(track))));
+        if (withText)
+        {
+            members.Add(Member("text", DeckViewValue.FromText(CaptionText.Get(track))));
+        }
+
         return Object(members);
     }
 
@@ -281,7 +286,7 @@ internal static class MediaObjectDescriber
         var members = new List<KeyValuePair<string, DeckViewValue>>
         {
             Member("traces", DeckViewValue.FromInteger(ink.Traces.Count)),
-            Member("colors", DeckViewValue.FromArray(ink.Brushes.Select(static brush => brush.Color.ToString()).Distinct(StringComparer.Ordinal)
+            Member("colors", DeckViewValue.FromArray(ink.Brushes.Select(static brush => ColorText.Describe(brush.Color)).Distinct(StringComparer.Ordinal)
                 .Select(static color => DeckViewValue.FromText(color)))),
         };
         Flag(members, "highlighter", ink.Brushes.Any(static brush => brush.IsHighlighter));
@@ -292,7 +297,7 @@ internal static class MediaObjectDescriber
     {
         return DeckViewValue.FromArray(ink.Brushes.Select(static brush => Object(
         [
-            Member("color", DeckViewValue.FromText(brush.Color.ToString())),
+            Member("color", DeckViewValue.FromText(ColorText.Describe(brush.Color))),
             Member("width", DeckViewValue.FromNumber(brush.Width.ToPoints())),
             Member("height", DeckViewValue.FromNumber(brush.Height.ToPoints())),
             Member("tip", Token(brush.Tip)),
@@ -370,7 +375,7 @@ internal static class MediaObjectDescriber
             switch (node)
             {
                 case MediaFrame media:
-                    Set(builder, s_media, () => Media(media));
+                    Set(builder, s_media, () => Media(media, builder.Options.IncludeNotes));
                     Image(builder, s_poster, media, media.Image);
                     Set(builder, s_playback, () => Playback(media));
                     break;

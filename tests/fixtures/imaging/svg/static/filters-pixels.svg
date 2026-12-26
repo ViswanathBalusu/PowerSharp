@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+  <defs>
+    <filter id="c" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values=".2"/></filter>
+    <filter id="d"><feFlood flood-color="#36c" flood-opacity=".6"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+  </defs>
+  <rect x="8" y="58" width="36" height="32" fill="#e22" filter="url(#c)"/><circle cx="75" cy="75" r="18" filter="url(#d)"/>
+</svg>

@@ -53,7 +53,7 @@ public sealed partial class Presentation
     private HandoutMaster? _handoutMaster;
     private VbaProject? _vbaProject;
     private VbaProjectReader? _vbaProjectReader;
-    private List<VbaProjectReader>? _detachedVbaProjectReaders;
+    private Action _releaseDetachedVbaProjects = static () => { };
     private SlideSize _slideSize = SlideSize.Default;
     private Size2D _notesSize = s_defaultNotesSize;
     private int _firstSlideNumber = DefaultFirstSlideNumber;
@@ -281,6 +281,13 @@ public sealed partial class Presentation
     /// </summary>
     internal void DetachVbaProject()
     {
+        ReplaceVbaProject(null);
+    }
+
+    /// <summary>Puts another VBA project in the place of the one that the presentation has, in the journal of an open transaction like <see cref="DetachVbaProject"/>.</summary>
+    /// <param name="project">The project, or <see langword="null"/> for none. The one that it replaces must not be changed afterwards.</param>
+    internal void ReplaceVbaProject(VbaProject? project)
+    {
         using var mutation = MutationScope.Begin(_versionStamp);
         if (_versionStamp.Journal is { } journal)
         {
@@ -289,7 +296,7 @@ public sealed partial class Presentation
             _versionStamp.MarkJournaled();
             if (_vbaProjectReader is { } reader)
             {
-                (_detachedVbaProjectReaders ??= []).Add(reader);
+                _releaseDetachedVbaProjects += reader.Dispose;
             }
         }
         else
@@ -297,7 +304,7 @@ public sealed partial class Presentation
             _vbaProjectReader?.Dispose();
         }
 
-        _vbaProject = null;
+        _vbaProject = project;
         _vbaProjectReader = null;
         _versionStamp.Record(ChangeKind.Property, this, null);
     }

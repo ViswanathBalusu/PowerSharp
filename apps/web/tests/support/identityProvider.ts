@@ -75,14 +75,17 @@ export async function startIdentityProvider(options: { port: number; app: string
   };
 
   const server = createServer((request, response) => {
-    void answer(request).then(({ status, body, location }) => {
-      response.writeHead(status, {
-        'Access-Control-Allow-Origin': options.app,
-        'Cache-Control': 'no-store',
-        ...(location === undefined ? { 'Content-Type': 'application/json' } : { Location: location }),
-      });
-      response.end(body === undefined ? undefined : JSON.stringify(body));
-    });
+    answer(request)
+      .then(({ status, body, location }) => {
+        response.writeHead(status, {
+          'Access-Control-Allow-Origin': options.app,
+          'Cache-Control': 'no-store',
+          ...(location === undefined ? { 'Content-Type': 'application/json' } : { Location: location }),
+        });
+        response.end(body === undefined ? undefined : JSON.stringify(body));
+      })
+      // A page that goes away while it sends a request ends the request, not the test.
+      .catch(() => response.destroy());
   });
   await new Promise<void>((resolve, reject) => server.once('error', reject).listen(options.port, '127.0.0.1', resolve));
   return {

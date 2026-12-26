@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+
+  <!--
+    A deck in the browser, with no server (T40.33.01, FR-ENH-320): the page opens a PPTX file, shows its slides and saves it as PDF. Kind sample (Directory.Build.props).
+    The page exchanges files with the program through the file system in memory of the .NET WebAssembly runtime, so the sample needs no package, no workload and no unsafe code.
+    It is not part of PowerSharp.slnx: it needs the browser-wasm runtime pack, like tests/PowerSharp.Smoke.Browser.
+    Publish: dotnet publish samples/PowerSharp.Samples.BrowserWasm -c Release
+    Test:    node samples/PowerSharp.Samples.BrowserWasm/e2e/run-headless.mjs (see the header of that file)
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>PowerSharp.Samples.BrowserWasm</RootNamespace>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <WasmEnableThreads>false</WasmEnableThreads>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <TrimMode>full</TrimMode>
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+    <SuppressTrimAnalysisWarnings>false</SuppressTrimAnalysisWarnings>
+    <!-- A plain server of files serves the page; there are no variants that are compressed before. -->
+    <CompressionEnabled>false</CompressionEnabled>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\PowerSharp\PowerSharp.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Rendering\PowerSharp.Rendering.csproj" />
+    <ProjectReference Include="..\..\src\PowerSharp.Export.Pdf\PowerSharp.Export.Pdf.csproj" />
+  </ItemGroup>
+
+  <!-- A browser gives a program no fonts, so the sample brings its own: Noto Sans under the SIL Open Font License, with its license. -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\tests\PowerSharp.Smoke.Scenarios\Assets\Fonts\NotoSans-Regular.ttf" LogicalName="NotoSans-Regular.ttf" />
+    <EmbeddedResource Include="..\..\tests\PowerSharp.Smoke.Scenarios\Assets\Fonts\OFL.txt" LogicalName="OFL.txt" />
+  </ItemGroup>
+
+</Project>

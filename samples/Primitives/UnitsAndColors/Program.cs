@@ -64,6 +64,11 @@ foreach (string literal in new[] { "1.5", "50%", "1.5tw", "2.54cm" })
     Console.WriteLine($"Length.TryParse {literal}: {ok} {parsed.Emu}");
 }
 
+if (ColorText.TryParse("accent1 lumMod(75%) lumOff(10%)", out ColorSpec? fromText, out _))
+{
+    Console.WriteLine($"ColorText.TryParse: {ColorText.Describe(fromText)} is {ColorText.Format(ColorResolver.Resolve(fromText, theme), ColorTextFormat.Hex6)}");
+}
+
 static string Fixed(double value, int decimals)
 {
     return value.ToString("F" + decimals.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);

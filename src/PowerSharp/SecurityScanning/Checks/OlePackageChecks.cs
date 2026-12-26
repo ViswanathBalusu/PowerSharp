@@ -78,7 +78,7 @@ internal static class OlePackageChecks
     private static HashSet<string> RemovedSinceLoad(Presentation presentation, PptxSourcePackage source, CancellationToken cancellationToken)
     {
         var gone = new HashSet<string>(StringComparer.Ordinal);
-        if (presentation.LoadedVersion is not { } loaded || loaded == presentation.Version)
+        if (presentation.LoadedVersion is null || presentation.IsContentAsLoaded)
         {
             return gone;
         }

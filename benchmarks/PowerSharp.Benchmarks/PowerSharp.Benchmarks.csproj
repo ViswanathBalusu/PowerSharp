@@ -38,6 +38,11 @@
     <ProjectReference Include="..\..\tests\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
   </ItemGroup>
 
+  <!-- T14.28.01: PowerSharp writes no progressive JPEG files, so the encoder of the decoder tests makes the one of the benchmark. -->
+  <ItemGroup>
+    <Compile Include="..\..\tests\PowerSharp.Imaging.Tests\Codecs\Jpeg\TestBaselineEncoder.cs;..\..\tests\PowerSharp.Imaging.Tests\Codecs\Jpeg\TestProgressiveEncoder.cs" Link="Imaging\Sources\%(Filename).cs" />
+  </ItemGroup>
+
   <!-- T26.18.03: the native library of this computer, when cargo has built it. Without it the benchmarks of Native/ are left out. -->
   <ItemGroup>
     <None Include="..\..\native\target\release\powersharp_render.dll" Condition="Exists('..\..\native\target\release\powersharp_render.dll')" CopyToOutputDirectory="PreserveNewest" Visible="false" />

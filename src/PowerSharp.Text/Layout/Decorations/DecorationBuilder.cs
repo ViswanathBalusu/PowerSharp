@@ -21,8 +21,8 @@ internal static class DecorationBuilder
     internal static IReadOnlyList<TextDecoration> Build(IReadOnlyList<LayoutLine> lines, IReadOnlyList<TextLayout.LineContent> content, (float Start, float End) frame, LayoutCompatibility profile)
     {
         TextLayoutRules rules = profile.Rules;
-        var result = new List<TextDecoration>();
-        var cells = new List<Cell>();
+        List<TextDecoration>? result = null;
+        List<Cell>? cells = null;
         for (int i = 0; i < lines.Count; i++)
         {
             if (!IsDecorated(content[i].Paragraph.Paragraph))
@@ -30,6 +30,8 @@ internal static class DecorationBuilder
                 continue;
             }
 
+            result ??= [];
+            cells ??= [];
             Collect(content[i], cells);
             int spaces = rules == TextLayoutRules.PowerPoint ? AddWrappedSpaces(content[i], lines[i], frame, cells) : 0;
             AddHighlights(result, lines[i], i, cells, rules);
@@ -38,7 +40,7 @@ internal static class DecorationBuilder
             AddStrikes(result, lines[i], i, cells, profile);
         }
 
-        return result.AsReadOnly();
+        return result is null ? [] : result.AsReadOnly();
     }
 
     // Most paragraphs have no decoration at all.

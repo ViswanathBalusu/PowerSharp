@@ -162,7 +162,11 @@ internal sealed class ChartScene
             throw new InvalidOperationException("Text is drawn outside of DrawShapes.");
         }
 
-        Paint(ChartAreaLayout.GetOutline(text.Bounds), text.Style);
+        if (!text.Style.IsEmpty)
+        {
+            Paint(ChartAreaLayout.GetOutline(text.Bounds), text.Style);
+        }
+
         if (ChartTagging.IsDrawn(text.Text.Input))
         {
             _texts.Emit(text.Text, text.Bounds);

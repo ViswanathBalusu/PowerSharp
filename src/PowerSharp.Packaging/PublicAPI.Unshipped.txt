@@ -607,6 +607,7 @@ PowerSharp.Packaging.Opc.OpcPackage.GetPart(PowerSharp.Packaging.Opc.PartName na
 PowerSharp.Packaging.Opc.OpcPackage.Parts.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Packaging.Opc.OpcPart!>!
 PowerSharp.Packaging.Opc.OpcPackage.Relationships.get -> PowerSharp.Packaging.Opc.RelationshipCollection!
 PowerSharp.Packaging.Opc.OpcPackage.Signatures.get -> PowerSharp.Packaging.Opc.PackageSignatureInfo!
+PowerSharp.Packaging.Opc.OpcPackage.UsesZip64.get -> bool
 PowerSharp.Packaging.Opc.OpcPackage.WasRecovered.get -> bool
 PowerSharp.Packaging.Opc.OpcPart
 PowerSharp.Packaging.Opc.OpcPart.ContentType.get -> string!

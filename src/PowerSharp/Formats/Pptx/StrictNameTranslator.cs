@@ -40,7 +40,7 @@ internal static class StrictNameTranslator
 {
     // Strict relationship types of the part table of section 5.2 that differ from the Transitional type, with the Transitional type as the literal of
     // the table, so that a translated type of a known row allocates nothing and is the instance that the table holds.
-    private static readonly FrozenDictionary<string, string> s_knownTypes = BuildKnownTypes();
+    private static readonly Lazy<FrozenDictionary<string, string>> s_knownTypes = new(BuildKnownTypes);
 
     /// <summary>
     /// Tells whether a namespace URI is a Strict namespace that has a Transitional counterpart in the table of spec 06 section 6.9, which is
@@ -117,7 +117,7 @@ internal static class StrictNameTranslator
             return relationshipType;
         }
 
-        return s_knownTypes.TryGetValue(relationshipType, out string? known) ? known : OoxmlNamespaces.ToTransitionalRelationshipType(relationshipType);
+        return s_knownTypes.Value.TryGetValue(relationshipType, out string? known) ? known : OoxmlNamespaces.ToTransitionalRelationshipType(relationshipType);
     }
 
     /// <summary>Translates a relationship type and tells whether it was a Strict type.</summary>

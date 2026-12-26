@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading;
 using PowerSharp.AgentInterface.Builder;
 using PowerSharp.AgentInterface.Operations.Deck;
 using PowerSharp.AgentInterface.Operations.Sections;
@@ -17,7 +18,7 @@ internal sealed class DocumentOperationModule : IOperationModule
     {
     }
 
-    internal static DocumentOperationModule Instance { get; } = new();
+    internal static DocumentOperationModule Instance => LazyInitializer.EnsureInitialized(ref field, static () => new DocumentOperationModule());
 
     /// <inheritdoc/>
     public string Name => "PowerSharp.Document";

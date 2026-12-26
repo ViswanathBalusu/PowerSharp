@@ -94,8 +94,9 @@ pub type Bilinear = fn(texels: &[[Pixel; 4]], weights: &[[u16; 2]], pixels: &mut
 /// The type of [`Kernels::bicubic`].
 pub type Bicubic = fn(texels: &[[Pixel; 16]], phases: &[[u8; 2]], pixels: &mut [Pixel]);
 
-/// The type of [`Kernels::mean`].
-pub type Mean = fn(line: &[u16], output: &mut [u16], lanes: usize, reach: (usize, usize));
+/// The type of [`Kernels::convolve`].
+pub type Convolve =
+    fn(output: &mut [u16], samples: &[u16], stride: usize, weights: &[u32], start: u32);
 
 /// The kernels of one instruction set.
 #[derive(Debug, Clone, Copy)]
@@ -118,15 +119,17 @@ pub struct Kernels {
     pub bilinear: Bilinear,
     /// Catmull-Rom sampling of four rows of four texels at a column and a row phase in 1/256, below 256.
     pub bicubic: Bicubic,
-    /// Adds samples times a weight, wrapping.
-    pub add_weighted: fn(sums: &mut [u32], samples: &[u16], weight: u32),
-    /// The means, rounded half up, of the pixels from `reach.0` before to `reach.1` after each pixel of a line. A pixel has
-    /// `lanes` samples, 1 to [`MAX_LANES`]. The line is 0 outside.
-    pub mean: Mean,
+    /// The filter of a blur: each output is the high half of `start` and the weights times samples that are `stride` apart. The
+    /// first weight has the samples from the first one on. The samples of all
+    /// weights have to be there.
+    pub convolve: Convolve,
+    /// Every sample of a level from five of the one below: (a + 4 b + 6 c + 4 d + e + 8) >> 4.
+    pub halve: fn(output: &mut [u16], taps: [&[u16]; 5]),
+    /// The samples of the level below that lie on those of a level: (a + 6 b + c + 4) >> 3.
+    pub double_even: fn(output: &mut [u16], taps: [&[u16]; 3]),
+    /// The samples of the level below that lie between two of a level: (a + b + 1) >> 1.
+    pub double_odd: fn(output: &mut [u16], taps: [&[u16]; 2]),
     /// Blends premultiplied colors with pixels. `alphas` are the alphas of all that lies under the colors, which are more than
     /// those of the pixels in a group that is not isolated.
     pub blend: fn(mode: Separable, pixels: &mut [Pixel], alphas: &[u8], colors: &[Pixel]),
 }
-
-/// The most samples side by side in a line of [`Kernels::mean`].
-pub const MAX_LANES: usize = 64;

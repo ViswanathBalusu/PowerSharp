@@ -1,8 +1,11 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
+using System.Collections.Immutable;
 using PowerSharp.AgentInterface;
 using PowerSharp.Formats.Conversion;
+using PowerSharp.Shapes;
 
 namespace PowerSharp.Formats.Ppt;
 
@@ -78,6 +81,9 @@ internal sealed class PptLoadReportBuilder
     private const string PictCode = "PS2219";
 
     private readonly ConversionReportBuilder _losses = new();
+    private readonly List<(ModelNode Node, Action<PptLoadReportBuilder, ElementRef?> Report)> _later = [];
+    private readonly Dictionary<ModelNode, ImmutableArray<string>> _approximated = new(ReferenceEqualityComparer.Instance);
+    private ModelNode? _element;
     private readonly DocumentFormat _sourceFormat;
 
     /// <summary>Initializes a builder for one load.</summary>
@@ -227,6 +233,22 @@ internal sealed class PptLoadReportBuilder
             occurrences);
     }
 
+    /// <summary>
+    /// Reports a loss once the model is built: while a shape is read it is on no slide yet, so that it has no ref.
+    /// </summary>
+    /// <param name="node">The shape, or a node in it.</param>
+    /// <param name="report">Reports the loss for the ref of the shape, which is <see langword="null"/> when the node was not kept.</param>
+    internal void Later(ModelNode node, Action<PptLoadReportBuilder, ElementRef?> report)
+    {
+        if (IsEnabled)
+        {
+            _later.Add((node, report));
+        }
+    }
+
+    /// <summary>Gets the shapes and slides with a loss that was reported with <see cref="Later"/>, and the feature keys of each in the order of the report. It is complete after <see cref="Build"/>.</summary>
+    internal IReadOnlyDictionary<ModelNode, ImmutableArray<string>> Approximated => _approximated;
+
     /// <summary>Builds the load report of the losses collected so far (IR-PPT-004).</summary>
     /// <returns>
     /// The aggregated report with the PPT format as its source and <see cref="DocumentFormat.Unknown"/> as its target; an empty report when the
@@ -234,6 +256,14 @@ internal sealed class PptLoadReportBuilder
     /// </returns>
     internal ConversionReport Build()
     {
+        foreach ((ModelNode node, Action<PptLoadReportBuilder, ElementRef?> report) in _later)
+        {
+            _element = ElementOf(node);
+            report(this, _element is not null && ElementRef.TryOf(_element, out ElementRef? target) ? target : null);
+        }
+
+        _element = null;
+        _later.Clear();
         return _losses.Build(_sourceFormat, DocumentFormat.Unknown);
     }
 
@@ -246,5 +276,27 @@ internal sealed class PptLoadReportBuilder
         }
 
         _losses.Add(code, kind, severity, feature, target, action, occurrences);
+        if (_element is { } element)
+        {
+            ImmutableArray<string> known = _approximated.GetValueOrDefault(element, []);
+            if (!known.Contains(feature))
+            {
+                _approximated[element] = known.Add(feature);
+            }
+        }
+    }
+
+    // The shape or slide that a node belongs to. A node that was read and not kept, such as binary text whose DrawingML counts instead, belongs to none.
+    private static ModelNode? ElementOf(ModelNode node)
+    {
+        for (ModelNode? current = node; current is not null; current = current.Parent)
+        {
+            if (current is Shape or Slide)
+            {
+                return current;
+            }
+        }
+
+        return null;
     }
 }

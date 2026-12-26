@@ -21,7 +21,7 @@ public static partial class PresentationFontExtensions
     {
         /// <summary>Lists the fonts that are used in place of the requested ones, with fallback fonts and synthesized styles (FR-LYT-073, FR-LYT-397).</summary>
         /// <remarks>The text of shapes and table cells counts, and that of the layouts and masters that the slides show. The model does not change.</remarks>
-        /// <param name="fonts">The fonts, or <see langword="null"/> for those of the system.</param>
+        /// <param name="fonts">The fonts, or <see langword="null"/> for those that the presentation was loaded with (<see cref="LoadOptions.Fonts"/>).</param>
         /// <param name="slides">The slides, or <see langword="null"/> for all.</param>
         /// <param name="cancellationToken">Cancels the analysis.</param>
         /// <returns>One entry for each change, in the order met; none when every font is there.</returns>

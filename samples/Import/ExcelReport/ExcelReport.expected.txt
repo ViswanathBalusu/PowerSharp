@@ -1,0 +1,4 @@
+Sales: A1:B4, 1 chart
+Table with 4 rows
+Chart: ClusteredColumn, 1 series
+sales.pptx: content 20ceccfdfb924a42

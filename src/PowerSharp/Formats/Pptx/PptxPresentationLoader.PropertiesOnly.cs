@@ -19,7 +19,7 @@ internal sealed partial class PptxPresentationLoader
             RegisterContentParts(parts);
             _ = ReadMainPart(main);
             ReadProperties(parts);
-            _content.Labels = LabelInfoWiring.Read(_context, parts.Parts, _presentation.Security, _content.Tracker!, _report);
+            ReadLabels(parts);
         }
 
         _presentation.IsPartialLoad = true;

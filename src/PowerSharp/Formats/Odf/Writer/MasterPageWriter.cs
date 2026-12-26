@@ -698,7 +698,7 @@ internal sealed class MasterPageWriter
             buffer,
             OdfRootKind.Styles,
             _profile.Version,
-            xml => WritePage(xml, source, entry, drawingPage, frames, noteFrames, markers),
+            OdfProfileXmlWriter.DropForbiddenCharacters(xml => WritePage(xml, source, entry, drawingPage, frames, noteFrames, markers)),
             _scope);
         byte[] bytes = buffer.ToArray();
         _fragmentBytes += bytes.Length;

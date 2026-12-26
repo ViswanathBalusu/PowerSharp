@@ -3,6 +3,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using System.Threading;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Lint;
 using PowerSharp.AgentInterface.Operations;
@@ -21,7 +22,7 @@ namespace PowerSharp.Inspection;
 internal static class InspectionLintRules
 {
     /// <summary>Gets the rules in the order of their codes.</summary>
-    internal static ILintRule[] All { get; } = [new HiddenContentRule(), new OffSlideRule(), new PropertiesRule(), new CommentsRule(), new PersonalDataPatternRule()];
+    internal static ILintRule[] All => LazyInitializer.EnsureInitialized(ref field, static () => [new HiddenContentRule(), new OffSlideRule(), new PropertiesRule(), new CommentsRule(), new PersonalDataPatternRule()]);
 
     private static DeckOperation[] Remove(SanitizeCategory category)
     {

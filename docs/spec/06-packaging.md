@@ -1060,7 +1060,7 @@ This chapter adds no document operations and no `ElementRef` steps; packaging is
 | Rule | Severity | Package | Checks | Suggested fix |
 |---|---|---|---|---|
 | PSL0601 | info | core | Parts not reachable from the package relationships (orphans) | none; chapter 40 sanitization removes them |
-| PSL0602 | info | core | The package needed structural repairs at load (PS06xx warnings); saving will normalize it | none |
+| PSL0602 | info | core | The package needed structural repairs at load (PS06xx warnings; PSL2103 reports the PS21xx repairs); saving will normalize it | none |
 | PSL0603 | info | core | The deck is digitally signed and has unsaved changes, so saving invalidates the signature | none |
 
 Requirements: FR-PKG-500 to FR-PKG-502.

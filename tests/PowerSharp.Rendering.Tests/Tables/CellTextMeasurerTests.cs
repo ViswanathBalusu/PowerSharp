@@ -6,6 +6,7 @@ using PowerSharp.Rendering.Tables;
 using PowerSharp.Rendering.Text;
 using PowerSharp.RichText;
 using PowerSharp.Tables;
+using PowerSharp.Text.Layout;
 
 namespace PowerSharp.Rendering.Tests.Tables;
 
@@ -38,6 +39,34 @@ public sealed class CellTextMeasurerTests
         TableTestDeck.Write(table[0, 0], "abc def");
 
         Assert.AreEqual("0+1 1+1 2+2 4+1 5+1 6+1", string.Join(' ', Measure(deck, table).Layout.Lines.Select(static line => $"{line.Start}+{line.Length}")));
+    }
+
+    // T13.17.02: short texts are laid out without the paragraph engine, and nothing about them may differ, in the first pass or after the rows found their heights.
+    [TestMethod]
+    [TestProperty("Requirement", "NFR-TBL-003")]
+    public void Short_texts_are_laid_out_as_by_the_paragraph_engine()
+    {
+        using var deck = new TableTestDeck();
+        string[] texts = ["a", "aa.aa", "aaaaaaaaaaaa", "aa aa aa aa", " a ", "1.5", "12,000", "a\tb", "\u00E9", "-", "aaaa", "aaaaa"];
+        Table table = deck.Add([64.4, 90, 40, 120], [10, 60, 31.2]);
+        for (int i = 0; i < texts.Length; i++)
+        {
+            TableCell cell = TableTestDeck.Write(table[i / 4, i % 4], texts[i], i % 3 == 0 ? 20 : 12);
+            cell.TextBody!.Paragraphs[0].Properties.Alignment = (TextAlignment)(i % 3);
+        }
+
+        foreach (CellText text in TableLayoutEngine.Build(table, CellTextMeasurer.Create(deck.Fonts), default).Texts)
+        {
+            TextLayout expected = TextLayoutEngine.Layout(text.Input, deck.Fonts);
+            string name = $"{text.Body.GetPlainText()} in {text.Input.TextRectangle}";
+            CollectionAssert.AreEqual(expected.Lines.ToArray(), text.Layout.Lines.ToArray(), name);
+            CollectionAssert.AreEqual(expected.GlyphRuns.ToArray(), text.Layout.GlyphRuns.ToArray(), name);
+            CollectionAssert.AreEqual(expected.Columns.ToArray(), text.Layout.Columns.ToArray(), name);
+            CollectionAssert.AreEqual(expected.GetClusterBoxes(0).ToArray(), text.Layout.GetClusterBoxes(0).ToArray(), name);
+            Assert.AreEqual(expected.Overflow, text.Layout.Overflow, name);
+            Assert.AreEqual(expected.ContentBounds, text.Layout.ContentBounds, name);
+            Assert.AreEqual(expected.FrameTransform, text.Layout.FrameTransform, name);
+        }
     }
 
     [TestMethod]

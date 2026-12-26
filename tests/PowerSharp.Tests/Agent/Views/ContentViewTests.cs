@@ -473,9 +473,14 @@ public sealed class ContentViewTests
 
         CollectionAssert.AreEqual(
             new[] { typeof(Presentation), typeof(Section), typeof(Slide), typeof(Slide), typeof(Shape), typeof(TextBody), typeof(Paragraph), typeof(Comment), typeof(Shape), typeof(SlideBase), typeof(Paragraph), typeof(Presentation), typeof(PowerSharp.SmartArt.SmartArtFrame), typeof(PowerSharp.SmartArt.SmartArtNode), typeof(PowerSharp.Tables.Table), typeof(PowerSharp.Charts.ChartFrame), typeof(Shape), typeof(Slide), typeof(Shape), typeof(Shape), typeof(TextBody), typeof(Shape), typeof(Shape), typeof(Slide), typeof(Paragraph), typeof(Presentation), typeof(ModelNode), typeof(TextBody), typeof(Paragraph), typeof(Presentation), typeof(Shape), typeof(Slide), typeof(Shape) },
-            types[..^10]);
-        CollectionAssert.AreEqual(new[] { typeof(Presentation), typeof(Slide), typeof(SlideMaster), typeof(SlideLayout), typeof(ModelNode) }, types[^10..^5], "The document model comes after them.");
-        CollectionAssert.AreEqual(new[] { typeof(Presentation), typeof(Slide), typeof(Shape) }, types[^5..^2], "What an OpenDocument file adds comes after it.");
+            types[..^21]);
+        CollectionAssert.AreEqual(new[] { typeof(Presentation), typeof(Slide), typeof(SlideMaster), typeof(SlideLayout), typeof(ModelNode) }, types[^21..^16], "The document model comes after them.");
+        CollectionAssert.AreEqual(new[] { typeof(Presentation), typeof(Slide), typeof(Shape) }, types[^16..^13], "What an OpenDocument file adds comes after it.");
+        CollectionAssert.AreEqual(
+            new[] { typeof(Presentation), typeof(Presentation), typeof(Presentation), typeof(PowerSharp.Objects.OleObjectFrame), typeof(Presentation) },
+            types[^13..^8],
+            "The binary file, the package, the protection and the macros follow.");
+        CollectionAssert.AreEqual(new[] { typeof(Presentation), typeof(SlideMaster), typeof(Shape), typeof(Slide), typeof(SlideLayout), typeof(NotesSlide) }, types[^8..^2], "The themes come after it.");
         CollectionAssert.AreEqual(new[] { typeof(Slide), typeof(Shape) }, types[^2..], "Where imported content comes from is last.");
     }
 

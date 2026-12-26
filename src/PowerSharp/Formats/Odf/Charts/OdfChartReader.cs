@@ -614,6 +614,13 @@ internal sealed class OdfChartReader
     {
         PlotArea plotArea = _chart.PlotArea;
         var mapped = new HashSet<ChartAxis>(ReferenceEqualityComparer.Instance);
+        foreach (ChartAxis axis in plotArea.AxisList)
+        {
+            // The axes were made as those of a new chart, which has no tick marks; a document that does not name them means the default of the model.
+            axis.MajorTickMark = TickMark.Cross;
+            axis.MinorTickMark = TickMark.Cross;
+        }
+
         foreach (OdfChartNode node in _plot.FindAll("axis"))
         {
             if (AxisMapper.Find(node, plotArea) is { } axis && mapped.Add(axis))

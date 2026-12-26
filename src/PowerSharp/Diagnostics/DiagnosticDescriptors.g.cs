@@ -5,6 +5,7 @@
 #nullable enable
 
 using System;
+using System.Threading;
 using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Diagnostics;
@@ -13,3665 +14,3671 @@ namespace PowerSharp.Diagnostics;
 internal static partial class DiagnosticDescriptors
 {
     /// <summary>PS0101 error: A presentation was mutated from two threads at the same time; the behaviour is undefined.</summary>
-    public static readonly DiagnosticDescriptor ConcurrentMutation = new(
+    public static DiagnosticDescriptor ConcurrentMutation => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0101"),
         "ConcurrentMutation",
         DiagnosticSeverity.Error,
         DiagnosticCategory.KnownIssue,
         CompositeFormatTemplate.Parse("A presentation was mutated from two threads at the same time; the behaviour is undefined."),
-        "ps0101");
+        "ps0101"));
 
     /// <summary>PS0102 warning: Preserved content that the target format cannot hold was dropped on save: {kind} {name}.</summary>
-    public static readonly DiagnosticDescriptor ContentNotConvertible = new(
+    public static DiagnosticDescriptor ContentNotConvertible => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0102"),
         "ContentNotConvertible",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Preserved content that the target format cannot hold was dropped on save: {kind} {name}."),
-        "ps0102");
+        "ps0102"));
 
     /// <summary>PS0701 warning: A slide ID is duplicated or outside 256..2147483647; later duplicates get new IDs.</summary>
-    public static readonly DiagnosticDescriptor SlideIdRepaired = new(
+    public static DiagnosticDescriptor SlideIdRepaired => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0701"),
         "SlideIdRepaired",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("A slide ID is duplicated or outside 256..2147483647; later duplicates get new IDs."),
-        "ps0701");
+        "ps0701"));
 
     /// <summary>PS0702 warning: Master or layout IDs collide or are below 2147483648.</summary>
-    public static readonly DiagnosticDescriptor MasterLayoutIdRepaired = new(
+    public static DiagnosticDescriptor MasterLayoutIdRepaired => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0702"),
         "MasterLayoutIdRepaired",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Master or layout IDs collide or are below 2147483648."),
-        "ps0702");
+        "ps0702"));
 
     /// <summary>PS0703 warning: A hyperlink lost its target slide or custom show and was reset to None.</summary>
-    public static readonly DiagnosticDescriptor HyperlinkTargetRemoved = new(
+    public static DiagnosticDescriptor HyperlinkTargetRemoved => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0703"),
         "HyperlinkTargetRemoved",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("A hyperlink lost its target slide or custom show and was reset to None."),
-        "ps0703");
+        "ps0703"));
 
     /// <summary>PS0704 warning: A slide had no valid layout and was bound to the first layout of the first master.</summary>
-    public static readonly DiagnosticDescriptor SlideLayoutMissing = new(
+    public static DiagnosticDescriptor SlideLayoutMissing => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0704"),
         "SlideLayoutMissing",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("A slide had no valid layout and was bound to the first layout of the first master."),
-        "ps0704");
+        "ps0704"));
 
     /// <summary>PS0705 warning: Section lists were inconsistent (section 6.5).</summary>
-    public static readonly DiagnosticDescriptor SectionsRepaired = new(
+    public static DiagnosticDescriptor SectionsRepaired => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0705"),
         "SectionsRepaired",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Section lists were inconsistent (section 6.5)."),
-        "ps0705");
+        "ps0705"));
 
     /// <summary>PS0706 warning: A custom show referenced missing slides, or a removed show was referenced.</summary>
-    public static readonly DiagnosticDescriptor CustomShowRepaired = new(
+    public static DiagnosticDescriptor CustomShowRepaired => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0706"),
         "CustomShowRepaired",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("A custom show referenced missing slides, or a removed show was referenced."),
-        "ps0706");
+        "ps0706"));
 
     /// <summary>PS0707 warning: A comment referenced an unknown author; an author named "Unknown" was created.</summary>
-    public static readonly DiagnosticDescriptor CommentAuthorMissing = new(
+    public static DiagnosticDescriptor CommentAuthorMissing => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0707"),
         "CommentAuthorMissing",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("A comment referenced an unknown author; an author named \"Unknown\" was created."),
-        "ps0707");
+        "ps0707"));
 
     /// <summary>PS0708 warning: Duplicate legacy comment indexes were renumbered.</summary>
-    public static readonly DiagnosticDescriptor CommentIndexRepaired = new(
+    public static DiagnosticDescriptor CommentIndexRepaired => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0708"),
         "CommentIndexRepaired",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Duplicate legacy comment indexes were renumbered."),
-        "ps0708");
+        "ps0708"));
 
     /// <summary>PS0709 warning: A comment anchor pointed at a missing element and now anchors to the slide.</summary>
-    public static readonly DiagnosticDescriptor CommentAnchorRetargeted = new(
+    public static DiagnosticDescriptor CommentAnchorRetargeted => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0709"),
         "CommentAnchorRetargeted",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("A comment anchor pointed at a missing element and now anchors to the slide."),
-        "ps0709");
+        "ps0709"));
 
     /// <summary>PS0710 info: A placeholder bound by type fallback or has no parent.</summary>
-    public static readonly DiagnosticDescriptor PlaceholderUnmatched = new(
+    public static DiagnosticDescriptor PlaceholderUnmatched => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0710"),
         "PlaceholderUnmatched",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("A placeholder bound by type fallback or has no parent."),
-        "ps0710");
+        "ps0710"));
 
     /// <summary>PS0711 warning: Notes slides existed without a notes master; the default was created.</summary>
-    public static readonly DiagnosticDescriptor NotesMasterCreated = new(
+    public static DiagnosticDescriptor NotesMasterCreated => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0711"),
         "NotesMasterCreated",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Notes slides existed without a notes master; the default was created."),
-        "ps0711");
+        "ps0711"));
 
     /// <summary>PS0712 warning: p:sldSz was outside ST_SlideSizeCoordinate and was clamped.</summary>
-    public static readonly DiagnosticDescriptor SlideSizeClamped = new(
+    public static DiagnosticDescriptor SlideSizeClamped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0712"),
         "SlideSizeClamped",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("p:sldSz was outside ST_SlideSizeCoordinate and was clamped."),
-        "ps0712");
+        "ps0712"));
 
     /// <summary>PS0713 info: A custom property used a variant type kept as raw XML.</summary>
-    public static readonly DiagnosticDescriptor PropertyValueKept = new(
+    public static DiagnosticDescriptor PropertyValueKept => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0713"),
         "PropertyValueKept",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("A custom property used a variant type kept as raw XML."),
-        "ps0713");
+        "ps0713"));
 
     /// <summary>PS0714 warning: Duplicate custom property names were found.</summary>
-    public static readonly DiagnosticDescriptor CustomPropertyDuplicate = new(
+    public static DiagnosticDescriptor CustomPropertyDuplicate => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0714"),
         "CustomPropertyDuplicate",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Duplicate custom property names were found."),
-        "ps0714");
+        "ps0714"));
 
     /// <summary>PS0715 warning: A custom XML item had a duplicate ID or was not well-formed (kept as bytes).</summary>
-    public static readonly DiagnosticDescriptor CustomXmlRepaired = new(
+    public static DiagnosticDescriptor CustomXmlRepaired => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0715"),
         "CustomXmlRepaired",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("A custom XML item had a duplicate ID or was not well-formed (kept as bytes)."),
-        "ps0715");
+        "ps0715"));
 
     /// <summary>PS0716 info: DropEmbeddedBinaries removed OLE, ActiveX or VBA data (counts in the message).</summary>
-    public static readonly DiagnosticDescriptor EmbeddedBinariesDropped = new(
+    public static DiagnosticDescriptor EmbeddedBinariesDropped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0716"),
         "EmbeddedBinariesDropped",
         DiagnosticSeverity.Info,
         DiagnosticCategory.Security,
         CompositeFormatTemplate.Parse("DropEmbeddedBinaries removed OLE, ActiveX or VBA data (counts in the message)."),
-        "ps0716");
+        "ps0716"));
 
     /// <summary>PS0717 warning: The importer reset a hyperlink to a slide outside the batch.</summary>
-    public static readonly DiagnosticDescriptor ImportLinkDropped = new(
+    public static DiagnosticDescriptor ImportLinkDropped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0717"),
         "ImportLinkDropped",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("The importer reset a hyperlink to a slide outside the batch."),
-        "ps0717");
+        "ps0717"));
 
     /// <summary>PS0718 warning: Imported content references macros that were not copied.</summary>
-    public static readonly DiagnosticDescriptor ImportMacroDependency = new(
+    public static DiagnosticDescriptor ImportMacroDependency => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0718"),
         "ImportMacroDependency",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Security,
         CompositeFormatTemplate.Parse("Imported content references macros that were not copied."),
-        "ps0718");
+        "ps0718"));
 
     /// <summary>PS0719 warning: LoadOptions.Format differed from the detected format.</summary>
-    public static readonly DiagnosticDescriptor FormatHintMismatch = new(
+    public static DiagnosticDescriptor FormatHintMismatch => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0719"),
         "FormatHintMismatch",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("LoadOptions.Format differed from the detected format."),
-        "ps0719");
+        "ps0719"));
 
     /// <summary>PS0720 warning: A tag with an empty or duplicate name was dropped.</summary>
-    public static readonly DiagnosticDescriptor TagRepaired = new(
+    public static DiagnosticDescriptor TagRepaired => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0720"),
         "TagRepaired",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("A tag with an empty or duplicate name was dropped."),
-        "ps0720");
+        "ps0720"));
 
     /// <summary>PS0721 warning: Converting comments to legacy storage dropped data.</summary>
-    public static readonly DiagnosticDescriptor CommentConversionLoss = new(
+    public static DiagnosticDescriptor CommentConversionLoss => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0721"),
         "CommentConversionLoss",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Converting comments to legacy storage dropped data."),
-        "ps0721");
+        "ps0721"));
 
     /// <summary>PS0722 warning: A property-only update or save invalidated a digital signature.</summary>
-    public static readonly DiagnosticDescriptor SignatureInvalidated = new(
+    public static DiagnosticDescriptor SignatureInvalidated => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0722"),
         "SignatureInvalidated",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Signature,
         CompositeFormatTemplate.Parse("A property-only update or save invalidated a digital signature."),
-        "ps0722");
+        "ps0722"));
 
     /// <summary>PS0723 warning: More than one notes or handout master was referenced; extras are preserved but unused.</summary>
-    public static readonly DiagnosticDescriptor ExtraMasterIgnored = new(
+    public static DiagnosticDescriptor ExtraMasterIgnored => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0723"),
         "ExtraMasterIgnored",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("More than one notes or handout master was referenced; extras are preserved but unused."),
-        "ps0723");
+        "ps0723"));
 
     /// <summary>PS0801 warning: A master had no theme part; the default theme was used.</summary>
-    public static readonly DiagnosticDescriptor ThemeMissing = new(
+    public static DiagnosticDescriptor ThemeMissing => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0801"),
         "ThemeMissing",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("A master had no theme part; the default theme was used."),
-        "ps0801");
+        "ps0801"));
 
     /// <summary>PS0802 warning: Color slots were missing and filled from the default theme.</summary>
-    public static readonly DiagnosticDescriptor ColorSchemeIncomplete = new(
+    public static DiagnosticDescriptor ColorSchemeIncomplete => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0802"),
         "ColorSchemeIncomplete",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Color slots were missing and filled from the default theme."),
-        "ps0802");
+        "ps0802"));
 
     /// <summary>PS0803 warning: Color-map attributes were missing or invalid; defaults were used.</summary>
-    public static readonly DiagnosticDescriptor ColorMapRepaired = new(
+    public static DiagnosticDescriptor ColorMapRepaired => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0803"),
         "ColorMapRepaired",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Color-map attributes were missing or invalid; defaults were used."),
-        "ps0803");
+        "ps0803"));
 
     /// <summary>PS0804 warning: A style matrix index was undefined or past the end of its list.</summary>
-    public static readonly DiagnosticDescriptor StyleIndexOutOfRange = new(
+    public static DiagnosticDescriptor StyleIndexOutOfRange => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0804"),
         "StyleIndexOutOfRange",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("A style matrix index was undefined or past the end of its list."),
-        "ps0804");
+        "ps0804"));
 
     /// <summary>PS0805 warning: A major or minor Latin typeface was missing.</summary>
-    public static readonly DiagnosticDescriptor FontSchemeIncomplete = new(
+    public static DiagnosticDescriptor FontSchemeIncomplete => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0805"),
         "FontSchemeIncomplete",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("A major or minor Latin typeface was missing."),
-        "ps0805");
+        "ps0805"));
 
     /// <summary>PS0806 warning: A theme override part could not be parsed and was preserved unused.</summary>
-    public static readonly DiagnosticDescriptor ThemeOverrideIgnored = new(
+    public static DiagnosticDescriptor ThemeOverrideIgnored => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0806"),
         "ThemeOverrideIgnored",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("A theme override part could not be parsed and was preserved unused."),
-        "ps0806");
+        "ps0806"));
 
     /// <summary>PS0807 warning: A format-scheme list had fewer than three entries.</summary>
-    public static readonly DiagnosticDescriptor FormatSchemeShortList = new(
+    public static DiagnosticDescriptor FormatSchemeShortList => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0807"),
         "FormatSchemeShortList",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("A format-scheme list had fewer than three entries."),
-        "ps0807");
+        "ps0807"));
 
     /// <summary>PS0808 info: A script font used a code that is not a four-letter ISO 15924 code.</summary>
-    public static readonly DiagnosticDescriptor ScriptCodeInvalid = new(
+    public static DiagnosticDescriptor ScriptCodeInvalid => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0808"),
         "ScriptCodeInvalid",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("A script font used a code that is not a four-letter ISO 15924 code."),
-        "ps0808");
+        "ps0808"));
 
     /// <summary>PS0809 info: phClr was resolved without a placeholder color in scope.</summary>
-    public static readonly DiagnosticDescriptor PlaceholderColorMissing = new(
+    public static DiagnosticDescriptor PlaceholderColorMissing => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0809"),
         "PlaceholderColorMissing",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("phClr was resolved without a placeholder color in scope."),
-        "ps0809");
+        "ps0809"));
 
     /// <summary>PS0810 info: One theme part was related from several masters and was split.</summary>
-    public static readonly DiagnosticDescriptor ThemeShared = new(
+    public static DiagnosticDescriptor ThemeShared => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0810"),
         "ThemeShared",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("One theme part was related from several masters and was split."),
-        "ps0810");
+        "ps0810"));
 
     /// <summary>PS0901 info: Unknown shape-tree element preserved as UnknownShape.</summary>
-    public static readonly DiagnosticDescriptor UnknownShapeTreeElementPreserved = new(
+    public static DiagnosticDescriptor UnknownShapeTreeElementPreserved => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0901"),
         "UnknownShapeTreeElementPreserved",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Unknown shape-tree element preserved as UnknownShape."),
-        "ps0901");
+        "ps0901"));
 
     /// <summary>PS0902 warning: The duplicate shape ID {oldId} of {name} in {part} was repaired to {newId}.</summary>
-    public static readonly DiagnosticDescriptor DuplicateShapeIDRepaired = new(
+    public static DiagnosticDescriptor DuplicateShapeIDRepaired => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0902"),
         "DuplicateShapeIDRepaired",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("The duplicate shape ID {oldId} of {name} in {part} was repaired to {newId}."),
-        "ps0902");
+        "ps0902"));
 
     /// <summary>PS0903 warning: Missing or partial transform; components inherited or defaulted.</summary>
-    public static readonly DiagnosticDescriptor MissingOrPartialTransform = new(
+    public static DiagnosticDescriptor MissingOrPartialTransform => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0903"),
         "MissingOrPartialTransform",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Missing or partial transform; components inherited or defaulted."),
-        "ps0903");
+        "ps0903"));
 
     /// <summary>PS0904 warning: Zero child extent in a group transform; scale 1 used.</summary>
-    public static readonly DiagnosticDescriptor ZeroChildExtentInGroupTransform = new(
+    public static DiagnosticDescriptor ZeroChildExtentInGroupTransform => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0904"),
         "ZeroChildExtentInGroupTransform",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Zero child extent in a group transform; scale 1 used."),
-        "ps0904");
+        "ps0904"));
 
     /// <summary>PS0905 warning: AlternateContent branch or fallback kept stale after an edit.</summary>
-    public static readonly DiagnosticDescriptor AlternateContentBranchOrFallbackKeptStale = new(
+    public static DiagnosticDescriptor AlternateContentBranchOrFallbackKeptStale => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0905"),
         "AlternateContentBranchOrFallbackKeptStale",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("AlternateContent branch or fallback kept stale after an edit."),
-        "ps0905");
+        "ps0905"));
 
     /// <summary>PS0906 warning: Unknown preset geometry or text-warp token preserved; rectangle or no warp used.</summary>
-    public static readonly DiagnosticDescriptor UnknownPresetGeometryOrTextWarp = new(
+    public static DiagnosticDescriptor UnknownPresetGeometryOrTextWarp => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0906"),
         "UnknownPresetGeometryOrTextWarp",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Unknown preset geometry or text-warp token preserved; rectangle or no warp used."),
-        "ps0906");
+        "ps0906"));
 
     /// <summary>PS0907 warning: Invalid geometry ({reason}); guide {guide}, reference {reference}; affected values evaluate to 0.</summary>
-    public static readonly DiagnosticDescriptor InvalidGeometry = new(
+    public static DiagnosticDescriptor InvalidGeometry => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0907"),
         "InvalidGeometry",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("Invalid geometry ({reason}); guide {guide}, reference {reference}; affected values evaluate to 0."),
-        "ps0907");
+        "ps0907"));
 
     /// <summary>PS0908 warning: Connector end references a missing shape or connection site.</summary>
-    public static readonly DiagnosticDescriptor ConnectorEndReferencesMissingShape = new(
+    public static DiagnosticDescriptor ConnectorEndReferencesMissingShape => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0908"),
         "ConnectorEndReferencesMissingShape",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Connector end references a missing shape or connection site."),
-        "ps0908");
+        "ps0908"));
 
     /// <summary>PS0909 warning: Coordinate outside its simple-type range clamped.</summary>
-    public static readonly DiagnosticDescriptor CoordinateOutsideItsSimpleTypeRange = new(
+    public static DiagnosticDescriptor CoordinateOutsideItsSimpleTypeRange => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0909"),
         "CoordinateOutsideItsSimpleTypeRange",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Coordinate outside its simple-type range clamped."),
-        "ps0909");
+        "ps0909"));
 
     /// <summary>PS0910 warning: Non-finite geometry result; {dropped} path(s) dropped, the first is path {path}: {reason}.</summary>
-    public static readonly DiagnosticDescriptor NonFiniteGeometryResult = new(
+    public static DiagnosticDescriptor NonFiniteGeometryResult => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0910"),
         "NonFiniteGeometryResult",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Non-finite geometry result; {dropped} path(s) dropped, the first is path {path}: {reason}."),
-        "ps0910");
+        "ps0910"));
 
     /// <summary>PS0911 warning: Group nesting deeper than MaxGroupDepth.</summary>
-    public static readonly DiagnosticDescriptor GroupNestingDeeperThanMaxGroupDepth = new(
+    public static DiagnosticDescriptor GroupNestingDeeperThanMaxGroupDepth => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0911"),
         "GroupNestingDeeperThanMaxGroupDepth",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Group nesting deeper than MaxGroupDepth."),
-        "ps0911");
+        "ps0911"));
 
     /// <summary>PS1001 warning: Gradient with no stops; rendered as no fill.</summary>
-    public static readonly DiagnosticDescriptor GradientWithNoStops = new(
+    public static DiagnosticDescriptor GradientWithNoStops => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1001"),
         "GradientWithNoStops",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Gradient with no stops; rendered as no fill."),
-        "ps1001");
+        "ps1001"));
 
     /// <summary>PS1002 warning: Unknown preset token (pattern, dash, shadow, camera, light rig, material, bevel, blend mode) preserved; default used.</summary>
-    public static readonly DiagnosticDescriptor UnknownPresetToken = new(
+    public static DiagnosticDescriptor UnknownPresetToken => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1002"),
         "UnknownPresetToken",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Unknown preset token (pattern, dash, shadow, camera, light rig, material, bevel, blend mode) preserved; default used."),
-        "ps1002");
+        "ps1002"));
 
     /// <summary>PS1003 warning: Missing or broken image relationship in a blip.</summary>
-    public static readonly DiagnosticDescriptor MissingOrBrokenImageRelationship = new(
+    public static DiagnosticDescriptor MissingOrBrokenImageRelationship => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1003"),
         "MissingOrBrokenImageRelationship",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Missing or broken image relationship in a blip."),
-        "ps1003");
+        "ps1003"));
 
     /// <summary>PS1004 info: Effect DAG rendered approximately.</summary>
-    public static readonly DiagnosticDescriptor EffectDAGRenderedApproximately = new(
+    public static DiagnosticDescriptor EffectDAGRenderedApproximately => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1004"),
         "EffectDAGRenderedApproximately",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Effect DAG rendered approximately."),
-        "ps1004");
+        "ps1004"));
 
     /// <summary>PS1005 info: 3D formatting rendered approximately (once per document).</summary>
-    public static readonly DiagnosticDescriptor ThreeDFormattingRenderedApproximately = new(
+    public static DiagnosticDescriptor ThreeDFormattingRenderedApproximately => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1005"),
         "ThreeDFormattingRenderedApproximately",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("3D formatting rendered approximately (once per document)."),
-        "ps1005");
+        "ps1005"));
 
     /// <summary>PS1006 warning: Style reference index outside the theme's style lists.</summary>
-    public static readonly DiagnosticDescriptor StyleReferenceIndexOutsideThemeS = new(
+    public static DiagnosticDescriptor StyleReferenceIndexOutsideThemeS => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1006"),
         "StyleReferenceIndexOutsideThemeS",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Style reference index outside the theme's style lists."),
-        "ps1006");
+        "ps1006"));
 
     /// <summary>PS1007 warning: Value out of range clamped.</summary>
-    public static readonly DiagnosticDescriptor ValueOutOfRangeClamped = new(
+    public static DiagnosticDescriptor ValueOutOfRangeClamped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1007"),
         "ValueOutOfRangeClamped",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Value out of range clamped."),
-        "ps1007");
+        "ps1007"));
 
     /// <summary>PS1008 warning: Linked image not resolved.</summary>
-    public static readonly DiagnosticDescriptor LinkedImageNotResolved = new(
+    public static DiagnosticDescriptor LinkedImageNotResolved => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1008"),
         "LinkedImageNotResolved",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Linked image not resolved."),
-        "ps1008");
+        "ps1008"));
 
     /// <summary>PS1009 info: Office image layer present; baked image used.</summary>
-    public static readonly DiagnosticDescriptor OfficeImageLayerPresent = new(
+    public static DiagnosticDescriptor OfficeImageLayerPresent => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1009"),
         "OfficeImageLayerPresent",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Office image layer present; baked image used."),
-        "ps1009");
+        "ps1009"));
 
     /// <summary>PS1010 info: Sketched line rendered as a plain line.</summary>
-    public static readonly DiagnosticDescriptor SketchedLineRenderedAsPlainLine = new(
+    public static DiagnosticDescriptor SketchedLineRenderedAsPlainLine => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1010"),
         "SketchedLineRenderedAsPlainLine",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Sketched line rendered as a plain line."),
-        "ps1010");
+        "ps1010"));
 
     /// <summary>PS1011 warning: Image-effect combination approximated or skipped.</summary>
-    public static readonly DiagnosticDescriptor ImageEffectCombinationApproximatedOrSkipped = new(
+    public static DiagnosticDescriptor ImageEffectCombinationApproximatedOrSkipped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1011"),
         "ImageEffectCombinationApproximatedOrSkipped",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Image-effect combination approximated or skipped."),
-        "ps1011");
+        "ps1011"));
 
     /// <summary>PS1101 warning: Text body without a:bodyPr or without a:p; repaired.</summary>
-    public static readonly DiagnosticDescriptor TextBodyWithoutBodyPrOrWithout = new(
+    public static DiagnosticDescriptor TextBodyWithoutBodyPrOrWithout => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1101"),
         "TextBodyWithoutBodyPrOrWithout",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Text body without a:bodyPr or without a:p; repaired."),
-        "ps1101");
+        "ps1101"));
 
     /// <summary>PS1102 warning: Paragraph level above 8; clamped to 8.</summary>
-    public static readonly DiagnosticDescriptor ParagraphLevelAbove8 = new(
+    public static DiagnosticDescriptor ParagraphLevelAbove8 => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1102"),
         "ParagraphLevelAbove8",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Paragraph level above 8; clamped to 8."),
-        "ps1102");
+        "ps1102"));
 
     /// <summary>PS1103 warning: Invalid, duplicate-choice or out-of-range text value; clamped or ignored, original token kept for round-trip.</summary>
-    public static readonly DiagnosticDescriptor InvalidDuplicateChoiceOrOut = new(
+    public static DiagnosticDescriptor InvalidDuplicateChoiceOrOut => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1103"),
         "InvalidDuplicateChoiceOrOut",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Invalid, duplicate-choice or out-of-range text value; clamped or ignored, original token kept for round-trip."),
-        "ps1103");
+        "ps1103"));
 
     /// <summary>PS1104 warning: More than 32 tab stops in one a:tabLst.</summary>
-    public static readonly DiagnosticDescriptor MoreThan32TabStops = new(
+    public static DiagnosticDescriptor MoreThan32TabStops => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1104"),
         "MoreThan32TabStops",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("More than 32 tab stops in one a:tabLst."),
-        "ps1104");
+        "ps1104"));
 
     /// <summary>PS1105 warning: Line-break characters inside a:t; converted to line breaks.</summary>
-    public static readonly DiagnosticDescriptor LineBreakCharactersInsideT = new(
+    public static DiagnosticDescriptor LineBreakCharactersInsideT => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1105"),
         "LineBreakCharactersInsideT",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Line-break characters inside a:t; converted to line breaks."),
-        "ps1105");
+        "ps1105"));
 
     /// <summary>PS1106 info: Unknown field type; cached text used.</summary>
-    public static readonly DiagnosticDescriptor UnknownFieldType = new(
+    public static DiagnosticDescriptor UnknownFieldType => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1106"),
         "UnknownFieldType",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Unknown field type; cached text used."),
-        "ps1106");
+        "ps1106"));
 
     /// <summary>PS1107 warning: Missing or malformed field id; regenerated.</summary>
-    public static readonly DiagnosticDescriptor MissingOrMalformedFieldId = new(
+    public static DiagnosticDescriptor MissingOrMalformedFieldId => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1107"),
         "MissingOrMalformedFieldId",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Missing or malformed field id; regenerated."),
-        "ps1107");
+        "ps1107"));
 
     /// <summary>PS1108 info: Language tag not well-formed; preserved.</summary>
-    public static readonly DiagnosticDescriptor LanguageTagNotWellFormed = new(
+    public static DiagnosticDescriptor LanguageTagNotWellFormed => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1108"),
         "LanguageTagNotWellFormed",
         DiagnosticSeverity.Info,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Language tag not well-formed; preserved."),
-        "ps1108");
+        "ps1108"));
 
     /// <summary>PS1109 info: Unknown enumeration token kept as Unknown (once per token per load).</summary>
-    public static readonly DiagnosticDescriptor UnknownEnumerationTokenKeptAsUnknown = new(
+    public static DiagnosticDescriptor UnknownEnumerationTokenKeptAsUnknown => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1109"),
         "UnknownEnumerationTokenKeptAsUnknown",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Unknown enumeration token kept as Unknown (once per token per load)."),
-        "ps1109");
+        "ps1109"));
 
     /// <summary>PS1110 info: Autofit values left stale at save because no text-fit service was available.</summary>
-    public static readonly DiagnosticDescriptor AutofitValuesLeftStaleAtSave = new(
+    public static DiagnosticDescriptor AutofitValuesLeftStaleAtSave => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1110"),
         "AutofitValuesLeftStaleAtSave",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Autofit values left stale at save because no text-fit service was available."),
-        "ps1110");
+        "ps1110"));
 
     /// <summary>PS1111 error: Text limit exceeded (limit name and value in the diagnostic).</summary>
-    public static readonly DiagnosticDescriptor TextLimitExceeded = new(
+    public static DiagnosticDescriptor TextLimitExceeded => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1111"),
         "TextLimitExceeded",
         DiagnosticSeverity.Error,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("Text limit exceeded (limit name and value in the diagnostic)."),
-        "ps1111");
+        "ps1111"));
 
     /// <summary>PS1112 info: Markdown construct not supported by SetMarkdown; written as literal text.</summary>
-    public static readonly DiagnosticDescriptor MarkdownConstructNotSupportedBySetMarkdown = new(
+    public static DiagnosticDescriptor MarkdownConstructNotSupportedBySetMarkdown => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1112"),
         "MarkdownConstructNotSupportedBySetMarkdown",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Markdown construct not supported by SetMarkdown; written as literal text."),
-        "ps1112");
+        "ps1112"));
 
     /// <summary>PS1201 warning: Font file or face unusable (corrupt, unsupported format, limit exceeded); skipped.</summary>
-    public static readonly DiagnosticDescriptor FontFileOrFaceUnusable = new(
+    public static DiagnosticDescriptor FontFileOrFaceUnusable => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1201"),
         "FontFileOrFaceUnusable",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("Font file or face unusable (corrupt, unsupported format, limit exceeded); skipped."),
-        "ps1201");
+        "ps1201"));
 
     /// <summary>PS1202 warning: Font table fault repaired, or a broken table ignored.</summary>
-    public static readonly DiagnosticDescriptor FontTableFaultRepairedOrBroken = new(
+    public static DiagnosticDescriptor FontTableFaultRepairedOrBroken => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1202"),
         "FontTableFaultRepairedOrBroken",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Font table fault repaired, or a broken table ignored."),
-        "ps1202");
+        "ps1202"));
 
     /// <summary>PS1203 info: Font substituted (requested, used, reason).</summary>
-    public static readonly DiagnosticDescriptor FontSubstituted = new(
+    public static DiagnosticDescriptor FontSubstituted => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1203"),
         "FontSubstituted",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Font substituted (requested, used, reason)."),
-        "ps1203");
+        "ps1203"));
 
     /// <summary>PS1204 warning: Glyph {codePoint} missing in every available face; .notdef drawn.</summary>
-    public static readonly DiagnosticDescriptor GlyphMissingInEveryAvailableFace = new(
+    public static DiagnosticDescriptor GlyphMissingInEveryAvailableFace => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1204"),
         "GlyphMissingInEveryAvailableFace",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Glyph {codePoint} missing in every available face; .notdef drawn."),
-        "ps1204");
+        "ps1204"));
 
     /// <summary>PS1205 warning: Font not embedded because of its fsType.</summary>
-    public static readonly DiagnosticDescriptor FontNotEmbeddedBecause = new(
+    public static DiagnosticDescriptor FontNotEmbeddedBecause => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1205"),
         "FontNotEmbeddedBecause",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Font not embedded because of its fsType."),
-        "ps1205");
+        "ps1205"));
 
     /// <summary>PS1206 warning: Embedded font data undecodable or missing; preserved, not used.</summary>
-    public static readonly DiagnosticDescriptor EmbeddedFontDataUndecodableOrMissing = new(
+    public static DiagnosticDescriptor EmbeddedFontDataUndecodableOrMissing => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1206"),
         "EmbeddedFontDataUndecodableOrMissing",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Embedded font data undecodable or missing; preserved, not used."),
-        "ps1206");
+        "ps1206"));
 
     /// <summary>PS1207 info: The {slot} font {used} has no matching bold or italic face for {requested}, so the style is synthesized.</summary>
-    public static readonly DiagnosticDescriptor SyntheticBoldOrItalicUsed = new(
+    public static DiagnosticDescriptor SyntheticBoldOrItalicUsed => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1207"),
         "SyntheticBoldOrItalicUsed",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("The {slot} font {used} has no matching bold or italic face for {requested}, so the style is synthesized."),
-        "ps1207");
+        "ps1207"));
 
     /// <summary>PS1208 info: Text of a script without a dedicated shaper shaped by the default shaper.</summary>
-    public static readonly DiagnosticDescriptor TextOfScriptWithoutDedicatedShaper = new(
+    public static DiagnosticDescriptor TextOfScriptWithoutDedicatedShaper => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1208"),
         "TextOfScriptWithoutDedicatedShaper",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Text of a script without a dedicated shaper shaped by the default shaper."),
-        "ps1208");
+        "ps1208"));
 
     /// <summary>PS1209 info: Font discovery stopped at Font.MaxFilesScanned.</summary>
-    public static readonly DiagnosticDescriptor FontDiscoveryStoppedAtFontMaxFilesScanned = new(
+    public static DiagnosticDescriptor FontDiscoveryStoppedAtFontMaxFilesScanned => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1209"),
         "FontDiscoveryStoppedAtFontMaxFilesScanned",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Font discovery stopped at Font.MaxFilesScanned."),
-        "ps1209");
+        "ps1209"));
 
     /// <summary>PS1210 info: Named instance of a variable font not found; default instance used.</summary>
-    public static readonly DiagnosticDescriptor NamedInstanceOfVariableFont = new(
+    public static DiagnosticDescriptor NamedInstanceOfVariableFont => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1210"),
         "NamedInstanceOfVariableFont",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Named instance of a variable font not found; default instance used."),
-        "ps1210");
+        "ps1210"));
 
     /// <summary>PS1211 info: Colour glyph format not supported by the target; monochrome outline used.</summary>
-    public static readonly DiagnosticDescriptor ColourGlyphFormatNotSupported = new(
+    public static DiagnosticDescriptor ColourGlyphFormatNotSupported => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1211"),
         "ColourGlyphFormatNotSupported",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Colour glyph format not supported by the target; monochrome outline used."),
-        "ps1211");
+        "ps1211"));
 
     /// <summary>PS1212 warning: Bidi embedding depth above 125; overflow handled per UAX #9.</summary>
-    public static readonly DiagnosticDescriptor BidiEmbeddingDepthAbove125 = new(
+    public static DiagnosticDescriptor BidiEmbeddingDepthAbove125 => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1212"),
         "BidiEmbeddingDepthAbove125",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Bidi embedding depth above 125; overflow handled per UAX #9."),
-        "ps1212");
+        "ps1212"));
 
     /// <summary>PS1213 info: Emergency line break inside a word.</summary>
-    public static readonly DiagnosticDescriptor EmergencyLineBreakInsideWord = new(
+    public static DiagnosticDescriptor EmergencyLineBreakInsideWord => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1213"),
         "EmergencyLineBreakInsideWord",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Emergency line break inside a word."),
-        "ps1213");
+        "ps1213"));
 
     /// <summary>PS1214 warning: Normal autofit reached its minimum scale and the text still overflows.</summary>
-    public static readonly DiagnosticDescriptor NormalAutofitReachedItsMinimumScale = new(
+    public static DiagnosticDescriptor NormalAutofitReachedItsMinimumScale => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1214"),
         "NormalAutofitReachedItsMinimumScale",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Normal autofit reached its minimum scale and the text still overflows."),
-        "ps1214");
+        "ps1214"));
 
     /// <summary>PS1215 warning: Invalid kinsoku entry ignored.</summary>
-    public static readonly DiagnosticDescriptor InvalidKinsokuEntryIgnored = new(
+    public static DiagnosticDescriptor InvalidKinsokuEntryIgnored => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1215"),
         "InvalidKinsokuEntryIgnored",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Invalid kinsoku entry ignored."),
-        "ps1215");
+        "ps1215"));
 
     /// <summary>PS1216 info: No system fonts can be read on this platform.</summary>
-    public static readonly DiagnosticDescriptor NoSystemFontsCanBeRead = new(
+    public static DiagnosticDescriptor NoSystemFontsCanBeRead => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1216"),
         "NoSystemFontsCanBeRead",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("No system fonts can be read on this platform."),
-        "ps1216");
+        "ps1216"));
 
     /// <summary>PS1217 warning: Embedded font subset not refreshed because the original font data is unavailable.</summary>
-    public static readonly DiagnosticDescriptor EmbeddedFontSubsetNotRefreshedBecause = new(
+    public static DiagnosticDescriptor EmbeddedFontSubsetNotRefreshedBecause => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1217"),
         "EmbeddedFontSubsetNotRefreshedBecause",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Embedded font subset not refreshed because the original font data is unavailable."),
-        "ps1217");
+        "ps1217"));
 
     /// <summary>PS1218 warning: Unknown text-warp preset; text laid out unwarped.</summary>
-    public static readonly DiagnosticDescriptor UnknownTextWarpPreset = new(
+    public static DiagnosticDescriptor UnknownTextWarpPreset => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1218"),
         "UnknownTextWarpPreset",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Unknown text-warp preset; text laid out unwarped."),
-        "ps1218");
+        "ps1218"));
 
     /// <summary>PS1219 info: Fallback face {face} used for a cluster (script {script}, origin {origin}).</summary>
-    public static readonly DiagnosticDescriptor FallbackFaceUsedForCluster = new(
+    public static DiagnosticDescriptor FallbackFaceUsedForCluster => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1219"),
         "FallbackFaceUsedForCluster",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Fallback face {face} used for a cluster (script {script}, origin {origin})."),
-        "ps1219");
+        "ps1219"));
 
     /// <summary>PS1220 warning: Shaping operation limit exceeded; text shaped without layout features.</summary>
-    public static readonly DiagnosticDescriptor ShapingOperationLimitExceeded = new(
+    public static DiagnosticDescriptor ShapingOperationLimitExceeded => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1220"),
         "ShapingOperationLimitExceeded",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("Shaping operation limit exceeded; text shaped without layout features."),
-        "ps1220");
+        "ps1220"));
 
     /// <summary>PS1301 warning: Grid inconsistency repaired (cell count per row, spans beyond the grid).</summary>
-    public static readonly DiagnosticDescriptor GridInconsistencyRepaired = new(
+    public static DiagnosticDescriptor GridInconsistencyRepaired => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1301"),
         "GridInconsistencyRepaired",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("Grid inconsistency repaired (cell count per row, spans beyond the grid)."),
-        "ps1301");
+        "ps1301"));
 
     /// <summary>PS1302 warning: Invalid merge markup repaired.</summary>
-    public static readonly DiagnosticDescriptor InvalidMergeMarkupRepaired = new(
+    public static DiagnosticDescriptor InvalidMergeMarkupRepaired => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1302"),
         "InvalidMergeMarkupRepaired",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Invalid merge markup repaired."),
-        "ps1302");
+        "ps1302"));
 
     /// <summary>PS1303 warning: Table style ID not found; no style applied.</summary>
-    public static readonly DiagnosticDescriptor TableStyleIDNotFound = new(
+    public static DiagnosticDescriptor TableStyleIDNotFound => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1303"),
         "TableStyleIDNotFound",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Table style ID not found; no style applied."),
-        "ps1303");
+        "ps1303"));
 
     /// <summary>PS1304 warning: Frame width differs from the sum of column widths; grid used.</summary>
-    public static readonly DiagnosticDescriptor FrameWidthDiffersFromSum = new(
+    public static DiagnosticDescriptor FrameWidthDiffersFromSum => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1304"),
         "FrameWidthDiffersFromSum",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Frame width differs from the sum of column widths; grid used."),
-        "ps1304");
+        "ps1304"));
 
     /// <summary>PS1305 info: Built-in style definition supplied from the PowerSharp catalog.</summary>
-    public static readonly DiagnosticDescriptor BuiltInStyleDefinitionSupplied = new(
+    public static DiagnosticDescriptor BuiltInStyleDefinitionSupplied => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1305"),
         "BuiltInStyleDefinitionSupplied",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Built-in style definition supplied from the PowerSharp catalog."),
-        "ps1305");
+        "ps1305"));
 
     /// <summary>PS1306 info: Row heights and frame extent not recomputed at save (no layout service).</summary>
-    public static readonly DiagnosticDescriptor RowHeightsAndFrameExtent = new(
+    public static DiagnosticDescriptor RowHeightsAndFrameExtent => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1306"),
         "RowHeightsAndFrameExtent",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Row heights and frame extent not recomputed at save (no layout service)."),
-        "ps1306");
+        "ps1306"));
 
     /// <summary>PS1307 warning: Cell without a text body; empty body created.</summary>
-    public static readonly DiagnosticDescriptor CellWithoutTextBody = new(
+    public static DiagnosticDescriptor CellWithoutTextBody => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1307"),
         "CellWithoutTextBody",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Cell without a text body; empty body created."),
-        "ps1307");
+        "ps1307"));
 
     /// <summary>PS1401 warning: Image relationship dangling or image part missing or empty.</summary>
-    public static readonly DiagnosticDescriptor ImageMissing = new(
+    public static DiagnosticDescriptor ImageMissing => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1401"),
         "ImageMissing",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Image relationship dangling or image part missing or empty."),
-        "ps1401");
+        "ps1401"));
 
     /// <summary>PS1402 warning: Image data truncated or corrupt; partial decode.</summary>
-    public static readonly DiagnosticDescriptor ImageDataCorrupt = new(
+    public static DiagnosticDescriptor ImageDataCorrupt => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1402"),
         "ImageDataCorrupt",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Image data truncated or corrupt; partial decode."),
-        "ps1402");
+        "ps1402"));
 
     /// <summary>PS1403 warning: PNG chunk CRC mismatch.</summary>
-    public static readonly DiagnosticDescriptor PngCrcMismatch = new(
+    public static DiagnosticDescriptor PngCrcMismatch => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1403"),
         "PngCrcMismatch",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("PNG chunk CRC mismatch."),
-        "ps1403");
+        "ps1403"));
 
     /// <summary>PS1404 warning: Unsupported codec feature, chunk or format; image preserved, placeholder rendered.</summary>
-    public static readonly DiagnosticDescriptor ImageFeatureUnsupported = new(
+    public static DiagnosticDescriptor ImageFeatureUnsupported => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1404"),
         "ImageFeatureUnsupported",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Unsupported codec feature, chunk or format; image preserved, placeholder rendered."),
-        "ps1404");
+        "ps1404"));
 
     /// <summary>PS1405 warning: Linked image could not be resolved.</summary>
-    public static readonly DiagnosticDescriptor LinkedImageUnresolved = new(
+    public static DiagnosticDescriptor LinkedImageUnresolved => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1405"),
         "LinkedImageUnresolved",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Linked image could not be resolved."),
-        "ps1405");
+        "ps1405"));
 
     /// <summary>PS1406 warning: Image could not be decoded at render time; placeholder drawn.</summary>
-    public static readonly DiagnosticDescriptor ImageUndecodable = new(
+    public static DiagnosticDescriptor ImageUndecodable => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1406"),
         "ImageUndecodable",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Image could not be decoded at render time; placeholder drawn."),
-        "ps1406");
+        "ps1406"));
 
     /// <summary>PS1407 info: ICC profile invalid or unsupported; treated as sRGB.</summary>
-    public static readonly DiagnosticDescriptor IccProfileIgnored = new(
+    public static DiagnosticDescriptor IccProfileIgnored => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1407"),
         "IccProfileIgnored",
         DiagnosticSeverity.Info,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("ICC profile invalid or unsupported; treated as sRGB."),
-        "ps1407");
+        "ps1407"));
 
     /// <summary>PS1408 warning: Malformed metafile record skipped.</summary>
-    public static readonly DiagnosticDescriptor MetafileRecordMalformed = new(
+    public static DiagnosticDescriptor MetafileRecordMalformed => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1408"),
         "MetafileRecordMalformed",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Malformed metafile record skipped."),
-        "ps1408");
+        "ps1408"));
 
     /// <summary>PS1409 info: Unsupported metafile feature approximated or skipped: {feature}.</summary>
-    public static readonly DiagnosticDescriptor MetafileFeatureApproximated = new(
+    public static DiagnosticDescriptor MetafileFeatureApproximated => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1409"),
         "MetafileFeatureApproximated",
         DiagnosticSeverity.Info,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Unsupported metafile feature approximated or skipped: {feature}."),
-        "ps1409");
+        "ps1409"));
 
     /// <summary>PS1410 info: Unsupported SVG feature ignored (filter primitive, foreignObject, missing namespace, SVG 2 feature).</summary>
-    public static readonly DiagnosticDescriptor SvgFeatureIgnored = new(
+    public static DiagnosticDescriptor SvgFeatureIgnored => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1410"),
         "SvgFeatureIgnored",
         DiagnosticSeverity.Info,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Unsupported SVG feature ignored (filter primitive, foreignObject, missing namespace, SVG 2 feature)."),
-        "ps1410");
+        "ps1410"));
 
     /// <summary>PS1411 warning: SVG reference cycle or self-reference.</summary>
-    public static readonly DiagnosticDescriptor SvgReferenceCycle = new(
+    public static DiagnosticDescriptor SvgReferenceCycle => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1411"),
         "SvgReferenceCycle",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("SVG reference cycle or self-reference."),
-        "ps1411");
+        "ps1411"));
 
     /// <summary>PS1412 info: External resource blocked (no resolver, policy denial, linked ICC profile).</summary>
-    public static readonly DiagnosticDescriptor ExternalImageResourceBlocked = new(
+    public static DiagnosticDescriptor ExternalImageResourceBlocked => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1412"),
         "ExternalImageResourceBlocked",
         DiagnosticSeverity.Info,
         DiagnosticCategory.Security,
         CompositeFormatTemplate.Parse("External resource blocked (no resolver, policy denial, linked ICC profile)."),
-        "ps1412");
+        "ps1412"));
 
     /// <summary>PS1413 warning: SVG fallback could not be generated; 1&#xD7;1 placeholder written.</summary>
-    public static readonly DiagnosticDescriptor SvgFallbackPlaceholder = new(
+    public static DiagnosticDescriptor SvgFallbackPlaceholder => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1413"),
         "SvgFallbackPlaceholder",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("SVG fallback could not be generated; 1\u00d71 placeholder written."),
-        "ps1413");
+        "ps1413"));
 
     /// <summary>PS1414 info: Declared content type disagrees with the image bytes.</summary>
-    public static readonly DiagnosticDescriptor ImageContentTypeMismatch = new(
+    public static DiagnosticDescriptor ImageContentTypeMismatch => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1414"),
         "ImageContentTypeMismatch",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Declared content type disagrees with the image bytes."),
-        "ps1414");
+        "ps1414"));
 
     /// <summary>PS1415 info: Value clamped (crop, DPI, zero-size inherited transform).</summary>
-    public static readonly DiagnosticDescriptor PictureValueClamped = new(
+    public static DiagnosticDescriptor PictureValueClamped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1415"),
         "PictureValueClamped",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Value clamped (crop, DPI, zero-size inherited transform)."),
-        "ps1415");
+        "ps1415"));
 
     /// <summary>PS1416 warning: Image limit reached; decode refused or interpretation truncated.</summary>
-    public static readonly DiagnosticDescriptor ImageLimitReached = new(
+    public static DiagnosticDescriptor ImageLimitReached => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1416"),
         "ImageLimitReached",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("Image limit reached; decode refused or interpretation truncated."),
-        "ps1416");
+        "ps1416"));
 
     /// <summary>PS1417 info: Image format PowerPoint may not display, stored unchanged.</summary>
-    public static readonly DiagnosticDescriptor ImageFormatLimitedSupport = new(
+    public static DiagnosticDescriptor ImageFormatLimitedSupport => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1417"),
         "ImageFormatLimitedSupport",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Image format PowerPoint may not display, stored unchanged."),
-        "ps1417");
+        "ps1417"));
 
     /// <summary>PS1418 warning: EMF+ playback failed; EMF records used instead.</summary>
-    public static readonly DiagnosticDescriptor EmfPlusFallbackToEmf = new(
+    public static DiagnosticDescriptor EmfPlusFallbackToEmf => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1418"),
         "EmfPlusFallbackToEmf",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("EMF+ playback failed; EMF records used instead."),
-        "ps1418");
+        "ps1418"));
 
     /// <summary>PS1419 info: Duplicate loaded image parts merged on save (Full deduplication).</summary>
-    public static readonly DiagnosticDescriptor DuplicateImagePartsMerged = new(
+    public static DiagnosticDescriptor DuplicateImagePartsMerged => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1419"),
         "DuplicateImagePartsMerged",
         DiagnosticSeverity.Info,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Duplicate loaded image parts merged on save (Full deduplication)."),
-        "ps1419");
+        "ps1419"));
 
     /// <summary>PS1420 warning: Save-time compression skipped: image processing service unavailable.</summary>
-    public static readonly DiagnosticDescriptor PictureCompressionSkipped = new(
+    public static DiagnosticDescriptor PictureCompressionSkipped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1420"),
         "PictureCompressionSkipped",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Save-time compression skipped: image processing service unavailable."),
-        "ps1420");
+        "ps1420"));
 
     /// <summary>PS1421 info: Alpha flattened while encoding JPEG.</summary>
-    public static readonly DiagnosticDescriptor JpegAlphaFlattened = new(
+    public static DiagnosticDescriptor JpegAlphaFlattened => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1421"),
         "JpegAlphaFlattened",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Alpha flattened while encoding JPEG."),
-        "ps1421");
+        "ps1421"));
 
     /// <summary>PS1422 info: Image transcoded to PNG or JPEG on insertion for compatibility.</summary>
-    public static readonly DiagnosticDescriptor ImageTranscoded = new(
+    public static DiagnosticDescriptor ImageTranscoded => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1422"),
         "ImageTranscoded",
         DiagnosticSeverity.Info,
         DiagnosticCategory.Compatibility,
         CompositeFormatTemplate.Parse("Image transcoded to PNG or JPEG on insertion for compatibility."),
-        "ps1422");
+        "ps1422"));
 
     /// <summary>PS1423 warning: Picture without p:blipFill repaired.</summary>
-    public static readonly DiagnosticDescriptor PictureFillRepaired = new(
+    public static DiagnosticDescriptor PictureFillRepaired => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1423"),
         "PictureFillRepaired",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Picture without p:blipFill repaired."),
-        "ps1423");
+        "ps1423"));
 
     /// <summary>PS1424 info: The image {image} was compressed from {before} bytes to {after} bytes.</summary>
-    public static readonly DiagnosticDescriptor PictureRecompressed = new(
+    public static DiagnosticDescriptor PictureRecompressed => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1424"),
         "PictureRecompressed",
         DiagnosticSeverity.Info,
         DiagnosticCategory.Compatibility,
         CompositeFormatTemplate.Parse("The image {image} was compressed from {before} bytes to {after} bytes."),
-        "ps1424");
+        "ps1424"));
 
     /// <summary>PS1425 info: The cropped areas of a picture stay in the file, because cropped copies would not make it smaller.</summary>
-    public static readonly DiagnosticDescriptor PictureCropKept = new(
+    public static DiagnosticDescriptor PictureCropKept => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1425"),
         "PictureCropKept",
         DiagnosticSeverity.Info,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("The cropped areas of a picture stay in the file, because cropped copies would not make it smaller."),
-        "ps1425");
+        "ps1425"));
 
     /// <summary>PS1501 warning: Media part missing or relationship broken.</summary>
-    public static readonly DiagnosticDescriptor MediaPartMissingOrRelationshipBroken = new(
+    public static DiagnosticDescriptor MediaPartMissingOrRelationshipBroken => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1501"),
         "MediaPartMissingOrRelationshipBroken",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Media part missing or relationship broken."),
-        "ps1501");
+        "ps1501"));
 
     /// <summary>PS1502 warning: Legacy media element and p14:media disagree; p14:media used.</summary>
-    public static readonly DiagnosticDescriptor LegacyMediaElementAndP14Media = new(
+    public static DiagnosticDescriptor LegacyMediaElementAndP14Media => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1502"),
         "LegacyMediaElementAndP14Media",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Compatibility,
         CompositeFormatTemplate.Parse("Legacy media element and p14:media disagree; p14:media used."),
-        "ps1502");
+        "ps1502"));
 
     /// <summary>PS1503 warning: Invalid caption track preserved.</summary>
-    public static readonly DiagnosticDescriptor InvalidCaptionTrackPreserved = new(
+    public static DiagnosticDescriptor InvalidCaptionTrackPreserved => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1503"),
         "InvalidCaptionTrackPreserved",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Invalid caption track preserved."),
-        "ps1503");
+        "ps1503"));
 
     /// <summary>PS1504 warning: Invalid OLE compound file preserved.</summary>
-    public static readonly DiagnosticDescriptor InvalidOLECompoundFilePreserved = new(
+    public static DiagnosticDescriptor InvalidOLECompoundFilePreserved => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1504"),
         "InvalidOLECompoundFilePreserved",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Invalid OLE compound file preserved."),
-        "ps1504");
+        "ps1504"));
 
     /// <summary>PS1505 warning: OLE preview missing; placeholder rendered.</summary>
-    public static readonly DiagnosticDescriptor OLEPreviewMissing = new(
+    public static DiagnosticDescriptor OLEPreviewMissing => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1505"),
         "OLEPreviewMissing",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("OLE preview missing; placeholder rendered."),
-        "ps1505");
+        "ps1505"));
 
     /// <summary>PS1506 warning: ActiveX control part missing or invalid.</summary>
-    public static readonly DiagnosticDescriptor ActiveXControlPartMissingOrInvalid = new(
+    public static DiagnosticDescriptor ActiveXControlPartMissingOrInvalid => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1506"),
         "ActiveXControlPartMissingOrInvalid",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("ActiveX control part missing or invalid."),
-        "ps1506");
+        "ps1506"));
 
     /// <summary>PS1507 warning: Legacy diagram could not be converted for rendering.</summary>
-    public static readonly DiagnosticDescriptor LegacyDiagramCouldNotBeConverted = new(
+    public static DiagnosticDescriptor LegacyDiagramCouldNotBeConverted => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1507"),
         "LegacyDiagramCouldNotBeConverted",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Compatibility,
         CompositeFormatTemplate.Parse("Legacy diagram could not be converted for rendering."),
-        "ps1507");
+        "ps1507"));
 
     /// <summary>PS1508 warning: Zoom target missing; stored image rendered.</summary>
-    public static readonly DiagnosticDescriptor ZoomTargetMissing = new(
+    public static DiagnosticDescriptor ZoomTargetMissing => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1508"),
         "ZoomTargetMissing",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Zoom target missing; stored image rendered."),
-        "ps1508");
+        "ps1508"));
 
     /// <summary>PS1509 warning: InkML invalid or over limits; fallback rendered.</summary>
-    public static readonly DiagnosticDescriptor InkMLInvalidOrOverLimits = new(
+    public static DiagnosticDescriptor InkMLInvalidOrOverLimits => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1509"),
         "InkMLInvalidOrOverLimits",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("InkML invalid or over limits; fallback rendered."),
-        "ps1509");
+        "ps1509"));
 
     /// <summary>PS1510 info: 3D model invalid or poster stale; poster or placeholder rendered.</summary>
-    public static readonly DiagnosticDescriptor ThreeDModelInvalidOrPosterStale = new(
+    public static DiagnosticDescriptor ThreeDModelInvalidOrPosterStale => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1510"),
         "ThreeDModelInvalidOrPosterStale",
         DiagnosticSeverity.Info,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("3D model invalid or poster stale; poster or placeholder rendered."),
-        "ps1510");
+        "ps1510"));
 
     /// <summary>PS1511 info: Media probing incomplete (unknown or truncated container).</summary>
-    public static readonly DiagnosticDescriptor MediaProbingIncomplete = new(
+    public static DiagnosticDescriptor MediaProbingIncomplete => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1511"),
         "MediaProbingIncomplete",
         DiagnosticSeverity.Info,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Media probing incomplete (unknown or truncated container)."),
-        "ps1511");
+        "ps1511"));
 
     /// <summary>PS1512 info: Linked media or object not resolved.</summary>
-    public static readonly DiagnosticDescriptor LinkedMediaOrObjectNotResolved = new(
+    public static DiagnosticDescriptor LinkedMediaOrObjectNotResolved => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1512"),
         "LinkedMediaOrObjectNotResolved",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Linked media or object not resolved."),
-        "ps1512");
+        "ps1512"));
 
     /// <summary>PS1601 warning: A chart frame's relationship target is missing or is not a chart part.</summary>
-    public static readonly DiagnosticDescriptor ChartPartMissing = new(
+    public static DiagnosticDescriptor ChartPartMissing => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1601"),
         "ChartPartMissing",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("A chart frame's relationship target is missing or is not a chart part."),
-        "ps1601");
+        "ps1601"));
 
     /// <summary>PS1602 warning: An attribute value is unparseable or out of range.</summary>
-    public static readonly DiagnosticDescriptor InvalidChartValue = new(
+    public static DiagnosticDescriptor InvalidChartValue => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1602"),
         "InvalidChartValue",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("An attribute value is unparseable or out of range."),
-        "ps1602");
+        "ps1602"));
 
     /// <summary>PS1603 warning: Two series share c:idx.</summary>
-    public static readonly DiagnosticDescriptor DuplicateSeriesIndex = new(
+    public static DiagnosticDescriptor DuplicateSeriesIndex => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1603"),
         "DuplicateSeriesIndex",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Two series share c:idx."),
-        "ps1603");
+        "ps1603"));
 
     /// <summary>PS1604 warning: A group or c:crossAx references a missing axis.</summary>
-    public static readonly DiagnosticDescriptor DanglingAxisReference = new(
+    public static DiagnosticDescriptor DanglingAxisReference => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1604"),
         "DanglingAxisReference",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("A group or c:crossAx references a missing axis."),
-        "ps1604");
+        "ps1604"));
 
     /// <summary>PS1605 warning: A point index is at or above ptCount, or duplicated.</summary>
-    public static readonly DiagnosticDescriptor CacheIndexOutOfRange = new(
+    public static DiagnosticDescriptor CacheIndexOutOfRange => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1605"),
         "CacheIndexOutOfRange",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("A point index is at or above ptCount, or duplicated."),
-        "ps1605");
+        "ps1605"));
 
     /// <summary>PS1606 warning: A number cache holds non-numeric text.</summary>
-    public static readonly DiagnosticDescriptor CacheValueNotNumeric = new(
+    public static DiagnosticDescriptor CacheValueNotNumeric => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1606"),
         "CacheValueNotNumeric",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("A number cache holds non-numeric text."),
-        "ps1606");
+        "ps1606"));
 
     /// <summary>PS1607 warning: The embedded workbook is missing or unreadable.</summary>
-    public static readonly DiagnosticDescriptor WorkbookMissingOrCorrupt = new(
+    public static DiagnosticDescriptor WorkbookMissingOrCorrupt => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1607"),
         "WorkbookMissingOrCorrupt",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("The embedded workbook is missing or unreadable."),
-        "ps1607");
+        "ps1607"));
 
     /// <summary>PS1608 info: The workbook is Xlsb, legacy BIFF or encrypted.</summary>
-    public static readonly DiagnosticDescriptor WorkbookNotEditable = new(
+    public static DiagnosticDescriptor WorkbookNotEditable => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1608"),
         "WorkbookNotEditable",
         DiagnosticSeverity.Info,
         DiagnosticCategory.Security,
         CompositeFormatTemplate.Parse("The workbook is Xlsb, legacy BIFF or encrypted."),
-        "ps1608");
+        "ps1608"));
 
     /// <summary>PS1609 warning: No resolver is configured or resolution failed.</summary>
-    public static readonly DiagnosticDescriptor ExternalWorkbookUnresolved = new(
+    public static DiagnosticDescriptor ExternalWorkbookUnresolved => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1609"),
         "ExternalWorkbookUnresolved",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("No resolver is configured or resolution failed."),
-        "ps1609");
+        "ps1609"));
 
     /// <summary>PS1610 warning: Recalculation met a function outside the supported set.</summary>
-    public static readonly DiagnosticDescriptor UnsupportedFunction = new(
+    public static DiagnosticDescriptor UnsupportedFunction => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1610"),
         "UnsupportedFunction",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Recalculation met a function outside the supported set."),
-        "ps1610");
+        "ps1610"));
 
     /// <summary>PS1611 warning: A cycle was found while ThrowOnCircularReference is false.</summary>
-    public static readonly DiagnosticDescriptor CircularReference = new(
+    public static DiagnosticDescriptor CircularReference => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1611"),
         "CircularReference",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("A cycle was found while ThrowOnCircularReference is false."),
-        "ps1611");
+        "ps1611"));
 
     /// <summary>PS1612 info: Stale caches were written because RefreshStaleCaches is false.</summary>
-    public static readonly DiagnosticDescriptor StaleCacheOnSave = new(
+    public static DiagnosticDescriptor StaleCacheOnSave => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1612"),
         "StaleCacheOnSave",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Stale caches were written because RefreshStaleCaches is false."),
-        "ps1612");
+        "ps1612"));
 
     /// <summary>PS1613 warning: Chart and workbook date systems differ at load.</summary>
-    public static readonly DiagnosticDescriptor Date1904Mismatch = new(
+    public static DiagnosticDescriptor Date1904Mismatch => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1613"),
         "Date1904Mismatch",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Chart and workbook date systems differ at load."),
-        "ps1613");
+        "ps1613"));
 
     /// <summary>PS1614 warning: A format code cannot be parsed or exceeds limits.</summary>
-    public static readonly DiagnosticDescriptor InvalidNumberFormat = new(
+    public static DiagnosticDescriptor InvalidNumberFormat => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1614"),
         "InvalidNumberFormat",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("A format code cannot be parsed or exceeds limits."),
-        "ps1614");
+        "ps1614"));
 
     /// <summary>PS1615 info: A chartEx was saved with its original fallback or a placeholder because no snapshot service was available.</summary>
-    public static readonly DiagnosticDescriptor ExtendedFallbackRetained = new(
+    public static DiagnosticDescriptor ExtendedFallbackRetained => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1615"),
         "ExtendedFallbackRetained",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("A chartEx was saved with its original fallback or a placeholder because no snapshot service was available."),
-        "ps1615");
+        "ps1615"));
 
     /// <summary>PS1616 warning: A cx:series@layoutId is not known.</summary>
-    public static readonly DiagnosticDescriptor UnknownExtendedLayout = new(
+    public static DiagnosticDescriptor UnknownExtendedLayout => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1616"),
         "UnknownExtendedLayout",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("A cx:series@layoutId is not known."),
-        "ps1616");
+        "ps1616"));
 
     /// <summary>PS1617 warning: c:dLblPos is not allowed for the group kind.</summary>
-    public static readonly DiagnosticDescriptor InvalidLabelPositionForKind = new(
+    public static DiagnosticDescriptor InvalidLabelPositionForKind => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1617"),
         "InvalidLabelPositionForKind",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("c:dLblPos is not allowed for the group kind."),
-        "ps1617");
+        "ps1617"));
 
     /// <summary>PS1618 warning: c:style or c14:style is outside its range.</summary>
-    public static readonly DiagnosticDescriptor StyleOutOfRange = new(
+    public static DiagnosticDescriptor StyleOutOfRange => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1618"),
         "StyleOutOfRange",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("c:style or c14:style is outside its range."),
-        "ps1618");
+        "ps1618"));
 
     /// <summary>PS1620 warning: A workbook formula does not parse.</summary>
-    public static readonly DiagnosticDescriptor FormulaParseFailedOnLoad = new(
+    public static DiagnosticDescriptor FormulaParseFailedOnLoad => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1620"),
         "FormulaParseFailedOnLoad",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("A workbook formula does not parse."),
-        "ps1620");
+        "ps1620"));
 
     /// <summary>PS1622 info: A data edit resized a table part.</summary>
-    public static readonly DiagnosticDescriptor TableRangeAdjusted = new(
+    public static DiagnosticDescriptor TableRangeAdjusted => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1622"),
         "TableRangeAdjusted",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("A data edit resized a table part."),
-        "ps1622");
+        "ps1622"));
 
     /// <summary>PS1623 warning: The workbook requests iterative calculation.</summary>
-    public static readonly DiagnosticDescriptor IterativeCalculationIgnored = new(
+    public static DiagnosticDescriptor IterativeCalculationIgnored => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1623"),
         "IterativeCalculationIgnored",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("The workbook requests iterative calculation."),
-        "ps1623");
+        "ps1623"));
 
     /// <summary>PS1624 warning: A c:legendEntry@idx lies beyond the entry enumeration.</summary>
-    public static readonly DiagnosticDescriptor LegendEntryIndexOutOfRange = new(
+    public static DiagnosticDescriptor LegendEntryIndexOutOfRange => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1624"),
         "LegendEntryIndexOutOfRange",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("A c:legendEntry@idx lies beyond the entry enumeration."),
-        "ps1624");
+        "ps1624"));
 
     /// <summary>PS1625 warning: The chart limit {limit} ({value}) was exceeded, so the chart is not read. Its part is kept.</summary>
-    public static readonly DiagnosticDescriptor ChartLimitExceeded = new(
+    public static DiagnosticDescriptor ChartLimitExceeded => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1625"),
         "ChartLimitExceeded",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("The chart limit {limit} ({value}) was exceeded, so the chart is not read. Its part is kept."),
-        "ps1625");
+        "ps1625"));
 
     /// <summary>PS1801 warning: A diagram part is missing, unreadable or of the wrong type ({reason}). Without its data model or a required part, the frame is kept as an UnknownGraphicFrame; an unreadable drawing or definition is missing from the diagram. The parts are preserved.</summary>
-    public static readonly DiagnosticDescriptor DiagramPartIsMissingUnreadable = new(
+    public static DiagnosticDescriptor DiagramPartIsMissingUnreadable => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1801"),
         "DiagramPartIsMissingUnreadable",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("A diagram part is missing, unreadable or of the wrong type ({reason}). Without its data model or a required part, the frame is kept as an UnknownGraphicFrame; an unreadable drawing or definition is missing from the diagram. The parts are preserved."),
-        "ps1801");
+        "ps1801"));
 
     /// <summary>PS1802 warning: Data model structure repaired: no or several document points, a parOf cycle, an orphan node, a missing ptLst. Points: {points}.</summary>
-    public static readonly DiagnosticDescriptor DataModelStructureRepaired = new(
+    public static DiagnosticDescriptor DataModelStructureRepaired => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1802"),
         "DataModelStructureRepaired",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Data model structure repaired: no or several document points, a parOf cycle, an orphan node, a missing ptLst. Points: {points}."),
-        "ps1802");
+        "ps1802"));
 
     /// <summary>PS1803 warning: Duplicate model ID renumbered. Points: {points}.</summary>
-    public static readonly DiagnosticDescriptor DuplicateModelIDRenumbered = new(
+    public static DiagnosticDescriptor DuplicateModelIDRenumbered => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1803"),
         "DuplicateModelIDRenumbered",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Duplicate model ID renumbered. Points: {points}."),
-        "ps1803");
+        "ps1803"));
 
     /// <summary>PS1804 warning: Dangling connection or transition reference removed, or a missing transition point created. Points: {points}.</summary>
-    public static readonly DiagnosticDescriptor DanglingConnectionOrTransitionReferenceRemoved = new(
+    public static DiagnosticDescriptor DanglingConnectionOrTransitionReferenceRemoved => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1804"),
         "DanglingConnectionOrTransitionReferenceRemoved",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Dangling connection or transition reference removed, or a missing transition point created. Points: {points}."),
-        "ps1804");
+        "ps1804"));
 
     /// <summary>PS1805 warning: The layout definition could not be evaluated; the cached drawing (or nothing) is rendered.</summary>
-    public static readonly DiagnosticDescriptor LayoutDefinitionCouldNotBeEvaluated = new(
+    public static DiagnosticDescriptor LayoutDefinitionCouldNotBeEvaluated => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1805"),
         "LayoutDefinitionCouldNotBeEvaluated",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("The layout definition could not be evaluated; the cached drawing (or nothing) is rendered."),
-        "ps1805");
+        "ps1805"));
 
     /// <summary>PS1806 warning: {count} SmartArt diagrams were saved without a drawing, because theirs was stale or absent and no layout service was available.</summary>
-    public static readonly DiagnosticDescriptor StaleOrAbsentDrawingsOmitted = new(
+    public static DiagnosticDescriptor StaleOrAbsentDrawingsOmitted => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1806"),
         "StaleOrAbsentDrawingsOmitted",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("{count} SmartArt diagrams were saved without a drawing, because theirs was stale or absent and no layout service was available."),
-        "ps1806");
+        "ps1806"));
 
     /// <summary>PS1807 info: No drawing part at load; the engine lays the diagram out when it is rendered.</summary>
-    public static readonly DiagnosticDescriptor NoDrawingPartAtLoad = new(
+    public static DiagnosticDescriptor NoDrawingPartAtLoad => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1807"),
         "NoDrawingPartAtLoad",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("No drawing part at load; the engine lays the diagram out when it is rendered."),
-        "ps1807");
+        "ps1807"));
 
     /// <summary>PS1808 warning: The SmartArt limit {limit} ({value}) was exceeded.</summary>
-    public static readonly DiagnosticDescriptor SmartArtLimitWasExceeded = new(
+    public static DiagnosticDescriptor SmartArtLimitWasExceeded => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1808"),
         "SmartArtLimitWasExceeded",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("The SmartArt limit {limit} ({value}) was exceeded."),
-        "ps1808");
+        "ps1808"));
 
     /// <summary>PS1809 warning: A definition part is missing ({definitions}); the library definition named by the document point was substituted.</summary>
-    public static readonly DiagnosticDescriptor DefinitionPartIsMissing = new(
+    public static DiagnosticDescriptor DefinitionPartIsMissing => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1809"),
         "DefinitionPartIsMissing",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("A definition part is missing ({definitions}); the library definition named by the document point was substituted."),
-        "ps1809");
+        "ps1809"));
 
     /// <summary>PS1810 info: An unknown or unsupported definition feature was approximated (algorithm, parameter value, style label, function value).</summary>
-    public static readonly DiagnosticDescriptor UnknownOrUnsupportedDefinitionFeature = new(
+    public static DiagnosticDescriptor UnknownOrUnsupportedDefinitionFeature => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1810"),
         "UnknownOrUnsupportedDefinitionFeature",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("An unknown or unsupported definition feature was approximated (algorithm, parameter value, style label, function value)."),
-        "ps1810");
+        "ps1810"));
 
     /// <summary>PS1811 warning: A forEach@ref cycle was stopped.</summary>
-    public static readonly DiagnosticDescriptor ForEachRefCycleWasStopped = new(
+    public static DiagnosticDescriptor ForEachRefCycleWasStopped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1811"),
         "ForEachRefCycleWasStopped",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("A forEach@ref cycle was stopped."),
-        "ps1811");
+        "ps1811"));
 
     /// <summary>PS1812 warning: A constraint dependency cycle was broken.</summary>
-    public static readonly DiagnosticDescriptor ConstraintDependencyCycleWasBroken = new(
+    public static DiagnosticDescriptor ConstraintDependencyCycleWasBroken => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1812"),
         "ConstraintDependencyCycleWasBroken",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("A constraint dependency cycle was broken."),
-        "ps1812");
+        "ps1812"));
 
     /// <summary>PS1813 info: Node text does not fit after all rules (node key, overflow in points).</summary>
-    public static readonly DiagnosticDescriptor NodeTextDoesNotFitAfter = new(
+    public static DiagnosticDescriptor NodeTextDoesNotFitAfter => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1813"),
         "NodeTextDoesNotFitAfter",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Node text does not fit after all rules (node key, overflow in points)."),
-        "ps1813");
+        "ps1813"));
 
     /// <summary>PS1814 warning: Animation targets of deleted or converted diagram elements were removed.</summary>
-    public static readonly DiagnosticDescriptor AnimationTargetsOfDeletedOrConverted = new(
+    public static DiagnosticDescriptor AnimationTargetsOfDeletedOrConverted => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1814"),
         "AnimationTargetsOfDeletedOrConverted",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Animation targets of deleted or converted diagram elements were removed."),
-        "ps1814");
+        "ps1814"));
 
     /// <summary>PS1815 info: A diagram part shared by several frames was split into per-frame copies.</summary>
-    public static readonly DiagnosticDescriptor DiagramPartSharedBySeveralFrames = new(
+    public static DiagnosticDescriptor DiagramPartSharedBySeveralFrames => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1815"),
         "DiagramPartSharedBySeveralFrames",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("A diagram part shared by several frames was split into per-frame copies."),
-        "ps1815");
+        "ps1815"));
 
     /// <summary>PS1816 warning: Edits to the SmartArt diagram {frame} could not be written: {reason}.</summary>
-    public static readonly DiagnosticDescriptor DiagramEditNotWritten = new(
+    public static DiagnosticDescriptor DiagramEditNotWritten => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1816"),
         "DiagramEditNotWritten",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Edits to the SmartArt diagram {frame} could not be written: {reason}."),
-        "ps1816");
+        "ps1816"));
 
     /// <summary>PS1817 error: The SmartArt library entry {entry} has no definition in this build.</summary>
-    public static readonly DiagnosticDescriptor SmartArtLibraryEntryUnavailable = new(
+    public static DiagnosticDescriptor SmartArtLibraryEntryUnavailable => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1817"),
         "SmartArtLibraryEntryUnavailable",
         DiagnosticSeverity.Error,
         DiagnosticCategory.Compatibility,
         CompositeFormatTemplate.Parse("The SmartArt library entry {entry} has no definition in this build."),
-        "ps1817");
+        "ps1817"));
 
     /// <summary>PS1901 warning: Unknown OMML element or attribute preserved.</summary>
-    public static readonly DiagnosticDescriptor UnknownOMMLElementOrAttributePreserved = new(
+    public static DiagnosticDescriptor UnknownOMMLElementOrAttributePreserved => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1901"),
         "UnknownOMMLElementOrAttributePreserved",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Unknown OMML element or attribute preserved."),
-        "ps1901");
+        "ps1901"));
 
     /// <summary>PS1902 info: a14:m read without the shape-level mc:AlternateContent; the wrapper is added on save.</summary>
-    public static readonly DiagnosticDescriptor A14MReadWithoutShapeLevel = new(
+    public static DiagnosticDescriptor A14MReadWithoutShapeLevel => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1902"),
         "A14MReadWithoutShapeLevel",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("a14:m read without the shape-level mc:AlternateContent; the wrapper is added on save."),
-        "ps1902");
+        "ps1902"));
 
     /// <summary>PS1903 info: Fallback picture regenerated because the math changed.</summary>
-    public static readonly DiagnosticDescriptor FallbackPictureRegeneratedBecauseMathChanged = new(
+    public static DiagnosticDescriptor FallbackPictureRegeneratedBecauseMathChanged => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1903"),
         "FallbackPictureRegeneratedBecauseMathChanged",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Fallback picture regenerated because the math changed."),
-        "ps1903");
+        "ps1903"));
 
     /// <summary>PS1904 error: Math nesting or size limit exceeded; the a14:m content is preserved verbatim and not modelled.</summary>
-    public static readonly DiagnosticDescriptor MathNestingOrSizeLimitExceeded = new(
+    public static DiagnosticDescriptor MathNestingOrSizeLimitExceeded => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1904"),
         "MathNestingOrSizeLimitExceeded",
         DiagnosticSeverity.Error,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("Math nesting or size limit exceeded; the a14:m content is preserved verbatim and not modelled."),
-        "ps1904");
+        "ps1904"));
 
     /// <summary>PS1905 warning: Requested math font not found; a fallback math font was used.</summary>
-    public static readonly DiagnosticDescriptor RequestedMathFontNotFound = new(
+    public static DiagnosticDescriptor RequestedMathFontNotFound => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1905"),
         "RequestedMathFontNotFound",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Requested math font not found; a fallback math font was used."),
-        "ps1905");
+        "ps1905"));
 
     /// <summary>PS1906 warning: No font with a MATH table available; degraded layout used.</summary>
-    public static readonly DiagnosticDescriptor NoFontWithMATHTableAvailable = new(
+    public static DiagnosticDescriptor NoFontWithMATHTableAvailable => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1906"),
         "NoFontWithMATHTableAvailable",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("No font with a MATH table available; degraded layout used."),
-        "ps1906");
+        "ps1906"));
 
     /// <summary>PS1907 warning: Invalid OMML value or structure repaired (clamped, padded, defaulted).</summary>
-    public static readonly DiagnosticDescriptor InvalidOMMLValueOrStructureRepaired = new(
+    public static DiagnosticDescriptor InvalidOMMLValueOrStructureRepaired => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1907"),
         "InvalidOMMLValueOrStructureRepaired",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Invalid OMML value or structure repaired (clamped, padded, defaulted)."),
-        "ps1907");
+        "ps1907"));
 
     /// <summary>PS1908 info: Math converted to linear text for a target without math support.</summary>
-    public static readonly DiagnosticDescriptor MathConvertedToLinearText = new(
+    public static DiagnosticDescriptor MathConvertedToLinearText => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1908"),
         "MathConvertedToLinearText",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Math converted to linear text for a target without math support."),
-        "ps1908");
+        "ps1908"));
 
     /// <summary>PS1909 warning: Conversion was lossy; details in the ConversionReport.</summary>
-    public static readonly DiagnosticDescriptor ConversionWasLossy = new(
+    public static DiagnosticDescriptor ConversionWasLossy => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1909"),
         "ConversionWasLossy",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Compatibility,
         CompositeFormatTemplate.Parse("Conversion was lossy; details in the ConversionReport."),
-        "ps1909");
+        "ps1909"));
 
     /// <summary>PS2001 warning: A target names a shape ID that does not exist on the slide, layout or master; node kept.</summary>
-    public static readonly DiagnosticDescriptor TargetNamesShapeIDThatDoes = new(
+    public static DiagnosticDescriptor TargetNamesShapeIDThatDoes => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2001"),
         "TargetNamesShapeIDThatDoes",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("A target names a shape ID that does not exist on the slide, layout or master; node kept."),
-        "ps2001");
+        "ps2001"));
 
     /// <summary>PS2002 warning: Duplicate time node IDs; later duplicates renumbered and conditions referencing them rebound in document order.</summary>
-    public static readonly DiagnosticDescriptor DuplicateTimeNodeIDs = new(
+    public static DiagnosticDescriptor DuplicateTimeNodeIDs => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2002"),
         "DuplicateTimeNodeIDs",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Duplicate time node IDs; later duplicates renumbered and conditions referencing them rebound in document order."),
-        "ps2002");
+        "ps2002"));
 
     /// <summary>PS2003 warning: Invalid attribute value (time, percentage, enum token); attribute dropped from the model and kept as preserved raw text.</summary>
-    public static readonly DiagnosticDescriptor InvalidAttributeValue = new(
+    public static DiagnosticDescriptor InvalidAttributeValue => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2003"),
         "InvalidAttributeValue",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Invalid attribute value (time, percentage, enum token); attribute dropped from the model and kept as preserved raw text."),
-        "ps2003");
+        "ps2003"));
 
     /// <summary>PS2004 info: Effect preset (class, ID) not in the catalog; effect kept as custom.</summary>
-    public static readonly DiagnosticDescriptor EffectPreset = new(
+    public static DiagnosticDescriptor EffectPreset => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2004"),
         "EffectPreset",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Effect preset (class, ID) not in the catalog; effect kept as custom."),
-        "ps2004");
+        "ps2004"));
 
     /// <summary>PS2005 warning: Motion path or point types cannot be parsed or exceed limits; raw text kept, behavior not evaluated.</summary>
-    public static readonly DiagnosticDescriptor MotionPathOrPointTypesCannot = new(
+    public static DiagnosticDescriptor MotionPathOrPointTypesCannot => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2005"),
         "MotionPathOrPointTypesCannot",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("Motion path or point types cannot be parsed or exceed limits; raw text kept, behavior not evaluated."),
-        "ps2005");
+        "ps2005"));
 
     /// <summary>PS2006 warning: Formula cannot be parsed, or evaluates with a domain error; raw text kept.</summary>
-    public static readonly DiagnosticDescriptor FormulaCannotBeParsedOrEvaluates = new(
+    public static DiagnosticDescriptor FormulaCannotBeParsedOrEvaluates => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2006"),
         "FormulaCannotBeParsedOrEvaluates",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Formula cannot be parsed, or evaluates with a domain error; raw text kept."),
-        "ps2006");
+        "ps2006"));
 
     /// <summary>PS2007 info: Transition child unknown; preserved as Unknown.</summary>
-    public static readonly DiagnosticDescriptor TransitionChildUnknown = new(
+    public static DiagnosticDescriptor TransitionChildUnknown => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2007"),
         "TransitionChildUnknown",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Transition child unknown; preserved as Unknown."),
-        "ps2007");
+        "ps2007"));
 
     /// <summary>PS2008 error: Timing tree exceeds a limit of section 8.2; the whole p:timing kept as preserved content and the model's Timing is read-only.</summary>
-    public static readonly DiagnosticDescriptor TimingTreeExceedsLimitOfSection = new(
+    public static DiagnosticDescriptor TimingTreeExceedsLimitOfSection => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2008"),
         "TimingTreeExceedsLimitOfSection",
         DiagnosticSeverity.Error,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("Timing tree exceeds a limit of section 8.2; the whole p:timing kept as preserved content and the model's Timing is read-only."),
-        "ps2008");
+        "ps2008"));
 
     /// <summary>PS2009 info: Build entry without a referencing effect, or effect group ID without a build entry where one is expected.</summary>
-    public static readonly DiagnosticDescriptor BuildEntryWithoutReferencingEffect = new(
+    public static DiagnosticDescriptor BuildEntryWithoutReferencingEffect => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2009"),
         "BuildEntryWithoutReferencingEffect",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Build entry without a referencing effect, or effect group ID without a build entry where one is expected."),
-        "ps2009");
+        "ps2009"));
 
     /// <summary>PS2010 info: Timing tree is not canonical (section 6.2); facade read-only until Normalize().</summary>
-    public static readonly DiagnosticDescriptor TimingTreeIsNotCanonical = new(
+    public static DiagnosticDescriptor TimingTreeIsNotCanonical => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2010"),
         "TimingTreeIsNotCanonical",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Timing tree is not canonical (section 6.2); facade read-only until Normalize()."),
-        "ps2010");
+        "ps2010"));
 
     /// <summary>PS2011 warning: Condition references a missing time node.</summary>
-    public static readonly DiagnosticDescriptor ConditionReferencesMissingTimeNode = new(
+    public static DiagnosticDescriptor ConditionReferencesMissingTimeNode => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2011"),
         "ConditionReferencesMissingTimeNode",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Condition references a missing time node."),
-        "ps2011");
+        "ps2011"));
 
     /// <summary>PS2012 warning: Sound or media relationship missing or not audio; target kept, not evaluated.</summary>
-    public static readonly DiagnosticDescriptor SoundOrMediaRelationshipMissing = new(
+    public static DiagnosticDescriptor SoundOrMediaRelationshipMissing => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2012"),
         "SoundOrMediaRelationshipMissing",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Sound or media relationship missing or not audio; target kept, not evaluated."),
-        "ps2012");
+        "ps2012"));
 
     /// <summary>PS2013 warning: Alternate content with no supported choice and no fallback.</summary>
-    public static readonly DiagnosticDescriptor AlternateContentWithNoSupportedChoice = new(
+    public static DiagnosticDescriptor AlternateContentWithNoSupportedChoice => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2013"),
         "AlternateContentWithNoSupportedChoice",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Alternate content with no supported choice and no fallback."),
-        "ps2013");
+        "ps2013"));
 
     /// <summary>PS2014 info: Unsupported tmFilter or evtFilter ignored by the engine.</summary>
-    public static readonly DiagnosticDescriptor UnsupportedTmFilterOrEvtFilterIgnored = new(
+    public static DiagnosticDescriptor UnsupportedTmFilterOrEvtFilterIgnored => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2014"),
         "UnsupportedTmFilterOrEvtFilterIgnored",
         DiagnosticSeverity.Info,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Unsupported tmFilter or evtFilter ignored by the engine."),
-        "ps2014");
+        "ps2014"));
 
     /// <summary>PS2015 info: Stale mc:AlternateContent around an edited p:timing dropped on write.</summary>
-    public static readonly DiagnosticDescriptor StaleMcAlternateContentAroundEditedP = new(
+    public static DiagnosticDescriptor StaleMcAlternateContentAroundEditedP => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2015"),
         "StaleMcAlternateContentAroundEditedP",
         DiagnosticSeverity.Info,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Stale mc:AlternateContent around an edited p:timing dropped on write."),
-        "ps2015");
+        "ps2015"));
 
     /// <summary>PS2016 info: Behavior skipped by the engine (unsupported attribute, filter or target).</summary>
-    public static readonly DiagnosticDescriptor BehaviorSkippedByEngine = new(
+    public static DiagnosticDescriptor BehaviorSkippedByEngine => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2016"),
         "BehaviorSkippedByEngine",
         DiagnosticSeverity.Info,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Behavior skipped by the engine (unsupported attribute, filter or target)."),
-        "ps2016");
+        "ps2016"));
 
     /// <summary>PS2017 warning: Accel + decel above 100% on read; both scaled down proportionally.</summary>
-    public static readonly DiagnosticDescriptor AccelDecelAbove100OnRead = new(
+    public static DiagnosticDescriptor AccelDecelAbove100OnRead => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2017"),
         "AccelDecelAbove100OnRead",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Accel + decel above 100% on read; both scaled down proportionally."),
-        "ps2017");
+        "ps2017"));
 
     /// <summary>PS2018 info: 3D-model or ink effect, or Morph between 3D models, rendered as a 2D approximation or static state.</summary>
-    public static readonly DiagnosticDescriptor ThreeDModelOrInkEffect = new(
+    public static DiagnosticDescriptor ThreeDModelOrInkEffect => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2018"),
         "ThreeDModelOrInkEffect",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("3D-model or ink effect, or Morph between 3D models, rendered as a 2D approximation or static state."),
-        "ps2018");
+        "ps2018"));
 
     /// <summary>PS2019 info: {count} animation effects were removed, because what they animated is gone.</summary>
-    public static readonly DiagnosticDescriptor AnimationEffectsRemoved = new(
+    public static DiagnosticDescriptor AnimationEffectsRemoved => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2019"),
         "AnimationEffectsRemoved",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("{count} animation effects were removed, because what they animated is gone."),
-        "ps2019");
+        "ps2019"));
 
     /// <summary>PS2101 warning: Part without content type.</summary>
-    public static readonly DiagnosticDescriptor ContentTypeMissing = new(
+    public static DiagnosticDescriptor ContentTypeMissing => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2101"),
         "ContentTypeMissing",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Part without content type."),
-        "ps2101");
+        "ps2101"));
 
     /// <summary>PS2102 warning: Content type does not match relationship type.</summary>
-    public static readonly DiagnosticDescriptor ContentTypeMismatch = new(
+    public static DiagnosticDescriptor ContentTypeMismatch => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2102"),
         "ContentTypeMismatch",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Content type does not match relationship type."),
-        "ps2102");
+        "ps2102"));
 
     /// <summary>PS2103 warning: Malformed XML in a non-main part.</summary>
-    public static readonly DiagnosticDescriptor PartUnreadable = new(
+    public static DiagnosticDescriptor PartUnreadable => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2103"),
         "PartUnreadable",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Malformed XML in a non-main part."),
-        "ps2103");
+        "ps2103"));
 
     /// <summary>PS2104 warning: Internal relationship target missing.</summary>
-    public static readonly DiagnosticDescriptor RelationshipTargetMissing = new(
+    public static DiagnosticDescriptor RelationshipTargetMissing => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2104"),
         "RelationshipTargetMissing",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Internal relationship target missing."),
-        "ps2104");
+        "ps2104"));
 
     /// <summary>PS2105 warning: Part names equal ignoring case.</summary>
-    public static readonly DiagnosticDescriptor PartNameConflict = new(
+    public static DiagnosticDescriptor PartNameConflict => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2105"),
         "PartNameConflict",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Part names equal ignoring case."),
-        "ps2105");
+        "ps2105"));
 
     /// <summary>PS2106 warning: Duplicate relationship ID.</summary>
-    public static readonly DiagnosticDescriptor RelationshipIdDuplicate = new(
+    public static DiagnosticDescriptor RelationshipIdDuplicate => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2106"),
         "RelationshipIdDuplicate",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Duplicate relationship ID."),
-        "ps2106");
+        "ps2106"));
 
     /// <summary>PS2107 warning: Relationship target malformed or outside the package.</summary>
-    public static readonly DiagnosticDescriptor RelationshipTargetInvalid = new(
+    public static DiagnosticDescriptor RelationshipTargetInvalid => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2107"),
         "RelationshipTargetInvalid",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Relationship target malformed or outside the package."),
-        "ps2107");
+        "ps2107"));
 
     /// <summary>PS2108 warning: Unexpected root element.</summary>
-    public static readonly DiagnosticDescriptor UnexpectedRootElement = new(
+    public static DiagnosticDescriptor UnexpectedRootElement => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2108"),
         "UnexpectedRootElement",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Unexpected root element."),
-        "ps2108");
+        "ps2108"));
 
     /// <summary>PS2109 warning: ID list entry repeats a target.</summary>
-    public static readonly DiagnosticDescriptor IdListDuplicate = new(
+    public static DiagnosticDescriptor IdListDuplicate => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2109"),
         "IdListDuplicate",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("ID list entry repeats a target."),
-        "ps2109");
+        "ps2109"));
 
     /// <summary>PS2110 warning: Non-ignorable content in a non-understood namespace.</summary>
-    public static readonly DiagnosticDescriptor NonIgnorableUnknownContent = new(
+    public static DiagnosticDescriptor NonIgnorableUnknownContent => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2110"),
         "NonIgnorableUnknownContent",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Non-ignorable content in a non-understood namespace."),
-        "ps2110");
+        "ps2110"));
 
     /// <summary>PS2111 info: Alternate content without an understood choice or fallback.</summary>
-    public static readonly DiagnosticDescriptor AlternateContentUnresolved = new(
+    public static DiagnosticDescriptor AlternateContentUnresolved => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2111"),
         "AlternateContentUnresolved",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Alternate content without an understood choice or fallback."),
-        "ps2111");
+        "ps2111"));
 
     /// <summary>PS2112 warning: Alternate content fallback dropped.</summary>
-    public static readonly DiagnosticDescriptor AlternateContentFallbackDropped = new(
+    public static DiagnosticDescriptor AlternateContentFallbackDropped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2112"),
         "AlternateContentFallbackDropped",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Alternate content fallback dropped."),
-        "ps2112");
+        "ps2112"));
 
     /// <summary>PS2113 info: Unreachable part.</summary>
-    public static readonly DiagnosticDescriptor UnreachablePartDropped = new(
+    public static DiagnosticDescriptor UnreachablePartDropped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2113"),
         "UnreachablePartDropped",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Unreachable part."),
-        "ps2113");
+        "ps2113"));
 
     /// <summary>PS2114 info: Presentation-properties, view-properties or table-styles part missing.</summary>
-    public static readonly DiagnosticDescriptor SettingsPartMissing = new(
+    public static DiagnosticDescriptor SettingsPartMissing => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2114"),
         "SettingsPartMissing",
         DiagnosticSeverity.Info,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Presentation-properties, view-properties or table-styles part missing."),
-        "ps2114");
+        "ps2114"));
 
     /// <summary>PS2115 warning: Macro content dropped.</summary>
-    public static readonly DiagnosticDescriptor MacroContentDropped = new(
+    public static DiagnosticDescriptor MacroContentDropped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2115"),
         "MacroContentDropped",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Security,
         CompositeFormatTemplate.Parse("Macro content dropped."),
-        "ps2115");
+        "ps2115"));
 
     /// <summary>PS2116 warning: Strict incompatible content.</summary>
-    public static readonly DiagnosticDescriptor StrictIncompatibleContent = new(
+    public static DiagnosticDescriptor StrictIncompatibleContent => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2116"),
         "StrictIncompatibleContent",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Compatibility,
         CompositeFormatTemplate.Parse("Strict incompatible content."),
-        "ps2116");
+        "ps2116"));
 
     /// <summary>PS2117 info: Thumbnail stale.</summary>
-    public static readonly DiagnosticDescriptor ThumbnailStale = new(
+    public static DiagnosticDescriptor ThumbnailStale => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2117"),
         "ThumbnailStale",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Thumbnail stale."),
-        "ps2117");
+        "ps2117"));
 
     /// <summary>PS2118 info: Extension and main content type disagree.</summary>
-    public static readonly DiagnosticDescriptor VariantMismatch = new(
+    public static DiagnosticDescriptor VariantMismatch => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2118"),
         "VariantMismatch",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Extension and main content type disagree."),
-        "ps2118");
+        "ps2118"));
 
     /// <summary>PS2119 warning: Slide related but not listed in p:sldIdLst.</summary>
-    public static readonly DiagnosticDescriptor SlideNotListed = new(
+    public static DiagnosticDescriptor SlideNotListed => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2119"),
         "SlideNotListed",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Slide related but not listed in p:sldIdLst."),
-        "ps2119");
+        "ps2119"));
 
     /// <summary>PS2120 warning: Layout related from a slide but not listed by its master.</summary>
-    public static readonly DiagnosticDescriptor LayoutNotListed = new(
+    public static DiagnosticDescriptor LayoutNotListed => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2120"),
         "LayoutNotListed",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Layout related from a slide but not listed by its master."),
-        "ps2120");
+        "ps2120"));
 
     /// <summary>PS2121 warning: Master without layouts.</summary>
-    public static readonly DiagnosticDescriptor MasterWithoutLayouts = new(
+    public static DiagnosticDescriptor MasterWithoutLayouts => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2121"),
         "MasterWithoutLayouts",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Master without layouts."),
-        "ps2121");
+        "ps2121"));
 
     /// <summary>PS2122 warning: Thumbnail rejected.</summary>
-    public static readonly DiagnosticDescriptor ThumbnailRejected = new(
+    public static DiagnosticDescriptor ThumbnailRejected => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2122"),
         "ThumbnailRejected",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Thumbnail rejected."),
-        "ps2122");
+        "ps2122"));
 
     /// <summary>PS2123 warning: Duplicate element that the schema allows once; only the first is kept.</summary>
-    public static readonly DiagnosticDescriptor DuplicateElementDropped = new(
+    public static DiagnosticDescriptor DuplicateElementDropped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2123"),
         "DuplicateElementDropped",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Duplicate element that the schema allows once; only the first is kept."),
-        "ps2123");
+        "ps2123"));
 
     /// <summary>PS2201 warning: Current User missing or invalid; user edit recovered by scanning.</summary>
-    public static readonly DiagnosticDescriptor CurrentUserMissingOrInvalid = new(
+    public static DiagnosticDescriptor CurrentUserMissingOrInvalid => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2201"),
         "CurrentUserMissingOrInvalid",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Current User missing or invalid; user edit recovered by scanning."),
-        "ps2201");
+        "ps2201"));
 
     /// <summary>PS2202 warning: User-edit chain cycle or overflow; directory built from the edits read.</summary>
-    public static readonly DiagnosticDescriptor UserEditChainCycleOrOverflow = new(
+    public static DiagnosticDescriptor UserEditChainCycleOrOverflow => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2202"),
         "UserEditChainCycleOrOverflow",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("User-edit chain cycle or overflow; directory built from the edits read."),
-        "ps2202");
+        "ps2202"));
 
     /// <summary>PS2203 warning: Invalid persist directory entry or persist object kind mismatch; reference dropped.</summary>
-    public static readonly DiagnosticDescriptor InvalidPersistDirectoryEntryOrPersist = new(
+    public static DiagnosticDescriptor InvalidPersistDirectoryEntryOrPersist => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2203"),
         "InvalidPersistDirectoryEntryOrPersist",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Invalid persist directory entry or persist object kind mismatch; reference dropped."),
-        "ps2203");
+        "ps2203"));
 
     /// <summary>PS2204 warning: Record length exceeds its parent or structure; record clamped or skipped.</summary>
-    public static readonly DiagnosticDescriptor RecordLengthExceedsItsParent = new(
+    public static DiagnosticDescriptor RecordLengthExceedsItsParent => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2204"),
         "RecordLengthExceedsItsParent",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("Record length exceeds its parent or structure; record clamped or skipped."),
-        "ps2204");
+        "ps2204"));
 
     /// <summary>PS2205 info: Unknown or misplaced record preserved.</summary>
-    public static readonly DiagnosticDescriptor UnknownOrMisplacedRecordPreserved = new(
+    public static DiagnosticDescriptor UnknownOrMisplacedRecordPreserved => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2205"),
         "UnknownOrMisplacedRecordPreserved",
         DiagnosticSeverity.Info,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Unknown or misplaced record preserved."),
-        "ps2205");
+        "ps2205"));
 
     /// <summary>PS2206 info: Unexpected record version, instance or duplicate property accepted.</summary>
-    public static readonly DiagnosticDescriptor UnexpectedRecordVersionInstanceOrDuplicate = new(
+    public static DiagnosticDescriptor UnexpectedRecordVersionInstanceOrDuplicate => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2206"),
         "UnexpectedRecordVersionInstanceOrDuplicate",
         DiagnosticSeverity.Info,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Unexpected record version, instance or duplicate property accepted."),
-        "ps2206");
+        "ps2206"));
 
     /// <summary>PS2207 warning: Text style runs do not cover the text; runs repaired.</summary>
-    public static readonly DiagnosticDescriptor TextStyleRunsDoNotCover = new(
+    public static DiagnosticDescriptor TextStyleRunsDoNotCover => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2207"),
         "TextStyleRunsDoNotCover",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("Text style runs do not cover the text; runs repaired."),
-        "ps2207");
+        "ps2207"));
 
     /// <summary>PS2208 warning: Broken slide, master or notes reference; default used or ID renumbered.</summary>
-    public static readonly DiagnosticDescriptor BrokenSlideMasterOrNotesReference = new(
+    public static DiagnosticDescriptor BrokenSlideMasterOrNotesReference => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2208"),
         "BrokenSlideMasterOrNotesReference",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Broken slide, master or notes reference; default used or ID renumbered."),
-        "ps2208");
+        "ps2208"));
 
     /// <summary>PS2209 warning: Missing or unreadable blip; empty picture placeholder.</summary>
-    public static readonly DiagnosticDescriptor MissingOrUnreadableBlip = new(
+    public static DiagnosticDescriptor MissingOrUnreadableBlip => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2209"),
         "MissingOrUnreadableBlip",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Missing or unreadable blip; empty picture placeholder."),
-        "ps2209");
+        "ps2209"));
 
     /// <summary>PS2210 warning: Blip or storage decompression failed or size mismatch.</summary>
-    public static readonly DiagnosticDescriptor BlipOrStorageDecompressionFailed = new(
+    public static DiagnosticDescriptor BlipOrStorageDecompressionFailed => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2210"),
         "BlipOrStorageDecompressionFailed",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Blip or storage decompression failed or size mismatch."),
-        "ps2210");
+        "ps2210"));
 
     /// <summary>PS2211 info: Round-trip record or metroBlob checksum mismatch; binary data used.</summary>
-    public static readonly DiagnosticDescriptor RoundTripRecordOrMetroBlobChecksum = new(
+    public static DiagnosticDescriptor RoundTripRecordOrMetroBlobChecksum => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2211"),
         "RoundTripRecordOrMetroBlobChecksum",
         DiagnosticSeverity.Info,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Round-trip record or metroBlob checksum mismatch; binary data used."),
-        "ps2211");
+        "ps2211"));
 
     /// <summary>PS2212 warning: Round-trip record content invalid; ignored.</summary>
-    public static readonly DiagnosticDescriptor RoundTripRecordContentInvalid = new(
+    public static DiagnosticDescriptor RoundTripRecordContentInvalid => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2212"),
         "RoundTripRecordContentInvalid",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Round-trip record content invalid; ignored."),
-        "ps2212");
+        "ps2212"));
 
     /// <summary>PS2213 info: Layout, theme or derived master synthesized.</summary>
-    public static readonly DiagnosticDescriptor LayoutThemeOrDerivedMasterSynthesized = new(
+    public static DiagnosticDescriptor LayoutThemeOrDerivedMasterSynthesized => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2213"),
         "LayoutThemeOrDerivedMasterSynthesized",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Layout, theme or derived master synthesized."),
-        "ps2213");
+        "ps2213"));
 
     /// <summary>PS2215 warning: Extended timing invalid; legacy animation used.</summary>
-    public static readonly DiagnosticDescriptor ExtendedTimingInvalid = new(
+    public static DiagnosticDescriptor ExtendedTimingInvalid => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2215"),
         "ExtendedTimingInvalid",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Extended timing invalid; legacy animation used."),
-        "ps2215");
+        "ps2215"));
 
     /// <summary>PS2218 error: PowerPoint 95 (or older) file not supported.</summary>
-    public static readonly DiagnosticDescriptor PowerPoint95 = new(
+    public static DiagnosticDescriptor PowerPoint95 => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2218"),
         "PowerPoint95",
         DiagnosticSeverity.Error,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("PowerPoint 95 (or older) file not supported."),
-        "ps2218");
+        "ps2218"));
 
     /// <summary>PS2219 info: PICT picture kept without decoding.</summary>
-    public static readonly DiagnosticDescriptor PICTPictureKeptWithoutDecoding = new(
+    public static DiagnosticDescriptor PICTPictureKeptWithoutDecoding => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2219"),
         "PICTPictureKeptWithoutDecoding",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("PICT picture kept without decoding."),
-        "ps2219");
+        "ps2219"));
 
     /// <summary>PS2220 info: Incremental saves flattened into one user edit.</summary>
-    public static readonly DiagnosticDescriptor IncrementalSavesFlattenedIntoOneUser = new(
+    public static DiagnosticDescriptor IncrementalSavesFlattenedIntoOneUser => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2220"),
         "IncrementalSavesFlattenedIntoOneUser",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Incremental saves flattened into one user edit."),
-        "ps2220");
+        "ps2220"));
 
     /// <summary>PS2221 warning: Scheme color index out of range.</summary>
-    public static readonly DiagnosticDescriptor SchemeColorIndexOutOfRange = new(
+    public static DiagnosticDescriptor SchemeColorIndexOutOfRange => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2221"),
         "SchemeColorIndexOutOfRange",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Scheme color index out of range."),
-        "ps2221");
+        "ps2221"));
 
     /// <summary>PS2223 warning: Outline text reference or hyperlink location unresolved.</summary>
-    public static readonly DiagnosticDescriptor OutlineTextReferenceOrHyperlinkLocation = new(
+    public static DiagnosticDescriptor OutlineTextReferenceOrHyperlinkLocation => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2223"),
         "OutlineTextReferenceOrHyperlinkLocation",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Outline text reference or hyperlink location unresolved."),
-        "ps2223");
+        "ps2223"));
 
     /// <summary>PS2224 warning: Invalid property in a property set skipped.</summary>
-    public static readonly DiagnosticDescriptor InvalidPropertyInPropertySetSkipped = new(
+    public static DiagnosticDescriptor InvalidPropertyInPropertySetSkipped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2224"),
         "InvalidPropertyInPropertySetSkipped",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Invalid property in a property set skipped."),
-        "ps2224");
+        "ps2224"));
 
     /// <summary>PS2225 warning: Table group could not be converted to a table.</summary>
-    public static readonly DiagnosticDescriptor TableGroupCouldNotBeConverted = new(
+    public static DiagnosticDescriptor TableGroupCouldNotBeConverted => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2225"),
         "TableGroupCouldNotBeConverted",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Table group could not be converted to a table."),
-        "ps2225");
+        "ps2225"));
 
     /// <summary>PS2226 warning: {count} characters that text cannot hold were replaced with U+FFFD.</summary>
-    public static readonly DiagnosticDescriptor InvalidTextCharactersReplaced = new(
+    public static DiagnosticDescriptor InvalidTextCharactersReplaced => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2226"),
         "InvalidTextCharactersReplaced",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("{count} characters that text cannot hold were replaced with U+FFFD."),
-        "ps2226");
+        "ps2226"));
 
     /// <summary>PS2240 info: Value clamped to the binary range (levels, sizes).</summary>
-    public static readonly DiagnosticDescriptor ValueClampedToBinaryRange = new(
+    public static DiagnosticDescriptor ValueClampedToBinaryRange => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2240"),
         "ValueClampedToBinaryRange",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Value clamped to the binary range (levels, sizes)."),
-        "ps2240");
+        "ps2240"));
 
     /// <summary>PS2241 warning: Shape effect dropped or approximated.</summary>
-    public static readonly DiagnosticDescriptor ShapeEffectDroppedOrApproximated = new(
+    public static DiagnosticDescriptor ShapeEffectDroppedOrApproximated => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2241"),
         "ShapeEffectDroppedOrApproximated",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Shape effect dropped or approximated."),
-        "ps2241");
+        "ps2241"));
 
     /// <summary>PS2242 warning: Fill approximated.</summary>
-    public static readonly DiagnosticDescriptor FillApproximated = new(
+    public static DiagnosticDescriptor FillApproximated => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2242"),
         "FillApproximated",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Fill approximated."),
-        "ps2242");
+        "ps2242"));
 
     /// <summary>PS2243 warning: Line approximated.</summary>
-    public static readonly DiagnosticDescriptor LineApproximated = new(
+    public static DiagnosticDescriptor LineApproximated => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2243"),
         "LineApproximated",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Line approximated."),
-        "ps2243");
+        "ps2243"));
 
     /// <summary>PS2244 warning: SmartArt written as shapes or picture.</summary>
-    public static readonly DiagnosticDescriptor SmartArtWrittenAsShapesOrPicture = new(
+    public static DiagnosticDescriptor SmartArtWrittenAsShapesOrPicture => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2244"),
         "SmartArtWrittenAsShapesOrPicture",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("SmartArt written as shapes or picture."),
-        "ps2244");
+        "ps2244"));
 
     /// <summary>PS2245 warning: Chart written as picture.</summary>
-    public static readonly DiagnosticDescriptor ChartWrittenAsPicture = new(
+    public static DiagnosticDescriptor ChartWrittenAsPicture => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2245"),
         "ChartWrittenAsPicture",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Chart written as picture."),
-        "ps2245");
+        "ps2245"));
 
     /// <summary>PS2246 warning: Media linked or reduced to poster frame.</summary>
-    public static readonly DiagnosticDescriptor MediaLinkedOrReducedToPoster = new(
+    public static DiagnosticDescriptor MediaLinkedOrReducedToPoster => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2246"),
         "MediaLinkedOrReducedToPoster",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Media linked or reduced to poster frame."),
-        "ps2246");
+        "ps2246"));
 
     /// <summary>PS2247 warning: Transition approximated.</summary>
-    public static readonly DiagnosticDescriptor TransitionApproximated = new(
+    public static DiagnosticDescriptor TransitionApproximated => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2247"),
         "TransitionApproximated",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Transition approximated."),
-        "ps2247");
+        "ps2247"));
 
     /// <summary>PS2248 warning: Animation approximated.</summary>
-    public static readonly DiagnosticDescriptor AnimationApproximated = new(
+    public static DiagnosticDescriptor AnimationApproximated => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2248"),
         "AnimationApproximated",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Animation approximated."),
-        "ps2248");
+        "ps2248"));
 
     /// <summary>PS2249 info: Table style flattened into direct formatting.</summary>
-    public static readonly DiagnosticDescriptor TableStyleFlattenedIntoDirectFormatting = new(
+    public static DiagnosticDescriptor TableStyleFlattenedIntoDirectFormatting => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2249"),
         "TableStyleFlattenedIntoDirectFormatting",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Table style flattened into direct formatting."),
-        "ps2249");
+        "ps2249"));
 
     /// <summary>PS2250 warning: Text property dropped or approximated.</summary>
-    public static readonly DiagnosticDescriptor TextPropertyDroppedOrApproximated = new(
+    public static DiagnosticDescriptor TextPropertyDroppedOrApproximated => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2250"),
         "TextPropertyDroppedOrApproximated",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Text property dropped or approximated."),
-        "ps2250");
+        "ps2250"));
 
     /// <summary>PS2251 info: Preset written as custom geometry.</summary>
-    public static readonly DiagnosticDescriptor PresetWrittenAsCustomGeometry = new(
+    public static DiagnosticDescriptor PresetWrittenAsCustomGeometry => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2251"),
         "PresetWrittenAsCustomGeometry",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Preset written as custom geometry."),
-        "ps2251");
+        "ps2251"));
 
     /// <summary>PS2253 warning: Threaded comments flattened.</summary>
-    public static readonly DiagnosticDescriptor ThreadedCommentsFlattened = new(
+    public static DiagnosticDescriptor ThreadedCommentsFlattened => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2253"),
         "ThreadedCommentsFlattened",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Threaded comments flattened."),
-        "ps2253");
+        "ps2253"));
 
     /// <summary>PS2254 warning: Sections dropped.</summary>
-    public static readonly DiagnosticDescriptor SectionsDropped = new(
+    public static DiagnosticDescriptor SectionsDropped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2254"),
         "SectionsDropped",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Sections dropped."),
-        "ps2254");
+        "ps2254"));
 
     /// <summary>PS2255 info: Image converted to PNG.</summary>
-    public static readonly DiagnosticDescriptor ImageConvertedToPNG = new(
+    public static DiagnosticDescriptor ImageConvertedToPNG => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2255"),
         "ImageConvertedToPNG",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Image converted to PNG."),
-        "ps2255");
+        "ps2255"));
 
     /// <summary>PS2256 warning: Placeholder type mapped to nearest.</summary>
-    public static readonly DiagnosticDescriptor PlaceholderTypeMappedToNearest = new(
+    public static DiagnosticDescriptor PlaceholderTypeMappedToNearest => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2256"),
         "PlaceholderTypeMappedToNearest",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Placeholder type mapped to nearest."),
-        "ps2256");
+        "ps2256"));
 
     /// <summary>PS2257 warning: Hyperlink option dropped.</summary>
-    public static readonly DiagnosticDescriptor HyperlinkOptionDropped = new(
+    public static DiagnosticDescriptor HyperlinkOptionDropped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2257"),
         "HyperlinkOptionDropped",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Hyperlink option dropped."),
-        "ps2257");
+        "ps2257"));
 
     /// <summary>PS2258 warning: Embedded font dropped.</summary>
-    public static readonly DiagnosticDescriptor EmbeddedFontDropped = new(
+    public static DiagnosticDescriptor EmbeddedFontDropped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2258"),
         "EmbeddedFontDropped",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Embedded font dropped."),
-        "ps2258");
+        "ps2258"));
 
     /// <summary>PS2259 warning: Custom XML part dropped.</summary>
-    public static readonly DiagnosticDescriptor CustomXMLPartDropped = new(
+    public static DiagnosticDescriptor CustomXMLPartDropped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2259"),
         "CustomXMLPartDropped",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Custom XML part dropped."),
-        "ps2259");
+        "ps2259"));
 
     /// <summary>PS2260 warning: Math written as picture.</summary>
-    public static readonly DiagnosticDescriptor MathWrittenAsPicture = new(
+    public static DiagnosticDescriptor MathWrittenAsPicture => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2260"),
         "MathWrittenAsPicture",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Math written as picture."),
-        "ps2260");
+        "ps2260"));
 
     /// <summary>PS2261 warning: Ink written as picture.</summary>
-    public static readonly DiagnosticDescriptor InkWrittenAsPicture = new(
+    public static DiagnosticDescriptor InkWrittenAsPicture => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2261"),
         "InkWrittenAsPicture",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Ink written as picture."),
-        "ps2261");
+        "ps2261"));
 
     /// <summary>PS2262 warning: Zoom object written as picture.</summary>
-    public static readonly DiagnosticDescriptor ZoomObjectWrittenAsPicture = new(
+    public static DiagnosticDescriptor ZoomObjectWrittenAsPicture => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2262"),
         "ZoomObjectWrittenAsPicture",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Zoom object written as picture."),
-        "ps2262");
+        "ps2262"));
 
     /// <summary>PS2263 warning: 3D model or other graphic frame written as picture.</summary>
-    public static readonly DiagnosticDescriptor ThreeDModelOrOtherGraphicFrame = new(
+    public static DiagnosticDescriptor ThreeDModelOrOtherGraphicFrame => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2263"),
         "ThreeDModelOrOtherGraphicFrame",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("3D model or other graphic frame written as picture."),
-        "ps2263");
+        "ps2263"));
 
     /// <summary>PS2264 info: Round-trip records disabled; theme features reduced to scheme colors and fonts.</summary>
-    public static readonly DiagnosticDescriptor RoundTripRecordsDisabled = new(
+    public static DiagnosticDescriptor RoundTripRecordsDisabled => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2264"),
         "RoundTripRecordsDisabled",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Round-trip records disabled; theme features reduced to scheme colors and fonts."),
-        "ps2264");
+        "ps2264"));
 
     /// <summary>PS2301 warning: Mimetype entry misplaced, compressed or missing.</summary>
-    public static readonly DiagnosticDescriptor MimetypeEntryMisplacedCompressedOrMissing = new(
+    public static DiagnosticDescriptor MimetypeEntryMisplacedCompressedOrMissing => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2301"),
         "MimetypeEntryMisplacedCompressedOrMissing",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Mimetype entry misplaced, compressed or missing."),
-        "ps2301");
+        "ps2301"));
 
     /// <summary>PS2302 warning: Manifest missing; reconstructed.</summary>
-    public static readonly DiagnosticDescriptor ManifestMissing = new(
+    public static DiagnosticDescriptor ManifestMissing => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2302"),
         "ManifestMissing",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Manifest missing; reconstructed."),
-        "ps2302");
+        "ps2302"));
 
     /// <summary>PS2303 warning: Manifest and ZIP entries disagree.</summary>
-    public static readonly DiagnosticDescriptor ManifestAndZIPEntriesDisagree = new(
+    public static DiagnosticDescriptor ManifestAndZIPEntriesDisagree => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2303"),
         "ManifestAndZIPEntriesDisagree",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Manifest and ZIP entries disagree."),
-        "ps2303");
+        "ps2303"));
 
     /// <summary>PS2304 warning: Newer ODF version read best effort.</summary>
-    public static readonly DiagnosticDescriptor NewerODFVersionReadBestEffort = new(
+    public static DiagnosticDescriptor NewerODFVersionReadBestEffort => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2304"),
         "NewerODFVersionReadBestEffort",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Compatibility,
         CompositeFormatTemplate.Parse("Newer ODF version read best effort."),
-        "ps2304");
+        "ps2304"));
 
     /// <summary>PS2305 info: Foreign or unmapped content preserved.</summary>
-    public static readonly DiagnosticDescriptor ForeignOrUnmappedContentPreserved = new(
+    public static DiagnosticDescriptor ForeignOrUnmappedContentPreserved => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2305"),
         "ForeignOrUnmappedContentPreserved",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Foreign or unmapped content preserved."),
-        "ps2305");
+        "ps2305"));
 
     /// <summary>PS2306 warning: Unresolved or duplicate reference (style, page, ID).</summary>
-    public static readonly DiagnosticDescriptor UnresolvedOrDuplicateReference = new(
+    public static DiagnosticDescriptor UnresolvedOrDuplicateReference => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2306"),
         "UnresolvedOrDuplicateReference",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Unresolved or duplicate reference (style, page, ID)."),
-        "ps2306");
+        "ps2306"));
 
     /// <summary>PS2307 warning: Style inheritance cycle.</summary>
-    public static readonly DiagnosticDescriptor StyleInheritanceCycle = new(
+    public static DiagnosticDescriptor StyleInheritanceCycle => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2307"),
         "StyleInheritanceCycle",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Style inheritance cycle."),
-        "ps2307");
+        "ps2307"));
 
     /// <summary>PS2308 warning: Invalid attribute value ignored.</summary>
-    public static readonly DiagnosticDescriptor InvalidAttributeValueIgnored = new(
+    public static DiagnosticDescriptor InvalidAttributeValueIgnored => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2308"),
         "InvalidAttributeValueIgnored",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Invalid attribute value ignored."),
-        "ps2308");
+        "ps2308"));
 
     /// <summary>PS2309 warning: Unknown master page; first master used.</summary>
-    public static readonly DiagnosticDescriptor UnknownMasterPage = new(
+    public static DiagnosticDescriptor UnknownMasterPage => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2309"),
         "UnknownMasterPage",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Unknown master page; first master used."),
-        "ps2309");
+        "ps2309"));
 
     /// <summary>PS2310 info: Layout synthesized from a presentation page layout.</summary>
-    public static readonly DiagnosticDescriptor LayoutSynthesizedFromPresentationPageLayout = new(
+    public static DiagnosticDescriptor LayoutSynthesizedFromPresentationPageLayout => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2310"),
         "LayoutSynthesizedFromPresentationPageLayout",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Layout synthesized from a presentation page layout."),
-        "ps2310");
+        "ps2310"));
 
     /// <summary>PS2311 warning: Placeholder could not be matched to a layout placeholder.</summary>
-    public static readonly DiagnosticDescriptor PlaceholderCouldNotBeMatched = new(
+    public static DiagnosticDescriptor PlaceholderCouldNotBeMatched => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2311"),
         "PlaceholderCouldNotBeMatched",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Placeholder could not be matched to a layout placeholder."),
-        "ps2311");
+        "ps2311"));
 
     /// <summary>PS2312 warning: Invalid enhanced-geometry formula.</summary>
-    public static readonly DiagnosticDescriptor InvalidEnhancedGeometryFormula = new(
+    public static DiagnosticDescriptor InvalidEnhancedGeometryFormula => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2312"),
         "InvalidEnhancedGeometryFormula",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Invalid enhanced-geometry formula."),
-        "ps2312");
+        "ps2312"));
 
     /// <summary>PS2313 info: Unknown custom-shape type; path geometry used.</summary>
-    public static readonly DiagnosticDescriptor UnknownCustomShapeType = new(
+    public static DiagnosticDescriptor UnknownCustomShapeType => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2313"),
         "UnknownCustomShapeType",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Unknown custom-shape type; path geometry used."),
-        "ps2313");
+        "ps2313"));
 
     /// <summary>PS2314 info: Gradient approximated on load.</summary>
-    public static readonly DiagnosticDescriptor GradientApproximatedOnLoad = new(
+    public static DiagnosticDescriptor GradientApproximatedOnLoad => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2314"),
         "GradientApproximatedOnLoad",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Gradient approximated on load."),
-        "ps2314");
+        "ps2314"));
 
     /// <summary>PS2315 warning: Hatch fill approximated by a pattern.</summary>
-    public static readonly DiagnosticDescriptor HatchFillApproximatedByPattern = new(
+    public static DiagnosticDescriptor HatchFillApproximatedByPattern => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2315"),
         "HatchFillApproximatedByPattern",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Hatch fill approximated by a pattern."),
-        "ps2315");
+        "ps2315"));
 
     /// <summary>PS2316 info: Line marker approximated.</summary>
-    public static readonly DiagnosticDescriptor LineMarkerApproximated = new(
+    public static DiagnosticDescriptor LineMarkerApproximated => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2316"),
         "LineMarkerApproximated",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Line marker approximated."),
-        "ps2316");
+        "ps2316"));
 
     /// <summary>PS2317 warning: Transform skew dropped.</summary>
-    public static readonly DiagnosticDescriptor TransformSkewDropped = new(
+    public static DiagnosticDescriptor TransformSkewDropped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2317"),
         "TransformSkewDropped",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Transform skew dropped."),
-        "ps2317");
+        "ps2317"));
 
     /// <summary>PS2318 warning: Chart class not mapped; replacement image used.</summary>
-    public static readonly DiagnosticDescriptor ChartClassNotMapped = new(
+    public static DiagnosticDescriptor ChartClassNotMapped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2318"),
         "ChartClassNotMapped",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Chart class not mapped; replacement image used."),
-        "ps2318");
+        "ps2318"));
 
     /// <summary>PS2319 info: Embedded document kept as an embedded object.</summary>
-    public static readonly DiagnosticDescriptor EmbeddedDocumentKeptAsEmbeddedObject = new(
+    public static DiagnosticDescriptor EmbeddedDocumentKeptAsEmbeddedObject => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2319"),
         "EmbeddedDocumentKeptAsEmbeddedObject",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Embedded document kept as an embedded object."),
-        "ps2319");
+        "ps2319"));
 
     /// <summary>PS2320 info: Replacement image format not decodable (SVM).</summary>
-    public static readonly DiagnosticDescriptor ReplacementImageFormatNotDecodable = new(
+    public static DiagnosticDescriptor ReplacementImageFormatNotDecodable => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2320"),
         "ReplacementImageFormatNotDecodable",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Replacement image format not decodable (SVM)."),
-        "ps2320");
+        "ps2320"));
 
     /// <summary>PS2321 warning: Timing node or key spline dropped or approximated.</summary>
-    public static readonly DiagnosticDescriptor TimingNodeOrKeySplineDropped = new(
+    public static DiagnosticDescriptor TimingNodeOrKeySplineDropped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2321"),
         "TimingNodeOrKeySplineDropped",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Timing node or key spline dropped or approximated."),
-        "ps2321");
+        "ps2321"));
 
     /// <summary>PS2322 info: Unknown animation preset; custom effect kept.</summary>
-    public static readonly DiagnosticDescriptor UnknownAnimationPreset = new(
+    public static DiagnosticDescriptor UnknownAnimationPreset => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2322"),
         "UnknownAnimationPreset",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Unknown animation preset; custom effect kept."),
-        "ps2322");
+        "ps2322"));
 
     /// <summary>PS2323 warning: Transition unknown or approximated.</summary>
-    public static readonly DiagnosticDescriptor TransitionUnknownOrApproximated = new(
+    public static DiagnosticDescriptor TransitionUnknownOrApproximated => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2323"),
         "TransitionUnknownOrApproximated",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Transition unknown or approximated."),
-        "ps2323");
+        "ps2323"));
 
     /// <summary>PS2324 warning: Several notes layouts merged into one notes master.</summary>
-    public static readonly DiagnosticDescriptor SeveralNotesLayoutsMergedIntoOne = new(
+    public static DiagnosticDescriptor SeveralNotesLayoutsMergedIntoOne => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2324"),
         "SeveralNotesLayoutsMergedIntoOne",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Several notes layouts merged into one notes master."),
-        "ps2324");
+        "ps2324"));
 
     /// <summary>PS2325 info: Text, picture or field feature approximated or preserved only.</summary>
-    public static readonly DiagnosticDescriptor TextPictureOrFieldFeatureApproximated = new(
+    public static DiagnosticDescriptor TextPictureOrFieldFeatureApproximated => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2325"),
         "TextPictureOrFieldFeatureApproximated",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Text, picture or field feature approximated or preserved only."),
-        "ps2325");
+        "ps2325"));
 
     /// <summary>PS2326 warning: List level or numbering approximated.</summary>
-    public static readonly DiagnosticDescriptor ListLevelOrNumberingApproximated = new(
+    public static DiagnosticDescriptor ListLevelOrNumberingApproximated => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2326"),
         "ListLevelOrNumberingApproximated",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("List level or numbering approximated."),
-        "ps2326");
+        "ps2326"));
 
     /// <summary>PS2327 warning: Table structure repaired.</summary>
-    public static readonly DiagnosticDescriptor TableStructureRepaired = new(
+    public static DiagnosticDescriptor TableStructureRepaired => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2327"),
         "TableStructureRepaired",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Table structure repaired."),
-        "ps2327");
+        "ps2327"));
 
     /// <summary>PS2329 info: Settings preserved without a model equivalent.</summary>
-    public static readonly DiagnosticDescriptor SettingsPreservedWithoutModelEquivalent = new(
+    public static DiagnosticDescriptor SettingsPreservedWithoutModelEquivalent => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2329"),
         "SettingsPreservedWithoutModelEquivalent",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Settings preserved without a model equivalent."),
-        "ps2329");
+        "ps2329"));
 
     /// <summary>PS2330 warning: 3D scene preserved; rendered as placeholder.</summary>
-    public static readonly DiagnosticDescriptor ThreeDScenePreserved = new(
+    public static DiagnosticDescriptor ThreeDScenePreserved => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2330"),
         "ThreeDScenePreserved",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("3D scene preserved; rendered as placeholder."),
-        "ps2330");
+        "ps2330"));
 
     /// <summary>PS2331 info: Caption or measure converted to shapes.</summary>
-    public static readonly DiagnosticDescriptor CaptionOrMeasureConvertedToShapes = new(
+    public static DiagnosticDescriptor CaptionOrMeasureConvertedToShapes => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2331"),
         "CaptionOrMeasureConvertedToShapes",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Caption or measure converted to shapes."),
-        "ps2331");
+        "ps2331"));
 
     /// <summary>PS2332 info: Control, applet or floating frame preserved.</summary>
-    public static readonly DiagnosticDescriptor ControlAppletOrFloatingFramePreserved = new(
+    public static DiagnosticDescriptor ControlAppletOrFloatingFramePreserved => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2332"),
         "ControlAppletOrFloatingFramePreserved",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Control, applet or floating frame preserved."),
-        "ps2332");
+        "ps2332"));
 
     /// <summary>PS2334 warning: Document signatures removed because content changed.</summary>
-    public static readonly DiagnosticDescriptor DocumentSignaturesRemovedBecauseContentChanged = new(
+    public static DiagnosticDescriptor DocumentSignaturesRemovedBecauseContentChanged => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2334"),
         "DocumentSignaturesRemovedBecauseContentChanged",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Signature,
         CompositeFormatTemplate.Parse("Document signatures removed because content changed."),
-        "ps2334");
+        "ps2334"));
 
     /// <summary>PS2335 info: Legacy Blowfish encryption read.</summary>
-    public static readonly DiagnosticDescriptor LegacyBlowfishEncryptionRead = new(
+    public static DiagnosticDescriptor LegacyBlowfishEncryptionRead => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2335"),
         "LegacyBlowfishEncryptionRead",
         DiagnosticSeverity.Info,
         DiagnosticCategory.Security,
         CompositeFormatTemplate.Parse("Legacy Blowfish encryption read."),
-        "ps2335");
+        "ps2335"));
 
     /// <summary>PS2336 error: Unsupported encryption algorithm.</summary>
-    public static readonly DiagnosticDescriptor UnsupportedEncryptionAlgorithm = new(
+    public static DiagnosticDescriptor UnsupportedEncryptionAlgorithm => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2336"),
         "UnsupportedEncryptionAlgorithm",
         DiagnosticSeverity.Error,
         DiagnosticCategory.Security,
         CompositeFormatTemplate.Parse("Unsupported encryption algorithm."),
-        "ps2336");
+        "ps2336"));
 
     /// <summary>PS2337 info: Unitless angle interpreted by producer rule.</summary>
-    public static readonly DiagnosticDescriptor UnitlessAngleInterpretedByProducerRule = new(
+    public static DiagnosticDescriptor UnitlessAngleInterpretedByProducerRule => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2337"),
         "UnitlessAngleInterpretedByProducerRule",
         DiagnosticSeverity.Info,
         DiagnosticCategory.Compatibility,
         CompositeFormatTemplate.Parse("Unitless angle interpreted by producer rule."),
-        "ps2337");
+        "ps2337"));
 
     /// <summary>PS2338 warning: Master pages with different sizes; first size used.</summary>
-    public static readonly DiagnosticDescriptor MasterPagesWithDifferentSizes = new(
+    public static DiagnosticDescriptor MasterPagesWithDifferentSizes => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2338"),
         "MasterPagesWithDifferentSizes",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Master pages with different sizes; first size used."),
-        "ps2338");
+        "ps2338"));
 
     /// <summary>PS2339 info: Path stretch points approximated.</summary>
-    public static readonly DiagnosticDescriptor PathStretchPointsApproximated = new(
+    public static DiagnosticDescriptor PathStretchPointsApproximated => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2339"),
         "PathStretchPointsApproximated",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Path stretch points approximated."),
-        "ps2339");
+        "ps2339"));
 
     /// <summary>PS2340 info: Theme colors and fonts resolved to fixed values.</summary>
-    public static readonly DiagnosticDescriptor ThemeColorsAndFontsResolved = new(
+    public static DiagnosticDescriptor ThemeColorsAndFontsResolved => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2340"),
         "ThemeColorsAndFontsResolved",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Theme colors and fonts resolved to fixed values."),
-        "ps2340");
+        "ps2340"));
 
     /// <summary>PS2341 info: Layouts written as master pages.</summary>
-    public static readonly DiagnosticDescriptor LayoutsWrittenAsMasterPages = new(
+    public static DiagnosticDescriptor LayoutsWrittenAsMasterPages => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2341"),
         "LayoutsWrittenAsMasterPages",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Layouts written as master pages."),
-        "ps2341");
+        "ps2341"));
 
     /// <summary>PS2342 warning: Effect dropped or approximated.</summary>
-    public static readonly DiagnosticDescriptor EffectDroppedOrApproximated = new(
+    public static DiagnosticDescriptor EffectDroppedOrApproximated => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2342"),
         "EffectDroppedOrApproximated",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Effect dropped or approximated."),
-        "ps2342");
+        "ps2342"));
 
     /// <summary>PS2343 warning: Gradient approximated on save.</summary>
-    public static readonly DiagnosticDescriptor GradientApproximatedOnSave = new(
+    public static DiagnosticDescriptor GradientApproximatedOnSave => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2343"),
         "GradientApproximatedOnSave",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Gradient approximated on save."),
-        "ps2343");
+        "ps2343"));
 
     /// <summary>PS2344 info: Preset pattern written as bitmap fill.</summary>
-    public static readonly DiagnosticDescriptor PresetPatternWrittenAsBitmapFill = new(
+    public static DiagnosticDescriptor PresetPatternWrittenAsBitmapFill => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2344"),
         "PresetPatternWrittenAsBitmapFill",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Preset pattern written as bitmap fill."),
-        "ps2344");
+        "ps2344"));
 
     /// <summary>PS2345 warning: Line approximated.</summary>
-    public static readonly DiagnosticDescriptor LineApproximated2 = new(
+    public static DiagnosticDescriptor LineApproximated2 => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2345"),
         "LineApproximated2",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Line approximated."),
-        "ps2345");
+        "ps2345"));
 
     /// <summary>PS2346 warning: Text feature approximated.</summary>
-    public static readonly DiagnosticDescriptor TextFeatureApproximated = new(
+    public static DiagnosticDescriptor TextFeatureApproximated => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2346"),
         "TextFeatureApproximated",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Text feature approximated."),
-        "ps2346");
+        "ps2346"));
 
     /// <summary>PS2347 warning: SmartArt written as shapes or picture.</summary>
-    public static readonly DiagnosticDescriptor SmartArtWrittenAsShapesOrPicture2 = new(
+    public static DiagnosticDescriptor SmartArtWrittenAsShapesOrPicture2 => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2347"),
         "SmartArtWrittenAsShapesOrPicture2",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("SmartArt written as shapes or picture."),
-        "ps2347");
+        "ps2347"));
 
     /// <summary>PS2348 warning: Chart written as picture.</summary>
-    public static readonly DiagnosticDescriptor ChartWrittenAsPicture2 = new(
+    public static DiagnosticDescriptor ChartWrittenAsPicture2 => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2348"),
         "ChartWrittenAsPicture2",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Chart written as picture."),
-        "ps2348");
+        "ps2348"));
 
     /// <summary>PS2349 warning: Math converted or written as picture.</summary>
-    public static readonly DiagnosticDescriptor MathConvertedOrWrittenAsPicture = new(
+    public static DiagnosticDescriptor MathConvertedOrWrittenAsPicture => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2349"),
         "MathConvertedOrWrittenAsPicture",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Math converted or written as picture."),
-        "ps2349");
+        "ps2349"));
 
     /// <summary>PS2350 warning: Media options dropped.</summary>
-    public static readonly DiagnosticDescriptor MediaOptionsDropped = new(
+    public static DiagnosticDescriptor MediaOptionsDropped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2350"),
         "MediaOptionsDropped",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Media options dropped."),
-        "ps2350");
+        "ps2350"));
 
     /// <summary>PS2351 info: Table style flattened.</summary>
-    public static readonly DiagnosticDescriptor TableStyleFlattened = new(
+    public static DiagnosticDescriptor TableStyleFlattened => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2351"),
         "TableStyleFlattened",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Table style flattened."),
-        "ps2351");
+        "ps2351"));
 
     /// <summary>PS2352 warning: Sections dropped.</summary>
-    public static readonly DiagnosticDescriptor SectionsDropped2 = new(
+    public static DiagnosticDescriptor SectionsDropped2 => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2352"),
         "SectionsDropped2",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Sections dropped."),
-        "ps2352");
+        "ps2352"));
 
     /// <summary>PS2353 warning: Comment threads flattened.</summary>
-    public static readonly DiagnosticDescriptor CommentThreadsFlattened = new(
+    public static DiagnosticDescriptor CommentThreadsFlattened => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2353"),
         "CommentThreadsFlattened",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Comment threads flattened."),
-        "ps2353");
+        "ps2353"));
 
     /// <summary>PS2354 warning: Animation approximated.</summary>
-    public static readonly DiagnosticDescriptor AnimationApproximated2 = new(
+    public static DiagnosticDescriptor AnimationApproximated2 => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2354"),
         "AnimationApproximated2",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Animation approximated."),
-        "ps2354");
+        "ps2354"));
 
     /// <summary>PS2355 warning: Transition approximated.</summary>
-    public static readonly DiagnosticDescriptor TransitionApproximated2 = new(
+    public static DiagnosticDescriptor TransitionApproximated2 => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2355"),
         "TransitionApproximated2",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Transition approximated."),
-        "ps2355");
+        "ps2355"));
 
     /// <summary>PS2356 warning: Custom XML dropped.</summary>
-    public static readonly DiagnosticDescriptor CustomXMLDropped = new(
+    public static DiagnosticDescriptor CustomXMLDropped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2356"),
         "CustomXMLDropped",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Custom XML dropped."),
-        "ps2356");
+        "ps2356"));
 
     /// <summary>PS2357 warning: Tags dropped.</summary>
-    public static readonly DiagnosticDescriptor TagsDropped = new(
+    public static DiagnosticDescriptor TagsDropped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2357"),
         "TagsDropped",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Tags dropped."),
-        "ps2357");
+        "ps2357"));
 
     /// <summary>PS2358 warning: VBA project dropped.</summary>
-    public static readonly DiagnosticDescriptor VBAProjectDropped = new(
+    public static DiagnosticDescriptor VBAProjectDropped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2358"),
         "VBAProjectDropped",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Security,
         CompositeFormatTemplate.Parse("VBA project dropped."),
-        "ps2358");
+        "ps2358"));
 
     /// <summary>PS2359 warning: Graphic frame written as picture.</summary>
-    public static readonly DiagnosticDescriptor GraphicFrameWrittenAsPicture = new(
+    public static DiagnosticDescriptor GraphicFrameWrittenAsPicture => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2359"),
         "GraphicFrameWrittenAsPicture",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Graphic frame written as picture."),
-        "ps2359");
+        "ps2359"));
 
     /// <summary>PS2360 warning: Placeholder type mapped to nearest.</summary>
-    public static readonly DiagnosticDescriptor PlaceholderTypeMappedToNearest2 = new(
+    public static DiagnosticDescriptor PlaceholderTypeMappedToNearest2 => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2360"),
         "PlaceholderTypeMappedToNearest2",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Placeholder type mapped to nearest."),
-        "ps2360");
+        "ps2360"));
 
     /// <summary>PS2361 warning: Click action dropped.</summary>
-    public static readonly DiagnosticDescriptor ClickActionDropped = new(
+    public static DiagnosticDescriptor ClickActionDropped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2361"),
         "ClickActionDropped",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Click action dropped."),
-        "ps2361");
+        "ps2361"));
 
     /// <summary>PS2362 warning: Embedded font dropped.</summary>
-    public static readonly DiagnosticDescriptor EmbeddedFontDropped2 = new(
+    public static DiagnosticDescriptor EmbeddedFontDropped2 => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2362"),
         "EmbeddedFontDropped2",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Embedded font dropped."),
-        "ps2362");
+        "ps2362"));
 
     /// <summary>PS2363 warning: OOXML signatures dropped.</summary>
-    public static readonly DiagnosticDescriptor OOXMLSignaturesDropped = new(
+    public static DiagnosticDescriptor OOXMLSignaturesDropped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2363"),
         "OOXMLSignaturesDropped",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Signature,
         CompositeFormatTemplate.Parse("OOXML signatures dropped."),
-        "ps2363");
+        "ps2363"));
 
     /// <summary>PS2364 info: Sensitivity labels kept as custom properties only.</summary>
-    public static readonly DiagnosticDescriptor SensitivityLabelsKeptAsCustomProperties = new(
+    public static DiagnosticDescriptor SensitivityLabelsKeptAsCustomProperties => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2364"),
         "SensitivityLabelsKeptAsCustomProperties",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Sensitivity labels kept as custom properties only."),
-        "ps2364");
+        "ps2364"));
 
     /// <summary>PS2365 info: Chart workbook dropped; values kept.</summary>
-    public static readonly DiagnosticDescriptor ChartWorkbookDropped = new(
+    public static DiagnosticDescriptor ChartWorkbookDropped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2365"),
         "ChartWorkbookDropped",
         DiagnosticSeverity.Info,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Chart workbook dropped; values kept."),
-        "ps2365");
+        "ps2365"));
 
     /// <summary>PS2366 warning: Flip dropped.</summary>
-    public static readonly DiagnosticDescriptor FlipDropped = new(
+    public static DiagnosticDescriptor FlipDropped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2366"),
         "FlipDropped",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Flip dropped."),
-        "ps2366");
+        "ps2366"));
 
     /// <summary>PS3101 warning: Cross-reference rebuilt by scanning; {objects} objects recovered.</summary>
-    public static readonly DiagnosticDescriptor PdfXrefRepaired = new(
+    public static DiagnosticDescriptor PdfXrefRepaired => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3101"),
         "PdfXrefRepaired",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Cross-reference rebuilt by scanning; {objects} objects recovered."),
-        "ps3101");
+        "ps3101"));
 
     /// <summary>PS3102 warning: Stream /Length wrong; corrected.</summary>
-    public static readonly DiagnosticDescriptor PdfStreamLengthCorrected = new(
+    public static DiagnosticDescriptor PdfStreamLengthCorrected => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3102"),
         "PdfStreamLengthCorrected",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Stream /Length wrong; corrected."),
-        "ps3102");
+        "ps3102"));
 
     /// <summary>PS3103 warning: Missing, free or cyclic reference read as null.</summary>
-    public static readonly DiagnosticDescriptor PdfObjectMissing = new(
+    public static DiagnosticDescriptor PdfObjectMissing => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3103"),
         "PdfObjectMissing",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Missing, free or cyclic reference read as null."),
-        "ps3103");
+        "ps3103"));
 
     /// <summary>PS3104 warning: Non-conforming syntax or value tolerated.</summary>
-    public static readonly DiagnosticDescriptor PdfSyntaxRecovered = new(
+    public static DiagnosticDescriptor PdfSyntaxRecovered => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3104"),
         "PdfSyntaxRecovered",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Non-conforming syntax or value tolerated."),
-        "ps3104");
+        "ps3104"));
 
     /// <summary>PS3105 warning: Unknown filter or unavailable external stream: {filter}.</summary>
-    public static readonly DiagnosticDescriptor PdfFilterUnsupported = new(
+    public static DiagnosticDescriptor PdfFilterUnsupported => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3105"),
         "PdfFilterUnsupported",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Security,
         CompositeFormatTemplate.Parse("Unknown filter or unavailable external stream: {filter}."),
-        "ps3105");
+        "ps3105"));
 
     /// <summary>PS3106 warning: Corrupt or truncated stream data; partial data used.</summary>
-    public static readonly DiagnosticDescriptor PdfDecodeError = new(
+    public static DiagnosticDescriptor PdfDecodeError => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3106"),
         "PdfDecodeError",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Corrupt or truncated stream data; partial data used."),
-        "ps3106");
+        "ps3106"));
 
     /// <summary>PS3107 warning: Unknown operator, bad operands or missing resource: {name}.</summary>
-    public static readonly DiagnosticDescriptor PdfOperatorSkipped = new(
+    public static DiagnosticDescriptor PdfOperatorSkipped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3107"),
         "PdfOperatorSkipped",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Unknown operator, bad operands or missing resource: {name}."),
-        "ps3107");
+        "ps3107"));
 
     /// <summary>PS3108 warning: Font not embedded or unusable; substitute used.</summary>
-    public static readonly DiagnosticDescriptor PdfFontSubstituted = new(
+    public static DiagnosticDescriptor PdfFontSubstituted => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3108"),
         "PdfFontSubstituted",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Font not embedded or unusable; substitute used."),
-        "ps3108");
+        "ps3108"));
 
     /// <summary>PS3109 warning: Glyphs without Unicode mapping (count per page).</summary>
-    public static readonly DiagnosticDescriptor PdfUnmappedGlyphs = new(
+    public static DiagnosticDescriptor PdfUnmappedGlyphs => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3109"),
         "PdfUnmappedGlyphs",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Glyphs without Unicode mapping (count per page)."),
-        "ps3109");
+        "ps3109"));
 
     /// <summary>PS3110 warning: Shading or pattern approximated.</summary>
-    public static readonly DiagnosticDescriptor PdfPaintApproximated = new(
+    public static DiagnosticDescriptor PdfPaintApproximated => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3110"),
         "PdfPaintApproximated",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Shading or pattern approximated."),
-        "ps3110");
+        "ps3110"));
 
     /// <summary>PS3111 warning: Clip ignored for partially clipped text or text clip.</summary>
-    public static readonly DiagnosticDescriptor PdfClipApproximated = new(
+    public static DiagnosticDescriptor PdfClipApproximated => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3111"),
         "PdfClipApproximated",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Clip ignored for partially clipped text or text clip."),
-        "ps3111");
+        "ps3111"));
 
     /// <summary>PS3112 warning: Blend mode, soft mask or knockout approximated or dropped.</summary>
-    public static readonly DiagnosticDescriptor PdfTransparencyApproximated = new(
+    public static DiagnosticDescriptor PdfTransparencyApproximated => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3112"),
         "PdfTransparencyApproximated",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Blend mode, soft mask or knockout approximated or dropped."),
-        "ps3112");
+        "ps3112"));
 
     /// <summary>PS3113 warning: Image could not be decoded; placeholder inserted.</summary>
-    public static readonly DiagnosticDescriptor PdfImageUnsupported = new(
+    public static DiagnosticDescriptor PdfImageUnsupported => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3113"),
         "PdfImageUnsupported",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Image could not be decoded; placeholder inserted."),
-        "ps3113");
+        "ps3113"));
 
     /// <summary>PS3114 warning: Page converted with a fallback mode.</summary>
-    public static readonly DiagnosticDescriptor PdfPageFallback = new(
+    public static DiagnosticDescriptor PdfPageFallback => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3114"),
         "PdfPageFallback",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Page converted with a fallback mode."),
-        "ps3114");
+        "ps3114"));
 
     /// <summary>PS3115 warning: Link to a page that was not imported.</summary>
-    public static readonly DiagnosticDescriptor PdfLinkDropped = new(
+    public static DiagnosticDescriptor PdfLinkDropped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3115"),
         "PdfLinkDropped",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Link to a page that was not imported."),
-        "ps3115");
+        "ps3115"));
 
     /// <summary>PS3116 warning: Hidden optional content skipped.</summary>
-    public static readonly DiagnosticDescriptor PdfOptionalContentHidden = new(
+    public static DiagnosticDescriptor PdfOptionalContentHidden => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3116"),
         "PdfOptionalContentHidden",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Hidden optional content skipped."),
-        "ps3116");
+        "ps3116"));
 
     /// <summary>PS3117 warning: Security handler not supported.</summary>
-    public static readonly DiagnosticDescriptor PdfSecurityUnsupported = new(
+    public static DiagnosticDescriptor PdfSecurityUnsupported => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3117"),
         "PdfSecurityUnsupported",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Security,
         CompositeFormatTemplate.Parse("Security handler not supported."),
-        "ps3117");
+        "ps3117"));
 
     /// <summary>PS3118 warning: Permissions deny the requested mode.</summary>
-    public static readonly DiagnosticDescriptor PdfPermissionDenied = new(
+    public static DiagnosticDescriptor PdfPermissionDenied => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3118"),
         "PdfPermissionDenied",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Permissions deny the requested mode."),
-        "ps3118");
+        "ps3118"));
 
     /// <summary>PS3119 warning: A limit truncated or skipped content.</summary>
-    public static readonly DiagnosticDescriptor PdfLimitReached = new(
+    public static DiagnosticDescriptor PdfLimitReached => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3119"),
         "PdfLimitReached",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("A limit truncated or skipped content."),
-        "ps3119");
+        "ps3119"));
 
     /// <summary>PS3120 warning: Sheared image or text, or horizontal scaling, approximated.</summary>
-    public static readonly DiagnosticDescriptor PdfGeometryApproximated = new(
+    public static DiagnosticDescriptor PdfGeometryApproximated => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3120"),
         "PdfGeometryApproximated",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Sheared image or text, or horizontal scaling, approximated."),
-        "ps3120");
+        "ps3120"));
 
     /// <summary>PS3121 warning: Action or URI scheme not imported.</summary>
-    public static readonly DiagnosticDescriptor PdfActionIgnored = new(
+    public static DiagnosticDescriptor PdfActionIgnored => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3121"),
         "PdfActionIgnored",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Action or URI scheme not imported."),
-        "ps3121");
+        "ps3121"));
 
     /// <summary>PS3122 warning: Self-intersecting even-odd fill kept as is.</summary>
-    public static readonly DiagnosticDescriptor PdfFillRuleApproximated = new(
+    public static DiagnosticDescriptor PdfFillRuleApproximated => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3122"),
         "PdfFillRuleApproximated",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Self-intersecting even-odd fill kept as is."),
-        "ps3122");
+        "ps3122"));
 
     /// <summary>PS3123 info: The structure of the page is unclear; {grids} grids of lines stay drawings, and {lines} lines of text stay in text boxes of their own.</summary>
-    public static readonly DiagnosticDescriptor PdfStructureUnclear = new(
+    public static DiagnosticDescriptor PdfStructureUnclear => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3123"),
         "PdfStructureUnclear",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("The structure of the page is unclear; {grids} grids of lines stay drawings, and {lines} lines of text stay in text boxes of their own."),
-        "ps3123");
+        "ps3123"));
 
     /// <summary>PS3130 warning: Element {element} not supported (once per element name).</summary>
-    public static readonly DiagnosticDescriptor HtmlElementIgnored = new(
+    public static DiagnosticDescriptor HtmlElementIgnored => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3130"),
         "HtmlElementIgnored",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Element {element} not supported (once per element name)."),
-        "ps3130");
+        "ps3130"));
 
     /// <summary>PS3131 warning: CSS property, at-rule or value form {property} not supported (once per name).</summary>
-    public static readonly DiagnosticDescriptor HtmlCssIgnored = new(
+    public static DiagnosticDescriptor HtmlCssIgnored => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3131"),
         "HtmlCssIgnored",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("CSS property, at-rule or value form {property} not supported (once per name)."),
-        "ps3131");
+        "ps3131"));
 
     /// <summary>PS3132 warning: Invalid CSS value for {property} (once per property).</summary>
-    public static readonly DiagnosticDescriptor HtmlCssValueInvalid = new(
+    public static DiagnosticDescriptor HtmlCssValueInvalid => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3132"),
         "HtmlCssValueInvalid",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Invalid CSS value for {property} (once per property)."),
-        "ps3132");
+        "ps3132"));
 
     /// <summary>PS3133 warning: Unknown or failing encoding; fallback used.</summary>
-    public static readonly DiagnosticDescriptor HtmlEncodingFallback = new(
+    public static DiagnosticDescriptor HtmlEncodingFallback => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3133"),
         "HtmlEncodingFallback",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Unknown or failing encoding; fallback used."),
-        "ps3133");
+        "ps3133"));
 
     /// <summary>PS3134 warning: URL scheme not allowed: {scheme}.</summary>
-    public static readonly DiagnosticDescriptor HtmlUrlRejected = new(
+    public static DiagnosticDescriptor HtmlUrlRejected => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3134"),
         "HtmlUrlRejected",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("URL scheme not allowed: {scheme}."),
-        "ps3134");
+        "ps3134"));
 
     /// <summary>PS3135 warning: External resource not resolved or rejected: {uri}.</summary>
-    public static readonly DiagnosticDescriptor ImportResourceUnavailable = new(
+    public static DiagnosticDescriptor ImportResourceUnavailable => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3135"),
         "ImportResourceUnavailable",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Security,
         CompositeFormatTemplate.Parse("External resource not resolved or rejected: {uri}."),
-        "ps3135");
+        "ps3135"));
 
     /// <summary>PS3136 warning: Image omitted from a text body.</summary>
-    public static readonly DiagnosticDescriptor HtmlImageDropped = new(
+    public static DiagnosticDescriptor HtmlImageDropped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3136"),
         "HtmlImageDropped",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Image omitted from a text body."),
-        "ps3136");
+        "ps3136"));
 
     /// <summary>PS3137 warning: Nesting or attribute limit reached.</summary>
-    public static readonly DiagnosticDescriptor HtmlStructureLimited = new(
+    public static DiagnosticDescriptor HtmlStructureLimited => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3137"),
         "HtmlStructureLimited",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("Nesting or attribute limit reached."),
-        "ps3137");
+        "ps3137"));
 
     /// <summary>PS3150 warning: Formula without cached value and not recalculated.</summary>
-    public static readonly DiagnosticDescriptor WorkbookValueMissing = new(
+    public static DiagnosticDescriptor WorkbookValueMissing => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3150"),
         "WorkbookValueMissing",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Formula without cached value and not recalculated."),
-        "ps3150");
+        "ps3150"));
 
     /// <summary>PS3151 warning: Format token not supported.</summary>
-    public static readonly DiagnosticDescriptor WorkbookNumberFormatApproximated = new(
+    public static DiagnosticDescriptor WorkbookNumberFormatApproximated => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3151"),
         "WorkbookNumberFormatApproximated",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Format token not supported."),
-        "ps3151");
+        "ps3151"));
 
     /// <summary>PS3152 warning: Conditional formatting not applied.</summary>
-    public static readonly DiagnosticDescriptor WorkbookConditionalFormattingIgnored = new(
+    public static DiagnosticDescriptor WorkbookConditionalFormattingIgnored => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3152"),
         "WorkbookConditionalFormattingIgnored",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Conditional formatting not applied."),
-        "ps3152");
+        "ps3152"));
 
     /// <summary>PS3153 warning: Pivot source dropped or chart type unsupported.</summary>
-    public static readonly DiagnosticDescriptor WorkbookChartUnsupported = new(
+    public static DiagnosticDescriptor WorkbookChartUnsupported => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3153"),
         "WorkbookChartUnsupported",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Pivot source dropped or chart type unsupported."),
-        "ps3153");
+        "ps3153"));
 
     /// <summary>PS3154 warning: External data link not followed; caches used.</summary>
-    public static readonly DiagnosticDescriptor WorkbookExternalLink = new(
+    public static DiagnosticDescriptor WorkbookExternalLink => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3154"),
         "WorkbookExternalLink",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Security,
         CompositeFormatTemplate.Parse("External data link not followed; caches used."),
-        "ps3154");
+        "ps3154"));
 
     /// <summary>PS3155 warning: Text rotation not representable.</summary>
-    public static readonly DiagnosticDescriptor WorkbookRotationApproximated = new(
+    public static DiagnosticDescriptor WorkbookRotationApproximated => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3155"),
         "WorkbookRotationApproximated",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Text rotation not representable."),
-        "ps3155");
+        "ps3155"));
 
     /// <summary>PS3156 warning: Border style approximated.</summary>
-    public static readonly DiagnosticDescriptor WorkbookBorderApproximated = new(
+    public static DiagnosticDescriptor WorkbookBorderApproximated => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3156"),
         "WorkbookBorderApproximated",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Border style approximated."),
-        "ps3156");
+        "ps3156"));
 
     /// <summary>PS3157 warning: Whole-row or whole-column reference clipped to the used range.</summary>
-    public static readonly DiagnosticDescriptor WorkbookRangeClipped = new(
+    public static DiagnosticDescriptor WorkbookRangeClipped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3157"),
         "WorkbookRangeClipped",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Whole-row or whole-column reference clipped to the used range."),
-        "ps3157");
+        "ps3157"));
 
     /// <summary>PS3201 info: Weak legacy encryption read or written (standard encryption, RC4 CryptoAPI).</summary>
-    public static readonly DiagnosticDescriptor WeakLegacyEncryptionReadOrWritten = new(
+    public static DiagnosticDescriptor WeakLegacyEncryptionReadOrWritten => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3201"),
         "WeakLegacyEncryptionReadOrWritten",
         DiagnosticSeverity.Info,
         DiagnosticCategory.Security,
         CompositeFormatTemplate.Parse("Weak legacy encryption read or written (standard encryption, RC4 CryptoAPI)."),
-        "ps3201");
+        "ps3201"));
 
     /// <summary>PS3202 error: Encrypted package integrity check failed.</summary>
-    public static readonly DiagnosticDescriptor EncryptedPackageIntegrityCheckFailed = new(
+    public static DiagnosticDescriptor EncryptedPackageIntegrityCheckFailed => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3202"),
         "EncryptedPackageIntegrityCheckFailed",
         DiagnosticSeverity.Error,
         DiagnosticCategory.Security,
         CompositeFormatTemplate.Parse("Encrypted package integrity check failed."),
-        "ps3202");
+        "ps3202"));
 
     /// <summary>PS3203 warning: Signatures removed or kept invalid because signed content changed or the format changed.</summary>
-    public static readonly DiagnosticDescriptor SignaturesRemovedOrKeptInvalidBecause = new(
+    public static DiagnosticDescriptor SignaturesRemovedOrKeptInvalidBecause => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3203"),
         "SignaturesRemovedOrKeptInvalidBecause",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Signature,
         CompositeFormatTemplate.Parse("Signatures removed or kept invalid because signed content changed or the format changed."),
-        "ps3203");
+        "ps3203"));
 
     /// <summary>PS3204 warning: Signature uses an unsupported algorithm.</summary>
-    public static readonly DiagnosticDescriptor SignatureUsesUnsupportedAlgorithm = new(
+    public static DiagnosticDescriptor SignatureUsesUnsupportedAlgorithm => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3204"),
         "SignatureUsesUnsupportedAlgorithm",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Signature,
         CompositeFormatTemplate.Parse("Signature uses an unsupported algorithm."),
-        "ps3204");
+        "ps3204"));
 
     /// <summary>PS3205 info: Signature uses SHA-1 (verify-only).</summary>
-    public static readonly DiagnosticDescriptor SignatureUsesSHA1 = new(
+    public static DiagnosticDescriptor SignatureUsesSHA1 => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3205"),
         "SignatureUsesSHA1",
         DiagnosticSeverity.Info,
         DiagnosticCategory.Signature,
         CompositeFormatTemplate.Parse("Signature uses SHA-1 (verify-only)."),
-        "ps3205");
+        "ps3205"));
 
     /// <summary>PS3206 error: IRM-protected document not supported.</summary>
-    public static readonly DiagnosticDescriptor IRMProtectedDocumentNotSupported = new(
+    public static DiagnosticDescriptor IRMProtectedDocumentNotSupported => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3206"),
         "IRMProtectedDocumentNotSupported",
         DiagnosticSeverity.Error,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("IRM-protected document not supported."),
-        "ps3206");
+        "ps3206"));
 
     /// <summary>PS3207 error: Unsupported encryption scheme or algorithm.</summary>
-    public static readonly DiagnosticDescriptor UnsupportedEncryptionSchemeOrAlgorithm = new(
+    public static DiagnosticDescriptor UnsupportedEncryptionSchemeOrAlgorithm => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3207"),
         "UnsupportedEncryptionSchemeOrAlgorithm",
         DiagnosticSeverity.Error,
         DiagnosticCategory.Security,
         CompositeFormatTemplate.Parse("Unsupported encryption scheme or algorithm."),
-        "ps3207");
+        "ps3207"));
 
     /// <summary>PS3208 error: Invalid encryption parameters or structure.</summary>
-    public static readonly DiagnosticDescriptor InvalidEncryptionParametersOrStructure = new(
+    public static DiagnosticDescriptor InvalidEncryptionParametersOrStructure => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3208"),
         "InvalidEncryptionParametersOrStructure",
         DiagnosticSeverity.Error,
         DiagnosticCategory.Security,
         CompositeFormatTemplate.Parse("Invalid encryption parameters or structure."),
-        "ps3208");
+        "ps3208"));
 
     /// <summary>PS3209 warning: Encrypted package has no integrity information.</summary>
-    public static readonly DiagnosticDescriptor EncryptedPackageHasNoIntegrityInformation = new(
+    public static DiagnosticDescriptor EncryptedPackageHasNoIntegrityInformation => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3209"),
         "EncryptedPackageHasNoIntegrityInformation",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Security,
         CompositeFormatTemplate.Parse("Encrypted package has no integrity information."),
-        "ps3209");
+        "ps3209"));
 
     /// <summary>PS3210 info: Unknown key encryptor ignored.</summary>
-    public static readonly DiagnosticDescriptor UnknownKeyEncryptorIgnored = new(
+    public static DiagnosticDescriptor UnknownKeyEncryptorIgnored => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3210"),
         "UnknownKeyEncryptorIgnored",
         DiagnosticSeverity.Info,
         DiagnosticCategory.Security,
         CompositeFormatTemplate.Parse("Unknown key encryptor ignored."),
-        "ps3210");
+        "ps3210"));
 
     /// <summary>PS3211 warning: Write-protection hash algorithm not supported; protection preserved unverified.</summary>
-    public static readonly DiagnosticDescriptor WriteProtectionHashAlgorithmNotSupported = new(
+    public static DiagnosticDescriptor WriteProtectionHashAlgorithmNotSupported => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3211"),
         "WriteProtectionHashAlgorithmNotSupported",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Write-protection hash algorithm not supported; protection preserved unverified."),
-        "ps3211");
+        "ps3211"));
 
     /// <summary>PS3212 warning: Malformed sensitivity label preserved and ignored.</summary>
-    public static readonly DiagnosticDescriptor MalformedSensitivityLabelPreservedAndIgnored = new(
+    public static DiagnosticDescriptor MalformedSensitivityLabelPreservedAndIgnored => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3212"),
         "MalformedSensitivityLabelPreservedAndIgnored",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Malformed sensitivity label preserved and ignored."),
-        "ps3212");
+        "ps3212"));
 
     /// <summary>PS3301 error: VBA compression stream corrupt.</summary>
-    public static readonly DiagnosticDescriptor VBACompressionStreamCorrupt = new(
+    public static DiagnosticDescriptor VBACompressionStreamCorrupt => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3301"),
         "VBACompressionStreamCorrupt",
         DiagnosticSeverity.Error,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("VBA compression stream corrupt."),
-        "ps3301");
+        "ps3301"));
 
     /// <summary>PS3302 warning: Project code page unavailable; system ANSI used.</summary>
-    public static readonly DiagnosticDescriptor ProjectCodePageUnavailable = new(
+    public static DiagnosticDescriptor ProjectCodePageUnavailable => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3302"),
         "ProjectCodePageUnavailable",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Compatibility,
         CompositeFormatTemplate.Parse("Project code page unavailable; system ANSI used."),
-        "ps3302");
+        "ps3302"));
 
     /// <summary>PS3303 error: Dir record overruns the stream.</summary>
-    public static readonly DiagnosticDescriptor DirRecordOverrunsStream = new(
+    public static DiagnosticDescriptor DirRecordOverrunsStream => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3303"),
         "DirRecordOverrunsStream",
         DiagnosticSeverity.Error,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Dir record overruns the stream."),
-        "ps3303");
+        "ps3303"));
 
     /// <summary>PS3304 warning: Module name and VB_Name differ; repaired.</summary>
-    public static readonly DiagnosticDescriptor ModuleNameAndVBNameDiffer = new(
+    public static DiagnosticDescriptor ModuleNameAndVBNameDiffer => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3304"),
         "ModuleNameAndVBNameDiffer",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Module name and VB_Name differ; repaired."),
-        "ps3304");
+        "ps3304"));
 
     /// <summary>PS3305 error: Source contains characters the project code page cannot encode.</summary>
-    public static readonly DiagnosticDescriptor SourceContainsCharactersProjectCodePage = new(
+    public static DiagnosticDescriptor SourceContainsCharactersProjectCodePage => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3305"),
         "SourceContainsCharactersProjectCodePage",
         DiagnosticSeverity.Error,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Source contains characters the project code page cannot encode."),
-        "ps3305");
+        "ps3305"));
 
     /// <summary>PS3306 warning: VBA project and macro hyperlinks removed for a macro-free format.</summary>
-    public static readonly DiagnosticDescriptor VBAProjectAndMacroHyperlinksRemoved = new(
+    public static DiagnosticDescriptor VBAProjectAndMacroHyperlinksRemoved => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3306"),
         "VBAProjectAndMacroHyperlinksRemoved",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Security,
         CompositeFormatTemplate.Parse("VBA project and macro hyperlinks removed for a macro-free format."),
-        "ps3306");
+        "ps3306"));
 
     /// <summary>PS3307 info: VBA signature uses SHA-1 or MD5 (weak).</summary>
-    public static readonly DiagnosticDescriptor VBASignatureUsesSHA1 = new(
+    public static DiagnosticDescriptor VBASignatureUsesSHA1 => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3307"),
         "VBASignatureUsesSHA1",
         DiagnosticSeverity.Info,
         DiagnosticCategory.Signature,
         CompositeFormatTemplate.Parse("VBA signature uses SHA-1 or MD5 (weak)."),
-        "ps3307");
+        "ps3307"));
 
     /// <summary>PS3308 warning: VBA signatures dropped because the project changed.</summary>
-    public static readonly DiagnosticDescriptor VBASignaturesDroppedBecauseProjectChanged = new(
+    public static DiagnosticDescriptor VBASignaturesDroppedBecauseProjectChanged => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3308"),
         "VBASignaturesDroppedBecauseProjectChanged",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Signature,
         CompositeFormatTemplate.Parse("VBA signatures dropped because the project changed."),
-        "ps3308");
+        "ps3308"));
 
     /// <summary>PS3309 warning: Macro hyperlink targets an unknown procedure.</summary>
-    public static readonly DiagnosticDescriptor MacroHyperlinkTargetsUnknownProcedure = new(
+    public static DiagnosticDescriptor MacroHyperlinkTargetsUnknownProcedure => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3309"),
         "MacroHyperlinkTargetsUnknownProcedure",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Security,
         CompositeFormatTemplate.Parse("Macro hyperlink targets an unknown procedure."),
-        "ps3309");
+        "ps3309"));
 
     /// <summary>PS3401 info: Options for a format other than the target were supplied.</summary>
-    public static readonly DiagnosticDescriptor OptionsIgnored = new(
+    public static DiagnosticDescriptor OptionsIgnored => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3401"),
         "OptionsIgnored",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Options for a format other than the target were supplied."),
-        "ps3401");
+        "ps3401"));
 
     /// <summary>PS3402 info: An image was skipped by the compressor (reason in the message).</summary>
-    public static readonly DiagnosticDescriptor ImageNotCompressed = new(
+    public static DiagnosticDescriptor ImageNotCompressed => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3402"),
         "ImageNotCompressed",
         DiagnosticSeverity.Info,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("An image was skipped by the compressor (reason in the message)."),
-        "ps3402");
+        "ps3402"));
 
     /// <summary>PS3403 info: An embedded font could not be subset (permissions or format).</summary>
-    public static readonly DiagnosticDescriptor FontNotSubset = new(
+    public static DiagnosticDescriptor FontNotSubset => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3403"),
         "FontNotSubset",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("An embedded font could not be subset (permissions or format)."),
-        "ps3403");
+        "ps3403"));
 
     /// <summary>PS3404 info: Imported slides were scaled because slide sizes differ.</summary>
-    public static readonly DiagnosticDescriptor MergeScaled = new(
+    public static DiagnosticDescriptor MergeScaled => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3404"),
         "MergeScaled",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Imported slides were scaled because slide sizes differ."),
-        "ps3404");
+        "ps3404"));
 
     /// <summary>PS3405 warning: One input of a batch failed; the batch continued.</summary>
-    public static readonly DiagnosticDescriptor BatchItemFailed = new(
+    public static DiagnosticDescriptor BatchItemFailed => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3405"),
         "BatchItemFailed",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("One input of a batch failed; the batch continued."),
-        "ps3405");
+        "ps3405"));
 
     /// <summary>PS3406 info: Options required the model; the fast path was not used.</summary>
-    public static readonly DiagnosticDescriptor TextFastPathUnavailable = new(
+    public static DiagnosticDescriptor TextFastPathUnavailable => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3406"),
         "TextFastPathUnavailable",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Options required the model; the fast path was not used."),
-        "ps3406");
+        "ps3406"));
 
     /// <summary>PS3801 warning: {count} of the oldest change sets, up to change set {lastId}, were discarded because the history exceeded HistoryOptions.MaxBytes of {maxBytes} bytes; they can no longer be undone.</summary>
-    public static readonly DiagnosticDescriptor HistoryChangeSetsEvicted = new(
+    public static DiagnosticDescriptor HistoryChangeSetsEvicted => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3801"),
         "HistoryChangeSetsEvicted",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("{count} of the oldest change sets, up to change set {lastId}, were discarded because the history exceeded HistoryOptions.MaxBytes of {maxBytes} bytes; they can no longer be undone."),
-        "ps3801");
+        "ps3801"));
 
     /// <summary>PS4001 warning: The comparison exceeded the limit {limit}; slides and shapes were matched by ID only.</summary>
-    public static readonly DiagnosticDescriptor DiffLimitReached = new(
+    public static DiagnosticDescriptor DiffLimitReached => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS4001"),
         "DiffLimitReached",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("The comparison exceeded the limit {limit}; slides and shapes were matched by ID only."),
-        "ps4001");
+        "ps4001"));
 
     /// <summary>PS4020 error: The template file {path} could not be read.</summary>
-    public static readonly DiagnosticDescriptor TemplateUnreadable = new(
+    public static DiagnosticDescriptor TemplateUnreadable => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS4020"),
         "TemplateUnreadable",
         DiagnosticSeverity.Error,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("The template file {path} could not be read."),
-        "ps4020");
+        "ps4020"));
 
     /// <summary>PS4021 warning: Two layouts have the same name {name} after sanitizing it for use as an identifier.</summary>
-    public static readonly DiagnosticDescriptor DuplicateLayoutNames = new(
+    public static DiagnosticDescriptor DuplicateLayoutNames => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS4021"),
         "DuplicateLayoutNames",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Two layouts have the same name {name} after sanitizing it for use as an identifier."),
-        "ps4021");
+        "ps4021"));
 
     /// <summary>PS4022 warning: Two placeholders of the layout {layout} have the same name {name} after sanitizing it.</summary>
-    public static readonly DiagnosticDescriptor PlaceholderNameCollision = new(
+    public static DiagnosticDescriptor PlaceholderNameCollision => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS4022"),
         "PlaceholderNameCollision",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Two placeholders of the layout {layout} have the same name {name} after sanitizing it."),
-        "ps4022");
+        "ps4022"));
 
     /// <summary>PS4023 error: The template file {path} is larger than the limit of {maxBytes} bytes.</summary>
-    public static readonly DiagnosticDescriptor TemplateTooLarge = new(
+    public static DiagnosticDescriptor TemplateTooLarge => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS4023"),
         "TemplateTooLarge",
         DiagnosticSeverity.Error,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("The template file {path} is larger than the limit of {maxBytes} bytes."),
-        "ps4023");
+        "ps4023"));
 
     /// <summary>PS4024 warning: The template file {path} contains no layouts.</summary>
-    public static readonly DiagnosticDescriptor TemplateHasNoLayouts = new(
+    public static DiagnosticDescriptor TemplateHasNoLayouts => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS4024"),
         "TemplateHasNoLayouts",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("The template file {path} contains no layouts."),
-        "ps4024");
+        "ps4024"));
+
+    // The first of several threads wins, so that a descriptor stays one object.
+    private static DiagnosticDescriptor Publish(ref DiagnosticDescriptor? location, DiagnosticDescriptor created)
+    {
+        return Interlocked.CompareExchange(ref location, created, null) ?? created;
+    }
 }

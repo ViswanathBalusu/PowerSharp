@@ -50,6 +50,7 @@ internal static class DeckMerger
 
             // The merge read files without encryption. Its result is a new version of ours, so it is no less protected.
             attempt.Merged.Security.TakeProtectionOf(ours.ExistingSecurity);
+            attempt.Merged.LoadedFonts = ours.LoadedFonts;
             return new MergeResult(
                 attempt.Merged,
                 ChangeSetBuilder.Applied(attempt.Ours.Diff, conflicts, isOurs: true),

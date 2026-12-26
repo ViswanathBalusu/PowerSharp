@@ -17,6 +17,7 @@ public sealed partial class LegacyDiagramFrame
     /// </summary>
     /// <returns>The group.</returns>
     /// <exception cref="InvalidOperationException">The frame is not on a page, or nothing of the diagram can be converted; nothing changes then.</exception>
+    /// <remarks>Converts the VML shapes (ECMA-376 Part 4) to DrawingML shapes.</remarks>
     public GroupShape ConvertToGroup()
     {
         ShapeCollection shapes = ParentCollection ?? throw new InvalidOperationException("Only a diagram on a page can be converted.");

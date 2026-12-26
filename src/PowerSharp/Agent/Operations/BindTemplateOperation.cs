@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using System.Threading;
 using PowerSharp.AgentInterface.Operations.Fonts;
 using PowerSharp.AgentInterface.Tools;
 using PowerSharp.Binding;
@@ -137,7 +138,7 @@ internal sealed class BindingOperationModule : IOperationModule
     {
     }
 
-    internal static BindingOperationModule Instance { get; } = new();
+    internal static BindingOperationModule Instance => LazyInitializer.EnsureInitialized(ref field, static () => new BindingOperationModule());
 
     public string Name => "PowerSharp.Binding";
 

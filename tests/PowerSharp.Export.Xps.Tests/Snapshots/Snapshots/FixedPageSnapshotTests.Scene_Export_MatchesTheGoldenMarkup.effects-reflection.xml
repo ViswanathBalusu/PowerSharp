@@ -10,7 +10,7 @@
     <ns1:Path Data="F1 M 164,8 L 304,8 L 304,192 L 164,192 Z" Fill="#F0F0F0"/>
     <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="104.159973,0,0,168.23999,181.920013,31.92">
       <ns1:Path.Fill>
-        <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/eda96c774367410fb1986ac1e4f2064e.png" TileMode="None" Viewbox="0,0,434,701" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
+        <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/4dd41d2fb94b99ccecb89dc3afc5ac91.png" TileMode="None" Viewbox="0,0,434,701" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
       </ns1:Path.Fill>
     </ns1:Path>
     <ns1:Path Data="F1 M 320,8 L 460,8 L 460,192 L 320,192 Z" Fill="#F0F0F0"/>
@@ -28,7 +28,7 @@
     <ns1:Path Data="F1 M 632,8 L 772,8 L 772,192 L 632,192 Z" Fill="#F0F0F0"/>
     <ns1:Path Data="M0,0 L1,0 1,1 0,1 Z" RenderTransform="232.079956,0,0,168.23999,547.920044,31.92">
       <ns1:Path.Fill>
-        <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/fb2e347e972bd5535de4384de008155e.png" TileMode="None" Viewbox="0,0,967,701" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
+        <ns1:ImageBrush ImageSource="/Documents/1/Resources/Images/922c0b7241416235c50134efc5863824.png" TileMode="None" Viewbox="0,0,967,701" ViewboxUnits="Absolute" Viewport="0,0,1,1" ViewportUnits="Absolute"/>
       </ns1:Path.Fill>
     </ns1:Path>
   </ns1:Canvas>

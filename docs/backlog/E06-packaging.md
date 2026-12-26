@@ -843,7 +843,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.11.01 — DeckView package object
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T06.10.01, T38.02.05, T38.02.08
 - Spec: FR-PKG-500
@@ -853,7 +853,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.11.02 — Package save-options schema and errors
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T06.09.06, S38.03
 - Spec: FR-PKG-501
@@ -863,7 +863,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.11.03 — Package lint rules
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T06.09.05, S38.04
 - Spec: FR-PKG-502
@@ -873,7 +873,7 @@ ZIP pre-scan, reading on `ZipArchive`, deterministic writing and recovery; OPC p
 
 #### T06.11.04 — Catalog entries for packaging codes
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T05.01.05
 - Spec: FR-PKG-500..502

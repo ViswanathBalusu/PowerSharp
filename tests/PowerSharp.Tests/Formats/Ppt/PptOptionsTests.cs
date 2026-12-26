@@ -3,8 +3,13 @@
 using PowerSharp.Formats;
 using PowerSharp.Formats.Ppt;
 using PowerSharp.Formats.Ppt.Writer;
+using PowerSharp.Packaging.Cfb;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Operations;
 using PowerSharp.Testing;
+using PowerSharp.Testing.Diagnostics;
+using PowerSharp.Tests.Formats.Ppt.Document;
+using PowerSharp.Tests.Formats.Ppt.Text;
 
 namespace PowerSharp.Tests.Formats.Ppt;
 
@@ -196,6 +201,118 @@ public sealed class PptOptionsTests
                 PreserveDowngradedOoxml = false,
             });
         copy.Validate();
+    }
+
+    // ---- LoadOptions.Ppt (T22.18.06) ----
+
+    [TestMethod]
+    public void LoadOptionsOfAPresentation_CarryAndValidateTheOptions()
+    {
+        Assert.AreEqual(new PptLoadOptions(), new LoadOptions().Ppt);
+        Assert.AreEqual("Ppt", Assert.ThrowsExactly<ArgumentException>(() => new LoadOptions { Ppt = null! }.Validate()).ParamName);
+
+        ArgumentException invalid = Assert.ThrowsExactly<ArgumentException>(
+            () => Presentation.Load(s_animated, new LoadOptions { Ppt = new PptLoadOptions { LegacyAnimation = (LegacyAnimationMode)9 } }));
+
+        Assert.AreEqual("Ppt", invalid.ParamName);
+        StringAssert.Contains(invalid.Message, "legacy animation mode", StringComparison.Ordinal);
+    }
+
+    [TestMethod]
+    [DataRow(LegacyAnimationMode.PreferExtendedTiming, "presetID='31'")]
+    [DataRow(LegacyAnimationMode.LegacyOnly, "presetID='22'")]
+    [DataRow(LegacyAnimationMode.Ignore, "none")]
+    public void Load_LegacyAnimation_ChoosesTheRecords(LegacyAnimationMode mode, string expected)
+    {
+        Assert.Contains(expected, TimingOf(new PptLoadOptions { LegacyAnimation = mode }));
+    }
+
+    [TestMethod]
+    public void Load_WithoutRoundTripRecords_ReadsTheBinaryRecords()
+    {
+        // The timing part of PowerPoint 2007 has effect 31, the records of PowerPoint 2002 effect 32.
+        Assert.Contains("presetID='32'", TimingOf(new PptLoadOptions { UseRoundTripRecords = false }));
+    }
+
+    [TestMethod]
+    [Requirement("FR-PPT-026")]
+    public async Task Load_MissingCurrentUser_IsRecoveredUnlessTheOptionsForbidIt()
+    {
+        var deck = new Slides.PptDeck();
+        deck.AddSlide(256, Slides.PptDeck.SlideAtom(16, Slides.PptDeck.MasterId, 7));
+        byte[] file = WithoutCurrentUser(deck.ToFile());
+        var strict = new LoadOptions { Ppt = new PptLoadOptions { RecoverMissingCurrentUser = false } };
+
+        var sink = new RecordingDiagnosticsSink();
+
+        using var recovered = Presentation.Load(file, new LoadOptions { Diagnostics = new DiagnosticsOptions { Sink = sink } });
+        using Presentation recoveredLater = await Presentation.LoadAsync(new MemoryStream(file), new LoadOptions { Format = DocumentFormat.Pps });
+
+        Assert.HasCount(1, recovered.Slides);
+        Assert.AreEqual(DocumentFormat.Ppt, recovered.SourceFormat);
+        Assert.Contains("PS2201", sink.Diagnostics.Select(static diagnostic => diagnostic.Code.Value));
+        Assert.HasCount(1, recoveredLater.Slides);
+        Assert.AreEqual(DocumentFormat.Pps, recoveredLater.SourceFormat);
+        _ = Assert.ThrowsExactly<CorruptDocumentException>(() => Presentation.Load(file, strict));
+        _ = await Assert.ThrowsExactlyAsync<CorruptDocumentException>(async () => await Presentation.LoadAsync(new MemoryStream(file), strict));
+    }
+
+    [TestMethod]
+    [Requirement("FR-PPT-381")]
+    [DataRow(PowerPoint95Handling.Reject, "reads only PowerPoint 97-2003")]
+    [DataRow(PowerPoint95Handling.ReadBestEffort, "best-effort read of PowerPoint 95 is not implemented")]
+    public void Load_PowerPoint95File_IsRefusedAsTheOptionsSay(PowerPoint95Handling handling, string expected)
+    {
+        byte[] file = SyntheticPpt.Cfb(SyntheticPpt.PowerPoint95Stream(100), currentUser: null);
+        foreach (DocumentFormat? format in new DocumentFormat?[] { null, DocumentFormat.Ppt })
+        {
+            UnsupportedFormatException thrown = Assert.ThrowsExactly<UnsupportedFormatException>(
+                () => Presentation.Load(file, new LoadOptions { Format = format, Ppt = new PptLoadOptions { PowerPoint95 = handling } }));
+
+            Assert.AreEqual("PS2218", thrown.Code.Value);
+            StringAssert.Contains(thrown.Message, expected, StringComparison.Ordinal);
+        }
+    }
+
+    [TestMethod]
+    [Requirement("IR-PPT-004")]
+    public void Load_ReportConversion_FillsTheReportOrLeavesItEmpty()
+    {
+        // An embossed shadow (shadowType 5, fShadow on) is approximated.
+        byte[] shape = PptRecords.Container(
+            0xF004,
+            0,
+            PptRecords.Record(0xF00A, 2, 1, PptRecords.U32(2050, 0xA00)),
+            PptRecords.Record(0xF00B, 3, 2, new ByteWriter().U16(0x0200).U32(5).U16(0x023F).U32(0x00020002).ToArray()),
+            PptRecords.Atom(0xF010, new ByteWriter().U16(100, 100, 900, 500).ToArray()));
+        var deck = new Slides.PptDeck();
+        deck.AddSlide(256, Slides.PptDeck.SlideAtom(16, Slides.PptDeck.MasterId, 7), null, Slides.PptDeck.Drawing(shape));
+        byte[] file = deck.ToFile();
+
+        using var reported = Presentation.Load(file);
+        using var silent = Presentation.Load(file, new LoadOptions { Ppt = new PptLoadOptions { ReportConversion = false } });
+
+        Assert.IsNotEmpty(reported.LoadReport.Conversion!.Losses);
+        Assert.IsEmpty(silent.LoadReport.Conversion!.Losses);
+    }
+
+    // The round-trip part, the extended timing and the legacy settings of this slide have three effects.
+    private static readonly byte[] s_animated = Timing.TimingSourceSelectorTests.Create(1, 1).ToFile();
+
+    private static string TimingOf(PptLoadOptions options)
+    {
+        using var presentation = Presentation.Load(s_animated, new LoadOptions { Ppt = options });
+        return Timing.TimeRecords.Markup(Timing.TimeRecords.Saved(presentation, "timing"));
+    }
+
+    private static byte[] WithoutCurrentUser(byte[] file)
+    {
+        using OperationScope scope = SyntheticPpt.Scope(out _);
+        using var source = CompoundFile.Open(new MemoryStream(file), scope);
+        using Stream content = source.Root.GetStream("PowerPoint Document")!.OpenRead();
+        byte[] document = new byte[content.Length];
+        content.ReadExactly(document);
+        return SyntheticPpt.Cfb(document, currentUser: null);
     }
 
     // ---- Registration in the built-in format table (IR-PPT-005) ----

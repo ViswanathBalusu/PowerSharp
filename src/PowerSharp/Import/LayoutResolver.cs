@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.Shapes;
+using PowerSharp.SmartArt;
 
 namespace PowerSharp;
 
@@ -166,6 +167,7 @@ internal sealed class LayoutResolver
     {
         SlideLayout copy = PageCloner.Clone(source, _importer);
         master.Layouts.AttachLast(copy);
+        SmartArtThemeFonts.OnCopied(source, copy);
         CopiedLayouts.Add(copy);
         NoteMaster(master);
         return copy;

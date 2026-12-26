@@ -184,7 +184,10 @@ internal static class ChartPresets
         }
     }
 
-    /// <summary>Gives a group new axes at the usual sides, with major gridlines at the values.</summary>
+    /// <summary>
+    /// Gives a group new axes at the usual sides, with major gridlines at the values and without tick marks. That there are none is declared, because a file without the elements
+    /// means cross (spec 16 section 6.8).
+    /// </summary>
     /// <param name="plotArea">The plot area.</param>
     /// <param name="preset">The configuration of the group.</param>
     /// <returns>The IDs of the axes.</returns>
@@ -201,8 +204,13 @@ internal static class ChartPresets
         }
 
         uint categoryId = ChartIdAllocator.GetAxisId(plotArea);
-        var category = new ChartAxis(categoryId, preset.IsXy ? AxisKind.Value : AxisKind.Category) { CrossAxisId = categoryId + 1 };
-        var value = new ChartAxis(categoryId + 1, AxisKind.Value) { CrossAxisId = categoryId };
+        var category = new ChartAxis(categoryId, preset.IsXy ? AxisKind.Value : AxisKind.Category)
+        {
+            CrossAxisId = categoryId + 1,
+            MajorTickMark = TickMark.None,
+            MinorTickMark = TickMark.None,
+        };
+        var value = new ChartAxis(categoryId + 1, AxisKind.Value) { CrossAxisId = categoryId, MajorTickMark = TickMark.None, MinorTickMark = TickMark.None };
         plotArea.AxisList.AttachLast(category);
         plotArea.AxisList.AttachLast(value);
         value.SetGridlines(major: true, minor: false);
@@ -257,10 +265,18 @@ internal static class ChartPresets
         return [id, id + 1, id + 2];
     }
 
+    // The axis has the tick marks of the axis that it crosses.
     public static uint AddSeriesAxis(PlotArea plotArea, uint categoryId)
     {
         uint id = ChartIdAllocator.GetAxisId(plotArea);
-        plotArea.AxisList.AttachLast(new ChartAxis(id, AxisKind.Series) { CrossAxisId = categoryId, Position = AxisPosition.Bottom });
+        ChartAxis? category = plotArea.FindAxis(categoryId);
+        plotArea.AxisList.AttachLast(new ChartAxis(id, AxisKind.Series)
+        {
+            CrossAxisId = categoryId,
+            Position = AxisPosition.Bottom,
+            MajorTickMark = category?.MajorTickMark ?? TickMark.None,
+            MinorTickMark = category?.MinorTickMark ?? TickMark.None,
+        });
         return id;
     }
 

@@ -60,7 +60,7 @@ internal sealed class HtmlTableBuilder
         _heights = GetHeights();
         foreach (HtmlNode caption in _grid.Captions)
         {
-            InlineFormat format = _table.Derive(caption, conversion.Cascade.Compute(caption, _table.Style), isInline: false);
+            InlineFormat format = conversion.Derive(_table, caption, conversion.Cascade.Compute(caption, _table.Style), isInline: false);
             if (format.Style.Display != DisplayKind.None)
             {
                 Caption.AddRange(BlockBuilder.BuildContent(conversion, caption, format));
@@ -101,7 +101,7 @@ internal sealed class HtmlTableBuilder
             table.Rows[i].Height = heights[i];
         }
 
-        var mapper = new StyleMapper(_conversion);
+        StyleMapper mapper = _conversion.GetShapeMapper();
         for (int i = 0; i < _contents.Length; i++)
         {
             _conversion.Guard.Tick();
@@ -193,7 +193,7 @@ internal sealed class HtmlTableBuilder
 
         InlineFormat Derive(InlineFormat parent, HtmlNode node)
         {
-            return parent.Derive(node, _conversion.Cascade.Compute(node, parent.Style), isInline: false);
+            return _conversion.Derive(parent, node, _conversion.Cascade.Compute(node, parent.Style), isInline: false);
         }
     }
 
@@ -216,7 +216,7 @@ internal sealed class HtmlTableBuilder
         {
             GridCell cell = _grid.Cells[i];
             CellContent content = _contents[i];
-            double length = (double)content.Blocks.Select(static block => block.Text.Split('\n').Max(static line => line.Length)).DefaultIfEmpty().Max() / cell.ColumnSpan;
+            double length = (double)LongestLine(content.Blocks) / cell.ColumnSpan;
             for (int column = cell.Column; column < cell.Column + cell.ColumnSpan; column++)
             {
                 characters[column] = Math.Max(characters[column], length);
@@ -240,6 +240,23 @@ internal sealed class HtmlTableBuilder
         {
             return Math.Clamp(characters[column], MinCharacters, MaxCharacters);
         }
+    }
+
+    // In characters.
+    private static int LongestLine(List<HtmlTextBlock> blocks)
+    {
+        int longest = 0;
+        foreach (HtmlTextBlock block in blocks)
+        {
+            int length = 0;
+            foreach (char c in block.Text)
+            {
+                length = c == '\n' ? 0 : length + 1;
+                longest = Math.Max(longest, length);
+            }
+        }
+
+        return longest;
     }
 
     private double[] GetHeights()

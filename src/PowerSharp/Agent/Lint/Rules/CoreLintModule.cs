@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Collections.Generic;
+using System.Threading;
 
 namespace PowerSharp.AgentInterface.Lint.Rules;
 
@@ -20,7 +21,7 @@ internal sealed class CoreLintModule : ILintRuleModule
     }
 
     /// <summary>Gets the one instance.</summary>
-    internal static CoreLintModule Instance { get; } = new();
+    internal static CoreLintModule Instance => LazyInitializer.EnsureInitialized(ref field, static () => new CoreLintModule());
 
     /// <inheritdoc/>
     public string Name => "PowerSharp";
@@ -41,8 +42,17 @@ internal sealed class CoreLintModule : ILintRuleModule
         .. Style.StyleRules.All,
         .. Writing.TextRules.All,
         .. Charts.ChartLintRules.All,
+        .. PackageRules.All,
+        new MacroFormatRule(),
+        new PreservedContentLossRule(),
+        new LoadRepairsRule(),
+        new StrictCompatibilityRule(),
+        new ExternalRelationshipsRule(),
+        .. SecurityLintRules.All,
+        .. VbaLintRules.All,
         .. PptTargetLintRules.All,
         .. OdfTargetLintRules.All,
+        .. Importing.ImportLintRules.All,
         .. ThemeRules.All,
         .. Animations.AnimationVolumeRules.All,
         .. Animations.TransitionRules.All,

@@ -14,7 +14,7 @@ using PowerSharp.Text.Fonts;
 namespace PowerSharp.Rendering.Equations;
 
 /// <summary>Renders the fallback picture of a shape with math (spec 19 FR-MTH-212): the shape alone, on a transparent ground, as PNG.</summary>
-/// <param name="fonts">The fonts, or <see langword="null"/> for those of the system.</param>
+/// <param name="fonts">The fonts, or <see langword="null"/> for those that the presentation was loaded with (<see cref="LoadOptions.Fonts"/>).</param>
 internal sealed class MathSnapshotService(IFontProvider? fonts = null) : IMathSnapshotService
 {
     /// <inheritdoc/>

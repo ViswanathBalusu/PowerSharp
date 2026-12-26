@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/analyzeMacros/1.0/analyzeMacros.schema.json",
+  "title": "analyzeMacros",
+  "description": "The Vba operation analyzeMacros: read-only, idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "analyzeMacros"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "analyzeMacros",
+      "description": "The operation name."
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op"
+  ]
+}

@@ -78,9 +78,9 @@ internal static class Reports
 }
 
 /// <summary><c>inspect_document</c>: what a deck carries besides its visible content (FR-ENH-080).</summary>
-internal sealed class InspectTool(ToolsetOptions options) : Tool<ScanArguments>(s_definition, options, ToolJsonContext.Default.ScanArguments)
+internal sealed class InspectTool(ToolsetOptions options) : Tool<ScanArguments>(s_definition.Value, options, ToolJsonContext.Default.ScanArguments)
 {
-    private static readonly ToolDefinition s_definition = new(
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         "inspect_document",
         "Inspect document",
         "Lists what a deck carries besides its visible content: notes, comments, hidden slides, personal properties, embedded files, links, macros. It has counts and refs, never the values. Remove it with the operation sanitizeDocument. Example: {}",
@@ -90,7 +90,7 @@ internal sealed class InspectTool(ToolsetOptions options) : Tool<ScanArguments>(
             {{Reports.FormatProperty}}
             """),
         Reports.Schema("inspection-report"),
-        ToolAnnotations.Reads);
+        ToolAnnotations.Reads));
 
     private protected override async ValueTask<ToolOutcome> RunAsync(ScanArguments arguments, JsonElement json, CancellationToken cancellationToken)
     {
@@ -106,9 +106,9 @@ internal sealed class InspectTool(ToolsetOptions options) : Tool<ScanArguments>(
 }
 
 /// <summary><c>scan_security</c>: active content, disguised files and deceptive links (FR-ENH-200).</summary>
-internal sealed class ScanTool(ToolsetOptions options) : Tool<ScanArguments>(s_definition, options, ToolJsonContext.Default.ScanArguments)
+internal sealed class ScanTool(ToolsetOptions options) : Tool<ScanArguments>(s_definition.Value, options, ToolJsonContext.Default.ScanArguments)
 {
-    private static readonly ToolDefinition s_definition = new(
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         "scan_security",
         "Scan security",
         "Looks for macros, programs in embedded objects, controls, external links and links that deceive. It opens no link and runs nothing, and does not say that a file is safe: read notice and gaps. Example: {\"categories\":[\"macros\",\"hyperlinks\"]}",
@@ -118,7 +118,7 @@ internal sealed class ScanTool(ToolsetOptions options) : Tool<ScanArguments>(s_d
             {{Reports.FormatProperty}}
             """),
         Reports.Schema("security-report"),
-        ToolAnnotations.Reads);
+        ToolAnnotations.Reads));
 
     private protected override async ValueTask<ToolOutcome> RunAsync(ScanArguments arguments, JsonElement json, CancellationToken cancellationToken)
     {
@@ -135,9 +135,9 @@ internal sealed class ScanTool(ToolsetOptions options) : Tool<ScanArguments>(s_d
 }
 
 /// <summary><c>check_accessibility</c>: a deck against WCAG 2.2 or EN 301 549 (FR-ENH-220).</summary>
-internal sealed class CheckAccessibilityReportTool(ToolsetOptions options) : Tool<AccessibilityArguments>(s_definition, options, ToolJsonContext.Default.AccessibilityArguments)
+internal sealed class CheckAccessibilityReportTool(ToolsetOptions options) : Tool<AccessibilityArguments>(s_definition.Value, options, ToolJsonContext.Default.AccessibilityArguments)
 {
-    private static readonly ToolDefinition s_definition = new(
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         "check_accessibility",
         "Check accessibility",
         "Checks a deck against WCAG 2.2 or EN 301 549, criterion by criterion, and says what a person still has to look at. Example: {\"standard\":\"en301549\"}",
@@ -147,7 +147,7 @@ internal sealed class CheckAccessibilityReportTool(ToolsetOptions options) : Too
             {{Reports.FormatProperty}}
             """),
         Reports.Schema("accessibility-report"),
-        ToolAnnotations.Reads);
+        ToolAnnotations.Reads));
 
     private protected override async ValueTask<ToolOutcome> RunAsync(AccessibilityArguments arguments, JsonElement json, CancellationToken cancellationToken)
     {
@@ -164,9 +164,9 @@ internal sealed class CheckAccessibilityReportTool(ToolsetOptions options) : Too
 }
 
 /// <summary><c>check_brand_kit</c>: fonts, colors, logos and positions against a brand kit or a template (FR-ENH-102).</summary>
-internal sealed class CheckBrandTool(ToolsetOptions options) : Tool<BrandArguments>(s_definition, options, ToolJsonContext.Default.BrandArguments)
+internal sealed class CheckBrandTool(ToolsetOptions options) : Tool<BrandArguments>(s_definition.Value, options, ToolJsonContext.Default.BrandArguments)
 {
-    private static readonly ToolDefinition s_definition = new(
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         "check_brand_kit",
         "Check brand kit",
         "Checks a deck against the fonts, colors, logos and positions of a brand kit. Give either kit or fromTemplate. get_schema with brand-kit has the members of a kit. Example: {\"kit\":{\"allowedFonts\":[\"Aptos\"]}}",
@@ -177,7 +177,7 @@ internal sealed class CheckBrandTool(ToolsetOptions options) : Tool<BrandArgumen
             {{Reports.FormatProperty}}
             """),
         Reports.Schema("lint-report"),
-        ToolAnnotations.Reads);
+        ToolAnnotations.Reads));
 
     private protected override async ValueTask<ToolOutcome> RunAsync(BrandArguments arguments, JsonElement json, CancellationToken cancellationToken)
     {
@@ -212,15 +212,15 @@ internal sealed class CheckBrandTool(ToolsetOptions options) : Tool<BrandArgumen
 }
 
 /// <summary><c>derive_brand_kit</c>: the brand kit that the theme and the layouts of a deck are (FR-ENH-903).</summary>
-internal sealed class DeriveBrandTool(ToolsetOptions options) : Tool<DeckArguments>(s_definition, options, ToolJsonContext.Default.DeckArguments)
+internal sealed class DeriveBrandTool(ToolsetOptions options) : Tool<DeckArguments>(s_definition.Value, options, ToolJsonContext.Default.DeckArguments)
 {
-    private static readonly ToolDefinition s_definition = new(
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         "derive_brand_kit",
         "Derive brand kit",
         "Makes a brand kit of the theme and the layouts of a deck: fonts, colors, logos and title positions. Use it with check_brand_kit and the operation applyBrandKit. Example: {}",
         ToolSchemas.Input(ToolSchemas.DeckProperty),
         ToolSchemas.Published("brand-kit"),
-        ToolAnnotations.Reads);
+        ToolAnnotations.Reads));
 
     private protected override async ValueTask<ToolOutcome> RunAsync(DeckArguments arguments, JsonElement json, CancellationToken cancellationToken)
     {

@@ -19,7 +19,7 @@ namespace PowerSharp.Rendering.Scene;
 internal sealed record SceneText(string Ref, TextLayout Layout, Matrix3x2 Transform, RectangleF Available, IReadOnlyList<TextLinkArea> Links)
 {
     private readonly TextBody? _body;
-    private readonly Func<TextBody>? _source;
+    private readonly ISceneTextSource? _source;
 
     internal SceneText(string reference, TextBody body, TextLayout layout, Matrix3x2 transform, RectangleF available, IReadOnlyList<TextLinkArea> links)
         : this(reference, layout, transform, available, links)
@@ -27,15 +27,15 @@ internal sealed record SceneText(string Ref, TextLayout Layout, Matrix3x2 Transf
         _body = body;
     }
 
-    /// <summary>Initializes a text whose body is made when it is asked for, which must give the same body each time.</summary>
-    internal SceneText(string reference, Func<TextBody> body, TextLayout layout, Matrix3x2 transform, RectangleF available, IReadOnlyList<TextLinkArea> links)
+    /// <summary>Initializes a text whose body is made when it is asked for.</summary>
+    internal SceneText(string reference, ISceneTextSource body, TextLayout layout, Matrix3x2 transform, RectangleF available, IReadOnlyList<TextLinkArea> links)
         : this(reference, layout, transform, available, links)
     {
         _source = body;
     }
 
     /// <summary>Gets the text.</summary>
-    internal TextBody Body => _body ?? _source!();
+    internal TextBody Body => _body ?? _source!.GetBody();
 
     /// <summary>Gets the lines that are shown, or <see langword="null"/> for all: a page can have a part of a text.</summary>
     internal LineRange? Lines { get; init; }
@@ -57,6 +57,13 @@ internal sealed record SceneText(string Ref, TextLayout Layout, Matrix3x2 Transf
     {
         return TextLineFrame.Of(element, Layout, line, Transform) with { IsStacked = isStacked, IsInvisible = ThreeD is not null || element.IsTextInvisible, ThreeD = element.IsTextInvisible ? null : ThreeD };
     }
+}
+
+/// <summary>Makes the body of a text that is laid out without one.</summary>
+internal interface ISceneTextSource
+{
+    /// <summary>Gets the body, the same one each time, also for threads that ask at the same time.</summary>
+    TextBody GetBody();
 }
 
 /// <summary>Neighboring lines of a layout.</summary>

@@ -13,11 +13,13 @@ namespace PowerSharp.Objects
     public sealed record OleIconRequest(string Label, string? ProgId, Size2D? Size);
 
     /// <summary>Draws the icon of an OLE object that is switched to display as an icon (FR-MED-093). Register it with <see cref="PowerSharp.Presentation.OleIconRenderer"/>.</summary>
+    /// <remarks>Maps to <c>p:oleObj/p:pic</c> (ECMA-376 Part 1, PresentationML).</remarks>
     public interface IOleIconRenderer
     {
         /// <summary>Draws an icon with its label. The method must not open or run the object.</summary>
         /// <param name="request">What to show.</param>
         /// <returns>An image file in a format that <c>Presentation.Images</c> takes, or no bytes when the icon cannot be drawn.</returns>
+        /// <remarks>Maps to <c>p:oleObj/p:pic</c> (ECMA-376 Part 1, PresentationML).</remarks>
         ReadOnlyMemory<byte> RenderIcon(OleIconRequest request);
     }
 }

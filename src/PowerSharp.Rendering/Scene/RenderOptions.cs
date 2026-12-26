@@ -65,7 +65,7 @@ public sealed partial record RenderOptions
     /// </summary>
     public IDiagnosticsSink? Diagnostics { get; init; }
 
-    /// <summary>Gets the fonts: the sources, the default fonts and the substitution rules (FR-SCN-361). The default is <see cref="FontOptions.Default"/>.</summary>
+    /// <summary>Gets the fonts: the sources, the default fonts and the substitution rules (FR-SCN-361). With <see cref="FontOptions.Default"/>, the default, the presentation is drawn with the fonts that it was loaded with (<see cref="LoadOptions.Fonts"/>).</summary>
     /// <exception cref="ArgumentNullException">The value set is <see langword="null"/>.</exception>
     public FontOptions Fonts
     {

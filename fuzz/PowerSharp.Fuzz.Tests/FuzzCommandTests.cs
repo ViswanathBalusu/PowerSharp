@@ -75,7 +75,10 @@ public sealed class FuzzCommandTests
         Assert.StartsWith("1 regression inputs run, 0 failed, 0 problems", output);
     }
 
+    // It runs every regression input of the repository, and the first one of a target compiles its parser. That took 6 seconds without coverage.
     [TestMethod]
+    [TestCategory(TestCategories.Slow)]
+    [Timeout(TestTimeouts.Slow)]
     public void Regress_WithoutDir_UsesTheRepositoryFolder()
     {
         (int exitCode, string output, string error) = Invoke(TargetRegistry.CreateDefault(), "regress");

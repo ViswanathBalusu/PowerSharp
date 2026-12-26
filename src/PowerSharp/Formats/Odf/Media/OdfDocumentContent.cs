@@ -23,6 +23,9 @@ namespace PowerSharp.Formats.Odf.Media;
 /// </summary>
 internal sealed class OdfDocumentContent
 {
+    // The first step out of a package: from the folder that the package stands for to the one that it is in.
+    private const string PackageParent = "../";
+
     private readonly OdfResourceRegistry _registry;
     private readonly OdfPackage? _package;
     private readonly FlatOdfDocument? _flat;
@@ -64,21 +67,41 @@ internal sealed class OdfDocumentContent
     }
 
     /// <summary>Tells what a reference points to outside the document.</summary>
+    /// <param name="content">The files of the document, or <see langword="null"/> for a package whose files are not known.</param>
     /// <param name="href">The value of <c>xlink:href</c>.</param>
     /// <returns>
-    /// The target, or <see langword="null"/> for a reference into the document. A path that leaves the package (<c>../</c>) starts at the package itself, so
-    /// that one level less names the file from the folder of the document.
+    /// The target, or <see langword="null"/> for a reference into the document. A relative target starts at the folder of the document. In a package a path that leaves the package
+    /// (<c>../</c>) starts at the package itself, so that one level less names the file from that folder; a flat document has no inside, so its paths start at the folder already.
     /// </returns>
-    public static Uri? GetExternalTarget(string href)
+    /// <exception cref="ArgumentNullException"><paramref name="href"/> is <see langword="null"/>.</exception>
+    public static Uri? GetExternalTarget(OdfDocumentContent? content, string href)
     {
         ArgumentNullException.ThrowIfNull(href);
-        if (href.StartsWith("../", StringComparison.Ordinal))
+        bool isFlat = content?._flat is not null;
+        if (!isFlat && href.StartsWith(PackageParent, StringComparison.Ordinal))
         {
-            return Uri.TryCreate(href[3..], UriKind.Relative, out Uri? relative) ? relative : null;
+            return Uri.TryCreate(href[PackageParent.Length..], UriKind.Relative, out Uri? outside) ? outside : null;
         }
 
         // A path that starts with a slash is absolute on some systems only; it names no file of the package on any.
-        return Uri.TryCreate(href, UriKind.Absolute, out Uri? absolute) ? absolute : href.StartsWith('/') && Uri.TryCreate(href, UriKind.Relative, out Uri? rooted) ? rooted : null;
+        if (Uri.TryCreate(href, UriKind.Absolute, out Uri? absolute))
+        {
+            return absolute;
+        }
+
+        return (href.StartsWith('/') || (isFlat && href.Length > 0 && href[0] != '#' && !content!.HasFile(href))) && Uri.TryCreate(href, UriKind.Relative, out Uri? relative) ? relative : null;
+    }
+
+    /// <summary>Gives the reference that leads from a document to a target outside it: the reverse of <see cref="GetExternalTarget"/>.</summary>
+    /// <param name="target">The target; a relative one starts at the folder of the document.</param>
+    /// <param name="isFlat">Whether the document is a flat one, and not a package.</param>
+    /// <returns>The value of <c>xlink:href</c>.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="target"/> is <see langword="null"/>.</exception>
+    public static string GetReference(Uri target, bool isFlat)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        string text = target.OriginalString;
+        return isFlat || target.IsAbsoluteUri || text.Length == 0 || text[0] is '/' or '#' ? text : PackageParent + text;
     }
 
     /// <summary>Finds a file and puts it into the blob store.</summary>
@@ -106,6 +129,20 @@ internal sealed class OdfDocumentContent
 
         id = default;
         path = string.Empty;
+        return false;
+    }
+
+    // Also a file that cannot be used, such as an image that cannot be decoded, is one of the document.
+    private bool HasFile(string href)
+    {
+        foreach (string candidate in Candidates(href))
+        {
+            if (_registry.TryGetResource(candidate, out _))
+            {
+                return true;
+            }
+        }
+
         return false;
     }
 

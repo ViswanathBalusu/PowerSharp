@@ -20,7 +20,8 @@ internal static class SampleDiscovery
 
     /// <summary>
     /// Every <c>*.csproj</c> below <paramref name="samplesFolder"/> outside <c>bin</c>, <c>obj</c> and <c>node_modules</c>,
-    /// ordered by ordinal comparison of the relative path so that the order never depends on the file system.
+    /// ordered by ordinal comparison of the relative path so that the order never depends on the file system. A project of the SDK
+    /// <c>Microsoft.NET.Sdk.WebAssembly</c> runs in a page and has no transcript, so it is left out; its own script drives it.
     /// </summary>
     public static IReadOnlyList<SampleProject> Find(string samplesFolder)
     {
@@ -32,6 +33,11 @@ internal static class SampleDiscovery
             string relative = Path.GetRelativePath(root, project).Replace('\\', '/');
             string[] segments = relative.Split('/');
             if (segments.Take(segments.Length - 1).Any(static segment => segment is "bin" or "obj" or "node_modules"))
+            {
+                continue;
+            }
+
+            if (File.ReadLines(project).Any(static line => line.Contains("Sdk=\"Microsoft.NET.Sdk.WebAssembly\"", StringComparison.Ordinal)))
             {
                 continue;
             }

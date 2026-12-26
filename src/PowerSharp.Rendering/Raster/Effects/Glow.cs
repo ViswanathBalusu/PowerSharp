@@ -140,7 +140,7 @@ internal static class Glow
         LayerRect output = OutputBounds(bounds, visible, radius);
 
         // The mask holds the content and what the blur of the output reads, however far the dilation reaches.
-        LayerRect maskBounds = GaussianBlur.Intersect(GaussianBlur.Grow(bounds, reach), GaussianBlur.Grow(output, GaussianBlur.HalfWidth(sigma) + 1));
+        LayerRect maskBounds = GaussianBlur.Intersect(GaussianBlur.Grow(bounds, reach), GaussianBlur.Grow(output, BlurPlan.Create(sigma).Support));
 
         Surface result = context.Surfaces.Rent(output.Width, output.Height);
         try
@@ -189,7 +189,7 @@ internal static class Glow
     // The content composited source-over onto the glow, with the kernels of the compositor: C + div255(S × (255 − A)).
     private static void Underlay(RenderContext context, LayerContent content, Surface glow, LayerRect output)
     {
-        bool vector = context.Simd.Kernels == SimdKernelSet.Vector128;
+        SimdKernelSet kernels = context.Simd.Kernels;
         LayerRect bounds = content.Bounds;
         int left = (bounds.Left - output.Left) * Surface.BytesPerPixel;
         int length = bounds.Width * Surface.BytesPerPixel;
@@ -198,14 +198,7 @@ internal static class Glow
             GaussianBlur.CheckCancellation(context, y);
             Span<byte> destination = glow.GetRow(y + bounds.Top - output.Top).Slice(left, length);
             ReadOnlySpan<byte> source = content.Surface.GetRow(y)[..length];
-            if (vector)
-            {
-                SpanKernels.SourceOverRowVector128(destination, source, 255);
-            }
-            else
-            {
-                SpanKernels.SourceOverRowScalar(destination, source, 255);
-            }
+            SpanKernels.SourceOverRow(kernels, destination, source, 255);
         }
     }
 

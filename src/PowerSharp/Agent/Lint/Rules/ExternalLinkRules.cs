@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
@@ -18,7 +19,7 @@ namespace PowerSharp.AgentInterface.Lint.Rules;
 /// </summary>
 internal static class ExternalLinkRules
 {
-    internal static ILintRule[] All { get; } = [new UnresolvableRule(), new PortabilityRule(), new UnsafeLinkRule()];
+    internal static ILintRule[] All => LazyInitializer.EnsureInitialized(ref field, static () => [new UnresolvableRule(), new PortabilityRule(), new UnsafeLinkRule()]);
 
     private static List<ExternalResourceInfo> Linked(Presentation presentation)
     {

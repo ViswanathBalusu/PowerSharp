@@ -75,6 +75,7 @@ pub fn draw_with<'a>(
         images: &images,
         interpolation,
         transform,
+        grid: [0; 2],
         antialias: true,
         skip_background: false,
         island: None,

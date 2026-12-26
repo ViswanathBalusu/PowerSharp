@@ -244,7 +244,9 @@ internal sealed class BuilderOperationModule : IOperationModule
     // The builder checks the content itself.
     private static readonly JsonElement s_schema = JsonElement.Parse("""{ "type": "object" }""");
 
-    internal static OperationRegistry Registry { get; } = new OperationRegistryBuilder().Add(new BuilderOperationModule()).Build();
+    private static readonly Lazy<OperationRegistry> s_registry = new(static () => new OperationRegistryBuilder().Add(new BuilderOperationModule()).Build());
+
+    internal static OperationRegistry Registry => s_registry.Value;
 
     public string Name => "PowerSharp.Builder";
 

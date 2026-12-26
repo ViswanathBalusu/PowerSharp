@@ -12,6 +12,23 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\PowerSharp.All\PowerSharp.All.csproj" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
+    <!-- T35.13.04: the meta-package leaves the MCP server out. -->
+    <ProjectReference Include="..\..\src\PowerSharp.Mcp\PowerSharp.Mcp.csproj" />
+    <!-- T35.10.03, T35.10.05, T35.08.02: the decks of the size classes of spec 35 section 3.3. -->
+    <ProjectReference Include="..\..\tools\PowerSharp.CorpusGen\PowerSharp.CorpusGen.csproj" />
+  </ItemGroup>
+
+  <!-- The font of the reliability tests, so that none of the computer is needed. -->
+  <ItemGroup>
+    <Compile Include="..\PowerSharp.Import.Pdf.Tests\Fixtures\TrueTypeFontWriter.cs" Link="Reliability\TrueTypeFontWriter.cs" />
+  </ItemGroup>
+
+  <!-- T35.10.06: where cargo puts the native library, as in tests/PowerSharp.Rendering.Native.Tests. -->
+  <PropertyGroup>
+    <PowerSharpNativeTargetDir Condition="'$(PowerSharpNativeTargetDir)' == ''">$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '..', '..', 'native', 'target'))</PowerSharpNativeTargetDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyMetadata Include="PowerSharp.NativeTargetDir" Value="$(PowerSharpNativeTargetDir)" />
   </ItemGroup>
 
 </Project>

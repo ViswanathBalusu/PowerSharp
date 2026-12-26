@@ -25,9 +25,10 @@ namespace PowerSharp.Rendering.Raster.Effects;
 /// </para>
 /// <para>
 /// <b>Masks.</b> A mask is a <see cref="Surface"/> whose alpha is 255 where the condition holds and 0 elsewhere, with colour channels of 0,
-/// so that <see cref="GaussianBlur.Blur"/> feathers it like any premultiplied surface (exact kernel up to σ = 8, three boxes above it) and
+/// so that <see cref="GaussianBlur.Blur"/> feathers it like any premultiplied surface and
 /// the feathered value is its alpha. The squared distances are a grid of <see cref="long"/> values rented from the buffer pool of the
 /// budget, so they count against <c>MemoryBudgetBytes</c>, and returned before the method ends.
+/// They are computed tile by tile (<see cref="EffectTiler"/>), so a grid holds a tile and its border and not the whole surface.
 /// </para>
 /// </remarks>
 internal static class AlphaMorphology
@@ -78,35 +79,28 @@ internal static class AlphaMorphology
 
         // The grid has a ring of seeds around the surface: the transparent pixels next to it are the nearest of all the pixels outside,
         // because any pixel further out has a pixel of the ring between it and the surface on the same row or column.
-        int width = content.Width;
-        int height = content.Height;
-        int gridWidth = checked(width + 2);
-        int gridHeight = checked(height + 2);
-        using RentedBuffer<long> rented = context.Budget.Buffers.Rent<long>(checked(gridWidth * gridHeight));
-        Span<long> grid = rented.Span[..(gridWidth * gridHeight)];
-        grid[..gridWidth].Clear();
-        grid[((gridHeight - 1) * gridWidth)..].Clear();
-        for (int y = 0; y < height; y++)
-        {
-            GaussianBlur.CheckCancellation(context, y);
-            ReadOnlySpan<byte> row = content.GetRow(y);
-            Span<long> line = grid.Slice((y + 1) * gridWidth, gridWidth);
-            line[0] = 0;
-            line[gridWidth - 1] = 0;
-            for (int x = 0; x < width; x++)
-            {
-                line[x + 1] = row[(x * Surface.BytesPerPixel) + 3] < AlphaThreshold ? 0 : EuclideanDistanceTransform.Infinity;
-            }
-        }
-
-        EuclideanDistanceTransform.Transform(grid, gridWidth, gridHeight, context.Budget, context.ThrowIfCancellationRequested);
+        var bounds = new LayerRect(0, 0, content.Width, content.Height);
+        var ringed = new LayerRect(-1, -1, content.Width + 1, content.Height + 1);
+        int reach = checked((int)Math.Ceiling(Math.Clamp(distance, 0.0, EffectRadius.MaxDeviceRadius))) + 1;
         double limit = distance * distance;
-        for (int y = 0; y < height; y++)
+        RunTiles(context, bounds, reach, ringed, mask, bounds, limit, inside: false, (grid, area) =>
         {
-            GaussianBlur.CheckCancellation(context, y);
-            ReadOnlySpan<long> line = grid.Slice(((y + 1) * gridWidth) + 1, width);
-            WriteMask(mask.GetRow(y), line, limit, inside: false);
-        }
+            for (int y = area.Top; y < area.Bottom; y++)
+            {
+                Span<long> line = grid.Slice((y - area.Top) * area.Width, area.Width);
+                if (y < 0 || y >= bounds.Bottom)
+                {
+                    line.Clear();
+                    continue;
+                }
+
+                ReadOnlySpan<byte> row = content.GetRow(y);
+                for (int x = area.Left; x < area.Right; x++)
+                {
+                    line[x - area.Left] = x < 0 || x >= bounds.Right || row[(x * Surface.BytesPerPixel) + 3] < AlphaThreshold ? 0 : EuclideanDistanceTransform.Infinity;
+                }
+            }
+        });
     }
 
     /// <summary>
@@ -132,33 +126,24 @@ internal static class AlphaMorphology
             throw new ArgumentException("The mask must be a surface of its own.", nameof(mask));
         }
 
-        int width = mask.Width;
-        int height = mask.Height;
-        using RentedBuffer<long> rented = context.Budget.Buffers.Rent<long>(checked(width * height));
-        Span<long> grid = rented.Span[..(width * height)];
-        grid.Fill(EuclideanDistanceTransform.Infinity);
-        LayerRect overlap = GaussianBlur.Intersect(contentBounds, maskBounds);
-        for (int y = overlap.Top; y < overlap.Bottom; y++)
+        double limit = distance * distance;
+        RunTiles(context, maskBounds, DilationReach(distance), maskBounds, mask, maskBounds, limit, inside: true, (grid, area) =>
         {
-            GaussianBlur.CheckCancellation(context, y - overlap.Top);
-            ReadOnlySpan<byte> row = content.GetRow(y - contentBounds.Top);
-            Span<long> line = grid.Slice((y - maskBounds.Top) * width, width);
-            for (int x = overlap.Left; x < overlap.Right; x++)
+            grid.Fill(EuclideanDistanceTransform.Infinity);
+            LayerRect overlap = GaussianBlur.Intersect(contentBounds, area);
+            for (int y = overlap.Top; y < overlap.Bottom; y++)
             {
-                if (row[((x - contentBounds.Left) * Surface.BytesPerPixel) + 3] >= AlphaThreshold)
+                ReadOnlySpan<byte> row = content.GetRow(y - contentBounds.Top);
+                Span<long> line = grid.Slice((y - area.Top) * area.Width, area.Width);
+                for (int x = overlap.Left; x < overlap.Right; x++)
                 {
-                    line[x - maskBounds.Left] = 0;
+                    if (row[((x - contentBounds.Left) * Surface.BytesPerPixel) + 3] >= AlphaThreshold)
+                    {
+                        line[x - area.Left] = 0;
+                    }
                 }
             }
-        }
-
-        EuclideanDistanceTransform.Transform(grid, width, height, context.Budget, context.ThrowIfCancellationRequested);
-        double limit = distance * distance;
-        for (int y = 0; y < height; y++)
-        {
-            GaussianBlur.CheckCancellation(context, y);
-            WriteMask(mask.GetRow(y), grid.Slice(y * width, width), limit, inside: true);
-        }
+        });
     }
 
     /// <summary>
@@ -175,6 +160,33 @@ internal static class AlphaMorphology
         }
 
         return checked((int)Math.Ceiling(Math.Min(distance, EffectRadius.MaxDeviceRadius))) - 1;
+    }
+
+    // Writes the seeds of an area into its grid: 0 for a seed, infinity for the others.
+    private delegate void SeedWriter(Span<long> grid, LayerRect area);
+
+    // The mask of each tile from the distances in the tile and in the border that the compared distance reaches: a seed farther away cannot
+    // change a pixel, and one that is near enough is in the border.
+    private static void RunTiles(RenderContext context, LayerRect output, int reach, LayerRect input, Surface mask, LayerRect maskBounds, double limit, bool inside, SeedWriter seeds)
+    {
+        int side = EffectTiler.SideFor(context.EffectTileSize, reach);
+        long widest = Math.Min(input.Width, side + (2L * reach));
+        long highest = Math.Min(input.Height, side + (2L * reach));
+        using RentedBuffer<long> rented = context.Budget.Buffers.Rent<long>(checked((int)(widest * highest)));
+        foreach (LayerRect tile in EffectTiler.Cut(output, side))
+        {
+            context.ThrowIfCancellationRequested();
+            LayerRect area = EffectTiler.WithBorder(tile, reach, input);
+            Span<long> grid = rented.Span[..(area.Width * area.Height)];
+            seeds(grid, area);
+            EuclideanDistanceTransform.Transform(grid, area.Width, area.Height, context.Budget, context.ThrowIfCancellationRequested);
+            for (int y = tile.Top; y < tile.Bottom; y++)
+            {
+                GaussianBlur.CheckCancellation(context, y - tile.Top);
+                Span<byte> row = mask.GetRow(y - maskBounds.Top).Slice((tile.Left - maskBounds.Left) * Surface.BytesPerPixel, tile.Width * Surface.BytesPerPixel);
+                WriteMask(row, grid.Slice(((y - area.Top) * area.Width) + tile.Left - area.Left, tile.Width), limit, inside);
+            }
+        }
     }
 
     // One row of a mask from its squared distances: 255 where D < limit (inside, the dilation) or D > limit (the erosion), 0 elsewhere.

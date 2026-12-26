@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using PowerSharp.Formats.Ppt.Records;
+using PowerSharp.Formats.Ppt.RoundTrip;
 using PowerSharp.Formats.Ppt.Tables;
 using PowerSharp.Objects;
 using PowerSharp.Primitives;
@@ -248,10 +249,12 @@ internal static class PlaceholderDrawing
     /// <param name="writer">The writer, in the client data.</param>
     /// <param name="shape">The shape.</param>
     /// <param name="text">Its text.</param>
-    internal static void WriteTags(RecordWriter writer, Shape? shape, PptShapeText? text)
+    /// <param name="keepsAccessibility">Whether the title of the alternative text and the decorative mark need a tag, because nothing else in the file has them.</param>
+    internal static void WriteTags(RecordWriter writer, Shape? shape, PptShapeText? text, bool keepsAccessibility = false)
     {
         TagCollection? strings = shape?.ExistingCustomData?.Tags;
-        if (strings is not { Count: > 0 } && text is not { HasTags: true })
+        Shape? described = keepsAccessibility && shape is not null && AccessibilityTags.IsNeeded(shape) ? shape : null;
+        if (strings is not { Count: > 0 } && text is not { HasTags: true } && described is null)
         {
             return;
         }
@@ -260,6 +263,11 @@ internal static class PlaceholderDrawing
         if (strings is not null)
         {
             ProgTagWriter.WriteStrings(writer, strings);
+        }
+
+        if (described is not null)
+        {
+            AccessibilityTags.Write(writer, described);
         }
 
         text?.WriteTags(writer);

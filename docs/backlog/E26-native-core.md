@@ -641,7 +641,7 @@ Out of scope: text shaping, layout and font parsing (E12, ADR-0003); scene const
 - Depends on: T26.08.04, T26.05.01
 - Spec: FR-NAT-070
 - Files: native/crates/ps-image/src/blur.rs, native/crates/powersharp-render/src/api.rs, src/PowerSharp.Rendering.Native/Imaging/NativeImageKernels.cs, native/tests/fixtures/kernels/blur.txt, tests/PowerSharp.Rendering.Tests/NativeFixtures/KernelFixtureWriter.cs
-- Done when: `blur(ctx, image, sigma_x, sigma_y)` blurs in place with the chapter 25 Gaussian: a kernel to 3σ whose weights come from `ps-geom::math::exp` quantized to 16-bit fixed point, separable passes with at least 16-bit intermediates, and the three-box approximation above σ = 8 pixels exactly when the managed blur uses it (chapter 25 open question 8); negative or non-finite σ returns `PS_ERR_INVALID_ARGUMENT`, and σ = 0 on an axis leaves that axis unchanged; cancellation is polled between passes.
+- Done when: `blur(ctx, image, sigma_x, sigma_y)` blurs in place with the chapter 25 Gaussian: a kernel to 3σ whose weights come from `ps-geom::math::exp` quantized to 16-bit fixed point, separable passes with at least 16-bit intermediates, and the reduced samples above σ = 8 pixels exactly when the managed blur uses it (chapter 25 open question 8); negative or non-finite σ returns `PS_ERR_INVALID_ARGUMENT`, and σ = 0 on an axis leaves that axis unchanged; cancellation is polled between passes.
 - Tests: native/crates/ps-image/tests/blur.rs (every `blur.txt` case bit-exact for σ from 0.5 to 40 on each axis, including the σ = 8 switch-over).
 
 #### T26.08.06 — Native image decoding decision

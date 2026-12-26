@@ -7,7 +7,8 @@ public sealed partial class VideoFrame
 {
     private CaptionTrackCollection? _captions;
 
-    /// <summary>Gets the caption tracks. They are not yet written to or read from files (T15.04.03).</summary>
+    /// <summary>Gets the caption tracks.</summary>
+    /// <remarks>Maps to <c>p173:tracksInfo</c> ([MS-PPTX]).</remarks>
     public CaptionTrackCollection Captions => _captions ??= new CaptionTrackCollection(this);
 
     /// <summary>Gets the caption tracks without creating the collection.</summary>

@@ -110,8 +110,9 @@ internal sealed class LayerStack
     /// flattened.
     /// </summary>
     /// <param name="source">The source of the command.</param>
+    /// <param name="kernels">The kernels that scale the pixels of a shader.</param>
     /// <returns>The source that is composited.</returns>
-    internal SpanSource ApplyDirectOpacity(in SpanSource source)
+    internal SpanSource ApplyDirectOpacity(in SpanSource source, SimdKernelSet kernels)
     {
         byte factor = _directOpacity;
         if (factor == 255)
@@ -121,7 +122,7 @@ internal sealed class LayerStack
 
         if (source.Shader is { } shader)
         {
-            return SpanSource.FromShader(new OpacityShader(shader, factor));
+            return SpanSource.FromShader(new OpacityShader(shader, factor, kernels));
         }
 
         return SpanSource.Solid(
@@ -426,18 +427,14 @@ internal sealed class LayerStack
     }
 
     // Scales the pixels of a shader by an 8-bit opacity: the colours of a flattened layer under a shader paint.
-    private sealed class OpacityShader(ISpanShader inner, byte opacity) : ISpanShader
+    private sealed class OpacityShader(ISpanShader inner, byte opacity, SimdKernelSet kernels) : ISpanShader
     {
         public bool IsOpaque => inner.IsOpaque && opacity == 255;
 
         public void Shade(int x, int y, Span<byte> destination)
         {
             inner.Shade(x, y, destination);
-            int length = destination.Length & ~3;
-            for (int i = 0; i < length; i++)
-            {
-                destination[i] = Div255.Multiply(destination[i], opacity);
-            }
+            SpanKernels.Multiply(kernels, destination[..(destination.Length & ~3)], opacity);
         }
     }
 }

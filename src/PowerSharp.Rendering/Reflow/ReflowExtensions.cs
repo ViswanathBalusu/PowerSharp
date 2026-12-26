@@ -17,13 +17,13 @@ public static class ReflowExtensions
     /// <param name="size">The new size; width and height are each from 914,400 to 51,206,400 EMU.</param>
     /// <param name="cancellationToken">Cancels before the first change. Later the call goes on to its end, so that no deck stays half changed.</param>
     /// <returns>What was done, and the shapes that then lie outside the slide or over a placeholder.</returns>
-    /// <remarks>The call is one change that undo takes back as a whole. The text is measured with the fonts of the system and those that the presentation embeds.</remarks>
+    /// <remarks>The call is one change that undo takes back as a whole. The text is measured with the fonts that the presentation was loaded with (<see cref="LoadOptions.Fonts"/>) and those that the presentation embeds.</remarks>
     /// <exception cref="ArgumentNullException"><paramref name="presentation"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException">A dimension is out of range, or the preset is not a member of its enumeration.</exception>
     /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was canceled before the first change.</exception>
     public static ReflowReport ReflowSlides(this Presentation presentation, SlideSize size, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(presentation);
-        return ReflowPass.Reflow(presentation, size, SharedFonts.For(presentation, SharedFonts.Provider), cancellationToken);
+        return ReflowPass.Reflow(presentation, size, SharedFonts.For(presentation, null), cancellationToken);
     }
 }

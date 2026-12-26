@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -52,7 +53,7 @@ internal static class TextStyleViewBuilder
     internal static DeckViewValue TokenOf<T>(T value)
         where T : struct, Enum
     {
-        return DeckViewValue.FromToken(JsonNamingPolicy.CamelCase.ConvertName(value.ToString()));
+        return EnumTokens<T>.Values.GetOrAdd(value, static item => DeckViewValue.FromToken(JsonNamingPolicy.CamelCase.ConvertName(item.ToString())));
     }
 
     /// <summary>Returns a length as the operations read it, in points: <c>7.2pt</c>.</summary>
@@ -86,7 +87,7 @@ internal static class TextStyleViewBuilder
         return (Array.IndexOf(slots, FontSlot.EastAsian) >= 0, Array.IndexOf(slots, FontSlot.ComplexScript) >= 0);
     }
 
-    private static List<KeyValuePair<string, DeckViewValue>> RunMembers(EffectiveRunProperties run, EffectiveTheme theme, bool eastAsian, bool complexScript)
+    private static List<KeyValuePair<string, DeckViewValue>> RunMembers(EffectiveRunProperties run, ColorScope theme, bool eastAsian, bool complexScript)
     {
         var members = new List<KeyValuePair<string, DeckViewValue>>(11) { new("font", DeckViewValue.FromText(run.Latin.Typeface)) };
         if (eastAsian)
@@ -104,11 +105,18 @@ internal static class TextStyleViewBuilder
         members.Add(new("italic", DeckViewValue.FromBoolean(run.Italic)));
         members.Add(new("underline", TokenOf(run.Underline)));
         members.Add(run.Fill is SolidFill solid
-            ? new("color", StyleContributor.ColorOf(solid.Color, theme))
+            ? new("color", ValueRendering.ColorOf(solid.Color, theme))
             : new("fill", Object(StyleContributor.FillMembers(run.Fill, theme))));
-        members.Add(new("highlight", run.Highlight is { } highlight ? StyleContributor.ColorOf(highlight, theme) : DeckViewValue.Null));
+        members.Add(new("highlight", run.Highlight is { } highlight ? ValueRendering.ColorOf(highlight, theme) : DeckViewValue.Null));
         members.Add(new("language", DeckViewValue.FromText(run.Language)));
         return members;
+    }
+
+    // The tokens of the values of an enumeration that were described so far: every paragraph has several, and a value never changes.
+    private static class EnumTokens<T>
+        where T : struct, Enum
+    {
+        internal static readonly ConcurrentDictionary<T, DeckViewValue> Values = new();
     }
 
     private sealed class ParagraphStyleContributor : DeckViewContributor<Paragraph>
@@ -127,7 +135,7 @@ internal static class TextStyleViewBuilder
                 return;
             }
 
-            EffectiveTheme theme = page.GetEffectiveTheme();
+            var theme = ColorScope.Of(page.GetEffectiveTheme(), builder);
             _ = builder.Set(s_format, FormatOf(node.GetEffective()));
             EffectiveBullet bullet = node.GetEffectiveBullet();
             if (bullet.IsVisible)
@@ -138,6 +146,12 @@ internal static class TextStyleViewBuilder
             List<StyledRange> ranges = RangesOf(node, theme);
             if (ranges.Count == 0)
             {
+                return;
+            }
+
+            if (ranges.Count == 1)
+            {
+                _ = builder.Set(s_style, Object(ranges[0].Members.FindAll(static member => !IsOff(member))));
                 return;
             }
 
@@ -163,7 +177,13 @@ internal static class TextStyleViewBuilder
 
         private static bool IsOff(KeyValuePair<string, DeckViewValue> member)
         {
-            return member.Value.ToString() is "null" or "false" || (member.Key == "underline" && member.Value.ToString() == "\"none\"");
+            return member.Value.Kind switch
+            {
+                DeckViewValueKind.Null => true,
+                DeckViewValueKind.Boolean => !member.Value.AsBoolean(),
+                DeckViewValueKind.Token => member.Key == "underline" && member.Value.AsString() == "none",
+                _ => false,
+            };
         }
 
         // Values have no equality of their own, so formatting is compared by its JSON.
@@ -178,7 +198,7 @@ internal static class TextStyleViewBuilder
         }
 
         // The runs and fields with their members, neighbours with equal formatting as one range. Breaks and math take agent text and end a range.
-        private static List<StyledRange> RangesOf(Paragraph paragraph, EffectiveTheme theme)
+        private static List<StyledRange> RangesOf(Paragraph paragraph, ColorScope theme)
         {
             var parts = new List<(int Start, int End, EffectiveRunProperties Properties)>();
             bool eastAsian = false;
@@ -202,7 +222,9 @@ internal static class TextStyleViewBuilder
             foreach ((int start, int end, EffectiveRunProperties properties) in parts)
             {
                 List<KeyValuePair<string, DeckViewValue>> members = RunMembers(properties, theme, eastAsian, complexScript);
-                string key = KeyOf(members);
+
+                // One range is compared with nothing.
+                string key = parts.Count == 1 ? string.Empty : KeyOf(members);
                 if (ranges.Count > 0 && ranges[^1] is var last && last.End == start && last.Key == key)
                 {
                     ranges[^1] = last with { End = end };
@@ -275,14 +297,15 @@ internal static class TextStyleViewBuilder
 
         private static DeckViewValue SpacingOf(TextSpacing spacing)
         {
-            return Object([
+            return DeckViewValue.FromObject(new DeckViewObject(
+            [
                 spacing.Unit == TextSpacingUnit.Percent
                     ? new("percent", DeckViewValue.FromNumber(spacing.Percent.Percent))
                     : new("points", DeckViewValue.FromNumber(spacing.Points.ToPoints())),
-            ]);
+            ]));
         }
 
-        private static DeckViewValue BulletOf(EffectiveBullet bullet, Paragraph paragraph, EffectiveTheme theme)
+        private static DeckViewValue BulletOf(EffectiveBullet bullet, Paragraph paragraph, ColorScope theme)
         {
             var members = new List<KeyValuePair<string, DeckViewValue>>(6)
             {
@@ -315,7 +338,7 @@ internal static class TextStyleViewBuilder
 
             if (!bullet.ColorFollowsText && bullet.Color is { } color)
             {
-                members.Add(new("color", StyleContributor.ColorOf(color, theme)));
+                members.Add(new("color", ValueRendering.ColorOf(color, theme)));
             }
 
             if (bullet.Size is BulletSize.Percent percent)
@@ -347,7 +370,7 @@ internal static class TextStyleViewBuilder
                 return;
             }
 
-            EffectiveTheme theme = page.GetEffectiveTheme();
+            var theme = ColorScope.Of(page.GetEffectiveTheme(), builder);
             var runs = new List<DeckViewValue>();
             int offset = 0;
             int index = 0;
@@ -377,7 +400,7 @@ internal static class TextStyleViewBuilder
             }
         }
 
-        private static void AddDetails(List<KeyValuePair<string, DeckViewValue>> members, EffectiveRunProperties run, EffectiveTheme theme)
+        private static void AddDetails(List<KeyValuePair<string, DeckViewValue>> members, EffectiveRunProperties run, ColorScope theme)
         {
             if (run.Symbol is { } symbol)
             {

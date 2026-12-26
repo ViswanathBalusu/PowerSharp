@@ -5,8 +5,12 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using PowerSharp.Ai.Export;
+using PowerSharp.Charts;
 using PowerSharp.Conversion.Export;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Progress;
+using PowerSharp.Shapes;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Conversion.Tests.Export;
@@ -98,6 +102,8 @@ public sealed class ExportOperationsTests
     [DataRow("""{"format":"png","layout":{"kind":"handout"},"output":{"target":"a.zip"}}""", "PSA3805", "/layout/kind")]
     [DataRow("""{"format":"png","layout":{"comments":{"position":"right"}},"output":{"target":"a.zip"}}""", "PSA3805", "/layout/comments/position")]
     [DataRow("""{"format":"html","slideFrame":true,"output":{"target":"a"}}""", "PSA3805", "/slideFrame")]
+    [DataRow("""{"format":"pdf","charts":{"patterns":true},"output":{"target":"a"}}""", "PSA3805", "/charts/patterns")]
+    [DataRow("""{"format":"pdf","charts":{"dataTable":"sometimes"},"output":{"target":"a"}}""", "PSA3805", "/charts/dataTable")]
     [DataRow("""{"format":"png","pdf":{},"output":{"target":"a.zip"}}""", "PSA3805", "/pdf")]
     [DataRow("""{"format":"pdf","pdf":{"compliance":"pdfa-9z"},"output":{"target":"a"}}""", "PSA3805", "/pdf/compliance")]
     [DataRow("""{"format":"pdf","pdf":{"compliance":"pdfa-1b","encryption":{"userPasswordRef":"vault:board"}},"output":{"target":"a"}}""", "PSA2703", "/pdf/encryption")]
@@ -251,6 +257,73 @@ public sealed class ExportOperationsTests
             bool conflicts = result.TryGetProperty("error", out JsonElement error) && error.GetProperty("code").ValueEquals("PSA2703");
             Assert.AreEqual(listed.Contains(token), !conflicts, token + ": " + result);
         }
+    }
+
+    // The options go to the pages of every format that draws charts; Markdown writes a chart as a table.
+    [TestMethod]
+    [Requirement("FR-CHR-205")]
+    [Requirement("FR-CHR-207")]
+    [DataRow("pdf", "a.pdf")]
+    [DataRow("xps", "a.xps")]
+    [DataRow("tiff", "a.tiff")]
+    [DataRow("gif", "a.gif")]
+    [DataRow("html", "a.html")]
+    [DataRow("html5", "a.html")]
+    [DataRow("svg", "a.svg")]
+    [DataRow("emf", "a.emf")]
+    [DataRow("png", "a.png")]
+    [DataRow("jpeg", "a.jpg")]
+    [DataRow("xaml", "a.zip")]
+    [DataRow("frames", "a.zip")]
+    public async Task Charts_AreDrawnAsTheRequestSays(string format, string target)
+    {
+        using Presentation presentation = ChartDeck();
+        byte[] usual = await FileAsync(string.Empty);
+
+        CollectionAssert.AreEqual(usual, await FileAsync("\"charts\":{\"colorVisionSafe\":false},"));
+        CollectionAssert.AreNotEqual(usual, await FileAsync("\"charts\":{\"colorVisionSafe\":true},"));
+
+        async Task<byte[]> FileAsync(string charts)
+        {
+            var host = new ExportHost();
+            JsonElement result = await RunAsync(presentation, "{\"format\":\"" + format + "\"," + charts + "\"output\":{\"target\":\"" + target + "\"}}", host);
+            Assert.IsFalse(result.TryGetProperty("error", out _), result.ToString());
+            return host.Files.Single().Value;
+        }
+    }
+
+    [TestMethod]
+    [Requirement("FR-CHR-196")]
+    public async Task Charts_DataTable_IsInTheTagsOfAPdf_UnlessItIsOff()
+    {
+        using Presentation presentation = ChartDeck();
+
+        Assert.IsGreaterThan(0, await TablesAsync("auto"));
+        Assert.IsGreaterThan(0, await TablesAsync("always"));
+        Assert.AreEqual(0, await TablesAsync("off"));
+
+        async Task<int> TablesAsync(string mode)
+        {
+            var host = new ExportHost();
+            JsonElement result = await RunAsync(
+                presentation,
+                "{\"format\":\"pdf\",\"charts\":{\"dataTable\":\"" + mode + "\"},\"pdf\":{\"compliance\":\"pdfa-1a\",\"metadata\":{\"language\":\"en-US\"}},\"output\":{\"target\":\"a.pdf\"}}",
+                host);
+            Assert.IsFalse(result.TryGetProperty("error", out _), result.ToString());
+
+            // A file of PDF 1.4 has no object streams, so its structure elements are plain text.
+            return Encoding.Latin1.GetString(host.Files.Single().Value).Split("/S/Table").Length - 1;
+        }
+    }
+
+    private static Presentation ChartDeck()
+    {
+        Presentation presentation = FormatDispatchTests.Deck(1);
+        var bounds = new Rect2D(Length.FromPoints(100), Length.FromPoints(100), Length.FromPoints(400), Length.FromPoints(250));
+        ChartFrame frame = presentation.Slides[0].Shapes.Shapes.AddChart(
+            ChartType.ClusteredColumn, bounds, new NewChartData(["a", "b"], [new NewChartSeries("North", [1, 2]), new NewChartSeries("South", [3, 4])]));
+        frame.AltText = "Sales of two regions";
+        return presentation;
     }
 
     private Task<JsonElement> RunAsync(Presentation presentation, string request, ExportHost host)

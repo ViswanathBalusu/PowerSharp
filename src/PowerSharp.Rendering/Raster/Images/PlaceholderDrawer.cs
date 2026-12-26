@@ -66,7 +66,7 @@ internal static class PlaceholderDrawer
     {
         byte colour = Div255.Multiply(grey, opacity);
         var source = SpanSource.Solid(colour, colour, colour, opacity);
-        source = context.Layers.ApplyDirectOpacity(in source);
+        source = context.Layers.ApplyDirectOpacity(in source, context.Simd.Kernels);
         context.Fills.FillOutline(context, Opcode.DrawImage, points, contours, device, box, rule, in source);
     }
 }

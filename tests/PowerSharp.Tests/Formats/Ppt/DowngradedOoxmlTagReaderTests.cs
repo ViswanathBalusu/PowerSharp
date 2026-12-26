@@ -436,7 +436,7 @@ public sealed class DowngradedOoxmlTagReaderTests
 
     private static Presentation LoadRecords(byte[] file)
     {
-        return PptPresentationLoader.Load(new MemoryStream(file), DocumentFormat.Ppt, new LoadOptions(), pptOptions: new PptLoadOptions { UseRoundTripRecords = false });
+        return Presentation.Load(file, new LoadOptions { Ppt = new PptLoadOptions { UseRoundTripRecords = false } });
     }
 
     private static EffectList? EffectsOf(Shape shape)

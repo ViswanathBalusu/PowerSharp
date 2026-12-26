@@ -3,6 +3,7 @@
 using System;
 using System.Globalization;
 using System.Numerics;
+using System.Text.Json.Serialization;
 
 namespace PowerSharp.Primitives;
 
@@ -23,6 +24,7 @@ namespace PowerSharp.Primitives;
 /// tell whether a value can be written to such an attribute (FR-CORE-006).
 /// </para>
 /// </remarks>
+[JsonConverter(typeof(LengthLiteralJsonConverter))]
 public readonly partial record struct Length :
     IComparable<Length>,
     IAdditionOperators<Length, Length, Length>,

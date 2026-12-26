@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text.Json;
+using System.Threading;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Charts;
 using PowerSharp.AgentInterface.Views;
@@ -25,7 +26,7 @@ internal static class ChartLintRules
     private const string AccessiblePalette = "Accessible1";
 
     /// <summary>Gets the rules of this file.</summary>
-    internal static ILintRule[] All { get; } =
+    internal static ILintRule[] All => LazyInitializer.EnsureInitialized(ref field, static () =>
     [
         new Rule("PSL1601", [], PieNegative),
         new Rule("PSL1602", [new LintThreshold("maxSlices", 7, 2, 1000, "The most slices of a pie or doughnut.")], ManySlices),
@@ -41,7 +42,7 @@ internal static class ChartLintRules
         new Rule("PSL1612", [], ErrorValues),
         new Rule("PSL1613", [], StackedNegative),
         new Rule("PSL1614", [], UnsupportedFunctions),
-    ];
+    ]);
 
     private sealed class Rule(string code, LintThreshold[] thresholds, Action<LintContext, Chart, ElementRef> check) : ILintRule
     {

@@ -35,7 +35,7 @@ internal sealed class BrandKitContract
         for (int i = 0; i < palette.Length; i++)
         {
             ColorSpec color = kit.Palette[i];
-            if (color.Transforms.Count > 0 || !ColorLiteral.TryFormatString(color, out string? text))
+            if (color.Transforms.Count > 0 || !ColorLiteralJson.TryFormatString(color, out string? text))
             {
                 return null;
             }

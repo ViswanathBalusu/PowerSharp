@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Text.Json.Serialization;
 
 namespace PowerSharp.Primitives.Colors;
 
@@ -21,6 +22,7 @@ namespace PowerSharp.Primitives.Colors;
 /// <see cref="ColorKind.Preset"/> whose token is not in the schema has the <c>Unknown</c> member and the raw token
 /// in <see cref="UnknownToken"/>; a spec of kind <see cref="ColorKind.Unknown"/> keeps the raw text or element name there.
 /// </remarks>
+[JsonConverter(typeof(ColorSpecJsonConverter))]
 public sealed class ColorSpec : IEquatable<ColorSpec>
 {
     private static readonly ColorTransform[] s_noTransforms = [];

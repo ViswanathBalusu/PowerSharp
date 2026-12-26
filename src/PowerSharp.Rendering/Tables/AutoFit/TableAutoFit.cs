@@ -14,7 +14,7 @@ namespace PowerSharp.Rendering.Tables;
 /// <summary>What <see cref="TableAutoFit.AutoFitColumns"/> does.</summary>
 public sealed record ColumnFitOptions
 {
-    /// <summary>Gets the fonts, or <see langword="null"/> for those of the system.</summary>
+    /// <summary>Gets the fonts, or <see langword="null"/> for those that the presentation was loaded with (<see cref="LoadOptions.Fonts"/>).</summary>
     public IFontProvider? Fonts { get; init; }
 
     /// <summary>Gets the width of the table, or <see langword="null"/> to keep its width.</summary>
@@ -32,7 +32,7 @@ public sealed record ColumnFitResult(IReadOnlyList<Length> ColumnWidths, IReadOn
 /// <summary>What <see cref="TableAutoFit.ShrinkTextToFit"/> does.</summary>
 public sealed record TextShrinkOptions
 {
-    /// <summary>Gets the fonts, or <see langword="null"/> for those of the system.</summary>
+    /// <summary>Gets the fonts, or <see langword="null"/> for those that the presentation was loaded with (<see cref="LoadOptions.Fonts"/>).</summary>
     public IFontProvider? Fonts { get; init; }
 
     /// <summary>Gets the smallest size that text gets: 10 points. Text that is smaller already keeps its size.</summary>

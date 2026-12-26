@@ -28,6 +28,8 @@ foreach (DiffChange change in diff.Changes)
 
 A change says that a slide, shape or other element was added, removed, moved or changed. A changed one has the path of the property and the values before and after. Texts are compared word by word, so a text with two changed words gives two changes. `diff.IsEmpty` is true for two decks that are the same.
 
+A chart is compared by its data. The paths are `chart/type`, `chart/title`, `chart/legend`, `chart/axis:value/max` and the like, `chart/categories`, `chart/series:2` for a series that was added or removed, `chart/series:1/name`, and `chart/series:1/point:4` for one value. When more than 16 values of a series changed, or their number, there is one change `chart/series:1/values` with all of them. Series are paired by their names, so a series that only moved has no changed values. Colors, fonts and number formats are left out when `IncludeFormatting` is off.
+
 ### How slides and shapes are paired
 
 - Slides and shapes with the same ID are the same, wherever they are now. This is the usual case: both decks come from one file.

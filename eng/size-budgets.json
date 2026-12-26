@@ -1,9 +1,11 @@
 {
-  "$comment": "Size budgets of namespaces inside an assembly, read by AllocationGateTests of PowerSharp.Primitives.Tests (T04.14.03). See the 'format' field.",
+  "$comment": "Size budgets. 'budgets' are those of namespaces inside an assembly, read by AllocationGateTests of PowerSharp.Primitives.Tests (T04.14.03); 'artifacts' are those of what is built, read by tools/SizeCheck (T35.08.05); 'savedFiles' is read by SavedSizeTests of PowerSharp.Conformance. See the 'format' field.",
   "version": 1,
   "format": [
     "budgets[]: requirement (the row that sets the budget), assembly (its name), namespaces (each with exactly this name; nested namespaces are listed on their own) and maxBytes.",
-    "The size of a namespace is the IL of its methods, the constant data that its methods refer to, and the share of the metadata that its types, fields and methods have in all of those of the assembly."
+    "The size of a namespace is the IL of its methods, the constant data that its methods refer to, and the share of the metadata that its types, fields and methods have in all of those of the assembly.",
+    "artifacts[]: name (for --check), requirement, measure ('file': each file by itself; 'resources': the embedded resources of all the assemblies together, each compressed), paths and except (below the root of the repository; '*' is a part of a name, '**/' any folders) and maxBytes. A megabyte is 1,048,576 bytes.",
+    "savedFiles: requirement, and maxPercent, the size of a PPTX file that PowerSharp saves against the one that PowerPoint saved with the same content."
   ],
   "budgets": [
     {
@@ -20,5 +22,68 @@
       ],
       "maxBytes": 409600
     }
-  ]
+  ],
+  "artifacts": [
+    {
+      "name": "core-assembly",
+      "requirement": "NFR-NFR-140",
+      "measure": "file",
+      "paths": ["src/PowerSharp/bin/Release/net10.0/PowerSharp.dll"],
+      "maxBytes": 12582912
+    },
+    {
+      "name": "aot-load-save",
+      "requirement": "NFR-NFR-141",
+      "measure": "file",
+      "paths": ["artifacts/size/load-save/LoadSaveProbe"],
+      "maxBytes": 26214400
+    },
+    {
+      "name": "aot-render-pdf",
+      "requirement": "NFR-NFR-141",
+      "measure": "file",
+      "paths": ["artifacts/pdf-size/linux-x64/with/PdfSizeProbe"],
+      "maxBytes": 41943040
+    },
+    {
+      "name": "mcp-binary",
+      "requirement": "NFR-NFR-141",
+      "measure": "file",
+      "paths": ["artifacts/mcp-binaries/linux-x64/powersharp-mcp"],
+      "maxBytes": 62914560
+    },
+    {
+      "name": "native-core",
+      "requirement": "NFR-NFR-142",
+      "measure": "file",
+      "paths": ["artifacts/native/**/powersharp_render.dll", "artifacts/native/**/libpowersharp_render.so", "artifacts/native/**/libpowersharp_render.dylib"],
+      "maxBytes": 8388608
+    },
+    {
+      "name": "embedded-data",
+      "requirement": "NFR-NFR-143",
+      "measure": "resources",
+      "paths": ["src/*/bin/Release/net10.0/PowerSharp*.dll"],
+      "maxBytes": 4194304
+    },
+    {
+      "name": "package",
+      "requirement": "NFR-NFR-144",
+      "measure": "file",
+      "paths": ["artifacts/packages/**/*.nupkg"],
+      "except": ["artifacts/packages/**/PowerSharp.Rendering.Native.*.nupkg"],
+      "maxBytes": 15728640
+    },
+    {
+      "name": "native-package",
+      "requirement": "NFR-NFR-144",
+      "measure": "file",
+      "paths": ["artifacts/packages/**/PowerSharp.Rendering.Native.*.nupkg"],
+      "maxBytes": 83886080
+    }
+  ],
+  "savedFiles": {
+    "requirement": "NFR-NFR-145",
+    "maxPercent": 105
+  }
 }

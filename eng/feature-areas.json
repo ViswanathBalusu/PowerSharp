@@ -21,7 +21,7 @@
     {"name": "PDF export", "projects": ["PowerSharp.Export.Pdf"], "guides": ["pdf-export.md"]},
     {"name": "XPS export", "projects": ["PowerSharp.Export.Xps"], "guides": ["xps-export.md"]},
     {"name": "SVG and web export", "projects": ["PowerSharp.Export.Svg", "PowerSharp.Export.Web"], "guides": ["svg-emf-export.md", "html-export.md", "html5-export.md", "web-templates.md", "markdown-export.md", "gif-and-frames.md"]},
-    {"name": "Import", "projects": ["PowerSharp.Import.Html", "PowerSharp.Import.Markdown", "PowerSharp.Import.Pdf"], "namespaces": ["PowerSharp.Import"], "guides": ["markdown-to-deck.md"]},
+    {"name": "Import", "projects": ["PowerSharp.Import.Html", "PowerSharp.Import.Markdown", "PowerSharp.Import.Pdf"], "namespaces": ["PowerSharp.Import"], "guides": ["markdown-to-deck.md", "import-pdf.md", "import-html.md"]},
     {"name": "Conversion and command line", "projects": ["PowerSharp.Conversion", "PowerSharp.Cli"], "guides": ["conversion.md", "cli.md"]},
     {"name": "Packages, diagnostics and limits", "projects": ["PowerSharp.Packaging", "PowerSharp.Primitives", "PowerSharp.Extensions.Logging"], "namespaces": ["PowerSharp.Diagnostics", "PowerSharp.Primitives", "PowerSharp.Packaging"], "guides": ["diagnostics-and-limits.md"]},
     {"name": "Agent interface", "namespaces": ["PowerSharp.AgentInterface"], "guides": ["deck-as-code.md", "operation-log.md", "agents.md", "ai-tools.md"]},

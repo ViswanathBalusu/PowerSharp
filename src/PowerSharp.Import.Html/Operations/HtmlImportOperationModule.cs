@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Operations;
 
@@ -20,7 +21,7 @@ public sealed class HtmlImportOperationModule : IOperationModule
     }
 
     /// <summary>Gets the module.</summary>
-    public static HtmlImportOperationModule Instance { get; } = new();
+    public static HtmlImportOperationModule Instance => LazyInitializer.EnsureInitialized(ref field, static () => new HtmlImportOperationModule());
 
     /// <inheritdoc/>
     public string Name => "PowerSharp.Import.Html";

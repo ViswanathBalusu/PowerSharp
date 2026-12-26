@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading;
 using PowerSharp.Tables;
 
 namespace PowerSharp.AgentInterface.Operations.Tables;
@@ -15,7 +16,7 @@ internal sealed class TableOperationModule : IOperationModule
     {
     }
 
-    internal static TableOperationModule Instance { get; } = new();
+    internal static TableOperationModule Instance => LazyInitializer.EnsureInitialized(ref field, static () => new TableOperationModule());
 
     public string Name => "PowerSharp.Tables";
 

@@ -332,7 +332,7 @@ internal sealed class PdfExportJob : IDisposable
     // The faces for the text of fonts that may not be embedded: the default fonts of the options, then the provider's choice for common families.
     private List<IFontFaceRef> GetFallbackFaces()
     {
-        FontOptions options = _options.Rendering.Fonts;
+        FontOptions options = _session!.Options.Fonts;
         if (options != FontOptions.Default)
         {
             _fallbackFonts = FontProvider.Create(options, _sink);

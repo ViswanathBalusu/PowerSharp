@@ -24,7 +24,7 @@ namespace PowerSharp.Rendering;
 /// </remarks>
 public static class RenderingLayoutServices
 {
-    /// <summary>Gets the services with the fonts of the system. The fonts are looked for when a service needs them first.</summary>
+    /// <summary>Gets the services with the fonts that each presentation was loaded with (<see cref="LoadOptions.Fonts"/>), by default those of the system. The fonts are looked for when a service needs them first.</summary>
     public static LayoutServices Default { get; } = new() { TextFit = new TextFitService(), TableFit = new TableFitService(), FontEmbedding = new FontEmbeddingService(), Thumbnail = new ThumbnailService(), ImageTranscoder = new CompatibilityTranscoder(), SmartArt = new SmartArtLayoutService(), Images = new ImageProcessingService(), ChartSnapshot = new ChartSnapshotService(), ChartReadability = new ChartReadabilityScorer(), MathSnapshot = new MathSnapshotService() };
 
     /// <summary>Creates the services with other fonts.</summary>

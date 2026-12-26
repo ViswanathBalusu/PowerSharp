@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/getMacroSource/1.0/getMacroSource.schema.json",
+  "title": "getMacroSource",
+  "description": "The Vba operation getMacroSource: read-only, idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "getMacroSource",
+      "module": "Module1"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "getMacroSource",
+      "description": "The operation name."
+    },
+    "module": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A name from describeMacros."
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "module"
+  ]
+}

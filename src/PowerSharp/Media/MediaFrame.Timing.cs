@@ -75,6 +75,7 @@ public abstract partial class MediaFrame
     /// <returns>The bookmark.</returns>
     /// <exception cref="ArgumentException"><paramref name="name"/> is empty, has a character that XML does not allow, or is the name of another bookmark of the frame.</exception>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="time"/> is negative, or after the end of the media, when its duration is known.</exception>
+    /// <remarks>Maps to <c>p14:bmk</c> ([MS-PPTX]).</remarks>
     public MediaBookmark AddBookmark(string name, TimeSpan time)
     {
         ArgumentException.ThrowIfNullOrEmpty(name);
@@ -112,6 +113,7 @@ public abstract partial class MediaFrame
     /// <summary>Removes a bookmark.</summary>
     /// <param name="bookmark">The bookmark.</param>
     /// <exception cref="ArgumentException"><paramref name="bookmark"/> is not one of the frame.</exception>
+    /// <remarks>Maps to <c>p14:bmk</c> ([MS-PPTX]).</remarks>
     public void RemoveBookmark(MediaBookmark bookmark)
     {
         ArgumentNullException.ThrowIfNull(bookmark);

@@ -27,6 +27,10 @@ internal sealed record SaveArguments
     public bool Overwrite { get; set; }
 
     public JsonElement? OdpSaveOptions { get; set; }
+
+    public JsonElement? PptSaveOptions { get; set; }
+
+    public JsonElement? Package { get; set; }
 }
 
 internal sealed record CloseArguments

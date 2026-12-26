@@ -110,7 +110,7 @@ public sealed class DiffEngineTests
 
         DeckDiff diff = Presentation.Diff(before, after);
 
-        Assert.AreEqual("title", string.Join(' ', diff.Changes.Select(static change => change.PropertyPath)));
+        Assert.AreEqual("chart/title", string.Join(' ', diff.Changes.Select(static change => change.PropertyPath)));
         Assert.AreEqual(ElementRef.Of(frame), diff.Changes[0].BeforeRef);
         Assert.AreEqual(DiffElementKind.Chart, diff.Changes[0].ElementKind);
     }

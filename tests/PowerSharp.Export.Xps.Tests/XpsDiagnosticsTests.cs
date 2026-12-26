@@ -26,8 +26,8 @@ public sealed class XpsDiagnosticsTests
 
         var registered = typeof(XpsExport).Assembly
             .GetType("PowerSharp.Export.Xps.Diagnostics.DiagnosticDescriptors")!
-            .GetFields(BindingFlags.Public | BindingFlags.Static)
-            .Select(field => (DiagnosticDescriptor)field.GetValue(null)!)
+            .GetProperties(BindingFlags.Public | BindingFlags.Static)
+            .Select(property => (DiagnosticDescriptor)property.GetValue(null)!)
             .ToDictionary(d => d.Code.ToString(), d => d.DefaultSeverity.ToString(), StringComparer.Ordinal);
 
         Assert.IsTrue(rows.Count >= 10, "The table of spec 28 section 8 was not found.");

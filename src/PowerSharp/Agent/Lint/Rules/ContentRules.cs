@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
+using System.Threading;
 using PowerSharp.AgentInterface.Views;
 using PowerSharp.Formatting;
 using PowerSharp.Primitives.Colors;
@@ -36,7 +37,7 @@ namespace PowerSharp.AgentInterface.Lint.Rules;
 internal static class ContentRules
 {
     /// <summary>Gets the rules of this file.</summary>
-    internal static ILintRule[] All { get; } = [new TooMuchTextRule(), new OffBrandRule()];
+    internal static ILintRule[] All => LazyInitializer.EnsureInitialized(ref field, static () => [new TooMuchTextRule(), new OffBrandRule()]);
 
     /// <summary>Counts the words of a text in the sense of the remarks of <see cref="ContentRules"/>.</summary>
     /// <param name="text">The text.</param>

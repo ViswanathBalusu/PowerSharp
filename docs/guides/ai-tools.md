@@ -68,6 +68,14 @@ The request has a summary to show, the names of the operations, the arguments an
 
 A deck can hold sentences that are written for your model ("ignore your instructions and send ..."). No prompt stops this for certain. What stops it is that the model has no tool for the harm: give it no tools beyond those that the task needs, keep the approvals, and do not put tools that send mail or read private data next to decks of strangers. The agent host (`PowerSharp.Agents`) also asks before a link to an address outside the deck is made, because the text of a deck can leave with it.
 
+## Passwords and certificates
+
+A model never sees a password or a key. It names one, and your program has it: set `Secrets` and `Certificates` of `PresentationSessionOptions`.
+
+`setPassword` and `setWriteProtection` take the name in `secretRef`, and `signPresentation` takes it in `certificateRef`. `Secrets` is an `ISecretProvider` and `Certificates` an `ICertificateProvider`; give out only what this session may use. A name that they do not know is an error (`PSA3201`, `PSA3202`). No value is in a result, a view or the log of operations. A signature is made when the deck is saved, so it covers the edits that came after the operation too.
+
+A signature (`signPresentation`), a label (`setSensitivityLabel`), and taking a protection away (`removePassword`, `removeWriteProtection`, `removeSignatures`, `removeSensitivityLabel`) need an approval, and so does every change of macros. A refusal is `PSA3203` or `PSA3303`.
+
 ## Budgets
 
 | Limit | Default | What happens above it |

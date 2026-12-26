@@ -23,7 +23,7 @@ public static class TextLayoutReads
     /// <summary>Explains how a text is laid out: the lines and why they end, what does not fit, the autofit, the fonts and what looks like a defect.</summary>
     /// <param name="presentation">The presentation.</param>
     /// <param name="target">The ref of a shape, cell or text body.</param>
-    /// <param name="fonts">The fonts, or <see langword="null"/> for those of the system.</param>
+    /// <param name="fonts">The fonts, or <see langword="null"/> for those that the presentation was loaded with (<see cref="LoadOptions.Fonts"/>).</param>
     /// <param name="maxTokens">The most tokens of the result, or <see langword="null"/> for no limit; lines are left out first.</param>
     /// <param name="cancellationToken">Cancels the layout.</param>
     /// <returns>The JSON of chapter 12 section 6.16.</returns>
@@ -40,7 +40,7 @@ public static class TextLayoutReads
     /// <summary>Measures where a text is on the slide.</summary>
     /// <param name="presentation">The presentation.</param>
     /// <param name="target">The ref of a shape, cell or text body.</param>
-    /// <param name="fonts">The fonts, or <see langword="null"/> for those of the system.</param>
+    /// <param name="fonts">The fonts, or <see langword="null"/> for those that the presentation was loaded with (<see cref="LoadOptions.Fonts"/>).</param>
     /// <param name="cancellationToken">Cancels the layout.</param>
     /// <returns>
     /// <c>ref</c>, <c>fits</c>, <c>overflowPt</c>, <c>bounds</c> and <c>paragraphs</c> {<c>paragraph</c>, <c>lines</c>, <c>bounds</c>, <c>runs</c> {<c>line</c>, <c>item</c>,
@@ -94,7 +94,7 @@ public static class TextLayoutReads
     /// <summary>Lists the fonts that are used in place of the requested ones, with fallback fonts and synthesized styles.</summary>
     /// <param name="presentation">The presentation.</param>
     /// <param name="targets">The refs of slides, or <see langword="null"/> for the deck.</param>
-    /// <param name="fonts">The fonts, or <see langword="null"/> for those of the system.</param>
+    /// <param name="fonts">The fonts, or <see langword="null"/> for those that the presentation was loaded with (<see cref="LoadOptions.Fonts"/>).</param>
     /// <param name="cancellationToken">Cancels the analysis.</param>
     /// <returns><c>substitutions</c> {<c>font</c>, <c>slot</c>, <c>fontUsed</c>, <c>reason</c>, <c>refs</c>}.</returns>
     /// <exception cref="ArgumentNullException">The presentation is <see langword="null"/>.</exception>
@@ -124,7 +124,7 @@ public static class TextLayoutReads
     /// <summary>Lists the characters that no available font has, and the fonts that draw each script.</summary>
     /// <param name="presentation">The presentation.</param>
     /// <param name="targets">The refs of slides, or <see langword="null"/> for the deck.</param>
-    /// <param name="fonts">The fonts, or <see langword="null"/> for those of the system.</param>
+    /// <param name="fonts">The fonts, or <see langword="null"/> for those that the presentation was loaded with (<see cref="LoadOptions.Fonts"/>).</param>
     /// <param name="cancellationToken">Cancels the analysis.</param>
     /// <returns><c>missing</c> {<c>character</c>, <c>refs</c>} and <c>fonts</c> {<c>script</c>, <c>font</c>, <c>characters</c>}.</returns>
     /// <exception cref="ArgumentNullException">The presentation is <see langword="null"/>.</exception>

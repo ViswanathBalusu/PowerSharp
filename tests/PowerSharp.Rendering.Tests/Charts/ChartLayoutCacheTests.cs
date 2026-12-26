@@ -78,7 +78,7 @@ public sealed class ChartLayoutCacheTests
     {
         var options = new Primitives.Fonts.FontOptions();
 
-        Assert.AreSame(ChartLayoutCache.GetFonts(null), ChartLayoutCache.GetFonts(Primitives.Fonts.FontOptions.Default));
-        Assert.AreSame(ChartLayoutCache.GetFonts(options), ChartLayoutCache.GetFonts(options));
+        Assert.AreSame(ChartLayoutCache.GetFonts(null, null), ChartLayoutCache.GetFonts(Primitives.Fonts.FontOptions.Default, null));
+        Assert.AreSame(ChartLayoutCache.GetFonts(options, null), ChartLayoutCache.GetFonts(options, null));
     }
 }

@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Media;
 using PowerSharp.AgentInterface.Operations.Objects;
@@ -19,7 +20,7 @@ namespace PowerSharp.AgentInterface.Lint.Media;
 /// </summary>
 internal sealed class MediaLintModule : ILintRuleModule
 {
-    internal static MediaLintModule Instance { get; } = new();
+    internal static MediaLintModule Instance => LazyInitializer.EnsureInitialized(ref field, static () => new MediaLintModule());
 
     public string Name => "media";
 

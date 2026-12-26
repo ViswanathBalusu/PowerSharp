@@ -31,8 +31,11 @@ namespace PowerSharp.Formats.Odf.Writer;
 /// <c>office:font-face-decls</c>, <c>office:styles</c>, <c>office:automatic-styles</c>, <c>office:master-styles</c> and <c>office:body</c>. A flat
 /// document has one font-face list and one list of automatic styles where a package has two files: the entries of <c>styles.xml</c> come first, then
 /// those of <c>content.xml</c>; a font face that both declare is written once. A package scopes automatic style names to their file and a flat document
-/// has one scope, so a name that both files use for the same kind of style (the same element and family) is refused with
-/// <see cref="InvalidOperationException"/>: the table of <c>styles.xml</c> takes a name prefix for that (<see cref="AutomaticStyleTable"/>).
+/// has one scope, so a name that both files of the presentation use for the same kind of style (the same element and family) is refused with
+/// <see cref="InvalidOperationException"/>: the table of <c>styles.xml</c> takes a name prefix for that (<see cref="AutomaticStyleTable"/>). The files of a
+/// subdocument come from anywhere. There a style that both files have alike is written once, which is so for every subdocument of a flat file that was read
+/// (<see cref="Flat.FlatOdfDocument"/>), and a style of <c>styles.xml</c> that differs from the one of <c>content.xml</c> with its name gets another name, in
+/// <c>styles.xml</c> and in all that refers to it there.
 /// </para>
 /// <para>
 /// <b>Binaries and subdocuments.</b> An element that is a picture, a fill image, an OLE object, a font face URI, a list-level image or a background
@@ -52,6 +55,7 @@ internal sealed class FlatOdfWriter
     private const int LineBytes = 57;
     private const int LineChars = 76;
     private const int LinesPerChunk = 256;
+    private const string AutomaticStyles = "automatic-styles";
     private const string UnreferencedFeature = "odf.flat.unreferencedFile";
     private const string XmlnsNamespace = "http://www.w3.org/2000/xmlns/";
 
@@ -65,6 +69,10 @@ internal sealed class FlatOdfWriter
     private readonly List<PackageFile> _files = [];
     private readonly HashSet<string> _paths = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<(string Prefix, string LocalName, string Namespace, string Value)> _attributes = [];
+
+    // The new names of the automatic styles of the styles.xml that is being copied, and whether the next element is one of them.
+    private Dictionary<string, string>? _renames;
+    private bool _isRenamedStyle;
 
     /// <summary>Initializes a writer for one flat document.</summary>
     /// <param name="profile">What to write: the edition, the extensions and the media type.</param>
@@ -328,12 +336,13 @@ internal sealed class FlatOdfWriter
             xml.WriteAttributeString("office", "mimetype", OdfNamespaces.OfficeUri, doc.MediaType);
         }
 
+        doc.Renames = level > 0 ? FindRenames(doc) : null;
         CopySection(xml, doc, OdfRootKind.Meta, "meta", level);
         CopySection(xml, doc, OdfRootKind.Settings, "settings", level);
         CopySection(xml, doc, OdfRootKind.Content, "scripts", level);
         CopyMergedSection(xml, doc, "font-face-decls", level);
         CopySection(xml, doc, OdfRootKind.Styles, "styles", level);
-        CopyMergedSection(xml, doc, "automatic-styles", level);
+        CopyMergedSection(xml, doc, AutomaticStyles, level);
         CopySection(xml, doc, OdfRootKind.Styles, "master-styles", level);
         CopySection(xml, doc, OdfRootKind.Content, "body", level);
         xml.WriteEndElement();
@@ -383,7 +392,96 @@ internal sealed class FlatOdfWriter
     // Finds the child of the root of a part that is an office: element of a name and copies it whole.
     private void CopySection(XmlWriter xml, DocumentSource doc, OdfRootKind kind, string localName, int level)
     {
-        _ = WithSection(doc, kind, localName, reader => CopyElement(reader, xml, doc, level));
+        _ = WithSection(doc, kind, localName, reader => CopyRenamed(reader, xml, doc, level, kind, isStyle: false));
+    }
+
+    // Copies an element of a part with the new names of the styles of that part.
+    private void CopyRenamed(XmlReader reader, XmlWriter xml, DocumentSource doc, int level, OdfRootKind kind, bool isStyle)
+    {
+        Dictionary<string, string>? outer = _renames;
+        _renames = kind == OdfRootKind.Styles ? doc.Renames : null;
+        _isRenamedStyle = isStyle && _renames is not null;
+        CopyElement(reader, xml, doc, level);
+        _renames = outer;
+    }
+
+    // The automatic styles that styles.xml and content.xml of a subdocument name alike and that are not the same: those of styles.xml get another name.
+    private Dictionary<string, string>? FindRenames(DocumentSource doc)
+    {
+        var styles = new Dictionary<string, string>(StringComparer.Ordinal);
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        ReadStyles(doc, OdfRootKind.Styles, (key, name, xml) =>
+        {
+            _ = styles.TryAdd(key, xml);
+            _ = names.Add(name);
+        });
+        if (styles.Count == 0)
+        {
+            return null;
+        }
+
+        var repeated = new List<string>();
+        ReadStyles(doc, OdfRootKind.Content, (key, name, xml) =>
+        {
+            _ = names.Add(name);
+            if (styles.TryGetValue(key, out string? other) && other != xml)
+            {
+                repeated.Add(name);
+            }
+        });
+        Dictionary<string, string>? renames = null;
+        foreach (string name in repeated)
+        {
+            renames ??= new Dictionary<string, string>(StringComparer.Ordinal);
+            if (!renames.ContainsKey(name))
+            {
+                string renamed = name;
+                do
+                {
+                    renamed += "s";
+                }
+                while (!names.Add(renamed));
+                renames.Add(name, renamed);
+            }
+        }
+
+        return renames;
+    }
+
+    // Calls a function with the key, the name and the XML of each automatic style of a part.
+    private void ReadStyles(DocumentSource doc, OdfRootKind kind, Action<string, string, string> found)
+    {
+        _ = WithSection(doc, kind, AutomaticStyles, reader =>
+        {
+            if (reader.IsEmptyElement)
+            {
+                return;
+            }
+
+            int depth = reader.Depth;
+            reader.Read();
+            while (reader.Depth > depth)
+            {
+                if (reader.NodeType != XmlNodeType.Element)
+                {
+                    reader.Read();
+                }
+                else if (StyleKey(reader, AutomaticStyles, out _) is { } key)
+                {
+                    found(key, reader.GetAttribute("name", OdfNamespaces.StyleUri)!, reader.ReadOuterXml());
+                }
+                else
+                {
+                    reader.Skip();
+                }
+            }
+        });
+    }
+
+    // The attributes that name an automatic style. A parent and a next style are always common ones.
+    private static bool IsStyleReference(string localName)
+    {
+        return localName is "page-layout-name" or "style-name" || (localName.EndsWith("-style-name", StringComparison.Ordinal) && localName is not ("parent-style-name" or "next-style-name"));
     }
 
     // The section of a name in styles.xml and then content.xml as one element: the children of both, the font faces once, and the automatic styles that must not repeat.
@@ -411,9 +509,10 @@ internal sealed class FlatOdfWriter
                     }
 
                     string? key = StyleKey(reader, localName, out bool repeatedIsError);
-                    if (key is not null && !seen.Add(key))
+                    bool isRenamed = kind == OdfRootKind.Styles && repeatedIsError && reader.GetAttribute("name", OdfNamespaces.StyleUri) is { } name && doc.Renames?.ContainsKey(name) == true;
+                    if (key is not null && !isRenamed && !seen.Add(key))
                     {
-                        if (repeatedIsError)
+                        if (repeatedIsError && level == 0)
                         {
                             throw new InvalidOperationException("Both styles.xml and content.xml of a flat document name the automatic style " + reader.GetAttribute("name", OdfNamespaces.StyleUri) + " alike; give the automatic styles of styles.xml another name prefix.");
                         }
@@ -428,7 +527,7 @@ internal sealed class FlatOdfWriter
                         started = true;
                     }
 
-                    CopyElement(reader, xml, doc, level);
+                    CopyRenamed(reader, xml, doc, level, kind, isStyle: repeatedIsError);
                     reader.Read();
                 }
             });
@@ -544,11 +643,20 @@ internal sealed class FlatOdfWriter
         List<(string Prefix, string LocalName, string Namespace, string Value)> attributes = _attributes;
         attributes.Clear();
         string? href = null;
+        bool isRenamedStyle = _isRenamedStyle;
+        _isRenamedStyle = false;
         if (reader.HasAttributes && reader.MoveToFirstAttribute())
         {
             do
             {
-                attributes.Add((reader.Prefix, reader.LocalName, reader.NamespaceURI, reader.Value));
+                string value = reader.Value;
+                if (_renames is not null && _renames.TryGetValue(value, out string? renamed)
+                    && (IsStyleReference(reader.LocalName) || (isRenamedStyle && reader.LocalName == "name" && reader.NamespaceURI == OdfNamespaces.StyleUri)))
+                {
+                    value = renamed;
+                }
+
+                attributes.Add((reader.Prefix, reader.LocalName, reader.NamespaceURI, value));
                 if (reader.NamespaceURI == OdfNamespaces.XlinkUri && reader.LocalName == "href")
                 {
                     href = reader.Value;
@@ -692,6 +800,9 @@ internal sealed class FlatOdfWriter
     private sealed class DocumentSource(string mediaType)
     {
         public string MediaType { get; } = mediaType;
+
+        // The automatic styles of styles.xml that are written with another name.
+        public Dictionary<string, string>? Renames { get; set; }
 
         public Func<Stream>?[] Parts { get; } = new Func<Stream>?[s_coreOrder.Length];
 

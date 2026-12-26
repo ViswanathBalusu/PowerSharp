@@ -102,7 +102,7 @@ internal static class TextViewBuilder
 
                 if (item is MathItem equation)
                 {
-                    math.Add(MathOf(equation, builder.Ref.Append(RefStep.WithIndex(RefStepKind.Math, math.Count)), offset, offset + length));
+                    math.Add(MathViewBuilder.Describe(equation, builder, builder.Ref.Append(RefStep.WithIndex(RefStepKind.Math, math.Count)), offset, offset + length));
                 }
 
                 // An item without agent text neither opens nor closes a link range.
@@ -181,17 +181,6 @@ internal static class TextViewBuilder
             return field.Type.Kind == FieldKind.Unknown || LayoutContributor.PageOf(field) is not { } page
                 ? field.CachedText
                 : field.Evaluate(Paragraph.ContextOf(page, field.Type.Kind));
-        }
-
-        private static DeckViewValue MathOf(MathItem math, ElementRef reference, int start, int end)
-        {
-            return DeckViewValue.FromObject(new DeckViewObject(
-            [
-                new("ref", DeckViewValue.FromRef(reference)),
-                new("range", ContentContributor.Range(start, end)),
-                new("latex", DeckViewValue.FromText(math.ToLatex())),
-                new("display", DeckViewValue.FromBoolean(math.IsDisplay)),
-            ]));
         }
     }
 }

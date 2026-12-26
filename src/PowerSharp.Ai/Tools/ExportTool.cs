@@ -15,14 +15,14 @@ namespace PowerSharp.Ai;
 /// The tool <c>export_presentation</c>: hands an export request to <see cref="ToolsetOptions.Exporter"/> (spec 39 sections 4 and 4.1, FR-AIS-106, FR-AIS-211). The file goes only to a
 /// place that the host gives, and the answer has its address and not its content.
 /// </summary>
-internal sealed class ExportTool(ToolsetOptions options) : PowerSharpToolFunction(s_definition, options)
+internal sealed class ExportTool(ToolsetOptions options) : PowerSharpToolFunction(s_definition.Value, options)
 {
     /// <summary>The name of the tool.</summary>
     internal const string ToolName = "export_presentation";
 
     private static readonly TrimmableList[] s_lists = [TrimmableList.Of("diagnostics", "ref"), TrimmableList.Of("preflight", "ref"), TrimmableList.Plain("adjustments")];
 
-    private static readonly ToolDefinition s_definition = new(
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         ToolName,
         "Export presentation",
         "Exports a deck to a file: PDF, XPS, images, HTML or Markdown. The deck does not change. Passwords are given only as names of secrets of the host. "
@@ -58,6 +58,7 @@ internal sealed class ExportTool(ToolsetOptions options) : PowerSharpToolFunctio
               "additionalProperties": false
             },
             "slideFrame": { "type": "boolean", "default": false, "description": "Whether a thin frame is drawn around slides (pdf and xps)." },
+            {{RenderSlideTool.ChartsProperty}},
             "pdf": { "type": "object", "description": "Options of a PDF file, such as {\"compliance\":\"pdfua-1\"}. get_schema with pdf-export-request has all members.", "additionalProperties": true },
             "xps": { "type": "object", "description": "Options of an XPS file, such as {\"variant\":\"oxps\"}. get_schema with xps-export-request has all members.", "additionalProperties": true },
             "svg": { "type": "object", "description": "Options of SVG files, such as {\"preset\":\"wysiwyg\"}. get_schema with svg-export-request has all members.", "additionalProperties": true },
@@ -94,7 +95,7 @@ internal sealed class ExportTool(ToolsetOptions options) : PowerSharpToolFunctio
             "preflight": { "type": "array", "items": { "type": "object" }, "description": "What the checks before the export found, with suggestedOps." }
             """,
             "\"format\",\"written\",\"pageCount\",\"bytesWritten\",\"adjustments\",\"diagnostics\",\"preflight\""),
-        new ToolAnnotations(ReadOnly: false, Destructive: true, Idempotent: true, OpenWorld: false));
+        new ToolAnnotations(ReadOnly: false, Destructive: true, Idempotent: true, OpenWorld: false)));
 
     /// <summary>Gets the limit of the session, unless the host limits the time of an export itself.</summary>
     private protected override TimeSpan? TimeLimit => Options.ExportHost?.MaxDuration is null ? base.TimeLimit : null;

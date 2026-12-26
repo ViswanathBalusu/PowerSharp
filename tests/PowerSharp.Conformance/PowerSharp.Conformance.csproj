@@ -23,11 +23,17 @@
     <ProjectReference Include="..\..\src\PowerSharp.Export.Xps\PowerSharp.Export.Xps.csproj" />
     <!-- T30.27.01: the pages, Markdown and animations of the corpus. -->
     <ProjectReference Include="..\..\src\PowerSharp.Export.Web\PowerSharp.Export.Web.csproj" />
+    <!-- T34.12.02: the conversion matrix and the merges, through the convenience package. T35.10.04, T35.13.03: every deck is saved in every format. -->
+    <ProjectReference Include="..\..\src\PowerSharp.Conversion\PowerSharp.Conversion.csproj" />
     <!-- T10.25.03: the round trip of the deck that the formatting sample writes. -->
     <ProjectReference Include="..\..\samples\Formatting\StylingSample\StylingSample.csproj" />
     <!-- T09.27.03: the decks that the shape samples write. -->
     <ProjectReference Include="..\..\samples\Shapes\FlowchartSample\FlowchartSample.csproj" />
     <ProjectReference Include="..\..\samples\Shapes\FreeformSample\FreeformSample.csproj" />
+    <!-- T16.30.03: the programs that ChartSampleTests starts. Named here because a part of the test run builds only what its projects refer to. -->
+    <ProjectReference Include="..\..\samples\Charts\CreateCharts\CreateCharts.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\samples\Charts\EditChartData\EditChartData.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\samples\Charts\AgentChartBatch\AgentChartBatch.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\PowerSharp.TestUtilities\PowerSharp.TestUtilities.csproj" />
   </ItemGroup>
 

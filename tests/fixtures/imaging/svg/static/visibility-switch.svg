@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+<g visibility="hidden"><rect x="5" y="5" width="40" height="40" fill="#c33"/><circle cx="25" cy="25" r="12" fill="#36c" visibility="visible"/></g>
+  <rect x="55" y="5" width="40" height="40" fill="#383" display="none"/><rect x="60" y="10" width="30" height="30" fill="#a60"/>
+  <switch><rect x="5" y="55" width="90" height="40" fill="#f00" requiredExtensions="http://example.org/none"/><rect x="5" y="55" width="90" height="40" fill="#088"/><rect x="5" y="55" width="90" height="40" fill="#ff0"/></switch>
+</svg>

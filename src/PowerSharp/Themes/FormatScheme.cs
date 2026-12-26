@@ -3,6 +3,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using PowerSharp.Diagnostics;
@@ -69,7 +70,7 @@ public sealed class FormatScheme : ModelNode
     private readonly StyleView<LineProperties> _linesView;
     private readonly StyleView<EffectStyle> _effectsView;
     private readonly StyleView<Fill> _backgroundsView;
-    private readonly ConditionalWeakTable<PreservedPayload, FormatStyleEntry> _records = new();
+    private readonly FormatStyleEntryCache _records = new();
     private string _name = string.Empty;
 
     /// <summary>Initializes a scheme with an empty name and the neutral entries described in the remarks of the type.</summary>
@@ -469,6 +470,32 @@ internal enum FormatStyleList
 
     /// <summary><c>a:bgFillStyleLst</c>.</summary>
     BackgroundFill,
+}
+
+/// <summary>
+/// What a scheme keeps from reading its entries. A read of the deck fills it and nothing of the document is only here, so it is no part of the
+/// state of the deck: a description or a dry run may fill it.
+/// </summary>
+internal sealed class FormatStyleEntryCache
+{
+    private readonly ConditionalWeakTable<PreservedPayload, FormatStyleEntry> _entries = new();
+
+    /// <summary>Finds the records of a payload.</summary>
+    /// <param name="payload">The payload.</param>
+    /// <param name="entry">The records.</param>
+    /// <returns><see langword="false"/> when it was not read.</returns>
+    internal bool TryGetValue(PreservedPayload payload, [NotNullWhen(true)] out FormatStyleEntry? entry)
+    {
+        return _entries.TryGetValue(payload, out entry);
+    }
+
+    /// <summary>Keeps the records of a payload.</summary>
+    /// <param name="payload">The payload.</param>
+    /// <param name="entry">The records.</param>
+    internal void AddOrUpdate(PreservedPayload payload, FormatStyleEntry entry)
+    {
+        _entries.AddOrUpdate(payload, entry);
+    }
 }
 
 /// <summary>Constants and helpers for the theme types that hold DrawingML elements as preserved XML.</summary>

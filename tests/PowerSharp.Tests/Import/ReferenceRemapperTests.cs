@@ -1,5 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.IO.Compression;
+using System.Xml.Linq;
 using PowerSharp.Objects;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.RichText;
@@ -139,5 +141,34 @@ public sealed class ReferenceRemapperTests
         Assert.AreEqual("PS0717", alone.Warnings.Single().Code.ToString());
         using Presentation again = Reload(target);
         Assert.AreSame(again.Slides[2], again.Slides[1].Shapes.Shapes.OfType<SlideZoomFrame>().Single().Target);
+    }
+
+    // A zoom that was read from a file has the block of that file; the copy needs one of its own, because its slide has another identifier.
+    [TestMethod]
+    public void AZoomOfAFile_IsWrittenWithAFallback_ThatLeadsToTheCopyOfItsSlide()
+    {
+        using Presentation built = Create();
+        _ = built.Slides[1].Shapes.Shapes.AddSlideZoom(built.Slides[2], Box(4));
+        using Presentation source = Reload(built);
+        Assert.IsNotNull(source.Slides[1].Shapes.Shapes[^1].AlternateContent);
+        using var target = Presentation.Create();
+
+        ImportResult result = target.Importer.ImportSlides(source, [source.Slides[1], source.Slides[2]], 0);
+
+        Assert.IsNull(result.Slides[0].Shapes.Shapes[^1].AlternateContent);
+        XNamespace mc = "http://schemas.openxmlformats.org/markup-compatibility/2006";
+        XNamespace p = "http://schemas.openxmlformats.org/presentationml/2006/main";
+        using var package = new ZipArchive(new MemoryStream(Save(target), writable: false));
+        XElement[] blocks =
+        [
+            .. package.Entries.Where(static entry => entry.FullName.StartsWith("ppt/slides/slide", StringComparison.Ordinal)).SelectMany(entry =>
+            {
+                using Stream part = entry.Open();
+                return XElement.Load(part).Descendants(mc + "AlternateContent").ToArray();
+            }),
+        ];
+        Assert.HasCount(1, blocks);
+        Assert.HasCount(1, blocks[0].Element(mc + "Choice")!.Elements(p + "graphicFrame"));
+        Assert.HasCount(1, blocks[0].Element(mc + "Fallback")!.Elements(p + "pic").Descendants().Where(static element => (string?)element.Attribute("action") == "ppaction://hlinksldjump"));
     }
 }

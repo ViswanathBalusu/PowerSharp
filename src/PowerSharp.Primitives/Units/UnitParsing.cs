@@ -7,7 +7,7 @@ using PowerSharp.Primitives.Values;
 namespace PowerSharp.Primitives;
 
 /// <summary>Why a unit literal was rejected.</summary>
-internal enum UnitParseFailure
+public enum UnitParseFailure
 {
     /// <summary>No failure.</summary>
     None = 0,
@@ -46,7 +46,7 @@ internal enum UnitParseFailure
 /// <summary>The failure of a unit literal and the index of the offending character in the original text.</summary>
 /// <param name="Failure">The reason.</param>
 /// <param name="Position">The zero-based index in the text that was given to the parser, before whitespace was trimmed.</param>
-internal readonly record struct UnitParseError(UnitParseFailure Failure, int Position);
+public readonly record struct UnitParseError(UnitParseFailure Failure, int Position);
 
 /// <summary>
 /// A scanned literal: a number, optional spaces and a unit text (spec 04 section 6.13). The text is not copied.
@@ -100,7 +100,7 @@ internal readonly ref struct UnitLiteral
 /// into the <see cref="FormatException"/> of the public <c>Parse</c> methods. Nothing allocates.
 /// </para>
 /// </remarks>
-internal static class UnitParsing
+public static class UnitParsing
 {
     private const int HalfTurnUnits = 10_800_000;
     private const double TwoPow31 = 2_147_483_648.0;
@@ -110,7 +110,7 @@ internal static class UnitParsing
     /// <param name="result">The length in EMU, or <c>default</c> on failure.</param>
     /// <param name="error">The failure, or <c>default</c> on success.</param>
     /// <returns><see langword="true"/> when the text is an absolute length literal that fits in 64 bits of EMU.</returns>
-    internal static bool TryParseLength(ReadOnlySpan<char> text, out Length result, out UnitParseError error)
+    public static bool TryParseLength(ReadOnlySpan<char> text, out Length result, out UnitParseError error)
     {
         result = default;
         if (!TryScan(text, out UnitLiteral literal, out error))
@@ -153,7 +153,7 @@ internal static class UnitParsing
     /// <param name="result">The angle, or <c>default</c> on failure.</param>
     /// <param name="error">The failure, or <c>default</c> on success.</param>
     /// <returns><see langword="true"/> when the text is an angle literal that fits in 32 bits of 1/60,000 degree.</returns>
-    internal static bool TryParseAngle(ReadOnlySpan<char> text, out Angle result, out UnitParseError error)
+    public static bool TryParseAngle(ReadOnlySpan<char> text, out Angle result, out UnitParseError error)
     {
         result = default;
         if (!TryScan(text, out UnitLiteral literal, out error))
@@ -203,7 +203,7 @@ internal static class UnitParsing
     /// <param name="result">The ratio, or <c>default</c> on failure.</param>
     /// <param name="error">The failure, or <c>default</c> on success.</param>
     /// <returns><see langword="true"/> when the text is a ratio literal that fits in 32 bits of 1/100,000.</returns>
-    internal static bool TryParseRatio(ReadOnlySpan<char> text, out Ratio result, out UnitParseError error)
+    public static bool TryParseRatio(ReadOnlySpan<char> text, out Ratio result, out UnitParseError error)
     {
         result = default;
         if (!TryScan(text, out UnitLiteral literal, out error))

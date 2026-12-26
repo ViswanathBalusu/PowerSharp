@@ -1190,7 +1190,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.19.01 — Content fields
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T38.02.05, T38.02.08, T15.04.05
 - Spec: FR-MED-440, FR-MED-442, FR-MED-304, TR-MED-012
@@ -1418,7 +1418,7 @@ Media assets and frames with trim, fade, bookmarks, captions and a playback faca
 
 #### T15.23.01 — API documentation remarks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T15.13.05
 - Spec: IR-MED-008

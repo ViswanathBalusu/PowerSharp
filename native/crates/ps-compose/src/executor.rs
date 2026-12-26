@@ -67,6 +67,8 @@ pub struct Execution<'a> {
     pub interpolation: Option<Interpolation>,
     /// The transform from page points to pixels of the target.
     pub transform: Matrix,
+    /// The pixel of the page that pixel (0, 0) of the target is, which wide blurs count their samples from. It may wrap around.
+    pub grid: [i32; 2],
     /// Whether the edges of paths are smooth.
     pub antialias: bool,
     /// Whether what is marked as the background of the page is left out (FR-RAS-282).
@@ -198,11 +200,12 @@ impl<'a> Executor<'a, '_, '_> {
         Ok(())
     }
 
-    /// Draws a sub-list onto another surface, with the caches of this one.
+    /// Draws a sub-list onto another surface, whose first pixel is `grid`, with the caches of this one.
     pub(crate) fn draw_sub_list(
         &mut self,
         sub_list: u32,
         transform: &Matrix,
+        grid: [i32; 2],
         target: &mut SurfaceMut<'_>,
     ) -> Result<(), ExecuteError> {
         let execution = self.execution;
@@ -216,6 +219,7 @@ impl<'a> Executor<'a, '_, '_> {
             // What a tile has is no background of the page.
             execution: Execution {
                 skip_background: false,
+                grid,
                 ..execution
             },
             clip: ClipStack::new(execution.budget, target.width(), target.height()),

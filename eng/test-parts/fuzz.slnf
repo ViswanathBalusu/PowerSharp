@@ -1,0 +1,8 @@
+{
+  "solution": {
+    "path": "..\\..\\PowerSharp.slnx",
+    "projects": [
+      "fuzz\\PowerSharp.Fuzz.Tests\\PowerSharp.Fuzz.Tests.csproj"
+    ]
+  }
+}

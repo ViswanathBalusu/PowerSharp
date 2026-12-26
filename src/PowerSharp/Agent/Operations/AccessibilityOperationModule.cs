@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using System.Threading;
 
 namespace PowerSharp.AgentInterface.Operations.Accessibility;
 
@@ -17,7 +18,7 @@ internal sealed class AccessibilityOperationModule : IOperationModule
     {
     }
 
-    internal static AccessibilityOperationModule Instance { get; } = new();
+    internal static AccessibilityOperationModule Instance => LazyInitializer.EnsureInitialized(ref field, static () => new AccessibilityOperationModule());
 
     public string Name => "PowerSharp.Accessibility";
 

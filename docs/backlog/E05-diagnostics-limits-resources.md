@@ -849,7 +849,7 @@ Diagnostic types, sinks, reporter, options and telemetry; the code registry for 
 
 #### T05.14.03 — Cancellation latency benchmarks
 
-- Status: todo
+- Status: in-progress (200 of each are cancelled in time; the nightly job must be seen)
 - Milestone: M3
 - Estimate: M
 - Depends on: T05.03.03, S21.01, S25.01, S27.01

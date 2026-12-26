@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Threading;
 using PowerSharp.AgentInterface.Operations.Shapes;
 using PowerSharp.Shapes;
 
@@ -12,11 +13,11 @@ namespace PowerSharp.AgentInterface.Lint.Shapes;
 /// <summary>What the shape lint rules of chapter 09 share.</summary>
 internal static class ShapeRules
 {
-    internal static ILintRule[] All { get; } =
+    internal static ILintRule[] All => LazyInitializer.EnsureInitialized(ref field, static () =>
     [
         new ShapeNameRule(), new SingleChildGroupRule(), new NearMissConnectorRule(), new BrokenConnectorRule(), new NearRightAngleRule(),
         new UpsideDownTextRule(), new DegenerateShapeRule(), new DuplicateShapeRule(), new UnevenSpacingRule(), new DeepNestingRule(),
-    ];
+    ]);
 
     /// <summary>Every shape of the slide, groups before their shapes, in paint order.</summary>
     internal static List<Shape> AllOf(LintContext context)

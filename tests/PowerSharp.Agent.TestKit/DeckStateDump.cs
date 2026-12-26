@@ -224,6 +224,12 @@ public sealed class DeckStateDump
                 continue;
             }
 
+            // How far a source file was read, which every read of a part on demand moves. Its bytes are compared.
+            if (type == typeof(MemoryStream) && field.Name == "_position")
+            {
+                continue;
+            }
+
             // What a number format culture derives from its other fields on first use. The en-US culture is one object for the process, so another test can fill them.
             if (type.Name == "NumberFormatCulture" && field.Name is "_builtInCodes" or "_longDateSection" or "_longTimeSection")
             {

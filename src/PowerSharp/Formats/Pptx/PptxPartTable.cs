@@ -150,130 +150,129 @@ internal static class PptxPartTable
 
     private const string GenericXml = "application/xml";
 
-    private static readonly PptxPartRow[] s_rows =
-    [
-        // Presentation and page parts: owners 21 and 07.
-        Row(PartKind.Presentation, "Presentation", PptxVariants.MainContentTypes, [Odr + "officeDocument"], "/ppt/presentation.xml", PartNamingFamily.Fixed, [21, 7]),
-        Row(PartKind.Slide, "Slide", [Pml + "slide+xml"], [Odr + "slide"], "/ppt/slides/slide{n}.xml", PartNamingFamily.Numbered, [21, 7]),
-        Row(PartKind.SlideLayout, "Slide layout", [Pml + "slideLayout+xml"], [Odr + "slideLayout"], "/ppt/slideLayouts/slideLayout{n}.xml", PartNamingFamily.Numbered, [21, 7]),
-        Row(PartKind.SlideMaster, "Slide master", [Pml + "slideMaster+xml"], [Odr + "slideMaster"], "/ppt/slideMasters/slideMaster{n}.xml", PartNamingFamily.Numbered, [21, 7]),
-        Row(PartKind.NotesSlide, "Notes slide", [Pml + "notesSlide+xml"], [Odr + "notesSlide"], "/ppt/notesSlides/notesSlide{n}.xml", PartNamingFamily.Numbered, [21, 7]),
-        Row(PartKind.NotesMaster, "Notes master", [Pml + "notesMaster+xml"], [Odr + "notesMaster"], "/ppt/notesMasters/notesMaster{n}.xml", PartNamingFamily.Numbered, [21, 7]),
-        Row(PartKind.HandoutMaster, "Handout master", [Pml + "handoutMaster+xml"], [Odr + "handoutMaster"], "/ppt/handoutMasters/handoutMaster{n}.xml", PartNamingFamily.Numbered, [21, 7]),
+    private static PptxPartRow[] CreateRows()
+    {
+        return
+        [
+            // Presentation and page parts: owners 21 and 07.
+            Row(PartKind.Presentation, "Presentation", PptxVariants.MainContentTypes, [Odr + "officeDocument"], "/ppt/presentation.xml", PartNamingFamily.Fixed, [21, 7]),
+            Row(PartKind.Slide, "Slide", [Pml + "slide+xml"], [Odr + "slide"], "/ppt/slides/slide{n}.xml", PartNamingFamily.Numbered, [21, 7]),
+            Row(PartKind.SlideLayout, "Slide layout", [Pml + "slideLayout+xml"], [Odr + "slideLayout"], "/ppt/slideLayouts/slideLayout{n}.xml", PartNamingFamily.Numbered, [21, 7]),
+            Row(PartKind.SlideMaster, "Slide master", [Pml + "slideMaster+xml"], [Odr + "slideMaster"], "/ppt/slideMasters/slideMaster{n}.xml", PartNamingFamily.Numbered, [21, 7]),
+            Row(PartKind.NotesSlide, "Notes slide", [Pml + "notesSlide+xml"], [Odr + "notesSlide"], "/ppt/notesSlides/notesSlide{n}.xml", PartNamingFamily.Numbered, [21, 7]),
+            Row(PartKind.NotesMaster, "Notes master", [Pml + "notesMaster+xml"], [Odr + "notesMaster"], "/ppt/notesMasters/notesMaster{n}.xml", PartNamingFamily.Numbered, [21, 7]),
+            Row(PartKind.HandoutMaster, "Handout master", [Pml + "handoutMaster+xml"], [Odr + "handoutMaster"], "/ppt/handoutMasters/handoutMaster{n}.xml", PartNamingFamily.Numbered, [21, 7]),
 
-        // Themes: owner 08.
-        Row(PartKind.Theme, "Theme", [Ooxml + "theme+xml"], [Odr + "theme"], "/ppt/theme/theme{n}.xml", PartNamingFamily.Numbered, [8]),
-        Row(PartKind.ThemeOverride, "Theme override", [Ooxml + "themeOverride+xml"], [Odr + "themeOverride"], "/ppt/theme/themeOverride{n}.xml", PartNamingFamily.Numbered, [8]),
+            // Themes: owner 08.
+            Row(PartKind.Theme, "Theme", [Ooxml + "theme+xml"], [Odr + "theme"], "/ppt/theme/theme{n}.xml", PartNamingFamily.Numbered, [8]),
+            Row(PartKind.ThemeOverride, "Theme override", [Ooxml + "themeOverride+xml"], [Odr + "themeOverride"], "/ppt/theme/themeOverride{n}.xml", PartNamingFamily.Numbered, [8]),
 
-        // Settings, tables, comments, tags and custom XML.
-        Row(PartKind.PresentationProperties, "Presentation properties", [Pml + "presProps+xml"], [Odr + "presProps"], "/ppt/presProps.xml", PartNamingFamily.Fixed, [21, 7]),
-        Row(PartKind.ViewProperties, "View properties", [Pml + "viewProps+xml"], [Odr + "viewProps"], "/ppt/viewProps.xml", PartNamingFamily.Fixed, [21, 7]),
-        Row(PartKind.TableStyles, "Table styles", [Pml + "tableStyles+xml"], [Odr + "tableStyles"], "/ppt/tableStyles.xml", PartNamingFamily.Fixed, [13]),
-        Row(PartKind.CommentAuthors, "Comment authors", [Pml + "commentAuthors+xml"], [Odr + "commentAuthors"], "/ppt/commentAuthors.xml", PartNamingFamily.Fixed, [7]),
-        Row(PartKind.LegacyComments, "Legacy comments", [Pml + "comments+xml"], [Odr + "comments"], "/ppt/comments/comment{n}.xml", PartNamingFamily.Numbered, [7]),
-        Row(PartKind.ModernAuthors, "Modern authors", ["application/vnd.ms-powerpoint.authors+xml"], ["http://schemas.microsoft.com/office/2018/10/relationships/authors"], "/ppt/authors.xml", PartNamingFamily.Fixed, [7]),
-        Row(PartKind.ModernComments, "Modern comments", ["application/vnd.ms-powerpoint.comments+xml"], ["http://schemas.microsoft.com/office/2018/10/relationships/comments"], "/ppt/comments/modernComment_{sldId}_{n:X8}.xml", PartNamingFamily.ModernComment, [7]),
-        Row(PartKind.Tags, "Tags", [Pml + "tags+xml"], [Odr + "tags"], "/ppt/tags/tag{n}.xml", PartNamingFamily.Numbered, [7]),
-        Row(PartKind.CustomXmlItem, "Custom XML item", [], [Odr + "customXml"], "/customXml/item{n}.xml", PartNamingFamily.Numbered, [7], shared: [GenericXml]),
-        Row(PartKind.CustomXmlProperties, "Custom XML properties", [Ooxml + "customXmlProperties+xml"], [Odr + "customXmlProps"], "/customXml/itemProps{n}.xml", PartNamingFamily.Numbered, [7]),
+            // Settings, tables, comments, tags and custom XML.
+            Row(PartKind.PresentationProperties, "Presentation properties", [Pml + "presProps+xml"], [Odr + "presProps"], "/ppt/presProps.xml", PartNamingFamily.Fixed, [21, 7]),
+            Row(PartKind.ViewProperties, "View properties", [Pml + "viewProps+xml"], [Odr + "viewProps"], "/ppt/viewProps.xml", PartNamingFamily.Fixed, [21, 7]),
+            Row(PartKind.TableStyles, "Table styles", [Pml + "tableStyles+xml"], [Odr + "tableStyles"], "/ppt/tableStyles.xml", PartNamingFamily.Fixed, [13]),
+            Row(PartKind.CommentAuthors, "Comment authors", [Pml + "commentAuthors+xml"], [Odr + "commentAuthors"], "/ppt/commentAuthors.xml", PartNamingFamily.Fixed, [7]),
+            Row(PartKind.LegacyComments, "Legacy comments", [Pml + "comments+xml"], [Odr + "comments"], "/ppt/comments/comment{n}.xml", PartNamingFamily.Numbered, [7]),
+            Row(PartKind.ModernAuthors, "Modern authors", ["application/vnd.ms-powerpoint.authors+xml"], ["http://schemas.microsoft.com/office/2018/10/relationships/authors"], "/ppt/authors.xml", PartNamingFamily.Fixed, [7]),
+            Row(PartKind.ModernComments, "Modern comments", ["application/vnd.ms-powerpoint.comments+xml"], ["http://schemas.microsoft.com/office/2018/10/relationships/comments"], "/ppt/comments/modernComment_{sldId}_{n:X8}.xml", PartNamingFamily.ModernComment, [7]),
+            Row(PartKind.Tags, "Tags", [Pml + "tags+xml"], [Odr + "tags"], "/ppt/tags/tag{n}.xml", PartNamingFamily.Numbered, [7]),
+            Row(PartKind.CustomXmlItem, "Custom XML item", [], [Odr + "customXml"], "/customXml/item{n}.xml", PartNamingFamily.Numbered, [7], shared: [GenericXml]),
+            Row(PartKind.CustomXmlProperties, "Custom XML properties", [Ooxml + "customXmlProperties+xml"], [Odr + "customXmlProps"], "/customXml/itemProps{n}.xml", PartNamingFamily.Numbered, [7]),
 
-        // Document properties and the thumbnail (package relationships).
-        Row(PartKind.CoreProperties, "Core properties", [Opc + "core-properties+xml"], [Pkr + "metadata/core-properties"], "/docProps/core.xml", PartNamingFamily.Fixed, [7]),
-        Row(PartKind.ExtendedProperties, "Extended properties", [Ooxml + "extended-properties+xml"], [Odr + "extended-properties"], "/docProps/app.xml", PartNamingFamily.Fixed, [7]),
-        Row(PartKind.CustomProperties, "Custom properties", [Ooxml + "custom-properties+xml"], [Odr + "custom-properties"], "/docProps/custom.xml", PartNamingFamily.Fixed, [7]),
-        Row(PartKind.Thumbnail, "Thumbnail", [], [Pkr + "metadata/thumbnail"], "/docProps/thumbnail.jpeg", PartNamingFamily.Fixed, [21], PartPayload.Binary, shared: ["image/jpeg"]),
+            // Document properties and the thumbnail (package relationships).
+            Row(PartKind.CoreProperties, "Core properties", [Opc + "core-properties+xml"], [Pkr + "metadata/core-properties"], "/docProps/core.xml", PartNamingFamily.Fixed, [7]),
+            Row(PartKind.ExtendedProperties, "Extended properties", [Ooxml + "extended-properties+xml"], [Odr + "extended-properties"], "/docProps/app.xml", PartNamingFamily.Fixed, [7]),
+            Row(PartKind.CustomProperties, "Custom properties", [Ooxml + "custom-properties+xml"], [Odr + "custom-properties"], "/docProps/custom.xml", PartNamingFamily.Fixed, [7]),
+            Row(PartKind.Thumbnail, "Thumbnail", [], [Pkr + "metadata/thumbnail"], "/docProps/thumbnail.jpeg", PartNamingFamily.Fixed, [21], PartPayload.Binary, shared: ["image/jpeg"]),
 
-        // Media, OLE objects and embedded packages (content type by media type for the media).
-        Row(PartKind.Image, "Image", [], [Odr + "image"], "/ppt/media/image{n}.{ext}", PartNamingFamily.Numbered, [14], PartPayload.Binary, prefix: "image/"),
-        Row(PartKind.Audio, "Audio", [], [Odr + "audio"], "/ppt/media/media{n}.{ext}", PartNamingFamily.Numbered, [15], PartPayload.Binary, prefix: "audio/"),
-        Row(PartKind.Video, "Video", [], [Odr + "video"], "/ppt/media/media{n}.{ext}", PartNamingFamily.Numbered, [15], PartPayload.Binary, prefix: "video/"),
-        Row(PartKind.MediaFile, "Media file (Microsoft media relationship)", [], [Msr2007 + "media"], "/ppt/media/media{n}.{ext}", PartNamingFamily.Numbered, [15], PartPayload.Binary),
-        Row(PartKind.OleObject, "OLE object", [Ooxml + "oleObject"], [Odr + "oleObject"], "/ppt/embeddings/…", PartNamingFamily.OwnerDefined, [15, 16], PartPayload.Binary),
-        Row(
-            PartKind.EmbeddedPackage,
-            "Embedded package",
-            [
-                // The workbook families of spec 16 section 5.1 and the document and presentation types that PowerPoint embeds.
-                Ooxml + "spreadsheetml.sheet",
-                "application/vnd.ms-excel.sheet.macroEnabled.12",
-                Ooxml + "spreadsheetml.template",
-                "application/vnd.ms-excel.template.macroEnabled.12",
-                "application/vnd.ms-excel.sheet.binary.macroEnabled.12",
-                Ooxml + "wordprocessingml.document",
-                Ooxml + "presentationml.presentation",
-            ],
-            [Odr + "package"],
-            "/ppt/embeddings/…",
-            PartNamingFamily.OwnerDefined,
-            [15, 16],
-            PartPayload.Binary),
+            // Media, OLE objects and embedded packages (content type by media type for the media).
+            Row(PartKind.Image, "Image", [], [Odr + "image"], "/ppt/media/image{n}.{ext}", PartNamingFamily.Numbered, [14], PartPayload.Binary, prefix: "image/"),
+            Row(PartKind.Audio, "Audio", [], [Odr + "audio"], "/ppt/media/media{n}.{ext}", PartNamingFamily.Numbered, [15], PartPayload.Binary, prefix: "audio/"),
+            Row(PartKind.Video, "Video", [], [Odr + "video"], "/ppt/media/media{n}.{ext}", PartNamingFamily.Numbered, [15], PartPayload.Binary, prefix: "video/"),
+            Row(PartKind.MediaFile, "Media file (Microsoft media relationship)", [], [Msr2007 + "media"], "/ppt/media/media{n}.{ext}", PartNamingFamily.Numbered, [15], PartPayload.Binary),
+            Row(PartKind.OleObject, "OLE object", [Ooxml + "oleObject"], [Odr + "oleObject"], "/ppt/embeddings/…", PartNamingFamily.OwnerDefined, [15, 16], PartPayload.Binary),
+            Row(
+                PartKind.EmbeddedPackage,
+                "Embedded package",
+                [
+                    // The workbook families of spec 16 section 5.1 and the document and presentation types that PowerPoint embeds.
+                    Ooxml + "spreadsheetml.sheet",
+                    "application/vnd.ms-excel.sheet.macroEnabled.12",
+                    Ooxml + "spreadsheetml.template",
+                    "application/vnd.ms-excel.template.macroEnabled.12",
+                    "application/vnd.ms-excel.sheet.binary.macroEnabled.12",
+                    Ooxml + "wordprocessingml.document",
+                    Ooxml + "presentationml.presentation",
+                ],
+                [Odr + "package"],
+                "/ppt/embeddings/…",
+                PartNamingFamily.OwnerDefined,
+                [15, 16],
+                PartPayload.Binary),
 
-        // Charts (spec 16 section 5.1): owner 16.
-        Row(PartKind.Chart, "Chart", [Ooxml + "drawingml.chart+xml"], [Odr + "chart"], "/ppt/charts/chart{n}.xml", PartNamingFamily.Numbered, [16]),
-        Row(PartKind.ChartEx, "Extended chart", [MsOffice + "chartex+xml"], ["http://schemas.microsoft.com/office/2014/relationships/chartEx"], "/ppt/charts/chartEx{n}.xml", PartNamingFamily.Numbered, [16]),
-        Row(PartKind.ChartStyle, "Chart style", [MsOffice + "chartstyle+xml"], ["http://schemas.microsoft.com/office/2011/relationships/chartStyle"], "/ppt/charts/style{n}.xml", PartNamingFamily.Numbered, [16]),
-        Row(PartKind.ChartColorStyle, "Chart color style", [MsOffice + "chartcolorstyle+xml"], ["http://schemas.microsoft.com/office/2011/relationships/chartColorStyle"], "/ppt/charts/colors{n}.xml", PartNamingFamily.Numbered, [16]),
-        Row(PartKind.ChartUserShapes, "Chart drawing (user shapes)", [Ooxml + "drawingml.chartshapes+xml"], [Odr + "chartUserShapes"], "/ppt/drawings/drawing{n}.xml", PartNamingFamily.Numbered, [16]),
+            // Charts (spec 16 section 5.1): owner 16.
+            Row(PartKind.Chart, "Chart", [Ooxml + "drawingml.chart+xml"], [Odr + "chart"], "/ppt/charts/chart{n}.xml", PartNamingFamily.Numbered, [16]),
+            Row(PartKind.ChartEx, "Extended chart", [MsOffice + "chartex+xml"], ["http://schemas.microsoft.com/office/2014/relationships/chartEx"], "/ppt/charts/chartEx{n}.xml", PartNamingFamily.Numbered, [16]),
+            Row(PartKind.ChartStyle, "Chart style", [MsOffice + "chartstyle+xml"], ["http://schemas.microsoft.com/office/2011/relationships/chartStyle"], "/ppt/charts/style{n}.xml", PartNamingFamily.Numbered, [16]),
+            Row(PartKind.ChartColorStyle, "Chart color style", [MsOffice + "chartcolorstyle+xml"], ["http://schemas.microsoft.com/office/2011/relationships/chartColorStyle"], "/ppt/charts/colors{n}.xml", PartNamingFamily.Numbered, [16]),
+            Row(PartKind.ChartUserShapes, "Chart drawing (user shapes)", [Ooxml + "drawingml.chartshapes+xml"], [Odr + "chartUserShapes"], "/ppt/drawings/drawing{n}.xml", PartNamingFamily.Numbered, [16]),
 
-        // SmartArt (spec 18 section 5): owner 18.
-        Row(PartKind.DiagramData, "SmartArt data model", [Ooxml + "drawingml.diagramData+xml"], [Odr + "diagramData"], "/ppt/diagrams/data{n}.xml", PartNamingFamily.Numbered, [18]),
-        Row(PartKind.DiagramLayout, "SmartArt layout definition", [Ooxml + "drawingml.diagramLayout+xml"], [Odr + "diagramLayout"], "/ppt/diagrams/layout{n}.xml", PartNamingFamily.Numbered, [18]),
-        Row(PartKind.DiagramQuickStyle, "SmartArt quick style", [Ooxml + "drawingml.diagramStyle+xml"], [Odr + "diagramQuickStyle"], "/ppt/diagrams/quickStyle{n}.xml", PartNamingFamily.Numbered, [18]),
-        Row(PartKind.DiagramColors, "SmartArt colors", [Ooxml + "drawingml.diagramColors+xml"], [Odr + "diagramColors"], "/ppt/diagrams/colors{n}.xml", PartNamingFamily.Numbered, [18]),
-        Row(PartKind.DiagramDrawing, "SmartArt drawing", ["application/vnd.ms-office.drawingml.diagramDrawing+xml"], [Msr2007 + "diagramDrawing"], "/ppt/diagrams/drawing{n}.xml", PartNamingFamily.Numbered, [18]),
+            // SmartArt (spec 18 section 5): owner 18.
+            Row(PartKind.DiagramData, "SmartArt data model", [Ooxml + "drawingml.diagramData+xml"], [Odr + "diagramData"], "/ppt/diagrams/data{n}.xml", PartNamingFamily.Numbered, [18]),
+            Row(PartKind.DiagramLayout, "SmartArt layout definition", [Ooxml + "drawingml.diagramLayout+xml"], [Odr + "diagramLayout"], "/ppt/diagrams/layout{n}.xml", PartNamingFamily.Numbered, [18]),
+            Row(PartKind.DiagramQuickStyle, "SmartArt quick style", [Ooxml + "drawingml.diagramStyle+xml"], [Odr + "diagramQuickStyle"], "/ppt/diagrams/quickStyle{n}.xml", PartNamingFamily.Numbered, [18]),
+            Row(PartKind.DiagramColors, "SmartArt colors", [Ooxml + "drawingml.diagramColors+xml"], [Odr + "diagramColors"], "/ppt/diagrams/colors{n}.xml", PartNamingFamily.Numbered, [18]),
+            Row(PartKind.DiagramDrawing, "SmartArt drawing", ["application/vnd.ms-office.drawingml.diagramDrawing+xml"], [Msr2007 + "diagramDrawing"], "/ppt/diagrams/drawing{n}.xml", PartNamingFamily.Numbered, [18]),
 
-        // Fonts, macros, controls, ink, legacy drawings and preserved parts.
-        Row(
-            PartKind.EmbeddedFont,
-            "Embedded font",
-            [
-                // Spec 12 SR-LYT-004: a writer writes the first; a reader accepts all.
-                "application/x-fontdata",
-                "application/x-font-ttf",
-                "application/x-font-otf",
-                "font/ttf",
-                "font/otf",
-                "font/sfnt",
-                Ooxml + "obfuscatedFont",
-            ],
-            [Odr + "font"],
-            "/ppt/fonts/font{n}.fntdata",
-            PartNamingFamily.Numbered,
-            [12],
-            PartPayload.Binary),
-        Row(PartKind.VbaProject, "VBA project", [MsOffice + "vbaProject"], [Msr2006 + "vbaProject"], "/ppt/vbaProject.bin", PartNamingFamily.Fixed, [33], PartPayload.Binary),
-        Row(PartKind.ActiveXControl, "ActiveX control", [MsOffice + "activeX+xml"], [Odr + "control"], "/ppt/activeX/…", PartNamingFamily.OwnerDefined, [15]),
-        Row(PartKind.ActiveXBinary, "ActiveX control binary", [MsOffice + "activeX"], [Msr2006 + "activeXControlBinary"], "/ppt/activeX/…", PartNamingFamily.OwnerDefined, [15], PartPayload.Binary),
-        Row(PartKind.Ink, "Ink", ["application/inkml+xml"], [], "/ppt/ink/ink{n}.xml", PartNamingFamily.Numbered, [15]),
-        Row(PartKind.VmlDrawing, "VML drawing", [Ooxml + "vmlDrawing"], [Odr + "vmlDrawing"], "/ppt/drawings/vmlDrawing{n}.vml", PartNamingFamily.Numbered, [15]),
-        Row(PartKind.PrinterSettings, "Printer settings", [Pml + "printerSettings"], [Odr + "printerSettings"], null, PartNamingFamily.Preserved, [21], PartPayload.Binary),
-        Row(PartKind.SlideUpdateInfo, "Slide synchronization data", [Pml + "slideUpdateInfo+xml"], [Odr + "slideUpdateInfo"], null, PartNamingFamily.Preserved, [21]),
+            // Fonts, macros, controls, ink, legacy drawings and preserved parts.
+            Row(
+                PartKind.EmbeddedFont,
+                "Embedded font",
+                [
+                    // Spec 12 SR-LYT-004: a writer writes the first; a reader accepts all.
+                    "application/x-fontdata",
+                    "application/x-font-ttf",
+                    "application/x-font-otf",
+                    "font/ttf",
+                    "font/otf",
+                    "font/sfnt",
+                    Ooxml + "obfuscatedFont",
+                ],
+                [Odr + "font"],
+                "/ppt/fonts/font{n}.fntdata",
+                PartNamingFamily.Numbered,
+                [12],
+                PartPayload.Binary),
+            Row(PartKind.VbaProject, "VBA project", [MsOffice + "vbaProject"], [Msr2006 + "vbaProject"], "/ppt/vbaProject.bin", PartNamingFamily.Fixed, [33], PartPayload.Binary),
+            Row(PartKind.ActiveXControl, "ActiveX control", [MsOffice + "activeX+xml"], [Odr + "control"], "/ppt/activeX/…", PartNamingFamily.OwnerDefined, [15]),
+            Row(PartKind.ActiveXBinary, "ActiveX control binary", [MsOffice + "activeX"], [Msr2006 + "activeXControlBinary"], "/ppt/activeX/…", PartNamingFamily.OwnerDefined, [15], PartPayload.Binary),
+            Row(PartKind.Ink, "Ink", ["application/inkml+xml"], [], "/ppt/ink/ink{n}.xml", PartNamingFamily.Numbered, [15]),
+            Row(PartKind.VmlDrawing, "VML drawing", [Ooxml + "vmlDrawing"], [Odr + "vmlDrawing"], "/ppt/drawings/vmlDrawing{n}.vml", PartNamingFamily.Numbered, [15]),
+            Row(PartKind.PrinterSettings, "Printer settings", [Pml + "printerSettings"], [Odr + "printerSettings"], null, PartNamingFamily.Preserved, [21], PartPayload.Binary),
+            Row(PartKind.SlideUpdateInfo, "Slide synchronization data", [Pml + "slideUpdateInfo+xml"], [Odr + "slideUpdateInfo"], null, PartNamingFamily.Preserved, [21]),
 
-        // Security parts (package relationships): owner 32.
-        Row(
-            PartKind.SensitivityLabels,
-            "Sensitivity labels",
-            [MsOffice + "classificationlabels+xml"],
-            ["http://schemas.microsoft.com/office/2020/02/relationships/classificationlabels"],
-            "/docMetadata/LabelInfo.xml",
-            PartNamingFamily.Fixed,
-            [32],
-            shared: [GenericXml]),
-        Row(PartKind.SignatureOrigin, "Digital signature origin", [Opc + "digital-signature-origin"], [Pkr + "digital-signature/origin"], "/_xmlsignatures/…", PartNamingFamily.OwnerDefined, [32], PartPayload.Binary),
-        Row(PartKind.Signature, "Digital signature", [Opc + "digital-signature-xmlsignature+xml"], [Pkr + "digital-signature/signature"], "/_xmlsignatures/…", PartNamingFamily.OwnerDefined, [32]),
+            // Security parts (package relationships): owner 32.
+            Row(
+                PartKind.SensitivityLabels,
+                "Sensitivity labels",
+                [MsOffice + "classificationlabels+xml"],
+                ["http://schemas.microsoft.com/office/2020/02/relationships/classificationlabels"],
+                "/docMetadata/LabelInfo.xml",
+                PartNamingFamily.Fixed,
+                [32],
+                shared: [GenericXml]),
+            Row(PartKind.SignatureOrigin, "Digital signature origin", [Opc + "digital-signature-origin"], [Pkr + "digital-signature/origin"], "/_xmlsignatures/…", PartNamingFamily.OwnerDefined, [32], PartPayload.Binary),
+            Row(PartKind.Signature, "Digital signature", [Opc + "digital-signature-xmlsignature+xml"], [Pkr + "digital-signature/signature"], "/_xmlsignatures/…", PartNamingFamily.OwnerDefined, [32]),
 
-        // Any other part: kept as read.
-        Row(PartKind.Unknown, "Any other part", [], [], null, PartNamingFamily.Preserved, [21], PartPayload.AsRead),
-    ];
+            // Any other part: kept as read.
+            Row(PartKind.Unknown, "Any other part", [], [], null, PartNamingFamily.Preserved, [21], PartPayload.AsRead),
+        ];
+    }
 
-    private static readonly FrozenDictionary<PartKind, PptxPartRow> s_byKind = s_rows.ToFrozenDictionary(static row => row.Kind);
-    private static readonly FrozenDictionary<string, PptxPartRow> s_byContentType = BuildByContentType();
-    private static readonly PptxPartRow[] s_prefixRows = [.. Array.FindAll(s_rows, static row => row.ContentTypePrefix is not null)];
-    private static readonly FrozenDictionary<string, PptxPartRow> s_byRelationshipType = BuildByRelationshipType(StringComparer.Ordinal);
-    private static readonly FrozenDictionary<string, PptxPartRow> s_byRelationshipTypeIgnoringCase = BuildByRelationshipType(StringComparer.OrdinalIgnoreCase);
+    private static readonly Lazy<Lookups> s_lookups = new(static () => new Lookups(CreateRows()));
 
     /// <summary>Gets every row of the table, in the order of spec 21 section 5.2 (the presentation part first, the row "any other part" last).</summary>
-    public static ImmutableArray<PptxPartRow> Rows { get; } = [.. s_rows];
+    public static ImmutableArray<PptxPartRow> Rows => s_lookups.Value.Rows;
 
     /// <summary>Gets the row of a part kind.</summary>
     /// <param name="kind">The part kind.</param>
@@ -281,7 +280,7 @@ internal static class PptxPartTable
     /// <exception cref="KeyNotFoundException"><paramref name="kind"/> is not a value of <see cref="PartKind"/>.</exception>
     public static PptxPartRow Get(PartKind kind)
     {
-        return s_byKind[kind];
+        return s_lookups.Value.ByKind[kind];
     }
 
     /// <summary>Finds the row that a content type identifies.</summary>
@@ -306,12 +305,12 @@ internal static class PptxPartTable
             return false;
         }
 
-        if (s_byContentType.GetAlternateLookup<ReadOnlySpan<char>>().TryGetValue(mediaType, out row))
+        if (s_lookups.Value.ByContentType.GetAlternateLookup<ReadOnlySpan<char>>().TryGetValue(mediaType, out row))
         {
             return true;
         }
 
-        foreach (PptxPartRow candidate in s_prefixRows)
+        foreach (PptxPartRow candidate in s_lookups.Value.PrefixRows)
         {
             string prefix = candidate.ContentTypePrefix!;
             if (mediaType.Length > prefix.Length && mediaType.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
@@ -334,7 +333,7 @@ internal static class PptxPartTable
     public static bool TryGetByRelationshipType(string? relationshipType, [NotNullWhen(true)] out PptxPartRow? row)
     {
         row = null;
-        return !string.IsNullOrEmpty(relationshipType) && s_byRelationshipType.TryGetValue(relationshipType, out row);
+        return !string.IsNullOrEmpty(relationshipType) && s_lookups.Value.ByRelationshipType.TryGetValue(relationshipType, out row);
     }
 
     /// <summary>
@@ -347,7 +346,7 @@ internal static class PptxPartTable
     public static bool TryGetByRelationshipTypeIgnoringCase(string? relationshipType, [NotNullWhen(true)] out PptxPartRow? row)
     {
         row = null;
-        return !string.IsNullOrEmpty(relationshipType) && s_byRelationshipTypeIgnoringCase.TryGetValue(relationshipType, out row);
+        return !string.IsNullOrEmpty(relationshipType) && s_lookups.Value.ByRelationshipTypeIgnoringCase.TryGetValue(relationshipType, out row);
     }
 
     private static PptxPartRow Row(
@@ -375,10 +374,10 @@ internal static class PptxPartTable
             payload);
     }
 
-    private static FrozenDictionary<string, PptxPartRow> BuildByContentType()
+    private static FrozenDictionary<string, PptxPartRow> BuildByContentType(PptxPartRow[] rows)
     {
         var map = new Dictionary<string, PptxPartRow>(StringComparer.OrdinalIgnoreCase);
-        foreach (PptxPartRow row in s_rows)
+        foreach (PptxPartRow row in rows)
         {
             foreach (string contentType in row.ContentTypes)
             {
@@ -389,10 +388,10 @@ internal static class PptxPartTable
         return map.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
     }
 
-    private static FrozenDictionary<string, PptxPartRow> BuildByRelationshipType(StringComparer comparer)
+    private static FrozenDictionary<string, PptxPartRow> BuildByRelationshipType(PptxPartRow[] rows, StringComparer comparer)
     {
         var map = new Dictionary<string, PptxPartRow>(comparer);
-        foreach (PptxPartRow row in s_rows)
+        foreach (PptxPartRow row in rows)
         {
             foreach (string type in row.RelationshipTypes)
             {
@@ -416,5 +415,21 @@ internal static class PptxPartTable
         }
 
         return map.ToFrozenDictionary(comparer);
+    }
+
+    /// <summary>The rows and what finds them, built when the table is first read.</summary>
+    private sealed class Lookups(PptxPartRow[] rows)
+    {
+        public ImmutableArray<PptxPartRow> Rows { get; } = [.. rows];
+
+        public PptxPartRow[] PrefixRows { get; } = Array.FindAll(rows, static row => row.ContentTypePrefix is not null);
+
+        public FrozenDictionary<PartKind, PptxPartRow> ByKind { get; } = rows.ToFrozenDictionary(static row => row.Kind);
+
+        public FrozenDictionary<string, PptxPartRow> ByContentType { get; } = BuildByContentType(rows);
+
+        public FrozenDictionary<string, PptxPartRow> ByRelationshipType { get; } = BuildByRelationshipType(rows, StringComparer.Ordinal);
+
+        public FrozenDictionary<string, PptxPartRow> ByRelationshipTypeIgnoringCase { get; } = BuildByRelationshipType(rows, StringComparer.OrdinalIgnoreCase);
     }
 }

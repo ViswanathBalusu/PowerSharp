@@ -1,0 +1,18 @@
+==== DocumentOrder ====
+Conformance classes
+First level
+Second level
+Numbered
+Right
+--- notes ---
+Notes of the first slide<FF>
+Merged
+==== ReadingOrder ====
+Conformance classes
+First level
+Second level
+Numbered
+Right
+--- notes ---
+Notes of the first slide<FF>
+Merged

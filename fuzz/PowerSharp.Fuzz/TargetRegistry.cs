@@ -2,6 +2,7 @@
 
 using PowerSharp.Fuzz.AgentDoors;
 using PowerSharp.Fuzz.Binding;
+using PowerSharp.Fuzz.Diagrams;
 using PowerSharp.Fuzz.Pdf;
 using PowerSharp.Fuzz.Provenance;
 using PowerSharp.Fuzz.Raster;
@@ -25,14 +26,30 @@ namespace PowerSharp.Fuzz;
 /// </remarks>
 public sealed class TargetRegistry
 {
+    private static readonly Lazy<TargetRegistry> s_default = new(CreateTargets);
+
     private readonly SortedDictionary<string, IFuzzTarget> _targets = new(StringComparer.Ordinal);
 
     /// <summary>Gets the registered targets in ordinal name order.</summary>
     public IReadOnlyList<IFuzzTarget> Targets => [.. _targets.Values];
 
-    /// <summary>Creates the registry of every target of the harness.</summary>
-    /// <returns>The registry.</returns>
+    /// <summary>
+    /// Creates the registry of every target of the harness. All of these registries share their targets, so a target must not have a field that
+    /// changes in a run. Making the targets builds the decks and fonts of their seeds, some 100 ms, and the tests ask for a target for every input.
+    /// </summary>
+    /// <returns>The registry, to which more targets can be added.</returns>
     public static TargetRegistry CreateDefault()
+    {
+        var registry = new TargetRegistry();
+        foreach (KeyValuePair<string, IFuzzTarget> target in s_default.Value._targets)
+        {
+            registry._targets.Add(target.Key, target.Value);
+        }
+
+        return registry;
+    }
+
+    private static TargetRegistry CreateTargets()
     {
         return new TargetRegistry()
 
@@ -67,6 +84,7 @@ public sealed class TargetRegistry
             // PowerSharp
             .Register(new ElementRefTarget())
             .Register(new AgentRequestTarget())
+            .Register(new PackageOptionsTarget())
             .Register(new AgUiInputTarget())
             .Register(new A2ARequestTarget())
             .Register(new OperationsEnvelopeTarget())
@@ -79,6 +97,8 @@ public sealed class TargetRegistry
             .Register(new BindingTemplateTarget())
             .Register(new NumberFormatTarget())
             .Register(new GuideFormulaTarget())
+            .Register(new ColorResolutionTarget())
+            .Register(new LiteralTarget())
             .Register(new CustomGeometryTarget())
             .Register(new ShapeTreeTarget())
             .Register(new FormattingTarget())
@@ -135,6 +155,12 @@ public sealed class TargetRegistry
             // PowerSharp.Export.Svg, random display lists
             .Register(new SvgExportFuzzTarget())
             .Register(new SvgExportFuzzTarget(emf: true))
+
+            // PowerSharp and PowerSharp.Rendering, SmartArt (spec 18)
+            .Register(new DataModelFuzzTarget())
+            .Register(new DefinitionFuzzTarget())
+            .Register(new DrawingFuzzTarget())
+            .Register(new EngineFuzzTarget())
 
             // PowerSharp, template binding
             .Register(new BindingTarget())

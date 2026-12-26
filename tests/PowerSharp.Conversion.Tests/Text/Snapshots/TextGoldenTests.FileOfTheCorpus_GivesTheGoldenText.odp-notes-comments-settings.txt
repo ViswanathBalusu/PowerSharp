@@ -1,0 +1,27 @@
+==== DocumentOrder ====
+--- notes ---
+Notes of Intro
+Second line
+--- comments ---
+Ada Example: First remark with two lines
+Ben Sample: Another<FF>
+--- notes ---
+Notes of Plan
+Second line
+--- comments ---
+Ada Example: First remark with two lines<FF>
+<FF>
+
+==== ReadingOrder ====
+--- notes ---
+Notes of Intro
+Second line
+--- comments ---
+Ada Example: First remark with two lines
+Ben Sample: Another<FF>
+--- notes ---
+Notes of Plan
+Second line
+--- comments ---
+Ada Example: First remark with two lines<FF>
+<FF>

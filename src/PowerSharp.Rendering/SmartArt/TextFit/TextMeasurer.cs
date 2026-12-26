@@ -32,6 +32,9 @@ internal sealed class TextMeasurer(Func<IFontProvider> fonts, ConstraintSolver s
     private readonly Dictionary<LayoutItem, IReadOnlyList<ShownParagraph>> _paragraphs = [];
     private readonly Dictionary<(int Item, float Width, float Primary, float Secondary), (float Height, bool Broken)> _measured = [];
 
+    // What is known about a text of one size, by width, for texts whose lines are all alike.
+    private readonly Dictionary<(int Item, float Primary, float Secondary), SortedList<float, KnownWidth>> _widths = [];
+
     /// <summary>Gets the paragraphs that an item shows.</summary>
     internal IReadOnlyList<ShownParagraph> GetParagraphs(LayoutItem item)
     {
@@ -102,7 +105,12 @@ internal sealed class TextMeasurer(Func<IFontProvider> fonts, ConstraintSolver s
         return (float)Math.Max(0, solver.Get(item, type));
     }
 
-    private (float Height, bool Broken) Measure(LayoutItem item, float width, float primary, float secondary)
+    /// <summary>Gets the height of the text of an item in lines of a width, and whether a word had to be broken; the height says nothing then.</summary>
+    /// <remarks>
+    /// The search for a scale asks for the same text in many widths. In wider lines a text never needs more of them, and no word is broken that is whole in narrower ones. So a width between two that give the same height
+    /// gives it too, and so does one above a width in which every paragraph has one line; and below a width that breaks a word, one is broken.
+    /// </remarks>
+    internal (float Height, bool Broken) Measure(LayoutItem item, float width, float primary, float secondary)
     {
         width = MathF.Round(width, 2);
         if (_measured.TryGetValue((item.Index, width, primary, secondary), out (float Height, bool Broken) known))
@@ -112,6 +120,20 @@ internal sealed class TextMeasurer(Func<IFontProvider> fonts, ConstraintSolver s
 
         bool keepsSizes = item.Custom?.CustomText == true;
         IReadOnlyList<ShownParagraph> shown = GetParagraphs(item);
+        SortedList<float, KnownWidth>? widths = null;
+        if (!keepsSizes && shown.All(static paragraph => paragraph.Source.Inlines.Count <= 1))
+        {
+            if (!_widths.TryGetValue((item.Index, primary, secondary), out widths))
+            {
+                _widths.Add((item.Index, primary, secondary), widths = []);
+            }
+
+            if (FindBetween(widths, width) is { } same)
+            {
+                return same;
+            }
+        }
+
         bool hasBullets = shown.Any(static paragraph => paragraph.HasBullet);
         LayoutParagraph[] paragraphs = [.. shown.Select(paragraph => Format(item, paragraph, hasBullets, paragraph.HasBullet ? secondary : primary, keepsSizes))];
         var input = new TextLayoutInput
@@ -123,7 +145,30 @@ internal sealed class TextMeasurer(Func<IFontProvider> fonts, ConstraintSolver s
         TextLayout layout = TextLayoutEngine.Layout(input, fonts(), cancellationToken: cancellationToken);
         (float, bool) result = (layout.ContentBounds.Height, layout.Lines.Any(static line => line.EndReason == LineEndReason.Emergency));
         _measured.Add((item.Index, width, primary, secondary), result);
+        widths?.Add(width, new KnownWidth(result.Item1, result.Item2, layout.Lines.Count <= shown.Count));
         return result;
+    }
+
+    private static (float Height, bool Broken)? FindBetween(SortedList<float, KnownWidth> widths, float width)
+    {
+        int next = 0;
+        while (next < widths.Count && widths.GetKeyAtIndex(next) < width)
+        {
+            next++;
+        }
+
+        if (next < widths.Count && widths.GetValueAtIndex(next) is { Broken: true } wider)
+        {
+            return (wider.Height, true);
+        }
+
+        if (next > 0 && widths.GetValueAtIndex(next - 1) is { Broken: false } narrower
+            && (narrower.IsShortest || (next < widths.Count && widths.GetValueAtIndex(next).Height == narrower.Height)))
+        {
+            return (narrower.Height, false);
+        }
+
+        return null;
     }
 
     private LayoutParagraph Format(LayoutItem item, ShownParagraph paragraph, bool hasBullets, float size, bool keepsSizes)
@@ -157,4 +202,10 @@ internal sealed class TextMeasurer(Func<IFontProvider> fonts, ConstraintSolver s
         double height = metrics is { UnitsPerEm: > 0 } ? (metrics.Ascender + Math.Abs((double)metrics.Descender) + metrics.LineGap) / metrics.UnitsPerEm : 0;
         return height is > 0.5 and < 5 ? height : SlideLineHeight;
     }
+
+    /// <summary>What a text needs in lines of one width.</summary>
+    /// <param name="Height">The height.</param>
+    /// <param name="Broken">Whether a word had to be broken.</param>
+    /// <param name="IsShortest">Whether every paragraph has one line only.</param>
+    private readonly record struct KnownWidth(float Height, bool Broken, bool IsShortest);
 }

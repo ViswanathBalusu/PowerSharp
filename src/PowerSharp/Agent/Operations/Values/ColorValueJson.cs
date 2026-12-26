@@ -35,8 +35,9 @@ namespace PowerSharp.AgentInterface.Operations;
 /// lumMod, lumOff, tint, shade, satMod, alpha, whatever the order in the object.
 /// </para>
 /// <para>
-/// The full color literal grammar of spec 04 section 6.13 (<c>rgb(...)</c>, <c>hsl(...)</c> and the transform calls) is not read yet; such a
-/// string is rejected with a message that names the supported forms. The type is immutable.
+/// Strings follow the whole color literal grammar of spec 04 section 6.13: also <c>rgb(68 114 196 / 50%)</c>, <c>hsl(210deg 50% 40%)</c>,
+/// <c>scrgb(100% 0% 0%)</c> and transform calls such as <c>accent1 lumMod(75%) lumOff(10%)</c> or <c>steelBlue lighter(40%)</c>. Objects may
+/// also name the base <c>scheme</c>, <c>hex</c> or <c>preset</c> and list <c>transforms</c>. The type is immutable.
 /// </para>
 /// </remarks>
 [JsonConverter(typeof(ColorValueJsonConverter))]
@@ -66,7 +67,7 @@ public sealed record ColorValueJson
     /// <returns><see langword="true"/> when the text is a color.</returns>
     public static bool TryParse([NotNullWhen(true)] string? text, [NotNullWhen(true)] out ColorValueJson? value)
     {
-        if (text is not null && ColorLiteral.TryParseString(text, out ColorSpec? color, out _))
+        if (text is not null && ColorLiteralParser.TryParse(text, out ColorSpec? color, out _))
         {
             value = new ColorValueJson(color);
             return true;
@@ -80,7 +81,7 @@ public sealed record ColorValueJson
     /// <returns>The text.</returns>
     public override string ToString()
     {
-        return ColorLiteral.TryFormatString(Color, out string? text) ? text : Color.Kind.ToString();
+        return ColorLiteralJson.TryFormatString(Color, out string? text) ? text : Color.Kind.ToString();
     }
 
     /// <summary>Creates a value from a color that the converter has read.</summary>

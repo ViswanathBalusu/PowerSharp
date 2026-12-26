@@ -103,7 +103,7 @@ internal static class MetaCharacterMapper
                 TextField field = CreateDate(FindNearestFormat(meta.CustomFormat ?? string.Empty), properties, page);
                 field.Preserved.Add(PreservedPayload.CreateRecord(
                     PreservedAnchor.PartLevel, CustomFormatRecordName, Encoding.Unicode.GetBytes(meta.CustomFormat ?? string.Empty)));
-                context.Report?.CustomDateFormat(null);
+                context.ReportLater(static (report, target) => report.CustomDateFormat(target));
                 return field;
         }
     }

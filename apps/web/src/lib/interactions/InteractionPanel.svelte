@@ -10,9 +10,10 @@
     workspace,
     state: deck,
     view,
+    texts,
     isSending,
     onanswer,
-  }: { workspace: string; state: AgentUiState; view: DeckView; isSending: boolean; onanswer: (answers: ResumeEntry[]) => Promise<boolean> } = $props();
+  }: { workspace: string; state: AgentUiState; view: DeckView; /** The plain text of the surfaces of the questions. */ texts: ReadonlyMap<string, string>; isSending: boolean; onanswer: (answers: ResumeEntry[]) => Promise<boolean> } = $props();
 
   const answers = new SvelteMap<string, ResumeEntry>();
   const ids = $derived(deck.interactions.map((interaction) => interaction.id));
@@ -39,6 +40,7 @@
     summary={interaction}
     state={deck}
     {view}
+    surfaceText={texts.get(interaction.id) ?? ''}
     isAnswered={answers.has(interaction.id)}
     {isSending}
     onanswer={answer}

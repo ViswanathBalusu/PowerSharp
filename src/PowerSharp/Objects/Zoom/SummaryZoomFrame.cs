@@ -11,16 +11,20 @@ using PowerSharp.Shapes;
 namespace PowerSharp.Objects;
 
 /// <summary>How a summary zoom places its items.</summary>
+/// <remarks>Maps to <c>psuz:gridLayout</c> and <c>psuz:fixedLayout</c> ([MS-PPTX]).</remarks>
 public enum SummaryZoomLayout
 {
     /// <summary>The items are laid out in a grid.</summary>
+    /// <remarks>Maps to <c>psuz:gridLayout</c> ([MS-PPTX]).</remarks>
     Grid = 0,
 
     /// <summary>The items stay where they are.</summary>
+    /// <remarks>Maps to <c>psuz:fixedLayout</c> ([MS-PPTX]).</remarks>
     Fixed = 1,
 }
 
 /// <summary>A zoom with one item per section (<c>…/powerpoint/2016/summaryzoom</c>, FR-MED-162).</summary>
+/// <remarks>Maps to <c>psuz:summaryZm</c> ([MS-PPTX]).</remarks>
 public sealed class SummaryZoomFrame : GraphicFrame, IDetachedCopy
 {
     private readonly ItemList _items;
@@ -33,9 +37,11 @@ public sealed class SummaryZoomFrame : GraphicFrame, IDetachedCopy
     }
 
     /// <summary>Gets <see cref="ShapeKind.SummaryZoom"/>.</summary>
+    /// <remarks>Maps to <c>psuz:summaryZm</c> ([MS-PPTX]).</remarks>
     public override ShapeKind Kind => ShapeKind.SummaryZoom;
 
     /// <summary>Gets or sets the layout.</summary>
+    /// <remarks>Maps to <c>psuz:gridLayout</c> and <c>psuz:fixedLayout</c> ([MS-PPTX]).</remarks>
     public SummaryZoomLayout Layout
     {
         get => _layout;
@@ -48,6 +54,7 @@ public sealed class SummaryZoomFrame : GraphicFrame, IDetachedCopy
     }
 
     /// <summary>Gets the items in order.</summary>
+    /// <remarks>Maps to <c>psuz:summaryZmObj</c> ([MS-PPTX]).</remarks>
     public IReadOnlyList<SummaryZoomItem> Items => _items;
 
     /// <summary>Adds an item for a section at the end. Its bounds are empty until they are set.</summary>
@@ -55,6 +62,7 @@ public sealed class SummaryZoomFrame : GraphicFrame, IDetachedCopy
     /// <returns>The item.</returns>
     /// <exception cref="ArgumentException">The section is of another presentation or has an item already.</exception>
     /// <exception cref="InvalidOperationException">The zoom has 1,000 items already.</exception>
+    /// <remarks>Maps to <c>psuz:summaryZmObj</c> ([MS-PPTX]).</remarks>
     public SummaryZoomItem AddItem(Section section)
     {
         ArgumentNullException.ThrowIfNull(section);
@@ -89,6 +97,7 @@ public sealed class SummaryZoomFrame : GraphicFrame, IDetachedCopy
     /// <param name="item">The item.</param>
     /// <exception cref="ArgumentException">The item is not of this zoom.</exception>
     /// <exception cref="InvalidOperationException">It is the last item: a summary zoom has at least one.</exception>
+    /// <remarks>Maps to <c>psuz:summaryZmObj</c> ([MS-PPTX]).</remarks>
     public void RemoveItem(SummaryZoomItem item)
     {
         ArgumentNullException.ThrowIfNull(item);
@@ -140,6 +149,7 @@ public sealed class SummaryZoomFrame : GraphicFrame, IDetachedCopy
     /// <summary>Finds the item of a section.</summary>
     /// <param name="section">The section.</param>
     /// <returns>The item, or <see langword="null"/>.</returns>
+    /// <remarks>Maps to <c>psuz:summaryZmObj</c> ([MS-PPTX]).</remarks>
     public SummaryZoomItem? Find(Section section)
     {
         ArgumentNullException.ThrowIfNull(section);

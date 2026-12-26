@@ -89,6 +89,9 @@ function answerInWords(message: ThreadMessage & { role: 'interaction' }): string
       return list(
         Object.values(response).map((value) => (value === true ? t('answer.yes') : value === false ? t('answer.no') : String(value))),
       );
+    default:
+      // A kind that a later server has.
+      return t('answer.given') + comment;
   }
 }
 
@@ -104,6 +107,8 @@ export class ChatSession {
   thread = $state.raw<string | null>(null);
   /** The names of the files that were attached on this page. */
   readonly names = new SvelteMap<string, string>();
+  /** What the open questions say as plain text, by their IDs. */
+  readonly questionTexts = new SvelteMap<string, string>();
 
   private history: OutgoingMessage[] = [];
   /** Whether the server may have messages that are not in `history`. */
@@ -289,6 +294,9 @@ export class ChatSession {
         break;
       case 'patch':
         this.store.patch(event.patch);
+        break;
+      case 'questionText':
+        this.questionTexts.set(event.interactionId, event.text);
         break;
       case 'finished':
         announcer.say(t(({ success: 'say.done', interrupt: 'say.waiting', cancelled: 'say.stopped' } as const)[event.outcome]));

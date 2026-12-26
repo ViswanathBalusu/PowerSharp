@@ -51,17 +51,15 @@ internal sealed class PptPresentationLoader
     private const string DocumentTagName = "___PPT12";
 
     private readonly LoadOptions _options;
-    private readonly PptLoadOptions _pptOptions;
     private readonly OperationScope _scope;
     private readonly DiagnosticsReporter _reporter;
     private readonly Presentation _presentation;
     private readonly ShapePackageStates _packages = new();
     private readonly DocumentFormat _format;
 
-    private PptPresentationLoader(LoadOptions options, PptLoadOptions pptOptions, DocumentFormat format, OperationScope scope, Presentation presentation)
+    private PptPresentationLoader(LoadOptions options, DocumentFormat format, OperationScope scope, Presentation presentation)
     {
         _options = options;
-        _pptOptions = pptOptions;
         _format = format;
         _scope = scope;
         _reporter = scope.Diagnostics;
@@ -74,7 +72,6 @@ internal sealed class PptPresentationLoader
     /// <param name="format">The format, a member of the PPT family.</param>
     /// <param name="options">The options.</param>
     /// <param name="progress">Receives the progress: one phase that counts the pages.</param>
-    /// <param name="pptOptions">The options of the binary format, or <see langword="null"/> for the defaults.</param>
     /// <param name="cancellationToken">A token that cancels the load.</param>
     /// <returns>The presentation.</returns>
     /// <exception cref="CorruptDocumentException">The file is damaged beyond repair, or <see cref="RepairPolicy.Strict"/> refused a repair.</exception>
@@ -86,7 +83,6 @@ internal sealed class PptPresentationLoader
         DocumentFormat format,
         LoadOptions options,
         IProgress<ProgressInfo>? progress = null,
-        PptLoadOptions? pptOptions = null,
         CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -100,14 +96,14 @@ internal sealed class PptPresentationLoader
                 options.TimeProvider,
                 options.Blobs.TemporaryDirectory,
                 cancellation: cancellationToken);
-            Presentation presentation = scope.Run(load => Load(stream, format, options, pptOptions ?? new PptLoadOptions(), load));
+            Presentation presentation = scope.Run(load => Load(stream, format, options, load));
             presentation.SetLoadDiagnostics(guard.Reporter.Complete());
             return presentation;
         });
     }
 
     [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope", Justification = "The presentation owns the blob store; a failure disposes both.")]
-    private static Presentation Load(Stream stream, DocumentFormat format, LoadOptions options, PptLoadOptions pptOptions, OperationScope scope)
+    private static Presentation Load(Stream stream, DocumentFormat format, LoadOptions options, OperationScope scope)
     {
         BlobStore? blobs = null;
         Presentation? presentation = null;
@@ -117,13 +113,13 @@ internal sealed class PptPresentationLoader
             using DocumentSource source = SourceOpener.Open(stream, options, blobs, scope);
             using Stream file = source.OpenRead();
             using var decryptor = new PptPersistDecryptor(options, scope);
-            var reader = PptReader.Open(file, source.FileName, pptOptions, scope, decryptor);
+            var reader = PptReader.Open(file, source.FileName, options.Ppt, scope, decryptor);
             EncryptedSummaryContent? properties = reader.Store.IsEncrypted ? OperationTelemetry.Decrypt(format, () => Decrypt(reader, decryptor)) : null;
             presentation = new Presentation(new DeterministicIds(options.IdSeed ?? SeedOf(reader.Document)));
             presentation.AdoptBlobStore(blobs);
             presentation.SourceFormat = format;
             decryptor.RecordIn(presentation.Security, encryptsDocumentProperties: properties is not null);
-            new PptPresentationLoader(options, pptOptions, format, scope, presentation).Run(reader, properties, file);
+            new PptPresentationLoader(options, format, scope, presentation).Run(reader, properties, file);
             return presentation;
         }
         catch
@@ -181,10 +177,10 @@ internal sealed class PptPresentationLoader
         DocumentContainerInfo info = DocumentContainerReader.Read(document, _reporter, classifier);
         info.ApplyTo(_presentation);
         SlideLists lists = SlideListReader.Read(ppt.Store, document, _reporter);
-        var report = PptLoadReportBuilder.For(_format, _pptOptions);
+        var report = PptLoadReportBuilder.For(_format, _options.Ppt);
         List<Slide> slides = AddSlides(lists);
         SlideShowSettingsMapper.AddShows(document.Reader, document.Record, IndexSlides(lists, slides), _presentation, _reporter);
-        using RoundTripPayloads? payloads = _pptOptions.UseRoundTripRecords ? new RoundTripPayloads(_presentation, _scope, _options.Blobs.TemporaryDirectory) : null;
+        using RoundTripPayloads? payloads = _options.Ppt.UseRoundTripRecords ? new RoundTripPayloads(_presentation, _scope, _options.Blobs.TemporaryDirectory) : null;
         PptLoadContext context = CreateContext(ppt, document, info, slides, lists, report, classifier, payloads);
         ProgressScope progress = _scope.Progress.BeginPhase(ProgressPhase.Reading, 1.0, lists.Masters.Count + slides.Count, ProgressUnit.Slides);
 
@@ -231,6 +227,7 @@ internal sealed class PptPresentationLoader
             _presentation.Blobs, () => new MemoryStream(ToArray(document.Reader.Tail(0)), writable: false));
         LoadEmbeddedFonts(info.Fonts, fonts);
         Finish(report, progress);
+        _presentation.PptLoad = new PptLoadFacts(ppt.Directory.UserEditCount, payloads?.Use ?? new PptRoundTripUse(), report.Approximated);
         _packages.Watch(_presentation);
     }
 
@@ -374,7 +371,7 @@ internal sealed class PptPresentationLoader
 
         var sounds = new PptSounds(info.Sounds, reader, _presentation);
         KinsokuMapper.Apply(reader, kinsoku, kinsoku9, _presentation);
-        var group = DrawingGroup.Read(ppt, reader, drawingGroup, _presentation, _reporter);
+        var group = DrawingGroup.Read(ppt, reader, drawingGroup, _presentation, _reporter, report);
         group.OleObjects = new OleObjectMapper(reader, info.ExternalObjects, ppt.Store, _presentation, ppt.Limits, _reporter);
         group.Controls = new ControlMapper(reader, info.ExternalObjects, ppt.Store, _presentation, ppt.Limits, _reporter);
         group.Media = new MediaFrameMapper(reader, info.ExternalObjects, sounds);
@@ -409,7 +406,7 @@ internal sealed class PptPresentationLoader
             Drawings = new DrawingReader(group) { RoundTrip = payloads is null ? null : new ShapeRoundTripMapper(payloads, _presentation, _reporter, _packages) },
             RoundTrip = payloads,
             MaxLayoutsPerMaster = _scope.Limits.MaxLayoutsPerMaster,
-            LegacyAnimation = _pptOptions.LegacyAnimation,
+            LegacyAnimation = _options.Ppt.LegacyAnimation,
             TimingLimits = TimingLimits.From(_scope.Limits),
             Text = text,
             Filler = new TextBodyFiller(text, ppt.Limits, new TextInteractiveMapper(actions), pictures.Get),

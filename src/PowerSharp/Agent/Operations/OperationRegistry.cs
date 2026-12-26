@@ -40,6 +40,8 @@ namespace PowerSharp.AgentInterface.Operations;
 /// </remarks>
 public sealed class OperationRegistry
 {
+    private static readonly Lazy<OperationRegistry> s_core = new(static () => new OperationRegistryBuilder().AddCore().Build());
+
     private readonly FrozenDictionary<string, OperationDescriptor> _byName;
     private readonly FrozenDictionary<Type, OperationDescriptor> _byType;
     private readonly string[] _sortedNames;
@@ -74,7 +76,7 @@ public sealed class OperationRegistry
     /// Gets the registry of the built-in operations: the modules of <see cref="CoreOperationModules"/>, which <c>Presentation.Apply</c> and the
     /// schema export use. Hosts that add modules of other packages combine them with <see cref="OperationRegistryBuilder.AddCore"/>.
     /// </summary>
-    public static OperationRegistry Core { get; } = new OperationRegistryBuilder().AddCore().Build();
+    public static OperationRegistry Core => s_core.Value;
 
     /// <summary>Gets the registered modules, in registration order.</summary>
     public IReadOnlyList<IOperationModule> Modules { get; }

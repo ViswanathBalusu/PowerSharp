@@ -604,6 +604,9 @@ jobs:
           echo "RUSTUP_TOOLCHAIN=$channel" >> "$GITHUB_ENV"
       - name: Build twice and compare
         run: bash eng/ci/annotate.sh dotnet run --project tools/PowerSharp.Eng/PowerSharp.Eng.csproj --configuration Release -- native-double-build --rid "${{ matrix.rid }}" --out artifacts/native
+      # T35.08.05, NFR-NFR-142: at most 8 MB.
+      - name: Gate the size of the library
+        run: bash eng/ci/annotate.sh dotnet run tools/SizeCheck/SizeCheck.cs -- --check native-core
       - name: Upload the native asset and its hash
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -671,6 +674,9 @@ jobs:
         env:
           POWERSHARP_PARITY_OUTPUT: ${{ github.workspace }}/artifacts/parity
         run: bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Rendering.Native.Tests -c Release
+      # T35.10.06, NFR-NFR-156: this workflow has the library and the one of another interface, which the cases of the fallback need.
+      - name: Test the fallback to the managed backend
+        run: bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Integration.Tests -c Release -- --filter FullyQualifiedName~NativeFallbackTests
       - name: Upload the parity report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

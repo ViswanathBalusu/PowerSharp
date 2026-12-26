@@ -25,8 +25,10 @@ public sealed class InkActionsShape : ContentPart
     }
 
     /// <summary>Gets <see cref="ShapeKind.InkActions"/>.</summary>
+    /// <remarks>Maps to <c>p:contentPart</c> (ECMA-376 Part 1, PresentationML).</remarks>
     public override ShapeKind Kind => ShapeKind.InkActions;
 
     /// <summary>Gets the content of the ink-actions part exactly as read, so that the shape is written back unchanged.</summary>
+    /// <remarks>The content is W3C InkML.</remarks>
     public PreservedPayload Content { get; }
 }

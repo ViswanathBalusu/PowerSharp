@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setReadOnlyRecommended/1.0/setReadOnlyRecommended.schema.json",
+  "title": "setReadOnlyRecommended",
+  "description": "The Security operation setReadOnlyRecommended: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setReadOnlyRecommended",
+      "value": true
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setReadOnlyRecommended",
+      "description": "The operation name."
+    },
+    "value": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "value"
+  ]
+}

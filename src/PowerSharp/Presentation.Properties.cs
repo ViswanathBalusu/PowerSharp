@@ -31,6 +31,9 @@ public sealed partial class Presentation
     /// </summary>
     internal long? LoadedVersion => Volatile.Read(ref _loadedVersion) is var loaded and >= 0 ? loaded : null;
 
+    /// <summary>Gets a value indicating whether nothing changed since the load but the signatures that the next save adds or leaves out.</summary>
+    internal bool IsContentAsLoaded => LoadedVersion is not null && !_versionStamp.HasContentChanged;
+
     /// <summary>Gets the properties if they were created, without creating them: a save of an untouched presentation then creates none.</summary>
     internal DocumentProperties? ExistingProperties => Volatile.Read(ref _properties);
 
@@ -41,6 +44,7 @@ public sealed partial class Presentation
     internal void MarkLoaded()
     {
         Volatile.Write(ref _loadedVersion, _versionStamp.Current);
+        _versionStamp.ForgetContentChanges();
     }
 
     /// <summary>

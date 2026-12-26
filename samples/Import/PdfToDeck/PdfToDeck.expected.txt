@@ -1,0 +1,5 @@
+PDF 1.7, 2 pages, title: Sales report
+Pages with text: 2
+report.pptx: 2 slides, 6 shapes, content 868d254cbab554d4
+page:2: shapes 1, text boxes 3
+The file does not hold the font Helvetica.

@@ -17,6 +17,7 @@ namespace PowerSharp.Objects;
 /// <param name="Link">The link.</param>
 /// <param name="Data">The bytes of the target in the blob store of the presentation, or <see langword="null"/> when it could not be resolved.</param>
 /// <param name="Diagnostic">The <c>PS1512</c> information about a target that could not be resolved, or <see langword="null"/>.</param>
+/// <remarks>Maps to <c>p:oleObj/p:link</c> (ECMA-376 Part 1, PresentationML).</remarks>
 public sealed record LinkedOleResult(LinkedOle Link, BlobId? Data, Diagnostic? Diagnostic)
 {
     /// <summary>Gets a value indicating whether the target was resolved.</summary>
@@ -50,6 +51,7 @@ public sealed partial class OleObjectFrame
     /// <returns>The result, or <see langword="null"/> for an embedded object.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="resolver"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">The frame is not part of a presentation.</exception>
+    /// <remarks>Maps to <c>p:oleObj/p:link</c> (ECMA-376 Part 1, PresentationML).</remarks>
     public async ValueTask<LinkedOleResult?> ResolveLinkAsync(IResourceResolver resolver, Uri? baseUri = null, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(resolver);

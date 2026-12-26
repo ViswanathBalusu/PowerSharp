@@ -122,11 +122,11 @@ internal sealed class TickLabelPlacer
     internal ImmutableArray<ChartPlacedText> Place(TickLabelPlan plan, TickLabelLine line, ChartRect inner)
     {
         ArgumentNullException.ThrowIfNull(plan);
-        ImmutableArray<ChartPlacedText>.Builder placed = ImmutableArray.CreateBuilder<ChartPlacedText>();
         ChartAxisInput axis = plan.Axis;
         int skip = plan.Ticks is null ? plan.Mapper.GetStep(plan.Fit.Skip) : plan.Fit.Skip;
         int start = plan.Ticks is null ? plan.Mapper.First % skip : 0;
         int hidden = Math.Max(0, plan.Texts.Count - ((plan.Texts.Count - start + skip - 1) / skip));
+        ImmutableArray<ChartPlacedText>.Builder placed = ImmutableArray.CreateBuilder<ChartPlacedText>(plan.Texts.Count - hidden + (plan.Outer?.Labels.Length ?? 0));
         for (int i = start; i < plan.Texts.Count; i += skip)
         {
             ChartTextBlock block = _fitter.GetBlock(plan.Texts[i], axis.Text, plan.Fit, axis.IsHorizontal ? axis.LabelAlignment : LabelAlignment.Center);
@@ -145,7 +145,7 @@ internal sealed class TickLabelPlacer
             placed.Add(PlaceAt(label.Text, axis.IsHorizontal, line, inner, label.Center, label.Offset, false) with { Tick = new ChartTick(axis.Role, label.Index, label.First + 1 - plan.Mapper.First, label.Level) });
         }
 
-        return placed.ToImmutable();
+        return placed.DrainToImmutable();
     }
 
     /// <summary>Gets the lines between the groups of categories. Between two categories there is one only when the axis has tick marks.</summary>

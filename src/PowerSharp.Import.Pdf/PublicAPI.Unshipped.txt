@@ -430,3 +430,42 @@ override PowerSharp.Import.Pdf.RecognizedLine.GetHashCode() -> int
 override PowerSharp.Import.Pdf.RecognizedLine.ToString() -> string!
 static PowerSharp.Import.Pdf.RecognizedLine.operator !=(PowerSharp.Import.Pdf.RecognizedLine? left, PowerSharp.Import.Pdf.RecognizedLine? right) -> bool
 static PowerSharp.Import.Pdf.RecognizedLine.operator ==(PowerSharp.Import.Pdf.RecognizedLine? left, PowerSharp.Import.Pdf.RecognizedLine? right) -> bool
+PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation
+PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation.DetectTables.get -> bool
+PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation.DetectTables.init -> void
+PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation.Equals(PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation? other) -> bool
+PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation.Fit.get -> PowerSharp.Import.Pdf.PageFit
+PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation.Fit.init -> void
+PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation.ImportPdfPagesOperation() -> void
+PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation.Layout.get -> PowerSharp.AgentInterface.Operations.Slides.LayoutSelectorJson?
+PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation.Layout.init -> void
+PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation.Mode.get -> PowerSharp.Import.Pdf.PdfImportMode
+PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation.Mode.init -> void
+PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation.Pages.get -> string?
+PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation.Pages.init -> void
+PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation.Position.get -> int?
+PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation.Position.init -> void
+PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation.RecordProvenance.get -> bool?
+PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation.RecordProvenance.init -> void
+PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation.ResizeSlides.get -> bool?
+PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation.ResizeSlides.init -> void
+PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation.SemanticPlaceholders.get -> bool
+PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation.SemanticPlaceholders.init -> void
+PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation.Source.get -> PowerSharp.AgentInterface.Operations.Importing.ImportSourceJson!
+PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation.Source.init -> void
+PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation.TextGrouping.get -> PowerSharp.Import.Pdf.TextGrouping?
+PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation.TextGrouping.init -> void
+PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation.TextMode.get -> PowerSharp.Import.Pdf.PdfTextMode
+PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation.TextMode.init -> void
+PowerSharp.Import.Pdf.Operations.PdfImportOperationModule
+PowerSharp.Import.Pdf.Operations.PdfImportOperationModule.Name.get -> string!
+PowerSharp.Import.Pdf.Operations.PdfImportOperationModule.Operations.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.Operations.OperationDescriptor!>!
+override PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation.<Clone>$() -> PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation!
+override PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation.Equals(object? obj) -> bool
+override PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation.GetHashCode() -> int
+override PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation.ToString() -> string!
+override sealed PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+static PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation.operator !=(PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation? left, PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation? right) -> bool
+static PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation.operator ==(PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation? left, PowerSharp.Import.Pdf.Operations.ImportPdfPagesOperation? right) -> bool
+static PowerSharp.Import.Pdf.Operations.PdfImportOperationModule.Create(System.Func<PowerSharp.Primitives.Blobs.BlobStore!, PowerSharp.Graphics.Backends.IRasterIslandRenderer!>! rasterizer) -> PowerSharp.Import.Pdf.Operations.PdfImportOperationModule!
+static PowerSharp.Import.Pdf.Operations.PdfImportOperationModule.Instance.get -> PowerSharp.Import.Pdf.Operations.PdfImportOperationModule!

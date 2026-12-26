@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/removeSensitivityLabel/1.0/removeSensitivityLabel.schema.json",
+  "title": "removeSensitivityLabel",
+  "description": "The Security operation removeSensitivityLabel: destructive.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "removeSensitivityLabel",
+      "labelId": "2096f6a2-d2f7-48be-b329-b73aaa526e5d"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "removeSensitivityLabel",
+      "description": "The operation name."
+    },
+    "labelId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A GUID that the administrator of the labels gives."
+    },
+    "mode": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "markRemoved",
+        "delete",
+        null
+      ],
+      "description": "markRemoved when absent: a record of the label stays."
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "labelId"
+  ]
+}

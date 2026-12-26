@@ -96,14 +96,22 @@ internal readonly struct AlphaRows
     /// <param name="destination">Receives <see cref="Width"/> samples.</param>
     internal void CopyRow(int y, Span<ushort> destination)
     {
-        Span<ushort> to = destination[..Width];
+        CopyRow(y, 0, destination[..Width]);
+    }
+
+    /// <summary>Copies the alpha of a part of a row.</summary>
+    /// <param name="y">The row.</param>
+    /// <param name="column">The first pixel.</param>
+    /// <param name="to">Receives a sample for each of its places.</param>
+    internal void CopyRow(int y, int column, Span<ushort> to)
+    {
         if (_plane is not null)
         {
-            _plane.GetRow(y).CopyTo(to);
+            _plane.GetRow(y).Slice(column, to.Length).CopyTo(to);
         }
         else if (_surface16 is not null)
         {
-            ReadOnlySpan<ushort> from = _surface16.GetRow(y);
+            ReadOnlySpan<ushort> from = _surface16.GetRow(y).Slice(column * Surface16.SamplesPerPixel, to.Length * Surface16.SamplesPerPixel);
             for (int x = 0; x < to.Length; x++)
             {
                 to[x] = from[(x * Surface16.SamplesPerPixel) + 3];
@@ -111,11 +119,30 @@ internal readonly struct AlphaRows
         }
         else
         {
-            ReadOnlySpan<byte> from = _surface!.GetRow(y);
+            ReadOnlySpan<byte> from = _surface!.GetRow(y).Slice(column * Surface.BytesPerPixel, to.Length * Surface.BytesPerPixel);
             for (int x = 0; x < to.Length; x++)
             {
                 to[x] = Surface16.Widen(from[(x * Surface.BytesPerPixel) + 3]);
             }
         }
+    }
+
+    /// <summary>Tells whether a part of a row has the pixels of the one before it.</summary>
+    /// <param name="y">The row; at least 1.</param>
+    /// <param name="column">The first pixel.</param>
+    /// <param name="count">The number of pixels.</param>
+    /// <returns><see langword="false"/> also for pixels that have only the alpha of those before them.</returns>
+    internal bool RepeatsRow(int y, int column, int count)
+    {
+        if (_plane is not null)
+        {
+            return _plane.GetRow(y).Slice(column, count).SequenceEqual(_plane.GetRow(y - 1).Slice(column, count));
+        }
+
+        // Pixels of four samples or bytes.
+        (int first, int length) = (column * Surface16.SamplesPerPixel, count * Surface16.SamplesPerPixel);
+        return _surface16 is not null
+            ? _surface16.GetRow(y).Slice(first, length).SequenceEqual(_surface16.GetRow(y - 1).Slice(first, length))
+            : _surface!.GetRow(y).Slice(first, length).SequenceEqual(_surface.GetRow(y - 1).Slice(first, length));
     }
 }

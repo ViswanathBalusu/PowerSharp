@@ -668,6 +668,10 @@ public sealed partial class AgentDocsTests
             root,
             "schemas/agent/operation-log-entry.schema.json",
             "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$id\":\"" + IdBase + "operation-log-entry/1.0/operation-log-entry.schema.json\",\"title\":\"OperationLogEntry\",\"description\":\"One line of an operation log.\"}\n");
+        Write(
+            root,
+            "schemas/agent/primitives.schema.json",
+            "{\"$schema\":\"https://json-schema.org/draft/2020-12/schema\",\"$id\":\"" + IdBase + "primitives/1.0/primitives.schema.json\",\"title\":\"Primitives\",\"description\":\"The literals.\"}\n");
     }
 
     private static (int Exit, string Output, string Error) Run(string workingDirectory, params string[] args)

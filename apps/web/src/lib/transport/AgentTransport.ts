@@ -1,5 +1,6 @@
 import type { AgentUiState, ClientState, ResumeEntry } from '../api/types';
 import { t } from '../i18n/t';
+import { BASIC_CATALOG, questionTextOf } from '../interactions/a2uiActions';
 import type { PatchOperation } from '../state/patch';
 
 /** A message as the app sends it. The server keeps the conversation and takes only the IDs of what it has (spec 41 section 6.2). */
@@ -30,6 +31,8 @@ export type AgentEvent =
   | { type: 'toolResult'; toolCallId: string; messageId: string; content: string; isError: boolean }
   | { type: 'state'; state: AgentUiState }
   | { type: 'patch'; patch: PatchOperation[] }
+  /** What a question says, as plain text, for a kind of question that the app does not know. */
+  | { type: 'questionText'; interactionId: string; text: string }
   | { type: 'finished'; outcome: 'success' | 'interrupt' | 'cancelled' }
   | { type: 'failed'; code: string; message: string; hint: string | null };
 
@@ -77,7 +80,7 @@ export function toRunInput(request: AgentRequest) {
     state: { client: request.client },
     tools: [],
     context: [],
-    forwardedProps: { powersharp: { workspaceId: request.workspaceId } },
+    forwardedProps: { powersharp: { workspaceId: request.workspaceId, a2ui: [BASIC_CATALOG] } },
     ...(request.resume === undefined ? {} : { resume: request.resume }),
   };
 }
@@ -108,6 +111,10 @@ export function toAgentEvent(event: Json): AgentEvent | null {
       return { type: 'state', state: event['snapshot'] as AgentUiState };
     case 'STATE_DELTA':
       return { type: 'patch', patch: event['delta'] as PatchOperation[] };
+    case 'ACTIVITY_SNAPSHOT': {
+      const question = questionTextOf(event['activityType'], event['content']);
+      return question === null ? null : { type: 'questionText', ...question };
+    }
     case 'RUN_FINISHED': {
       const outcome = text((event['outcome'] as Json | undefined)?.['type']);
       return { type: 'finished', outcome: outcome === 'interrupt' || outcome === 'cancelled' ? outcome : 'success' };

@@ -31,6 +31,7 @@
       "powersharp.agents": {
         "type": "Project",
         "dependencies": {
+          "Microsoft.Extensions.AI.Abstractions": "[11.1.0, )",
           "PowerSharp.Ai": "[0.1.0-dev, )",
           "PowerSharp.Conversion": "[0.1.0-dev, )"
         }
@@ -53,6 +54,7 @@
         "type": "Project",
         "dependencies": {
           "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Ai": "[0.1.0-dev, )",
           "PowerSharp.Export.Pdf": "[0.1.0-dev, )",
           "PowerSharp.Export.Svg": "[0.1.0-dev, )",
           "PowerSharp.Export.Web": "[0.1.0-dev, )",
@@ -163,6 +165,31 @@
         "dependencies": {
           "PowerSharp.Graphics": "[0.1.0-dev, )",
           "PowerSharp.Rendering": "[0.1.0-dev, )"
+        }
+      },
+      "powersharp.smoke.scenarios.noserver": {
+        "type": "Project",
+        "dependencies": {
+          "PowerSharp": "[0.1.0-dev, )",
+          "PowerSharp.Agents": "[0.1.0-dev, )",
+          "PowerSharp.Ai": "[0.1.0-dev, )",
+          "PowerSharp.Ai.Tokenizers": "[0.1.0-dev, )",
+          "PowerSharp.Conversion": "[0.1.0-dev, )",
+          "PowerSharp.Export.Pdf": "[0.1.0-dev, )",
+          "PowerSharp.Export.Svg": "[0.1.0-dev, )",
+          "PowerSharp.Export.Web": "[0.1.0-dev, )",
+          "PowerSharp.Export.Xps": "[0.1.0-dev, )",
+          "PowerSharp.Graphics": "[0.1.0-dev, )",
+          "PowerSharp.Imaging": "[0.1.0-dev, )",
+          "PowerSharp.Import.Html": "[0.1.0-dev, )",
+          "PowerSharp.Import.Markdown": "[0.1.0-dev, )",
+          "PowerSharp.Import.Pdf": "[0.1.0-dev, )",
+          "PowerSharp.Packaging": "[0.1.0-dev, )",
+          "PowerSharp.Primitives": "[0.1.0-dev, )",
+          "PowerSharp.Provenance": "[0.1.0-dev, )",
+          "PowerSharp.Rendering": "[0.1.0-dev, )",
+          "PowerSharp.Rendering.Native": "[0.1.0-dev, )",
+          "PowerSharp.Text": "[0.1.0-dev, )"
         }
       },
       "powersharp.text": {

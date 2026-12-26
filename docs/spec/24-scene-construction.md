@@ -917,8 +917,13 @@ Area-specific error codes: PSA2401 measurement unavailable (a measuring request 
 | PSL2403 | warning | rendering | Hyperlink to a missing or hidden slide | `setSlideHidden` false on the target, or `setHyperlink` null |
 | PSL2404 | info | rendering | Notes text overflows the notes page body placeholder | `setAutofit` normal on the notes body |
 | PSL2405 | info | rendering | Shapes that differ only in hue: overlapping or adjacent fills with grayscale difference below 3% and hue difference above 30° (meaning lost in grayscale print, WCAG 1.4.1) | none |
-| PSL2406 | info | rendering | Element invisible in black-and-white output (`bwMode` hidden or white on white) while visible in colour | `setBlackWhiteMode` `automatic` |
+| PSL2406 | info | rendering | Element invisible in black-and-white output (`bwMode` hidden or white on white) while visible in colour | `setBlackWhiteMode` `automatic`, or `gray` where automatic leaves the element white (a gradient, pattern or picture fill without a line) |
 | PSL2407 | info | rendering | Slide with more than 50,000 display-list commands or raster islands over 25% of its area (slow fixed-layout export) | none |
+
+- PSL2401: the opaque elements above count together (`minCoveredPercent`, 90). Shapes that an animation of the slide acts on neither hide others nor are reported. A hidden group is one finding. No operation is suggested when bringing the element to the front would hide another one by as much. A shape in a group moves in its group, and its group moves when something beside the group hides it.
+- PSL2404: the overflow is the one that is drawn (`tolerance`, 1 pt): text with normal autofit that changed since it was fitted is shrunk as it is on the page. `setAutofit` normal is suggested only when it makes the overflow smaller.
+- PSL2405: adjacent means at most 10 pt apart (`maxGap`). Only opaque solid fills of auto shapes count whose largest and smallest channel differ by at least 0.1, because grays have no hue. The other thresholds are `maxGrayDifferencePercent` (3) and `minHueDifference` (30).
+- PSL2407: the thresholds are `maxCommands` (50000) and `maxPicturePercent` (25).
 
 ### 12.4 Requirements
 

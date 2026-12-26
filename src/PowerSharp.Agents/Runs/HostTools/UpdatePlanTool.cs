@@ -14,13 +14,13 @@ namespace PowerSharp.Agents;
 /// Shows the person what the agent plans to do (FR-AGT-901): it puts the steps into <see cref="AgentUiState.Plan"/> in the place of those before, and does nothing else. No decision of the host
 /// reads the plan, so a step that says that something was approved is only a text.
 /// </summary>
-internal sealed class UpdatePlanTool(WorkspaceCatalog workspaces, AgentRun run) : HostTool(s_definition)
+internal sealed class UpdatePlanTool(WorkspaceCatalog workspaces, AgentRun run) : HostTool(s_definition.Value)
 {
     internal const int MaxSteps = 12;
     internal const int MaxTextLength = 200;
 
     // The limits are in the descriptions and not in the schema, whose check would answer with another code than the one of the limits of the host.
-    private static readonly ToolDefinition s_definition = new(
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         ReservedToolNames.UpdatePlan,
         "Update the plan",
         "Shows the user the steps that you are going to take and how far they are. Every call replaces the whole plan. Use it for work of several steps, and call it again when a step begins or is "
@@ -42,7 +42,7 @@ internal sealed class UpdatePlanTool(WorkspaceCatalog workspaces, AgentRun run) 
             """,
             "\"steps\""),
         ToolSchemas.Output("\"status\": { \"type\": \"string\", \"enum\": [\"shown\"] }", "\"status\""),
-        new ToolAnnotations(ReadOnly: false, Destructive: false, Idempotent: true, OpenWorld: false));
+        new ToolAnnotations(ReadOnly: false, Destructive: false, Idempotent: true, OpenWorld: false)));
 
     private protected override async ValueTask<ToolOutcome> RunAsync(string callId, JsonElement arguments, CancellationToken cancellationToken)
     {

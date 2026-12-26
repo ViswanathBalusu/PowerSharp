@@ -29,8 +29,8 @@ internal sealed record FontSource(FontSourceStatus Status, string Typeface, stri
 /// <summary>What the font operations need from a font embedding service; the one of the rendering package has it.</summary>
 internal interface IFontEmbedder
 {
-    /// <summary>Looks for the styles of an installed typeface.</summary>
-    FontSource Find(string typeface);
+    /// <summary>Looks for the styles of an installed typeface, or of one of the fonts that the presentation was loaded with.</summary>
+    FontSource Find(Presentation presentation, string typeface);
 
     /// <summary>Reads a font file.</summary>
     FontSource Read(ReadOnlyMemory<byte> data);

@@ -53,7 +53,7 @@ internal sealed class LinearGradientShader : ISpanShader
         _mapper = mapper;
         _table = table;
         _extend = paint.Extend;
-        _vector = kernels == SimdKernelSet.Vector128;
+        _vector = kernels != SimdKernelSet.Scalar;
         _startX = paint.Start.X;
         _startY = paint.Start.Y;
         _axisX = axisX;

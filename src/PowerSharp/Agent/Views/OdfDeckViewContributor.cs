@@ -15,7 +15,8 @@ namespace PowerSharp.AgentInterface.Views;
 /// <summary>
 /// The DeckView fields of a presentation that was read from an OpenDocument file (spec 23 section 12.1, FR-ODP-500): <c>sourceFormat</c> at
 /// <see cref="DetailLevel.Outline"/>, and at <see cref="DetailLevel.Full"/> the <c>odf</c> object of the deck and the <c>legacy</c> list of a slide or shape, which
-/// names what the load approximated. A presentation from another source has none of them.
+/// names what the load approximated. A presentation from a file of PowerPoint 97 to 2003 has <c>sourceFormat</c> and <c>legacy</c> too (spec 22 section 12.1, FR-PPT-500); one from another
+/// source has none of them.
 /// </summary>
 internal static class OdfDeckViewContributor
 {
@@ -41,6 +42,9 @@ internal static class OdfDeckViewContributor
                 DocumentFormat.Odp => "odp",
                 DocumentFormat.Otp => "otp",
                 DocumentFormat.Fodp => "fodp",
+                DocumentFormat.Ppt => "ppt",
+                DocumentFormat.Pps => "pps",
+                DocumentFormat.Pot => "pot",
                 _ => null,
             };
             if (format is null)
@@ -126,7 +130,8 @@ internal static class OdfDeckViewContributor
                 Shape shape => shape.Tree?.Parent is SlideBase page ? page.Presentation : null,
                 _ => null,
             };
-            if (presentation?.OdfSource is { } source && source.Approximated.TryGetValue(node, out ImmutableArray<string> features))
+            IReadOnlyDictionary<ModelNode, ImmutableArray<string>>? approximated = presentation?.OdfSource?.Approximated ?? presentation?.PptLoad?.Approximated;
+            if (approximated is not null && approximated.TryGetValue(node, out ImmutableArray<string> features))
             {
                 _ = builder.Set(_legacy, DeckViewValue.FromArray([.. features.Select(DeckViewValue.FromToken)]));
             }

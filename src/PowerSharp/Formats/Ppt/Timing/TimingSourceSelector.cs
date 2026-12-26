@@ -56,7 +56,13 @@ internal static class TimingSourceSelector
         SlideTiming? timing = null;
         if (context.LegacyAnimation == LegacyAnimationMode.PreferExtendedTiming)
         {
-            timing = ReadRoundTrip(context, reader, container, page, shapes, animated) ?? ReadExtended(context, reader, container, shapes, animated);
+            timing = ReadRoundTrip(context, reader, container, page, shapes, animated);
+            if (timing is not null)
+            {
+                context.RoundTrip!.Use.Timings++;
+            }
+
+            timing ??= ReadExtended(context, reader, container, shapes, animated);
         }
 
         if (timing is not null)

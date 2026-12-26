@@ -67,7 +67,7 @@ internal sealed class TableViewContributor : DeckViewContributor<Table>
 
         if (builder.Includes(s_style) && LayoutContributor.PageOf(node) is { } page)
         {
-            _ = builder.Set(s_style, Style(node, page.GetEffectiveTheme()));
+            _ = builder.Set(s_style, Style(node, ColorScope.Of(page.GetEffectiveTheme(), builder)));
         }
 
         if (builder.Includes(s_details) && Details(node) is { } details)
@@ -218,7 +218,7 @@ internal sealed class TableViewContributor : DeckViewContributor<Table>
         return Object(members);
     }
 
-    private static DeckViewValue Style(Table table, EffectiveTheme theme)
+    private static DeckViewValue Style(Table table, ColorScope theme)
     {
         var members = new List<KeyValuePair<string, DeckViewValue>>(6);
         TableStyle? style = TableStyleResolver.Resolve(table);
@@ -283,7 +283,7 @@ internal sealed class TableViewContributor : DeckViewContributor<Table>
         return Object(members);
     }
 
-    private static DeckViewValue? DirectCell(TableCell cell, CellFormat format, EffectiveTheme theme)
+    private static DeckViewValue? DirectCell(TableCell cell, CellFormat format, ColorScope theme)
     {
         (string Name, LineProperties? Line)[] borders =
         [

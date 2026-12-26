@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+<g fill="none" stroke="#246" stroke-width="8">
+    <path d="M10 10H40" stroke-linecap="butt"/><path d="M10 25H40" stroke-linecap="round"/><path d="M10 40H40" stroke-linecap="square"/>
+    <path d="M55 40L70 12 85 40" stroke-linejoin="miter"/>
+    <path d="M10 90L25 62 40 90" stroke-linejoin="round"/><path d="M55 90L70 62 85 90" stroke-linejoin="bevel"/>
+  </g>
+</svg>

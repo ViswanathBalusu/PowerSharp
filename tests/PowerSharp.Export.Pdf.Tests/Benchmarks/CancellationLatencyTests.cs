@@ -42,7 +42,7 @@ public sealed class CancellationLatencyTests
         Assert.HasCount(3, results);
         if (full)
         {
-            Assert.IsTrue(results.All(static r => r.WithinBudget), string.Join("; ", results));
+            Assert.IsTrue(results.All(static r => r is { WithinBudget: true, Cancelled: 200 }), string.Join("; ", results));
         }
     }
 }

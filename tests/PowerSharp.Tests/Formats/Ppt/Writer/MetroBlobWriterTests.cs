@@ -44,6 +44,52 @@ public sealed class MetroBlobWriterTests
         Assert.IsNull(old.Format.Shape3D);
     }
 
+    /// <summary>The binary shape has a property for the alternative text, and none for its title or the mark of a decorative shape (T35.13.03).</summary>
+    [TestMethod]
+    [Requirement("FR-PPT-333")]
+    [Requirement("NFR-NFR-213")]
+    [DataRow(true, null)]
+    [DataRow(false, "Title")]
+    public void AccessibilityWithoutABinaryForm_ComesBack(bool decorative, string? title)
+    {
+        using Presentation presentation = Create(out AutoShape shape);
+        shape.IsDecorative = decorative;
+        shape.AltTextTitle = title;
+        shape.AltText = "What it shows";
+
+        Shape again = WrittenPpt.Write(presentation).Presentation.Slides[0].Shapes.Shapes[0];
+
+        Assert.AreEqual((decorative, title, "What it shows"), (again.IsDecorative, again.AltTextTitle, again.AltText));
+    }
+
+    /// <summary>A group has no DrawingML of its own in the file, so tags keep what its binary form has no property for. They are not tags of the user.</summary>
+    [TestMethod]
+    [Requirement("NFR-NFR-213")]
+    [DataRow(true, null)]
+    [DataRow(false, "Title")]
+    [DataRow(true, "Title")]
+    [DataRow(false, null)]
+    public void AccessibilityOfAGroup_ComesBack(bool decorative, string? title)
+    {
+        using Presentation presentation = Create(out AutoShape shape);
+        ShapeTree tree = presentation.Slides[0].Shapes;
+        GroupShape group = tree.Group([shape, tree.Shapes.AddAutoShape(PresetShape.Ellipse, PictureDeck.Box(0, 0, 914_400, 914_400))]);
+        group.IsDecorative = decorative;
+        group.AltTextTitle = title;
+        group.AltText = "What it shows";
+        group.CustomData.Tags.Add("OWN", "1");
+
+        Presentation read = WrittenPpt.Write(presentation).Presentation;
+        var again = (GroupShape)read.Slides[0].Shapes.Shapes[0];
+
+        Assert.AreEqual((decorative, title, "What it shows", 2), (again.IsDecorative, again.AltTextTitle, again.AltText, again.Shapes.Count));
+        Assert.AreEqual("OWN", string.Join(' ', again.CustomData.Tags.Select(static tag => tag.Name)));
+        var third = (GroupShape)WrittenPpt.Write(read).Presentation.Slides[0].Shapes.Shapes[0];
+        Assert.AreEqual((decorative, title), (third.IsDecorative, third.AltTextTitle));
+        var old = (GroupShape)WrittenPpt.Write(presentation, new PptSaveOptions { WriteRoundTripRecords = false }).Presentation.Slides[0].Shapes.Shapes[0];
+        Assert.IsNull(old.AltTextTitle);
+    }
+
     [TestMethod]
     [Requirement("FR-PPT-333")]
     public void PlainShape_HasNone()

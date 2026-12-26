@@ -65,7 +65,8 @@ public sealed class FontViewTests
         _ = deck.Box("three", "Nowhere Sans");
         _ = deck.Presentation.Fonts.AddEmbeddedFont(EmbeddingTestFont.Create(FontLintDeck.Main), FontEmbeddingScope.AllCharacters);
 
-        JsonElement fonts = Members(deck, DetailLevel.Style, "fonts").Single();
+        // The theme of a master has a member with this name too.
+        JsonElement fonts = Members(deck, DetailLevel.Style, "fonts").Single(static member => member.TryGetProperty("used", out _));
 
         Assert.IsTrue(fonts.GetProperty("used").EnumerateArray().Any(static font => font.GetRawText() == """{"font":"Nowhere Sans","slots":["latin"],"characters":5}"""), fonts.GetRawText());
         JsonElement embedded = fonts.GetProperty("embedded").EnumerateArray().Single();

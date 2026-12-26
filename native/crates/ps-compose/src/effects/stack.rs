@@ -152,6 +152,7 @@ impl<'a> Executor<'a, '_, '_> {
             cancel: self.execution.cancel,
             scale: device_scale(&transform),
             most: self.execution.max_effect_radius,
+            grid: self.execution.grid,
         };
         for effect in of_kind(effects, EffectKind::SoftEdge) {
             if let Effect::SoftEdge { radius } = *effect {

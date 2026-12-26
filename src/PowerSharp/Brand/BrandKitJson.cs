@@ -72,7 +72,7 @@ internal static class BrandKitJson
                     continue;
                 }
 
-                if (!ColorLiteral.TryParseString(text, out ColorSpec? color, out _)
+                if (!ColorLiteralParser.TryParse(text, out ColorSpec? color, out _)
                     || (color.Kind == ColorKind.Scheme && color.Scheme == SchemeColor.PlaceholderColor))
                 {
                     Fail(at, "'" + MessageText.Sanitize(text) + "' is not a color; write #RRGGBB or a theme color such as accent1.");

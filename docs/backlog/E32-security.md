@@ -884,7 +884,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.14.01 — DeckView security fields
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T32.05.05, T32.10.01, T32.12.03
 - Spec: FR-SEC-300
@@ -904,7 +904,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.14.03 — Encryption and protection operations
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T32.14.02, T32.04.03
 - Spec: FR-SEC-301, FR-SEC-303, FR-SEC-304
@@ -914,7 +914,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.14.04 — Label operations
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T32.14.02, T32.10.01
 - Spec: FR-SEC-301, FR-SEC-303
@@ -924,7 +924,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.14.05 — Signature operations
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T32.14.02, T32.06.05
 - Spec: FR-SEC-301, FR-SEC-303
@@ -934,7 +934,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.14.06 — Lint rules PSL3201–PSL3206
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T32.14.03, T32.14.05
 - Spec: FR-SEC-305
@@ -944,7 +944,7 @@ OOXML agile and standard encryption, PPT RC4 CryptoAPI encryption, encrypted-doc
 
 #### T32.14.07 — Code catalog
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T32.14.06
 - Spec: FR-SEC-306

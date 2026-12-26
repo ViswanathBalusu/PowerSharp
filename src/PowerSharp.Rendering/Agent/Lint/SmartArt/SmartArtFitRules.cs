@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Lint;
 using PowerSharp.AgentInterface.Lint.SmartArt;
@@ -21,7 +22,7 @@ namespace PowerSharp.Rendering.Lint.SmartArt;
 /// </summary>
 internal static class SmartArtFitRules
 {
-    internal static ILintRule[] All { get; } = [new SmallTextRule(), new OverflowRule()];
+    internal static ILintRule[] All => LazyInitializer.EnsureInitialized(ref field, static () => [new SmallTextRule(), new OverflowRule()]);
 
     // The reports of one diagram, one entry per node: its smallest size and largest overflow.
     private static IEnumerable<(ElementRef Target, double SizePt, bool Overflows, double OverflowPt)> Fit(LintContext context, SmartArtFrame frame, ElementRef reference)

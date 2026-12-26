@@ -160,6 +160,35 @@ public sealed class RasterIslandRendererTests
         builder.PopLayer();
     }
 
+    // A layer with an effect whose blur at 300 dpi is wide enough for reduced samples, at a place that is on no even pixel.
+    private static void WideBlur(DisplayListBuilder builder, string kind)
+    {
+        var bounds = new RectangleF(61.1f, 41.3f, 50f, 40f);
+        var shade = new ColorF(0.1f, 0.3f, 0.9f, 0.8f);
+        SoftMask? mask = null;
+        Effect? effect = kind switch
+        {
+            "blur" => new BlurEffect(6f, growBounds: true),
+            "soft edge" => new SoftEdgeEffect(9f),
+            "glow" => new GlowEffect(shade, 14f),
+            "inner shadow" => new InnerShadowEffect(shade, 6f, 3f, 0.7f),
+            "outer shadow" => new OuterShadowEffect(shade, 6f, 3f, 0.7f),
+            _ => null,
+        };
+        if (effect is null)
+        {
+            DisplayListBuilder list = builder.BeginSubList();
+            list.PushLayer(new LayerParams(1f, isolated: true, effects: EffectStack.Create(new BlurEffect(6f, growBounds: true)), bounds: new RectangleF(70f, 50f, 30f, 20f)));
+            Fill(list, 70f, 50f, 100f, 70f, shade);
+            list.PopLayer();
+            mask = SoftMask.CreateAlpha(list.EndSubList());
+        }
+
+        builder.PushLayer(new LayerParams(1f, isolated: true, mask: mask, effects: effect is null ? null : EffectStack.Create(effect), bounds: bounds));
+        Fill(builder, 63.7f, 44.9f, 107.3f, 78.1f, new ColorF(0.8f, 0.2f, 0.1f, 1f));
+        builder.PopLayer();
+    }
+
     // Renders a page at the scale of a resolution into its own surface, the way a full-page render at that resolution places the pixels.
     private static byte[] RenderFullPage(DisplayList page, int width, int height, float dpi)
     {
@@ -249,6 +278,40 @@ public sealed class RasterIslandRendererTests
             }
 
             Assert.IsTrue(anyShadow, "The island must contain the layer.");
+        }
+    }
+
+    [TestMethod]
+    [Requirement("FR-RAS-261")]
+    [DataRow("blur")]
+    [DataRow("soft edge")]
+    [DataRow("glow")]
+    [DataRow("inner shadow")]
+    [DataRow("outer shadow")]
+    [DataRow("mask")]
+    public void WideBlurs_InAnIsland_AreThoseOfThePage(string kind)
+    {
+        var builder = new DisplayListBuilder(new SizeF(200f, 150f));
+        WideBlur(builder, kind);
+        DisplayList page = builder.Build();
+        byte[] reference = RenderFullPage(page, 834, 625, 300f);
+        (int first, int count) = LayerRange(page);
+        using var rig = new Rig();
+
+        // Islands whose first pixels are on every kind of place in a group of four.
+        for (int i = 0; i < 4; i++)
+        {
+            int left = 100 + i;
+            int top = 47 + (3 * i);
+            var bounds = RectangleF.FromEdges((left + 0.5f) * 0.24f, (top + 0.5f) * 0.24f, 175f, 125f);
+            using RasterIsland island = rig.Render(IslandRequest.ForCommandRange(page, first, count, bounds, 300f));
+
+            for (int y = 0; y < island.PixelSize.Height; y++)
+            {
+                ReadOnlySpan<byte> row = island.Image.Pixels.Slice(y * island.Image.Stride, island.PixelSize.Width * 4);
+                ReadOnlySpan<byte> expected = reference.AsSpan((((top + y) * 834) + left) * 4, row.Length);
+                Assert.IsTrue(expected.SequenceEqual(row), $"Row {y} of the island at ({left}, {top}).");
+            }
         }
     }
 

@@ -166,8 +166,8 @@ internal static class SlideMasterPartMapper
         "ps0410");
 
     private static readonly PptxAttributeOrder s_entryOrder = new("id", RelationshipIdAttribute);
-    private static readonly string s_layoutRelationshipType = PptxPartTable.Get(PartKind.SlideLayout).RelationshipTypes[0];
-    private static readonly string s_themeRelationshipType = PptxPartTable.Get(PartKind.Theme).RelationshipTypes[0];
+    private static string LayoutRelationshipType => PptxPartTable.Get(PartKind.SlideLayout).RelationshipTypes[0];
+    private static string ThemeRelationshipType => PptxPartTable.Get(PartKind.Theme).RelationshipTypes[0];
 
     /// <summary>Reads a slide-master part into a master; see the remarks of the class.</summary>
     /// <param name="context">The read context of the load.</param>
@@ -388,11 +388,11 @@ internal static class SlideMasterPartMapper
         var ids = new Dictionary<SlideLayout, string>(master.Layouts.Count, ReferenceEqualityComparer.Instance);
         for (int i = 0; i < targets.Count; i++)
         {
-            planned = CustomerDataMapper.EnsureRelationship(planned, s_layoutRelationshipType, masterPart, targets[i], out string id);
+            planned = CustomerDataMapper.EnsureRelationship(planned, LayoutRelationshipType, masterPart, targets[i], out string id);
             ids[master.Layouts[i]] = id;
         }
 
-        planned = CustomerDataMapper.EnsureRelationship(planned, s_themeRelationshipType, masterPart, themePart, out _);
+        planned = CustomerDataMapper.EnsureRelationship(planned, ThemeRelationshipType, masterPart, themePart, out _);
         return new SlideMasterPartRelationships(planned, ids);
     }
 

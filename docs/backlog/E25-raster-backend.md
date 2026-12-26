@@ -1075,7 +1075,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.14.05 — Effect references with SSIM
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T36.01.01, S36.04
 - Spec: TR-RAS-005, RR-RAS-010
@@ -1280,7 +1280,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.17.01 — Vector256 and Vector512 compositing kernels
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: NFR-RAS-009, RR-RAS-012
@@ -1300,7 +1300,7 @@ Out of scope: display-list types, path geometry, reference evaluators and the fa
 
 #### T25.17.03 — Tiled effect processing
 
-- Status: todo
+- Status: done
 - Priority: P2
 - Estimate: M
 - Depends on: none

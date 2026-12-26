@@ -211,7 +211,8 @@ internal static class Reflection
             }
 
             var sampler = new Sampler16(faded, needed, blurred);
-            for (int x = output.Left; x < output.Right; x++)
+            int end = Math.Min(output.Right, left + (row.Length / Surface16.SamplesPerPixel));
+            for (int x = Math.Max(output.Left, left); x < end; x++)
             {
                 (double sx, double sy) = transform.MapBack(x + 0.5, y + 0.5);
                 if (!sampler.Locate(sx, sy, out int x0, out int y0, out uint wx, out uint wy))

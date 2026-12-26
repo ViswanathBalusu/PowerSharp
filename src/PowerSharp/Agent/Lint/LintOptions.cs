@@ -122,6 +122,12 @@ public sealed record LintOptions : OptionsBase
     /// <summary>Gets what an export request says beyond the profile, or <see langword="null"/> for a run without a request.</summary>
     internal ExportLintSettings? Export { get; init; }
 
+    /// <summary>Gets what the rules PSL3201 to PSL3206 on protection and labels ask for (FR-SEC-305).</summary>
+    public SecurityLintOptions Security { get; init; } = new();
+
+    /// <summary>Gets what the rules PSL3301 to PSL3305 on macros ask for (FR-VBA-204).</summary>
+    public VbaLintOptions Vba { get; init; } = new();
+
     /// <summary>Returns these options with the settings of one rule replaced.</summary>
     /// <param name="ruleId">The code of the rule, for example <c>PSL3824</c>.</param>
     /// <param name="settings">The settings.</param>
@@ -137,8 +143,8 @@ public sealed record LintOptions : OptionsBase
     /// <inheritdoc/>
     /// <exception cref="ArgumentException">
     /// <see cref="Rules"/> is <see langword="null"/>, has a key that is not a lint rule code, or settings that are <see langword="null"/> or hold
-    /// an undefined severity; <see cref="Scope"/> contains <see langword="null"/>; <see cref="TargetFormats"/> has an undefined value; <see cref="Profile"/> is not a profile; <see cref="MaxFindingsPerRule"/> is below 1; or
-    /// <see cref="Limits"/>, <see cref="Diagnostics"/> or <see cref="TimeProvider"/> is <see langword="null"/> or invalid. The names and values of
+    /// an undefined severity; <see cref="Scope"/> contains <see langword="null"/>; <see cref="TargetFormats"/> has an undefined value; <see cref="Profile"/> is not a profile; <see cref="MaxFindingsPerRule"/> is below 1;
+    /// <see cref="Security"/> or <see cref="Vba"/> is <see langword="null"/> or invalid; or <see cref="Limits"/>, <see cref="Diagnostics"/> or <see cref="TimeProvider"/> is <see langword="null"/> or invalid. The names and values of
     /// thresholds are checked by <see cref="DeckLinter"/>, which knows the rules.
     /// </exception>
     public override void Validate()
@@ -200,6 +206,10 @@ public sealed record LintOptions : OptionsBase
             ThrowInvalid(nameof(AiDisclosureText), "AiDisclosureText is invalid: " + exception.Message);
         }
 
+        RequireNotNull(Security, nameof(Security));
+        Security.Validate();
+        RequireNotNull(Vba, nameof(Vba));
+        Vba.Validate();
         RequireNotNull(TimeProvider, nameof(TimeProvider));
         RequireNotNull(Limits, nameof(Limits));
         try

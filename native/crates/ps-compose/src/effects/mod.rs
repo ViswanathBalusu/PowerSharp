@@ -21,7 +21,8 @@ pub(crate) mod soft_edge;
 pub(crate) mod stack;
 
 use ps_geom::matrix::Matrix;
-use ps_raster::{Budget, Cancel, Crew, PixelColor, Plane};
+use ps_image::blur::blur_plane;
+use ps_raster::{Budget, Cancel, Crew, PixelBox, PixelColor, Plane, RasterError};
 
 use frame::Frame;
 
@@ -35,6 +36,9 @@ pub(crate) type Content16<'a> = Plane<'a, [u16; 4]>;
 pub(crate) const MAX_RADIUS: f64 = 65_536.0;
 
 const ONE: u32 = 65_535;
+
+/// The pixels within a step of the highest level that a blur can have, 2^14.
+const GRID: i32 = (1 << 14) - 1;
 
 /// `product` / 65,535, rounded to the nearest.
 const fn divide(product: u32) -> u32 {
@@ -68,9 +72,32 @@ pub(crate) struct Steps<'a> {
     pub(crate) scale: f64,
     /// The largest radius in pixels.
     pub(crate) most: f64,
+    /// The pixel of the page that pixel (0, 0) of the surface around the layer is ([`crate::Execution::grid`]).
+    pub(crate) grid: [i32; 2],
 }
 
-impl Steps<'_> {
+impl<'a> Steps<'a> {
+    /// The blurred pixels of `output`. The reduced samples of a wide blur are counted from the page, so that an island and a mask,
+    /// whose surfaces begin elsewhere, have the pixels of the whole page.
+    pub(crate) fn blurred<const N: usize>(
+        &self,
+        source: Plane<'_, [u16; N]>,
+        output: PixelBox,
+        sigma: f64,
+    ) -> Result<Plane<'a, [u16; N]>, RasterError> {
+        // Only the place within a step of the highest level matters.
+        let [x, y] = self.grid.map(|pixel| pixel & GRID);
+        let blurred = blur_plane(
+            &source.moved(x, y),
+            output.moved(x, y),
+            (sigma, sigma),
+            self.budget,
+            self.crew,
+            self.cancel,
+        )?;
+        Ok(blurred.moved(-x, -y))
+    }
+
     fn radius(&self, points: f32) -> f64 {
         radius(points, self.scale, self.most)
     }

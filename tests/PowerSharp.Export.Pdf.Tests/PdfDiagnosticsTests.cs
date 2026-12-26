@@ -37,8 +37,8 @@ public sealed partial class PdfDiagnosticsTests
         var expected = RowPattern().Matches(spec).ToDictionary(static row => row.Groups[1].Value, static row => row.Groups[2].Value, StringComparer.Ordinal);
         Assert.HasCount(38, expected);
         var registered = typeof(DiagnosticDescriptors)
-            .GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
-            .Select(static field => field.GetValue(null))
+            .GetProperties(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
+            .Select(static property => property.GetValue(null))
             .OfType<DiagnosticDescriptor>()
             .ToDictionary(static descriptor => descriptor.Code.ToString(), static descriptor => descriptor, StringComparer.Ordinal);
         foreach ((string code, string severity) in expected)

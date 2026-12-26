@@ -9,6 +9,7 @@ using PowerSharp.Graphics;
 using PowerSharp.Graphics.Backends;
 using PowerSharp.Graphics.Building;
 using PowerSharp.Graphics.Commands;
+using PowerSharp.Graphics.Effects;
 using PowerSharp.Graphics.Geometry;
 using PowerSharp.Graphics.Layers;
 using PowerSharp.Graphics.Paints;
@@ -141,6 +142,69 @@ public sealed class IslandParityTests
         {
             return image.Pixels.AsSpan(y * image.Width * 4, image.Width * 4);
         }
+    }
+
+    /// <summary>The samples of a wide blur are counted from the page in both renderers, wherever the island, the layer and its mask begin.</summary>
+    [TestMethod]
+    [DataRow("blur")]
+    [DataRow("soft edge")]
+    [DataRow("glow")]
+    [DataRow("inner shadow")]
+    [DataRow("outer shadow")]
+    [DataRow("mask")]
+    public void WideBlurs_InIslandsAtAnyPixel_AreThoseOfTheManagedRenderer(string kind)
+    {
+        var builder = new DisplayListBuilder(new SizeF(200f, 150f));
+        WideBlur(builder, kind);
+        DisplayList page = builder.Build();
+        var api = new RecordingNativeApi(NativeBuild.ApiOrInconclusive());
+        using var managed = new RasterParityBackend("managed", null);
+        using var native = new RasterParityBackend("native", null, new RecordingFactory(api));
+        for (int i = 0; i < 4; i++)
+        {
+            var bounds = RectangleF.FromEdges((100.5f + i) * 0.24f, (47.5f + (3 * i)) * 0.24f, 175f, 125f);
+            var request = IslandRequest.ForCommandRange(page, 0, page.CommandCount, bounds, 300f, IslandBackground.Transparent);
+
+            CollectionAssert.AreEqual(managed.Render(request).Pixels, native.Render(request).Pixels, $"Island {i}.");
+        }
+
+        Assert.HasCount(4, api.Renders);
+        Assert.IsTrue(api.Renders.All(static render => render.Status == PsStatus.Ok));
+    }
+
+    // A layer with an effect whose blur at 300 dpi is wide enough for reduced samples, at a place that is on no even pixel.
+    private static void WideBlur(DisplayListBuilder builder, string kind)
+    {
+        var bounds = new RectangleF(61.1f, 41.3f, 50f, 40f);
+        var shade = new ColorF(0.1f, 0.3f, 0.9f, 0.8f);
+        SoftMask? mask = null;
+        Effect? effect = kind switch
+        {
+            "blur" => new BlurEffect(6f, growBounds: true),
+            "soft edge" => new SoftEdgeEffect(9f),
+            "glow" => new GlowEffect(shade, 14f),
+            "inner shadow" => new InnerShadowEffect(shade, 6f, 3f, 0.7f),
+            "outer shadow" => new OuterShadowEffect(shade, 6f, 3f, 0.7f),
+            _ => null,
+        };
+        if (effect is null)
+        {
+            DisplayListBuilder list = builder.BeginSubList();
+            list.PushLayer(new LayerParams(1f, isolated: true, effects: EffectStack.Create(new BlurEffect(6f, growBounds: true)), bounds: new RectangleF(70f, 50f, 30f, 20f)));
+            Fill(list, 70f, 50f, 100f, 70f, shade);
+            list.PopLayer();
+            mask = SoftMask.CreateAlpha(list.EndSubList());
+        }
+
+        builder.PushLayer(new LayerParams(1f, isolated: true, mask: mask, effects: effect is null ? null : EffectStack.Create(effect), bounds: bounds));
+        Fill(builder, 63.7f, 44.9f, 107.3f, 78.1f, new ColorF(0.8f, 0.2f, 0.1f, 1f));
+        builder.PopLayer();
+    }
+
+    private static void Fill(DisplayListBuilder builder, float left, float top, float right, float bottom, ColorF color)
+    {
+        var path = new PathBuilder().MoveTo(new Vector2(left, top)).LineTo(new Vector2(right, top)).LineTo(new Vector2(right, bottom)).LineTo(new Vector2(left, bottom)).Close().ToPath();
+        builder.FillPath(builder.AddPath(path), builder.AddPaint(new SolidPaint(color)), FillRule.NonZero);
     }
 
     private static Path Triangle(float from)

@@ -5,6 +5,7 @@
 #nullable enable
 
 using System;
+using System.Threading;
 using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Import.Markdown.Diagnostics;
@@ -13,56 +14,62 @@ namespace PowerSharp.Import.Markdown.Diagnostics;
 internal static partial class DiagnosticDescriptors
 {
     /// <summary>PS4001 warning: The comparison exceeded the limit {limit}; slides and shapes were matched by ID only.</summary>
-    public static readonly DiagnosticDescriptor DiffLimitReached = new(
+    public static DiagnosticDescriptor DiffLimitReached => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS4001"),
         "DiffLimitReached",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("The comparison exceeded the limit {limit}; slides and shapes were matched by ID only."),
-        "ps4001");
+        "ps4001"));
 
     /// <summary>PS4020 error: The template file {path} could not be read.</summary>
-    public static readonly DiagnosticDescriptor TemplateUnreadable = new(
+    public static DiagnosticDescriptor TemplateUnreadable => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS4020"),
         "TemplateUnreadable",
         DiagnosticSeverity.Error,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("The template file {path} could not be read."),
-        "ps4020");
+        "ps4020"));
 
     /// <summary>PS4021 warning: Two layouts have the same name {name} after sanitizing it for use as an identifier.</summary>
-    public static readonly DiagnosticDescriptor DuplicateLayoutNames = new(
+    public static DiagnosticDescriptor DuplicateLayoutNames => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS4021"),
         "DuplicateLayoutNames",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Two layouts have the same name {name} after sanitizing it for use as an identifier."),
-        "ps4021");
+        "ps4021"));
 
     /// <summary>PS4022 warning: Two placeholders of the layout {layout} have the same name {name} after sanitizing it.</summary>
-    public static readonly DiagnosticDescriptor PlaceholderNameCollision = new(
+    public static DiagnosticDescriptor PlaceholderNameCollision => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS4022"),
         "PlaceholderNameCollision",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Two placeholders of the layout {layout} have the same name {name} after sanitizing it."),
-        "ps4022");
+        "ps4022"));
 
     /// <summary>PS4023 error: The template file {path} is larger than the limit of {maxBytes} bytes.</summary>
-    public static readonly DiagnosticDescriptor TemplateTooLarge = new(
+    public static DiagnosticDescriptor TemplateTooLarge => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS4023"),
         "TemplateTooLarge",
         DiagnosticSeverity.Error,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("The template file {path} is larger than the limit of {maxBytes} bytes."),
-        "ps4023");
+        "ps4023"));
 
     /// <summary>PS4024 warning: The template file {path} contains no layouts.</summary>
-    public static readonly DiagnosticDescriptor TemplateHasNoLayouts = new(
+    public static DiagnosticDescriptor TemplateHasNoLayouts => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS4024"),
         "TemplateHasNoLayouts",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("The template file {path} contains no layouts."),
-        "ps4024");
+        "ps4024"));
+
+    // The first of several threads wins, so that a descriptor stays one object.
+    private static DiagnosticDescriptor Publish(ref DiagnosticDescriptor? location, DiagnosticDescriptor created)
+    {
+        return Interlocked.CompareExchange(ref location, created, null) ?? created;
+    }
 }

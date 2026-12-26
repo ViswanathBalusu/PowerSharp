@@ -31,7 +31,7 @@ internal sealed record LoadedLabelInfo(PartName Part, OpcPart Content, Immutable
 /// </summary>
 internal sealed class LabelInfoPlan
 {
-    private static readonly string s_relationshipType = PptxPartTable.Get(PartKind.SensitivityLabels).RelationshipTypes[0];
+    private static string RelationshipType => PptxPartTable.Get(PartKind.SensitivityLabels).RelationshipTypes[0];
 
     internal LabelInfoPlan(CustomDataPartContent? part)
     {
@@ -83,7 +83,7 @@ internal sealed class LabelInfoPlan
         if (target is { } added && !found)
         {
             string id = ids.Allocate();
-            kept.Add(new Relationship(id, s_relationshipType, added.Value.TrimStart('/'), TargetMode.Internal) { ResolvedTarget = added });
+            kept.Add(new Relationship(id, RelationshipType, added.Value.TrimStart('/'), TargetMode.Internal) { ResolvedTarget = added });
             changed = true;
         }
 
@@ -92,8 +92,8 @@ internal sealed class LabelInfoPlan
 
     private static bool IsLabelRelationship(Relationship relationship)
     {
-        return string.Equals(relationship.Type, s_relationshipType, StringComparison.Ordinal)
-            || string.Equals(relationship.OriginalType, s_relationshipType, StringComparison.Ordinal);
+        return string.Equals(relationship.Type, RelationshipType, StringComparison.Ordinal)
+            || string.Equals(relationship.OriginalType, RelationshipType, StringComparison.Ordinal);
     }
 }
 
@@ -116,7 +116,7 @@ internal sealed class LabelInfoPlan
 /// </remarks>
 internal static class LabelInfoWiring
 {
-    private static readonly string s_contentType = PptxPartTable.Get(PartKind.SensitivityLabels).WriteContentType!;
+    private static string ContentType => PptxPartTable.Get(PartKind.SensitivityLabels).WriteContentType!;
 
     /// <summary>Reads the label metadata part of a package into the labels of <paramref name="settings"/>.</summary>
     /// <param name="context">The read context of the load.</param>
@@ -173,17 +173,17 @@ internal static class LabelInfoWiring
             _ = names.Reserve(source.Part);
         }
 
-        PartName name = source?.Part ?? names.Allocate(PartKind.SensitivityLabels);
+        PartName name = source?.Part ?? names.AllocateFixedOrNumbered(PartKind.SensitivityLabels);
         if (copyRaw)
         {
             OpcPart content = source!.Content;
-            var raw = new PlannedPart(name, s_contentType, source.Relationships) { Source = source.Part };
+            var raw = new PlannedPart(name, ContentType, source.Relationships) { Source = source.Part };
             return new LabelInfoPlan(new CustomDataPartContent(new PartPlanEntry(raw, PartKind.SensitivityLabels), (output, _, _) => CopyRaw(content, output)));
         }
 
         // A part that could not be read is replaced by the labels of the model, which is a new part as far as the planner is concerned.
         LoadedLabelInfo? owner = source is { Usable: true } ? source : null;
-        var planned = new PlannedPart(name, s_contentType, []) { Source = owner?.Part };
+        var planned = new PlannedPart(name, ContentType, []) { Source = owner?.Part };
         string partName = name.Value;
         return new LabelInfoPlan(new CustomDataPartContent(
             new PartPlanEntry(planned, PartKind.SensitivityLabels),

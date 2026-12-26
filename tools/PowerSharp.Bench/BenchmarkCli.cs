@@ -186,7 +186,18 @@ public static class BenchmarkCli
         else
         {
             RunnerOptions runner = new() { DegreeOfParallelism = degree };
-            run = BenchmarkCatalog.Run(selected, new BenchmarkRunner(quick ? BenchmarkCatalog.Quick(runner) : runner), quick ? BenchmarkCatalog.QuickDeadline : null);
+            IReadOnlyList<IBenchmark> here = GCSettings.IsServerGC ? selected : [.. selected.Where(static benchmark => !benchmark.Descriptor.ServerGc)];
+            run = BenchmarkCatalog.Run(here, new BenchmarkRunner(quick ? BenchmarkCatalog.Quick(runner) : runner), quick ? BenchmarkCatalog.QuickDeadline : null);
+            string[] scaling = [.. selected.Except(here).Select(static benchmark => benchmark.Descriptor.Id)];
+            if (scaling.Length > 0)
+            {
+                if (RunWithServerGc(scaling, quick, Path.Combine(folder, "server-gc"), error) is not { } more)
+                {
+                    return 1;
+                }
+
+                run = run with { Run = run.Run with { Results = [.. run.Run.Results, .. more.Results] } };
+            }
         }
 
         ResultWriter.Write(run.Run, folder);
@@ -197,6 +208,39 @@ public static class BenchmarkCli
         }
 
         return run.Skipped.Count == 0 ? 0 : 1;
+    }
+
+    /// <summary>Runs benchmarks in a process of their own with server GC, which a process can only choose when it starts (FR-NFR-007).</summary>
+    /// <returns>Their results, or <see langword="null"/> when the process failed; it has then said why.</returns>
+    private static BenchmarkRun? RunWithServerGc(string[] ids, bool quick, string folder, TextWriter error)
+    {
+        List<string> arguments = ["run", "--out", folder];
+        foreach (string id in ids)
+        {
+            arguments.Add("--filter");
+            arguments.Add(id);
+        }
+
+        if (quick)
+        {
+            arguments.Add("--quick");
+        }
+
+        IReadOnlyList<string> command = SelfCommand([.. arguments]);
+        ProcessStartInfo start = new(command[0], command.Skip(1)) { RedirectStandardOutput = true };
+        start.Environment["DOTNET_gcServer"] = "1";
+        using Process child = Process.Start(start)!;
+
+        // Its table is in the one of this process.
+        _ = child.StandardOutput.ReadToEnd();
+        child.WaitForExit();
+        if (child.ExitCode == 0)
+        {
+            return ResultWriter.FromJson(File.ReadAllText(Path.Combine(folder, "results.json")));
+        }
+
+        error.WriteLine($"powersharp-bench: the process with server GC ended with code {child.ExitCode}");
+        return null;
     }
 
     /// <summary>Writes the IDs of the quick benchmarks that run the code of the files named in <paramref name="changedFile"/>, one per line.</summary>

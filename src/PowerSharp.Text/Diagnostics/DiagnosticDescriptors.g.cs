@@ -5,6 +5,7 @@
 #nullable enable
 
 using System;
+using System.Threading;
 using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Text.Diagnostics;
@@ -13,182 +14,188 @@ namespace PowerSharp.Text.Diagnostics;
 internal static partial class DiagnosticDescriptors
 {
     /// <summary>PS1201 warning: Font file or face unusable (corrupt, unsupported format, limit exceeded); skipped.</summary>
-    public static readonly DiagnosticDescriptor FontFileOrFaceUnusable = new(
+    public static DiagnosticDescriptor FontFileOrFaceUnusable => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1201"),
         "FontFileOrFaceUnusable",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("Font file or face unusable (corrupt, unsupported format, limit exceeded); skipped."),
-        "ps1201");
+        "ps1201"));
 
     /// <summary>PS1202 warning: Font table fault repaired, or a broken table ignored.</summary>
-    public static readonly DiagnosticDescriptor FontTableFaultRepairedOrBroken = new(
+    public static DiagnosticDescriptor FontTableFaultRepairedOrBroken => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1202"),
         "FontTableFaultRepairedOrBroken",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Font table fault repaired, or a broken table ignored."),
-        "ps1202");
+        "ps1202"));
 
     /// <summary>PS1203 info: Font substituted (requested, used, reason).</summary>
-    public static readonly DiagnosticDescriptor FontSubstituted = new(
+    public static DiagnosticDescriptor FontSubstituted => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1203"),
         "FontSubstituted",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Font substituted (requested, used, reason)."),
-        "ps1203");
+        "ps1203"));
 
     /// <summary>PS1204 warning: Glyph {codePoint} missing in every available face; .notdef drawn.</summary>
-    public static readonly DiagnosticDescriptor GlyphMissingInEveryAvailableFace = new(
+    public static DiagnosticDescriptor GlyphMissingInEveryAvailableFace => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1204"),
         "GlyphMissingInEveryAvailableFace",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Glyph {codePoint} missing in every available face; .notdef drawn."),
-        "ps1204");
+        "ps1204"));
 
     /// <summary>PS1205 warning: Font not embedded because of its fsType.</summary>
-    public static readonly DiagnosticDescriptor FontNotEmbeddedBecause = new(
+    public static DiagnosticDescriptor FontNotEmbeddedBecause => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1205"),
         "FontNotEmbeddedBecause",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Font not embedded because of its fsType."),
-        "ps1205");
+        "ps1205"));
 
     /// <summary>PS1206 warning: Embedded font data undecodable or missing; preserved, not used.</summary>
-    public static readonly DiagnosticDescriptor EmbeddedFontDataUndecodableOrMissing = new(
+    public static DiagnosticDescriptor EmbeddedFontDataUndecodableOrMissing => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1206"),
         "EmbeddedFontDataUndecodableOrMissing",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Embedded font data undecodable or missing; preserved, not used."),
-        "ps1206");
+        "ps1206"));
 
     /// <summary>PS1207 info: The {slot} font {used} has no matching bold or italic face for {requested}, so the style is synthesized.</summary>
-    public static readonly DiagnosticDescriptor SyntheticBoldOrItalicUsed = new(
+    public static DiagnosticDescriptor SyntheticBoldOrItalicUsed => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1207"),
         "SyntheticBoldOrItalicUsed",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("The {slot} font {used} has no matching bold or italic face for {requested}, so the style is synthesized."),
-        "ps1207");
+        "ps1207"));
 
     /// <summary>PS1208 info: Text of a script without a dedicated shaper shaped by the default shaper.</summary>
-    public static readonly DiagnosticDescriptor TextOfScriptWithoutDedicatedShaper = new(
+    public static DiagnosticDescriptor TextOfScriptWithoutDedicatedShaper => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1208"),
         "TextOfScriptWithoutDedicatedShaper",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Text of a script without a dedicated shaper shaped by the default shaper."),
-        "ps1208");
+        "ps1208"));
 
     /// <summary>PS1209 info: Font discovery stopped at Font.MaxFilesScanned.</summary>
-    public static readonly DiagnosticDescriptor FontDiscoveryStoppedAtFontMaxFilesScanned = new(
+    public static DiagnosticDescriptor FontDiscoveryStoppedAtFontMaxFilesScanned => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1209"),
         "FontDiscoveryStoppedAtFontMaxFilesScanned",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Font discovery stopped at Font.MaxFilesScanned."),
-        "ps1209");
+        "ps1209"));
 
     /// <summary>PS1210 info: Named instance of a variable font not found; default instance used.</summary>
-    public static readonly DiagnosticDescriptor NamedInstanceOfVariableFont = new(
+    public static DiagnosticDescriptor NamedInstanceOfVariableFont => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1210"),
         "NamedInstanceOfVariableFont",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Named instance of a variable font not found; default instance used."),
-        "ps1210");
+        "ps1210"));
 
     /// <summary>PS1211 info: Colour glyph format not supported by the target; monochrome outline used.</summary>
-    public static readonly DiagnosticDescriptor ColourGlyphFormatNotSupported = new(
+    public static DiagnosticDescriptor ColourGlyphFormatNotSupported => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1211"),
         "ColourGlyphFormatNotSupported",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Colour glyph format not supported by the target; monochrome outline used."),
-        "ps1211");
+        "ps1211"));
 
     /// <summary>PS1212 warning: Bidi embedding depth above 125; overflow handled per UAX #9.</summary>
-    public static readonly DiagnosticDescriptor BidiEmbeddingDepthAbove125 = new(
+    public static DiagnosticDescriptor BidiEmbeddingDepthAbove125 => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1212"),
         "BidiEmbeddingDepthAbove125",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Bidi embedding depth above 125; overflow handled per UAX #9."),
-        "ps1212");
+        "ps1212"));
 
     /// <summary>PS1213 info: Emergency line break inside a word.</summary>
-    public static readonly DiagnosticDescriptor EmergencyLineBreakInsideWord = new(
+    public static DiagnosticDescriptor EmergencyLineBreakInsideWord => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1213"),
         "EmergencyLineBreakInsideWord",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Emergency line break inside a word."),
-        "ps1213");
+        "ps1213"));
 
     /// <summary>PS1214 warning: Normal autofit reached its minimum scale and the text still overflows.</summary>
-    public static readonly DiagnosticDescriptor NormalAutofitReachedItsMinimumScale = new(
+    public static DiagnosticDescriptor NormalAutofitReachedItsMinimumScale => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1214"),
         "NormalAutofitReachedItsMinimumScale",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Normal autofit reached its minimum scale and the text still overflows."),
-        "ps1214");
+        "ps1214"));
 
     /// <summary>PS1215 warning: Invalid kinsoku entry ignored.</summary>
-    public static readonly DiagnosticDescriptor InvalidKinsokuEntryIgnored = new(
+    public static DiagnosticDescriptor InvalidKinsokuEntryIgnored => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1215"),
         "InvalidKinsokuEntryIgnored",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Invalid kinsoku entry ignored."),
-        "ps1215");
+        "ps1215"));
 
     /// <summary>PS1216 info: No system fonts can be read on this platform.</summary>
-    public static readonly DiagnosticDescriptor NoSystemFontsCanBeRead = new(
+    public static DiagnosticDescriptor NoSystemFontsCanBeRead => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1216"),
         "NoSystemFontsCanBeRead",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("No system fonts can be read on this platform."),
-        "ps1216");
+        "ps1216"));
 
     /// <summary>PS1217 warning: Embedded font subset not refreshed because the original font data is unavailable.</summary>
-    public static readonly DiagnosticDescriptor EmbeddedFontSubsetNotRefreshedBecause = new(
+    public static DiagnosticDescriptor EmbeddedFontSubsetNotRefreshedBecause => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1217"),
         "EmbeddedFontSubsetNotRefreshedBecause",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Embedded font subset not refreshed because the original font data is unavailable."),
-        "ps1217");
+        "ps1217"));
 
     /// <summary>PS1218 warning: Unknown text-warp preset; text laid out unwarped.</summary>
-    public static readonly DiagnosticDescriptor UnknownTextWarpPreset = new(
+    public static DiagnosticDescriptor UnknownTextWarpPreset => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1218"),
         "UnknownTextWarpPreset",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Unknown text-warp preset; text laid out unwarped."),
-        "ps1218");
+        "ps1218"));
 
     /// <summary>PS1219 info: Fallback face {face} used for a cluster (script {script}, origin {origin}).</summary>
-    public static readonly DiagnosticDescriptor FallbackFaceUsedForCluster = new(
+    public static DiagnosticDescriptor FallbackFaceUsedForCluster => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1219"),
         "FallbackFaceUsedForCluster",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Fallback face {face} used for a cluster (script {script}, origin {origin})."),
-        "ps1219");
+        "ps1219"));
 
     /// <summary>PS1220 warning: Shaping operation limit exceeded; text shaped without layout features.</summary>
-    public static readonly DiagnosticDescriptor ShapingOperationLimitExceeded = new(
+    public static DiagnosticDescriptor ShapingOperationLimitExceeded => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS1220"),
         "ShapingOperationLimitExceeded",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("Shaping operation limit exceeded; text shaped without layout features."),
-        "ps1220");
+        "ps1220"));
+
+    // The first of several threads wins, so that a descriptor stays one object.
+    private static DiagnosticDescriptor Publish(ref DiagnosticDescriptor? location, DiagnosticDescriptor created)
+    {
+        return Interlocked.CompareExchange(ref location, created, null) ?? created;
+    }
 }

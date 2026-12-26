@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading;
 
 namespace PowerSharp.AgentInterface.Operations.Compression;
 
@@ -14,7 +15,7 @@ internal sealed class CompressionOperationModule : IOperationModule
     {
     }
 
-    internal static CompressionOperationModule Instance { get; } = new();
+    internal static CompressionOperationModule Instance => LazyInitializer.EnsureInitialized(ref field, static () => new CompressionOperationModule());
 
     public string Name => "PowerSharp.Compression";
 

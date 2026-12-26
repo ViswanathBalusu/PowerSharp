@@ -26,6 +26,9 @@ namespace PowerSharp.Graphics.Text;
 /// </remarks>
 public sealed class GlyphPositions : IEquatable<GlyphPositions>
 {
+    // The offsets of nearly every run: none. The array is never written, and longer runs have one of their own.
+    private static readonly PointF[] s_none = new PointF[1024];
+
     private readonly float[] _advances;
     private readonly PointF[] _offsets;
 
@@ -46,7 +49,7 @@ public sealed class GlyphPositions : IEquatable<GlyphPositions>
     public ReadOnlySpan<float> Advances => _advances;
 
     /// <summary>Gets the offsets in points, one per glyph, as a read-only view of the private storage.</summary>
-    public ReadOnlySpan<PointF> Offsets => _offsets;
+    public ReadOnlySpan<PointF> Offsets => _offsets.AsSpan(0, _advances.Length);
 
     /// <summary>Tells whether two position lists are equal; see <see cref="Equals(GlyphPositions)"/>.</summary>
     /// <param name="left">The first list, or <see langword="null"/>.</param>
@@ -87,7 +90,7 @@ public sealed class GlyphPositions : IEquatable<GlyphPositions>
         }
 
         float[] advanceCopy = new float[advances.Length];
-        var offsetCopy = new PointF[offsets.Length];
+        PointF[] offsetCopy = offsets.Length <= s_none.Length && !offsets.ContainsAnyExcept(default(PointF)) ? s_none : new PointF[offsets.Length];
         for (int i = 0; i < advances.Length; i++)
         {
             if (!float.IsFinite(advances[i]))
@@ -102,7 +105,10 @@ public sealed class GlyphPositions : IEquatable<GlyphPositions>
 
             // Adding +0 turns -0 into +0 and leaves every other value unchanged.
             advanceCopy[i] = advances[i] + 0f;
-            offsetCopy[i] = new PointF(offsets[i].X + 0f, offsets[i].Y + 0f);
+            if (offsetCopy != s_none)
+            {
+                offsetCopy[i] = new PointF(offsets[i].X + 0f, offsets[i].Y + 0f);
+            }
         }
 
         return new GlyphPositions(advanceCopy, offsetCopy);
@@ -135,7 +141,7 @@ public sealed class GlyphPositions : IEquatable<GlyphPositions>
     public PointF GetOffset(int index)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(index);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _offsets.Length);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _advances.Length);
         return _offsets[index];
     }
 
@@ -146,7 +152,7 @@ public sealed class GlyphPositions : IEquatable<GlyphPositions>
     {
         return other is not null
             && (ReferenceEquals(this, other)
-                || (_advances.AsSpan().SequenceEqual(other._advances) && _offsets.AsSpan().SequenceEqual(other._offsets)));
+                || (_advances.AsSpan().SequenceEqual(other._advances) && Offsets.SequenceEqual(other.Offsets)));
     }
 
     /// <inheritdoc/>
@@ -162,7 +168,7 @@ public sealed class GlyphPositions : IEquatable<GlyphPositions>
         var hash = default(HashCode);
         hash.Add(_advances.Length);
         hash.AddBytes(MemoryMarshal.AsBytes(_advances.AsSpan()));
-        hash.AddBytes(MemoryMarshal.AsBytes(_offsets.AsSpan()));
+        hash.AddBytes(MemoryMarshal.AsBytes(Offsets));
         return hash.ToHashCode();
     }
 

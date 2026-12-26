@@ -2170,7 +2170,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.28.01 — importPdfPages operation
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T31.19.04, T38.03.08
 - Spec: FR-IMP-470, FR-IMP-471, FR-IMP-476, FR-IMP-477
@@ -2210,11 +2210,11 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.28.05 — Source views and schemas
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T31.06.06, T31.26.08, T38.10.01
 - Spec: FR-IMP-478
-- Files: schemas/import/pdf-source-info.schema.json, schemas/import/workbook-view.schema.json, src/PowerSharp.Import.Pdf/Api/PdfJsonContext.cs
+- Files: schemas/agent/import/pdf-source-info.schema.json, schemas/agent/import/workbook-view.schema.json, src/PowerSharp.Import.Pdf/Api/PdfJsonContext.cs
 - Done when: Both views have generated schemas, deterministic output and source text escaped per [38] §5.4.
 - Tests: tests/PowerSharp.Import.Pdf.Tests/Api/SourceViewSchemaTests.cs validates outputs against the schemas and runs the injection strings of TR-AIX-003.
 
@@ -2230,7 +2230,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.28.07 — Lint rules PSL3101–PSL3106
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T31.28.04, T38.04.01, T38.04.08
 - Spec: FR-IMP-480, TR-IMP-019
@@ -2354,7 +2354,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.30.03 — HTML and workbook benchmarks
 
-- Status: in-progress (HTML: the tokenizer meets its budget; an import of 100 KB takes 66 ms, the budget is 15 ms)
+- Status: in-progress (HTML: an import of 100 KB takes 21.5 ms in the median and 13.1 ms at best on a busy computer, it was 59.5 and 43.5; the budget of 15 ms has to be measured on a quiet one)
 - Estimate: S
 - Depends on: T35.02.03, T35.02.05, T35.02.06, T35.02.07, T31.25.07
 - Spec: NFR-IMP-006, NFR-IMP-007, NFR-IMP-008
@@ -2364,7 +2364,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.30.04 — AOT and cancellation checks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T02.04.03, T31.25.07
 - Spec: NFR-IMP-009, NFR-IMP-010
@@ -2374,7 +2374,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.30.05 — Import guides
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T31.19.04, T31.25.07, T31.27.07
 - Spec: NFR-NFR-260
@@ -2384,7 +2384,7 @@ The PDF parser, decryption, interpreter, fonts and the three page conversion str
 
 #### T31.30.06 — Samples
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T31.30.05
 - Spec: NFR-NFR-261

@@ -1,6 +1,5 @@
 //! The soft edge (T26.09.04): the content fades out toward its edge.
 
-use ps_image::blur::blur_plane;
 use ps_raster::RasterError;
 use ps_raster::bands::HEAVY;
 use ps_raster::div255::multiply;
@@ -27,14 +26,7 @@ pub(crate) fn apply(
     }
     let mask = eroded(content, (radius * EROSION) + PIXEL_EDGE, steps)?;
     let sigma = radius * SIGMA;
-    let mask = blur_plane(
-        &mask,
-        *content.pixels(),
-        (sigma, sigma),
-        steps.budget,
-        steps.crew,
-        steps.cancel,
-    )?;
+    let mask = steps.blurred(mask, *content.pixels(), sigma)?;
     let (pixels, threads) = (*content.pixels(), (steps.crew, HEAVY));
     content.each_row(&pixels, threads, steps.cancel, |y, row| {
         for (pixel, &[coverage]) in row.iter_mut().zip(mask.row(y)) {

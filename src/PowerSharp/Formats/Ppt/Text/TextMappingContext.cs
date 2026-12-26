@@ -1,6 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System;
 using System.Collections.Generic;
+using PowerSharp.AgentInterface;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Ppt.Document;
 using PowerSharp.Formats.Ppt.Tables;
@@ -31,6 +33,23 @@ internal sealed class TextMappingContext
 
     /// <summary>Gets the load report, or <see langword="null"/>.</summary>
     internal PptLoadReportBuilder? Report { get; }
+
+    /// <summary>Gets or sets the text body that is being read, or <see langword="null"/> while styles are read.</summary>
+    internal ModelNode? Body { get; set; }
+
+    /// <summary>Reports a loss on the shape of <see cref="Body"/>.</summary>
+    /// <param name="report">Reports the loss for the ref of the shape.</param>
+    internal void ReportLater(Action<PptLoadReportBuilder, ElementRef?> report)
+    {
+        if (Body is { } body)
+        {
+            Report?.Later(body, report);
+        }
+        else if (Report is { } builder)
+        {
+            report(builder, null);
+        }
+    }
 
     /// <summary>Gets the reporter of the load.</summary>
     internal DiagnosticsReporter Reporter => _reporter;

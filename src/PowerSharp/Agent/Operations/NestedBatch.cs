@@ -118,6 +118,7 @@ internal sealed class NestedBatch(ApplyContext outer, OperationRegistry registry
             Layout = outer.Layout,
             IsAtomic = true,
             Sources = outer.Sources,
+            Host = outer.Host,
             Batch = batch,
         };
         if (operation.As is { } alias && aliases.Declare(alias, index) is { } aliasError)
@@ -138,6 +139,7 @@ internal sealed class NestedBatch(ApplyContext outer, OperationRegistry registry
             Layout = outer.Layout,
             Resources = outer.Resources,
             Sources = outer.Sources,
+            Host = outer.Host,
             Batch = batch,
         };
         try

@@ -101,7 +101,7 @@ public sealed class SvgDtdValidationTests
         Assert.HasCount(expected, Validate(System.Text.Encoding.UTF8.GetBytes(document), dtd).ToArray());
     }
 
-    private static byte[] ReadDtd()
+    internal static byte[] ReadDtd()
     {
         try
         {
@@ -114,7 +114,7 @@ public sealed class SvgDtdValidationTests
         }
     }
 
-    private static List<string> Validate(byte[] document, byte[] dtd)
+    internal static List<string> Validate(byte[] document, byte[] dtd)
     {
         XElement root;
         using (var input = new MemoryStream(document))

@@ -31,6 +31,18 @@ public sealed class ResultWriterTests
     }
 
     [TestMethod]
+    public void ToJson_Measurements_ValidateRoundTripAndAreInTheMarkdown()
+    {
+        BenchmarkRun run = Fake.Run(Fake.Result("memory.model.M", [1.5]) with { Measurements = new Dictionary<string, double> { ["shapes"] = 250 } });
+
+        string json = ResultWriter.ToJson(run);
+
+        Assert.IsEmpty(Validate(json));
+        Assert.AreEqual(250.0, ResultWriter.FromJson(json).Results[0].Measurements!["shapes"]);
+        Assert.Contains("| memory.model.M | shapes | 250 |", ResultWriter.ToMarkdown(run));
+    }
+
+    [TestMethod]
     public void Schema_RejectsAMissingField()
     {
         string json = ResultWriter.ToJson(Fake.Run(Fake.Result("a", [1.0]))).Replace("\"medianMs\"", "\"other\"", StringComparison.Ordinal);

@@ -10,8 +10,8 @@ namespace PowerSharp.Rendering.Tests.Raster.Compositing;
 
 /// <summary>
 /// The selection of the compositing kernels (T25.01.06, FR-RAS-046, RR-RAS-012, TR-RAS-011): the forced width of a backend instance, its
-/// default from the <c>PowerSharp.Rendering.Raster.ForceSimdWidth</c> AppContext value, the fallback of the widths that have no kernels
-/// yet and the validation of the option.
+/// default from the <c>PowerSharp.Rendering.Raster.ForceSimdWidth</c> AppContext value, the widest kernels of the hardware (T25.17.01) and the
+/// validation of the option.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
@@ -24,7 +24,11 @@ public sealed class RasterSimdTests
     {
         var simd = RasterSimd.Select(null);
 
-        Assert.AreEqual(Vector128.IsHardwareAccelerated ? SimdKernelSet.Vector128 : SimdKernelSet.Scalar, simd.Kernels);
+        SimdKernelSet widest = Vector512.IsHardwareAccelerated ? SimdKernelSet.Vector512
+            : Vector256.IsHardwareAccelerated ? SimdKernelSet.Vector256
+            : Vector128.IsHardwareAccelerated ? SimdKernelSet.Vector128
+            : SimdKernelSet.Scalar;
+        Assert.AreEqual(widest, simd.Kernels);
         Assert.AreEqual(-1, simd.RequestedWidth);
         Assert.AreEqual(simd, RasterSimd.Automatic);
     }
@@ -32,13 +36,13 @@ public sealed class RasterSimdTests
     [TestMethod]
     [DataRow(0, 0, 0)]
     [DataRow(128, 1, 128)]
-    [DataRow(256, 1, 128)]
-    [DataRow(512, 1, 128)]
-    public void Select_HonoursAForcedWidthAndFallsBackToTheWidestKernelsThatExist(int forced, int kernels, int width)
+    [DataRow(256, 2, 256)]
+    [DataRow(512, 3, 512)]
+    public void Select_HonoursAForcedWidth_WhateverTheHardware(int forced, int kernels, int width)
     {
         var simd = RasterSimd.Select(forced);
 
-        // Kernel set 0 is scalar and 1 is Vector128.
+        // Kernel set 0 is scalar, 1 is Vector128, 2 is Vector256 and 3 is Vector512.
         Assert.AreEqual((SimdKernelSet)kernels, simd.Kernels);
         Assert.AreEqual(width, simd.Width);
         Assert.AreEqual(forced, simd.RequestedWidth);
@@ -114,7 +118,8 @@ public sealed class RasterSimdTests
     {
         Assert.AreEqual(SimdKernelSet.Scalar, new ManagedRasterBackend(new RasterBackendOptions { ForcedSimdWidth = 0 }).Simd.Kernels);
         Assert.AreEqual(SimdKernelSet.Vector128, new ManagedRasterBackend(new RasterBackendOptions { ForcedSimdWidth = 128 }).Simd.Kernels);
-        Assert.AreEqual(SimdKernelSet.Vector128, new ManagedRasterBackend(new RasterBackendOptions { ForcedSimdWidth = 512 }).Simd.Kernels);
+        Assert.AreEqual(SimdKernelSet.Vector256, new ManagedRasterBackend(new RasterBackendOptions { ForcedSimdWidth = 256 }).Simd.Kernels);
+        Assert.AreEqual(SimdKernelSet.Vector512, new ManagedRasterBackend(new RasterBackendOptions { ForcedSimdWidth = 512 }).Simd.Kernels);
     }
 
     [TestMethod]

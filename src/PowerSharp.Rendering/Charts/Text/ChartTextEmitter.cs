@@ -23,8 +23,8 @@ internal sealed class ChartTextEmitter(ElementContext element, Matrix3x2 toPage)
         }
 
         Matrix3x2 place = block.Layout.FrameTransform * GetPlace(block, box) * toPage;
-        var text = new SceneText(element.Ref, block.GetBody, block.Layout, place, TextMetricsBuilder.GetAvailable(new(block.Lines.Width, block.Lines.Height), block.Source.Box), block.Input.IsRich ? TextBodyEmitter.GetLinks(block.Body, block.Layout) : []);
-        TextBodyEmitter.Emit(element, text, TextBodyEmitter.IsStacked(block.Source.Box.VerticalType), clip: null);
+        var text = new SceneText(element.Ref, block, block.Layout, place, TextMetricsBuilder.GetAvailable(new(block.Lines.Width, block.Lines.Height), block.Box), block.Input.IsRich ? TextBodyEmitter.GetLinks(block.Body, block.Layout) : []);
+        TextBodyEmitter.Emit(element, text, TextBodyEmitter.IsStacked(block.Box.VerticalType), clip: null);
     }
 
     /// <summary>Gets the matrix from the box of the layout to the chart.</summary>

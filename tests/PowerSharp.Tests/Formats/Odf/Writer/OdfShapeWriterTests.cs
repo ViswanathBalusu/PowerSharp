@@ -178,6 +178,38 @@ public sealed partial class OdfShapeWriterTests
         return null;
     }
 
+    /// <summary>The mark of a decorative shape is a property of its style: <c>draw:decorative</c> of ODF 1.4, and the extension that LibreOffice writes (T35.13.03).</summary>
+    [TestMethod]
+    [Requirement("NFR-NFR-213")]
+    [DataRow(OdfVersion.Odf13, OdfExtensions.LibreOffice, true)]
+    [DataRow(OdfVersion.Odf14, OdfExtensions.None, true)]
+    [DataRow(OdfVersion.Odf14, OdfExtensions.LibreOffice, true)]
+    [DataRow(OdfVersion.Odf13, OdfExtensions.None, false)]
+    public void DecorativeShapes_ComeBack(OdfVersion version, OdfExtensions extensions, bool isKept)
+    {
+        using Presentation presentation = OneSlide(out Slide slide);
+        ShapeCollection shapes = slide.Shapes.Shapes;
+        shapes.AddAutoShape(PresetShape.Ellipse, Bounds(1, 1, 2, 2)).Name = "Plain";
+        AutoShape first = shapes.AddAutoShape(PresetShape.Ellipse, Bounds(4, 1, 2, 2));
+        AutoShape second = shapes.AddAutoShape(PresetShape.Ellipse, Bounds(7, 1, 2, 2));
+        GroupShape group = slide.Shapes.Group([first, second]);
+        group.Name = "Group";
+        group.IsDecorative = true;
+        PowerSharp.Tables.Table table = shapes.AddTable(1, 1, Bounds(1, 5, 4, 1));
+        table.Name = "Table";
+        table.IsDecorative = true;
+        AutoShape shape = shapes.AddAutoShape(PresetShape.Rectangle, Bounds(1, 7, 2, 2));
+        shape.Name = "Shape";
+        shape.IsDecorative = true;
+        var collector = new ConversionReportCollector();
+
+        using Presentation again = Load(SaveFlat(presentation, new OdpSaveOptions { Version = version, Extensions = extensions, ReportCollector = collector }));
+
+        string[] marked = [.. again.Slides[0].Shapes.Descendants().Where(static item => item.IsDecorative).Select(static item => item.Name!)];
+        CollectionAssert.AreEqual(isKept ? ["Group", "Table", "Shape"] : Array.Empty<string>(), marked);
+        Assert.AreEqual(!isKept, collector.Report!.Losses.Any(static loss => loss.Feature == "shape.decorative"));
+    }
+
     [TestMethod]
     public void Write_EveryPreset_ComesBackFromItsTypeAndFromItsPaths()
     {

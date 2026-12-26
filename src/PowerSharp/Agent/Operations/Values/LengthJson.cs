@@ -37,16 +37,7 @@ namespace PowerSharp.AgentInterface.Operations;
 public sealed record LengthJson
 {
     /// <summary>The most characters of a length string: 1,024 (FR-CORE-341).</summary>
-    public const int MaxTextLength = 1024;
-
-    private const string ExpectedEmu = "an integer number of EMU, such as 914400";
-    private const string ExpectedUnit = "a number and a unit (emu, pt, in, cm, mm, pc, px), such as 72pt or 2.54cm";
-    private const string ExpectedPercent = "a number and %, a percent of the slide, such as 50%";
-    private const string UnitHint = "Write a whole number of EMU (914400 is one inch), or a number with a unit: 72pt, 1in, 2.54cm, 10mm, 6pc or 96px. Use % only where the member says it is a percent of the slide.";
-
-    private static readonly string[] s_expectedAll = [ExpectedEmu, ExpectedUnit, ExpectedPercent];
-
-    private static readonly string[] s_expectedAbsolute = [ExpectedEmu, ExpectedUnit];
+    public const int MaxTextLength = UnitLiterals.MaxTextLength;
 
     private readonly Length _length;
     private readonly Ratio _percent;
@@ -137,37 +128,13 @@ public sealed record LengthJson
             return true;
         }
 
-        string text = ToString();
-        if (reference is null)
+        if (UnitLiterals.TryResolvePercent(_percent, new ReferenceDimension(reference), out result, out ValueFailure? failure))
         {
-            context.Report(
-                "PSA0408",
-                relativePointer,
-                PsaCodes.Format("PSA0408", "The value '" + text + "' at " + context.JsonPointerFor(relativePointer) + " is a percent, and this member has no reference dimension to take a percent of."),
-                null,
-                s_expectedAbsolute,
-                text,
-                "Write the length with an absolute unit instead: a whole number of EMU, or a number with emu, pt, in, cm, mm, pc or px, such as 72pt or 1in.");
-            return false;
-        }
-
-        try
-        {
-            result = _percent.Of(reference.Value);
             return true;
         }
-        catch (OverflowException)
-        {
-            context.Report(
-                "PSA0407",
-                relativePointer,
-                PsaCodes.Format("PSA0407", "The value '" + text + "' at " + context.JsonPointerFor(relativePointer) + " is a percent of " + reference.Value.Emu.ToString(CultureInfo.InvariantCulture) + " EMU that does not fit in 64 bits."),
-                null,
-                ["a percent whose result fits in 64 bits of EMU"],
-                text,
-                "Use a smaller percent.");
-            return false;
-        }
+
+        context.Report(failure.Code, relativePointer, PsaCodes.Format(failure.Code, failure.Detail + " The value is at " + context.JsonPointerFor(relativePointer) + "."), null, failure.Expected, failure.Found, failure.Hint);
+        return false;
     }
 
     /// <summary>Returns the canonical text: the EMU of an absolute length (<c>914400</c>) or a percent (<c>12.5%</c>), independent of the current culture.</summary>
@@ -184,179 +151,13 @@ public sealed record LengthJson
     /// <returns><see langword="true"/> on success.</returns>
     internal static bool TryParse(ReadOnlySpan<char> text, [NotNullWhen(true)] out LengthJson? value, [NotNullWhen(false)] out ValueFailure? failure)
     {
-        value = null;
-        if (text.Length > MaxTextLength)
+        if (!UnitLiterals.TryParseLength(text, out Length length, out Ratio? percent, out failure))
         {
-            failure = TooLong(text.Length);
+            value = null;
             return false;
         }
 
-        ReadOnlySpan<char> body = text.Trim(" \t\r\n");
-        if (body.IsEmpty)
-        {
-            failure = Invalid("the text is empty", MessageText.Sanitize(text), s_expectedAll);
-            return false;
-        }
-
-        if (body[^1] == '%')
-        {
-            if (Ratio.TryParse(body, null, out Ratio percent))
-            {
-                value = FromPercent(percent);
-                failure = null;
-                return true;
-            }
-
-            ReadOnlySpan<char> number = body[..^1];
-            failure = NumberLength(number) == number.Length && number.Length > 0
-                ? OutOfRange("the percent '" + MessageText.Sanitize(body) + "' is too large; a percent is at most 2,147,483%", MessageText.Sanitize(body), "a percent between -2147483% and 2147483%")
-                : Invalid(
-                    "'" + MessageText.Sanitize(body) + "' is not a percent: write the number directly before % without a space, as in 50% or 12.5%",
-                    MessageText.Sanitize(body),
-                    s_expectedAll);
-            return false;
-        }
-
-        if (Length.TryParse(body, null, out Length length))
-        {
-            value = FromLength(length);
-            failure = null;
-            return true;
-        }
-
-        failure = ClassifyAbsolute(body);
-        return false;
-    }
-
-    /// <summary>Describes a JSON number that is not an integer number of EMU.</summary>
-    /// <param name="rawNumber">The text of the number as written, in UTF-8.</param>
-    /// <returns>The failure.</returns>
-    internal static ValueFailure NumberFailure(ReadOnlySpan<byte> rawNumber)
-    {
-        string found = MessageText.Sanitize(System.Text.Encoding.UTF8.GetString(rawNumber));
-        bool integerForm = rawNumber.IndexOfAny((byte)'.', (byte)'e', (byte)'E') < 0;
-        return integerForm
-            ? OutOfRange(
-                "the number " + found + " does not fit in 64 bits of EMU",
-                found,
-                "an integer between -9223372036854775808 and 9223372036854775807 EMU")
-            : Invalid(
-                "the number " + found + " is not an integer: a number is a whole count of EMU, and a fraction or an exponent is not accepted. Write the unit instead, as in 12.5pt",
-                found,
-                s_expectedAbsolute);
-    }
-
-    /// <summary>Describes a JSON value of a type that a length does not have.</summary>
-    /// <param name="kind">The JSON type: <c>object</c>, <c>array</c>, <c>boolean</c> or <c>null</c>.</param>
-    /// <returns>The failure.</returns>
-    internal static ValueFailure WrongType(string kind)
-    {
-        return Invalid("a length is a JSON integer or a string, not " + (kind == "array" || kind == "object" ? "an " : "a ") + kind, kind, s_expectedAll);
-    }
-
-    /// <summary>Describes a string that is longer than <see cref="MaxTextLength"/>.</summary>
-    /// <param name="length">The number of characters, or an estimate for a string that was not read.</param>
-    /// <returns>The failure.</returns>
-    internal static ValueFailure TooLong(int length)
-    {
-        return new ValueFailure(
-            "PSA0410",
-            "The length literal has " + length.ToString(CultureInfo.InvariantCulture) + " characters; a literal has at most 1,024.",
-            ["at most 1,024 characters"],
-            length.ToString(CultureInfo.InvariantCulture) + " characters",
-            "Write the length as a number with a short unit, such as 72pt.");
-    }
-
-    private static ValueFailure Invalid(string detail, string found, IReadOnlyList<string> expected)
-    {
-        return new ValueFailure("PSA0401", detail.EndsWith('.') ? detail : detail + ".", expected, found, UnitHint);
-    }
-
-    private static ValueFailure OutOfRange(string detail, string found, string range)
-    {
-        return new ValueFailure("PSA0407", detail + ".", [range], found, "Use a smaller value.");
-    }
-
-    // The number at the start of a length: [+-] digits [. digits] or [+-] . digits; the number of characters, 0 when there is none.
-    private static int NumberLength(ReadOnlySpan<char> text)
-    {
-        int i = 0;
-        if (i < text.Length && text[i] is '+' or '-')
-        {
-            i++;
-        }
-
-        int digits = 0;
-        while (i < text.Length && char.IsAsciiDigit(text[i]))
-        {
-            i++;
-            digits++;
-        }
-
-        if (i < text.Length && text[i] == '.')
-        {
-            int afterPoint = i + 1;
-            int fraction = 0;
-            while (afterPoint < text.Length && char.IsAsciiDigit(text[afterPoint]))
-            {
-                afterPoint++;
-                fraction++;
-            }
-
-            if (digits > 0 || fraction > 0)
-            {
-                i = afterPoint;
-                digits += fraction;
-            }
-        }
-
-        return digits == 0 ? 0 : i;
-    }
-
-    private static bool IsLengthUnit(ReadOnlySpan<char> unit)
-    {
-        return unit.Equals("emu", StringComparison.OrdinalIgnoreCase)
-            || unit.Equals("pt", StringComparison.OrdinalIgnoreCase)
-            || unit.Equals("in", StringComparison.OrdinalIgnoreCase)
-            || unit.Equals("cm", StringComparison.OrdinalIgnoreCase)
-            || unit.Equals("mm", StringComparison.OrdinalIgnoreCase)
-            || unit.Equals("pc", StringComparison.OrdinalIgnoreCase)
-            || unit.Equals("px", StringComparison.OrdinalIgnoreCase);
-    }
-
-    private static ValueFailure ClassifyAbsolute(ReadOnlySpan<char> body)
-    {
-        string found = MessageText.Sanitize(body);
-        int count = NumberLength(body);
-        if (count == 0)
-        {
-            return Invalid("'" + found + "' does not start with a number", found, s_expectedAll);
-        }
-
-        ReadOnlySpan<char> rest = body[count..].TrimStart(' ');
-        if (rest.IsEmpty)
-        {
-            if (body[..count].Contains('.'))
-            {
-                return Invalid(
-                    "'" + found + "' has a fraction but no unit: a number without a unit is a whole number of EMU. Write the unit, as in " + found + "pt",
-                    found,
-                    s_expectedAll);
-            }
-
-            return body[0] == '+'
-                ? Invalid("'" + found + "' starts with '+', which a number without a unit cannot; write it without the sign", found, s_expectedAll)
-                : OutOfRange("'" + found + "' does not fit in 64 bits of EMU", found, "an integer between -9223372036854775808 and 9223372036854775807 EMU");
-        }
-
-        if (IsLengthUnit(rest))
-        {
-            return OutOfRange("'" + found + "' does not fit in 64 bits of EMU", found, "a length that fits in 64 bits of EMU");
-        }
-
-        return Invalid(
-            "the unit '" + MessageText.Sanitize(rest) + "' in '" + found + "' is not one of emu, pt, in, cm, mm, pc, px or %",
-            found,
-            s_expectedAll);
+        value = percent is { } ratio ? FromPercent(ratio) : FromLength(length);
+        return true;
     }
 }

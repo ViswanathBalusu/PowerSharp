@@ -8107,6 +8107,8 @@ PowerSharp.LoadOptions.EnableOperationLog.get -> bool
 PowerSharp.LoadOptions.EnableOperationLog.init -> void
 PowerSharp.LoadOptions.Odp.get -> PowerSharp.Formats.Odf.OdpLoadOptions!
 PowerSharp.LoadOptions.Odp.init -> void
+PowerSharp.LoadOptions.Ppt.get -> PowerSharp.Formats.Ppt.PptLoadOptions!
+PowerSharp.LoadOptions.Ppt.init -> void
 PowerSharp.LoadOptions.OperationLog.get -> PowerSharp.AgentInterface.History.OperationLogOptions!
 PowerSharp.LoadOptions.OperationLog.init -> void
 PowerSharp.Presentation.OperationLog.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.AgentInterface.History.OperationLogEntry!>!
@@ -15920,6 +15922,8 @@ PowerSharp.AgentInterface.Views.TemplatePlaceholder.FontSizePoints.get -> double
 PowerSharp.AgentInterface.Views.TemplatePlaceholder.FontSizePoints.init -> void
 PowerSharp.AgentInterface.Views.TemplatePlaceholder.Index.get -> uint
 PowerSharp.AgentInterface.Views.TemplatePlaceholder.Index.init -> void
+PowerSharp.AgentInterface.Views.TemplatePlaceholder.Prompt.get -> string?
+PowerSharp.AgentInterface.Views.TemplatePlaceholder.Prompt.init -> void
 PowerSharp.AgentInterface.Views.TemplatePlaceholder.Role.get -> PowerSharp.PlaceholderType
 PowerSharp.AgentInterface.Views.TemplatePlaceholder.Role.init -> void
 PowerSharp.AgentInterface.Views.TemplatePlaceholder.TemplatePlaceholder() -> void
@@ -16406,6 +16410,12 @@ override sealed PowerSharp.AgentInterface.Operations.Media.SetMediaTrimOperation
 override sealed PowerSharp.AgentInterface.Operations.Media.SetPosterFrameOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
 PowerSharp.AgentInterface.Operations.ApplyOptions.Resources.get -> PowerSharp.Primitives.Resources.IResourceResolver?
 PowerSharp.AgentInterface.Operations.ApplyOptions.Resources.init -> void
+PowerSharp.AgentInterface.Operations.ApplyOptions.Secrets.get -> PowerSharp.Security.ISecretProvider?
+PowerSharp.AgentInterface.Operations.ApplyOptions.Secrets.init -> void
+PowerSharp.AgentInterface.Operations.ApplyOptions.Certificates.get -> PowerSharp.Security.ICertificateProvider?
+PowerSharp.AgentInterface.Operations.ApplyOptions.Certificates.init -> void
+PowerSharp.AgentInterface.Operations.ApplyOptions.Timestamps.get -> PowerSharp.Security.ITimestampClient?
+PowerSharp.AgentInterface.Operations.ApplyOptions.Timestamps.init -> void
 PowerSharp.AgentInterface.Operations.Media.AddCaptionsOperation
 PowerSharp.AgentInterface.Operations.Media.AddCaptionsOperation.AddCaptionsOperation() -> void
 PowerSharp.AgentInterface.Operations.Media.AddCaptionsOperation.Equals(PowerSharp.AgentInterface.Operations.Media.AddCaptionsOperation? other) -> bool
@@ -26549,6 +26559,10 @@ PowerSharp.AgentInterface.Operations.Charts.ApplyChartSummaryOperation.Target.ge
 PowerSharp.AgentInterface.Operations.Charts.ApplyChartSummaryOperation.Target.init -> void
 PowerSharp.AgentInterface.Views.DescribeOptions.ChartDataTables.get -> bool
 PowerSharp.AgentInterface.Views.DescribeOptions.ChartDataTables.init -> void
+PowerSharp.AgentInterface.Views.DescribeOptions.UnicodeMath.get -> bool
+PowerSharp.AgentInterface.Views.DescribeOptions.UnicodeMath.init -> void
+PowerSharp.AgentInterface.Views.DescribeOptions.ExplainColors.get -> bool
+PowerSharp.AgentInterface.Views.DescribeOptions.ExplainColors.init -> void
 PowerSharp.Charts.AxisSummary
 PowerSharp.Charts.AxisSummary.<Clone>$() -> PowerSharp.Charts.AxisSummary!
 PowerSharp.Charts.AxisSummary.AxisSummary(PowerSharp.Charts.AxisRole Role, string? Title, double? Minimum, double? Maximum) -> void
@@ -29063,10 +29077,10 @@ static PowerSharp.Spreadsheet.Import.CsvOptions.operator !=(PowerSharp.Spreadshe
 static PowerSharp.Spreadsheet.Import.CsvOptions.operator ==(PowerSharp.Spreadsheet.Import.CsvOptions? left, PowerSharp.Spreadsheet.Import.CsvOptions? right) -> bool
 static PowerSharp.Spreadsheet.Import.RangeReadOptions.operator !=(PowerSharp.Spreadsheet.Import.RangeReadOptions? left, PowerSharp.Spreadsheet.Import.RangeReadOptions? right) -> bool
 static PowerSharp.Spreadsheet.Import.RangeReadOptions.operator ==(PowerSharp.Spreadsheet.Import.RangeReadOptions? left, PowerSharp.Spreadsheet.Import.RangeReadOptions? right) -> bool
-static PowerSharp.Spreadsheet.Import.Workbook.FromCsv(System.IO.Stream! csv, PowerSharp.Spreadsheet.Import.CsvOptions? options = null) -> PowerSharp.Spreadsheet.Import.Workbook!
-static PowerSharp.Spreadsheet.Import.Workbook.FromCsv(System.IO.TextReader! csv, PowerSharp.Spreadsheet.Import.CsvOptions? options = null) -> PowerSharp.Spreadsheet.Import.Workbook!
-static PowerSharp.Spreadsheet.Import.Workbook.Open(System.IO.Stream! stream, PowerSharp.Spreadsheet.Import.WorkbookOpenOptions? options = null) -> PowerSharp.Spreadsheet.Import.Workbook!
-static PowerSharp.Spreadsheet.Import.Workbook.Open(string! path, PowerSharp.Spreadsheet.Import.WorkbookOpenOptions? options = null) -> PowerSharp.Spreadsheet.Import.Workbook!
+static PowerSharp.Spreadsheet.Import.Workbook.FromCsv(System.IO.Stream! csv, PowerSharp.Spreadsheet.Import.CsvOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Spreadsheet.Import.Workbook!
+static PowerSharp.Spreadsheet.Import.Workbook.FromCsv(System.IO.TextReader! csv, PowerSharp.Spreadsheet.Import.CsvOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Spreadsheet.Import.Workbook!
+static PowerSharp.Spreadsheet.Import.Workbook.Open(System.IO.Stream! stream, PowerSharp.Spreadsheet.Import.WorkbookOpenOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Spreadsheet.Import.Workbook!
+static PowerSharp.Spreadsheet.Import.Workbook.Open(string! path, PowerSharp.Spreadsheet.Import.WorkbookOpenOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Spreadsheet.Import.Workbook!
 static PowerSharp.Spreadsheet.Import.WorkbookCell.operator !=(PowerSharp.Spreadsheet.Import.WorkbookCell left, PowerSharp.Spreadsheet.Import.WorkbookCell right) -> bool
 static PowerSharp.Spreadsheet.Import.WorkbookCell.operator ==(PowerSharp.Spreadsheet.Import.WorkbookCell left, PowerSharp.Spreadsheet.Import.WorkbookCell right) -> bool
 static PowerSharp.Spreadsheet.Import.WorkbookChartImportOptions.Default.get -> PowerSharp.Spreadsheet.Import.WorkbookChartImportOptions!
@@ -29127,3 +29141,495 @@ PowerSharp.Objects.IModel3DPosterRenderer
 PowerSharp.Objects.IModel3DPosterRenderer.RenderPoster(PowerSharp.Objects.Model3DFrame! frame, System.Threading.CancellationToken cancellationToken) -> System.ReadOnlyMemory<byte>?
 PowerSharp.Presentation.Model3DPosterRenderer.get -> PowerSharp.Objects.IModel3DPosterRenderer?
 PowerSharp.Presentation.Model3DPosterRenderer.set -> void
+PowerSharp.AgentInterface.Operations.Vba.DescribeMacrosOperation
+override PowerSharp.AgentInterface.Operations.Vba.DescribeMacrosOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Vba.DescribeMacrosOperation!
+PowerSharp.AgentInterface.Operations.Vba.DescribeMacrosOperation.Equals(PowerSharp.AgentInterface.Operations.Vba.DescribeMacrosOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Vba.DescribeMacrosOperation.DescribeMacrosOperation() -> void
+override PowerSharp.AgentInterface.Operations.Vba.DescribeMacrosOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Vba.DescribeMacrosOperation.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Vba.DescribeMacrosOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.Vba.DescribeMacrosOperation.operator !=(PowerSharp.AgentInterface.Operations.Vba.DescribeMacrosOperation? left, PowerSharp.AgentInterface.Operations.Vba.DescribeMacrosOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Vba.DescribeMacrosOperation.operator ==(PowerSharp.AgentInterface.Operations.Vba.DescribeMacrosOperation? left, PowerSharp.AgentInterface.Operations.Vba.DescribeMacrosOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Vba.DescribeMacrosOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Vba.AnalyzeMacrosOperation
+override PowerSharp.AgentInterface.Operations.Vba.AnalyzeMacrosOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Vba.AnalyzeMacrosOperation!
+PowerSharp.AgentInterface.Operations.Vba.AnalyzeMacrosOperation.Equals(PowerSharp.AgentInterface.Operations.Vba.AnalyzeMacrosOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Vba.AnalyzeMacrosOperation.AnalyzeMacrosOperation() -> void
+override PowerSharp.AgentInterface.Operations.Vba.AnalyzeMacrosOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Vba.AnalyzeMacrosOperation.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Vba.AnalyzeMacrosOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.Vba.AnalyzeMacrosOperation.operator !=(PowerSharp.AgentInterface.Operations.Vba.AnalyzeMacrosOperation? left, PowerSharp.AgentInterface.Operations.Vba.AnalyzeMacrosOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Vba.AnalyzeMacrosOperation.operator ==(PowerSharp.AgentInterface.Operations.Vba.AnalyzeMacrosOperation? left, PowerSharp.AgentInterface.Operations.Vba.AnalyzeMacrosOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Vba.AnalyzeMacrosOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Vba.GetMacroSourceOperation
+override PowerSharp.AgentInterface.Operations.Vba.GetMacroSourceOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Vba.GetMacroSourceOperation!
+PowerSharp.AgentInterface.Operations.Vba.GetMacroSourceOperation.Equals(PowerSharp.AgentInterface.Operations.Vba.GetMacroSourceOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Vba.GetMacroSourceOperation.Module.get -> string!
+PowerSharp.AgentInterface.Operations.Vba.GetMacroSourceOperation.Module.init -> void
+PowerSharp.AgentInterface.Operations.Vba.GetMacroSourceOperation.GetMacroSourceOperation() -> void
+override PowerSharp.AgentInterface.Operations.Vba.GetMacroSourceOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Vba.GetMacroSourceOperation.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Vba.GetMacroSourceOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.Vba.GetMacroSourceOperation.operator !=(PowerSharp.AgentInterface.Operations.Vba.GetMacroSourceOperation? left, PowerSharp.AgentInterface.Operations.Vba.GetMacroSourceOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Vba.GetMacroSourceOperation.operator ==(PowerSharp.AgentInterface.Operations.Vba.GetMacroSourceOperation? left, PowerSharp.AgentInterface.Operations.Vba.GetMacroSourceOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Vba.GetMacroSourceOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Vba.SetMacroSourceOperation
+override PowerSharp.AgentInterface.Operations.Vba.SetMacroSourceOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Vba.SetMacroSourceOperation!
+PowerSharp.AgentInterface.Operations.Vba.SetMacroSourceOperation.Equals(PowerSharp.AgentInterface.Operations.Vba.SetMacroSourceOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Vba.SetMacroSourceOperation.Module.get -> string!
+PowerSharp.AgentInterface.Operations.Vba.SetMacroSourceOperation.Module.init -> void
+PowerSharp.AgentInterface.Operations.Vba.SetMacroSourceOperation.Source.get -> string!
+PowerSharp.AgentInterface.Operations.Vba.SetMacroSourceOperation.Source.init -> void
+PowerSharp.AgentInterface.Operations.Vba.SetMacroSourceOperation.Kind.get -> string?
+PowerSharp.AgentInterface.Operations.Vba.SetMacroSourceOperation.Kind.init -> void
+PowerSharp.AgentInterface.Operations.Vba.SetMacroSourceOperation.SetMacroSourceOperation() -> void
+override PowerSharp.AgentInterface.Operations.Vba.SetMacroSourceOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Vba.SetMacroSourceOperation.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Vba.SetMacroSourceOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.Vba.SetMacroSourceOperation.operator !=(PowerSharp.AgentInterface.Operations.Vba.SetMacroSourceOperation? left, PowerSharp.AgentInterface.Operations.Vba.SetMacroSourceOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Vba.SetMacroSourceOperation.operator ==(PowerSharp.AgentInterface.Operations.Vba.SetMacroSourceOperation? left, PowerSharp.AgentInterface.Operations.Vba.SetMacroSourceOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Vba.SetMacroSourceOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Vba.RemoveModuleOperation
+override PowerSharp.AgentInterface.Operations.Vba.RemoveModuleOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Vba.RemoveModuleOperation!
+PowerSharp.AgentInterface.Operations.Vba.RemoveModuleOperation.Equals(PowerSharp.AgentInterface.Operations.Vba.RemoveModuleOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Vba.RemoveModuleOperation.Module.get -> string!
+PowerSharp.AgentInterface.Operations.Vba.RemoveModuleOperation.Module.init -> void
+PowerSharp.AgentInterface.Operations.Vba.RemoveModuleOperation.RemoveModuleOperation() -> void
+override PowerSharp.AgentInterface.Operations.Vba.RemoveModuleOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Vba.RemoveModuleOperation.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Vba.RemoveModuleOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.Vba.RemoveModuleOperation.operator !=(PowerSharp.AgentInterface.Operations.Vba.RemoveModuleOperation? left, PowerSharp.AgentInterface.Operations.Vba.RemoveModuleOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Vba.RemoveModuleOperation.operator ==(PowerSharp.AgentInterface.Operations.Vba.RemoveModuleOperation? left, PowerSharp.AgentInterface.Operations.Vba.RemoveModuleOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Vba.RemoveModuleOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Vba.RemoveVbaProjectOperation
+override PowerSharp.AgentInterface.Operations.Vba.RemoveVbaProjectOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Vba.RemoveVbaProjectOperation!
+PowerSharp.AgentInterface.Operations.Vba.RemoveVbaProjectOperation.Equals(PowerSharp.AgentInterface.Operations.Vba.RemoveVbaProjectOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Vba.RemoveVbaProjectOperation.RemoveVbaProjectOperation() -> void
+override PowerSharp.AgentInterface.Operations.Vba.RemoveVbaProjectOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Vba.RemoveVbaProjectOperation.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Vba.RemoveVbaProjectOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.Vba.RemoveVbaProjectOperation.operator !=(PowerSharp.AgentInterface.Operations.Vba.RemoveVbaProjectOperation? left, PowerSharp.AgentInterface.Operations.Vba.RemoveVbaProjectOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Vba.RemoveVbaProjectOperation.operator ==(PowerSharp.AgentInterface.Operations.Vba.RemoveVbaProjectOperation? left, PowerSharp.AgentInterface.Operations.Vba.RemoveVbaProjectOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Vba.RemoveVbaProjectOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Vba.SetMacroReferenceOperation
+override PowerSharp.AgentInterface.Operations.Vba.SetMacroReferenceOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Vba.SetMacroReferenceOperation!
+PowerSharp.AgentInterface.Operations.Vba.SetMacroReferenceOperation.Equals(PowerSharp.AgentInterface.Operations.Vba.SetMacroReferenceOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Vba.SetMacroReferenceOperation.Name.get -> string!
+PowerSharp.AgentInterface.Operations.Vba.SetMacroReferenceOperation.Name.init -> void
+PowerSharp.AgentInterface.Operations.Vba.SetMacroReferenceOperation.LibId.get -> string?
+PowerSharp.AgentInterface.Operations.Vba.SetMacroReferenceOperation.LibId.init -> void
+PowerSharp.AgentInterface.Operations.Vba.SetMacroReferenceOperation.LibIdAbsolute.get -> string?
+PowerSharp.AgentInterface.Operations.Vba.SetMacroReferenceOperation.LibIdAbsolute.init -> void
+PowerSharp.AgentInterface.Operations.Vba.SetMacroReferenceOperation.LibIdRelative.get -> string?
+PowerSharp.AgentInterface.Operations.Vba.SetMacroReferenceOperation.LibIdRelative.init -> void
+PowerSharp.AgentInterface.Operations.Vba.SetMacroReferenceOperation.SetMacroReferenceOperation() -> void
+override PowerSharp.AgentInterface.Operations.Vba.SetMacroReferenceOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Vba.SetMacroReferenceOperation.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Vba.SetMacroReferenceOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.Vba.SetMacroReferenceOperation.operator !=(PowerSharp.AgentInterface.Operations.Vba.SetMacroReferenceOperation? left, PowerSharp.AgentInterface.Operations.Vba.SetMacroReferenceOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Vba.SetMacroReferenceOperation.operator ==(PowerSharp.AgentInterface.Operations.Vba.SetMacroReferenceOperation? left, PowerSharp.AgentInterface.Operations.Vba.SetMacroReferenceOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Vba.SetMacroReferenceOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Vba.RemoveMacroReferenceOperation
+override PowerSharp.AgentInterface.Operations.Vba.RemoveMacroReferenceOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Vba.RemoveMacroReferenceOperation!
+PowerSharp.AgentInterface.Operations.Vba.RemoveMacroReferenceOperation.Equals(PowerSharp.AgentInterface.Operations.Vba.RemoveMacroReferenceOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Vba.RemoveMacroReferenceOperation.Name.get -> string!
+PowerSharp.AgentInterface.Operations.Vba.RemoveMacroReferenceOperation.Name.init -> void
+PowerSharp.AgentInterface.Operations.Vba.RemoveMacroReferenceOperation.RemoveMacroReferenceOperation() -> void
+override PowerSharp.AgentInterface.Operations.Vba.RemoveMacroReferenceOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Vba.RemoveMacroReferenceOperation.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Vba.RemoveMacroReferenceOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.Vba.RemoveMacroReferenceOperation.operator !=(PowerSharp.AgentInterface.Operations.Vba.RemoveMacroReferenceOperation? left, PowerSharp.AgentInterface.Operations.Vba.RemoveMacroReferenceOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Vba.RemoveMacroReferenceOperation.operator ==(PowerSharp.AgentInterface.Operations.Vba.RemoveMacroReferenceOperation? left, PowerSharp.AgentInterface.Operations.Vba.RemoveMacroReferenceOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Vba.RemoveMacroReferenceOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Security.SetSensitivityLabelOperation
+override PowerSharp.AgentInterface.Operations.Security.SetSensitivityLabelOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Security.SetSensitivityLabelOperation!
+PowerSharp.AgentInterface.Operations.Security.SetSensitivityLabelOperation.Equals(PowerSharp.AgentInterface.Operations.Security.SetSensitivityLabelOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Security.SetSensitivityLabelOperation.LabelId.get -> string!
+PowerSharp.AgentInterface.Operations.Security.SetSensitivityLabelOperation.LabelId.init -> void
+PowerSharp.AgentInterface.Operations.Security.SetSensitivityLabelOperation.SiteId.get -> string!
+PowerSharp.AgentInterface.Operations.Security.SetSensitivityLabelOperation.SiteId.init -> void
+PowerSharp.AgentInterface.Operations.Security.SetSensitivityLabelOperation.Method.get -> string?
+PowerSharp.AgentInterface.Operations.Security.SetSensitivityLabelOperation.Method.init -> void
+PowerSharp.AgentInterface.Operations.Security.SetSensitivityLabelOperation.ContentMarkings.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Security.SetSensitivityLabelOperation.ContentMarkings.init -> void
+PowerSharp.AgentInterface.Operations.Security.SetSensitivityLabelOperation.Enabled.get -> bool?
+PowerSharp.AgentInterface.Operations.Security.SetSensitivityLabelOperation.Enabled.init -> void
+PowerSharp.AgentInterface.Operations.Security.SetSensitivityLabelOperation.SetSensitivityLabelOperation() -> void
+override PowerSharp.AgentInterface.Operations.Security.SetSensitivityLabelOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Security.SetSensitivityLabelOperation.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Security.SetSensitivityLabelOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.Security.SetSensitivityLabelOperation.operator !=(PowerSharp.AgentInterface.Operations.Security.SetSensitivityLabelOperation? left, PowerSharp.AgentInterface.Operations.Security.SetSensitivityLabelOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Security.SetSensitivityLabelOperation.operator ==(PowerSharp.AgentInterface.Operations.Security.SetSensitivityLabelOperation? left, PowerSharp.AgentInterface.Operations.Security.SetSensitivityLabelOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Security.SetSensitivityLabelOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Security.RemoveSensitivityLabelOperation
+override PowerSharp.AgentInterface.Operations.Security.RemoveSensitivityLabelOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Security.RemoveSensitivityLabelOperation!
+PowerSharp.AgentInterface.Operations.Security.RemoveSensitivityLabelOperation.Equals(PowerSharp.AgentInterface.Operations.Security.RemoveSensitivityLabelOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Security.RemoveSensitivityLabelOperation.LabelId.get -> string!
+PowerSharp.AgentInterface.Operations.Security.RemoveSensitivityLabelOperation.LabelId.init -> void
+PowerSharp.AgentInterface.Operations.Security.RemoveSensitivityLabelOperation.Mode.get -> string?
+PowerSharp.AgentInterface.Operations.Security.RemoveSensitivityLabelOperation.Mode.init -> void
+PowerSharp.AgentInterface.Operations.Security.RemoveSensitivityLabelOperation.RemoveSensitivityLabelOperation() -> void
+override PowerSharp.AgentInterface.Operations.Security.RemoveSensitivityLabelOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Security.RemoveSensitivityLabelOperation.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Security.RemoveSensitivityLabelOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.Security.RemoveSensitivityLabelOperation.operator !=(PowerSharp.AgentInterface.Operations.Security.RemoveSensitivityLabelOperation? left, PowerSharp.AgentInterface.Operations.Security.RemoveSensitivityLabelOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Security.RemoveSensitivityLabelOperation.operator ==(PowerSharp.AgentInterface.Operations.Security.RemoveSensitivityLabelOperation? left, PowerSharp.AgentInterface.Operations.Security.RemoveSensitivityLabelOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Security.RemoveSensitivityLabelOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Security.SetPasswordOperation
+override PowerSharp.AgentInterface.Operations.Security.SetPasswordOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Security.SetPasswordOperation!
+PowerSharp.AgentInterface.Operations.Security.SetPasswordOperation.Equals(PowerSharp.AgentInterface.Operations.Security.SetPasswordOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Security.SetPasswordOperation.SecretRef.get -> string!
+PowerSharp.AgentInterface.Operations.Security.SetPasswordOperation.SecretRef.init -> void
+PowerSharp.AgentInterface.Operations.Security.SetPasswordOperation.Kind.get -> string?
+PowerSharp.AgentInterface.Operations.Security.SetPasswordOperation.Kind.init -> void
+PowerSharp.AgentInterface.Operations.Security.SetPasswordOperation.Hash.get -> string?
+PowerSharp.AgentInterface.Operations.Security.SetPasswordOperation.Hash.init -> void
+PowerSharp.AgentInterface.Operations.Security.SetPasswordOperation.KeyBits.get -> int?
+PowerSharp.AgentInterface.Operations.Security.SetPasswordOperation.KeyBits.init -> void
+PowerSharp.AgentInterface.Operations.Security.SetPasswordOperation.SpinCount.get -> int?
+PowerSharp.AgentInterface.Operations.Security.SetPasswordOperation.SpinCount.init -> void
+PowerSharp.AgentInterface.Operations.Security.SetPasswordOperation.EncryptDocumentProperties.get -> bool?
+PowerSharp.AgentInterface.Operations.Security.SetPasswordOperation.EncryptDocumentProperties.init -> void
+PowerSharp.AgentInterface.Operations.Security.SetPasswordOperation.AllowWeak.get -> bool?
+PowerSharp.AgentInterface.Operations.Security.SetPasswordOperation.AllowWeak.init -> void
+PowerSharp.AgentInterface.Operations.Security.SetPasswordOperation.SetPasswordOperation() -> void
+override PowerSharp.AgentInterface.Operations.Security.SetPasswordOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Security.SetPasswordOperation.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Security.SetPasswordOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.Security.SetPasswordOperation.operator !=(PowerSharp.AgentInterface.Operations.Security.SetPasswordOperation? left, PowerSharp.AgentInterface.Operations.Security.SetPasswordOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Security.SetPasswordOperation.operator ==(PowerSharp.AgentInterface.Operations.Security.SetPasswordOperation? left, PowerSharp.AgentInterface.Operations.Security.SetPasswordOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Security.SetPasswordOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Security.RemovePasswordOperation
+override PowerSharp.AgentInterface.Operations.Security.RemovePasswordOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Security.RemovePasswordOperation!
+PowerSharp.AgentInterface.Operations.Security.RemovePasswordOperation.Equals(PowerSharp.AgentInterface.Operations.Security.RemovePasswordOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Security.RemovePasswordOperation.RemovePasswordOperation() -> void
+override PowerSharp.AgentInterface.Operations.Security.RemovePasswordOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Security.RemovePasswordOperation.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Security.RemovePasswordOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.Security.RemovePasswordOperation.operator !=(PowerSharp.AgentInterface.Operations.Security.RemovePasswordOperation? left, PowerSharp.AgentInterface.Operations.Security.RemovePasswordOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Security.RemovePasswordOperation.operator ==(PowerSharp.AgentInterface.Operations.Security.RemovePasswordOperation? left, PowerSharp.AgentInterface.Operations.Security.RemovePasswordOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Security.RemovePasswordOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Security.SetWriteProtectionOperation
+override PowerSharp.AgentInterface.Operations.Security.SetWriteProtectionOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Security.SetWriteProtectionOperation!
+PowerSharp.AgentInterface.Operations.Security.SetWriteProtectionOperation.Equals(PowerSharp.AgentInterface.Operations.Security.SetWriteProtectionOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Security.SetWriteProtectionOperation.SecretRef.get -> string!
+PowerSharp.AgentInterface.Operations.Security.SetWriteProtectionOperation.SecretRef.init -> void
+PowerSharp.AgentInterface.Operations.Security.SetWriteProtectionOperation.Hash.get -> string?
+PowerSharp.AgentInterface.Operations.Security.SetWriteProtectionOperation.Hash.init -> void
+PowerSharp.AgentInterface.Operations.Security.SetWriteProtectionOperation.SpinCount.get -> int?
+PowerSharp.AgentInterface.Operations.Security.SetWriteProtectionOperation.SpinCount.init -> void
+PowerSharp.AgentInterface.Operations.Security.SetWriteProtectionOperation.AllowWeak.get -> bool?
+PowerSharp.AgentInterface.Operations.Security.SetWriteProtectionOperation.AllowWeak.init -> void
+PowerSharp.AgentInterface.Operations.Security.SetWriteProtectionOperation.SetWriteProtectionOperation() -> void
+override PowerSharp.AgentInterface.Operations.Security.SetWriteProtectionOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Security.SetWriteProtectionOperation.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Security.SetWriteProtectionOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.Security.SetWriteProtectionOperation.operator !=(PowerSharp.AgentInterface.Operations.Security.SetWriteProtectionOperation? left, PowerSharp.AgentInterface.Operations.Security.SetWriteProtectionOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Security.SetWriteProtectionOperation.operator ==(PowerSharp.AgentInterface.Operations.Security.SetWriteProtectionOperation? left, PowerSharp.AgentInterface.Operations.Security.SetWriteProtectionOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Security.SetWriteProtectionOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Security.RemoveWriteProtectionOperation
+override PowerSharp.AgentInterface.Operations.Security.RemoveWriteProtectionOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Security.RemoveWriteProtectionOperation!
+PowerSharp.AgentInterface.Operations.Security.RemoveWriteProtectionOperation.Equals(PowerSharp.AgentInterface.Operations.Security.RemoveWriteProtectionOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Security.RemoveWriteProtectionOperation.RemoveWriteProtectionOperation() -> void
+override PowerSharp.AgentInterface.Operations.Security.RemoveWriteProtectionOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Security.RemoveWriteProtectionOperation.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Security.RemoveWriteProtectionOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.Security.RemoveWriteProtectionOperation.operator !=(PowerSharp.AgentInterface.Operations.Security.RemoveWriteProtectionOperation? left, PowerSharp.AgentInterface.Operations.Security.RemoveWriteProtectionOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Security.RemoveWriteProtectionOperation.operator ==(PowerSharp.AgentInterface.Operations.Security.RemoveWriteProtectionOperation? left, PowerSharp.AgentInterface.Operations.Security.RemoveWriteProtectionOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Security.RemoveWriteProtectionOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Security.SetReadOnlyRecommendedOperation
+override PowerSharp.AgentInterface.Operations.Security.SetReadOnlyRecommendedOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Security.SetReadOnlyRecommendedOperation!
+PowerSharp.AgentInterface.Operations.Security.SetReadOnlyRecommendedOperation.Equals(PowerSharp.AgentInterface.Operations.Security.SetReadOnlyRecommendedOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Security.SetReadOnlyRecommendedOperation.Value.get -> bool
+PowerSharp.AgentInterface.Operations.Security.SetReadOnlyRecommendedOperation.Value.init -> void
+PowerSharp.AgentInterface.Operations.Security.SetReadOnlyRecommendedOperation.SetReadOnlyRecommendedOperation() -> void
+override PowerSharp.AgentInterface.Operations.Security.SetReadOnlyRecommendedOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Security.SetReadOnlyRecommendedOperation.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Security.SetReadOnlyRecommendedOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.Security.SetReadOnlyRecommendedOperation.operator !=(PowerSharp.AgentInterface.Operations.Security.SetReadOnlyRecommendedOperation? left, PowerSharp.AgentInterface.Operations.Security.SetReadOnlyRecommendedOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Security.SetReadOnlyRecommendedOperation.operator ==(PowerSharp.AgentInterface.Operations.Security.SetReadOnlyRecommendedOperation? left, PowerSharp.AgentInterface.Operations.Security.SetReadOnlyRecommendedOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Security.SetReadOnlyRecommendedOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Security.SetMarkedAsFinalOperation
+override PowerSharp.AgentInterface.Operations.Security.SetMarkedAsFinalOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Security.SetMarkedAsFinalOperation!
+PowerSharp.AgentInterface.Operations.Security.SetMarkedAsFinalOperation.Equals(PowerSharp.AgentInterface.Operations.Security.SetMarkedAsFinalOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Security.SetMarkedAsFinalOperation.Value.get -> bool
+PowerSharp.AgentInterface.Operations.Security.SetMarkedAsFinalOperation.Value.init -> void
+PowerSharp.AgentInterface.Operations.Security.SetMarkedAsFinalOperation.SetMarkedAsFinalOperation() -> void
+override PowerSharp.AgentInterface.Operations.Security.SetMarkedAsFinalOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Security.SetMarkedAsFinalOperation.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Security.SetMarkedAsFinalOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.Security.SetMarkedAsFinalOperation.operator !=(PowerSharp.AgentInterface.Operations.Security.SetMarkedAsFinalOperation? left, PowerSharp.AgentInterface.Operations.Security.SetMarkedAsFinalOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Security.SetMarkedAsFinalOperation.operator ==(PowerSharp.AgentInterface.Operations.Security.SetMarkedAsFinalOperation? left, PowerSharp.AgentInterface.Operations.Security.SetMarkedAsFinalOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Security.SetMarkedAsFinalOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Security.SignPresentationOperation
+override PowerSharp.AgentInterface.Operations.Security.SignPresentationOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Security.SignPresentationOperation!
+PowerSharp.AgentInterface.Operations.Security.SignPresentationOperation.Equals(PowerSharp.AgentInterface.Operations.Security.SignPresentationOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Security.SignPresentationOperation.CertificateRef.get -> string!
+PowerSharp.AgentInterface.Operations.Security.SignPresentationOperation.CertificateRef.init -> void
+PowerSharp.AgentInterface.Operations.Security.SignPresentationOperation.Comments.get -> string?
+PowerSharp.AgentInterface.Operations.Security.SignPresentationOperation.Comments.init -> void
+PowerSharp.AgentInterface.Operations.Security.SignPresentationOperation.XadesLevel.get -> string?
+PowerSharp.AgentInterface.Operations.Security.SignPresentationOperation.XadesLevel.init -> void
+PowerSharp.AgentInterface.Operations.Security.SignPresentationOperation.Algorithm.get -> string?
+PowerSharp.AgentInterface.Operations.Security.SignPresentationOperation.Algorithm.init -> void
+PowerSharp.AgentInterface.Operations.Security.SignPresentationOperation.SignPresentationOperation() -> void
+override PowerSharp.AgentInterface.Operations.Security.SignPresentationOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Security.SignPresentationOperation.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Security.SignPresentationOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.Security.SignPresentationOperation.operator !=(PowerSharp.AgentInterface.Operations.Security.SignPresentationOperation? left, PowerSharp.AgentInterface.Operations.Security.SignPresentationOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Security.SignPresentationOperation.operator ==(PowerSharp.AgentInterface.Operations.Security.SignPresentationOperation? left, PowerSharp.AgentInterface.Operations.Security.SignPresentationOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Security.SignPresentationOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Security.RemoveSignaturesOperation
+override PowerSharp.AgentInterface.Operations.Security.RemoveSignaturesOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Security.RemoveSignaturesOperation!
+PowerSharp.AgentInterface.Operations.Security.RemoveSignaturesOperation.Equals(PowerSharp.AgentInterface.Operations.Security.RemoveSignaturesOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Security.RemoveSignaturesOperation.SignatureIds.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Security.RemoveSignaturesOperation.SignatureIds.init -> void
+PowerSharp.AgentInterface.Operations.Security.RemoveSignaturesOperation.All.get -> bool?
+PowerSharp.AgentInterface.Operations.Security.RemoveSignaturesOperation.All.init -> void
+PowerSharp.AgentInterface.Operations.Security.RemoveSignaturesOperation.RemoveSignaturesOperation() -> void
+override PowerSharp.AgentInterface.Operations.Security.RemoveSignaturesOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Security.RemoveSignaturesOperation.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Security.RemoveSignaturesOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.Security.RemoveSignaturesOperation.operator !=(PowerSharp.AgentInterface.Operations.Security.RemoveSignaturesOperation? left, PowerSharp.AgentInterface.Operations.Security.RemoveSignaturesOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Security.RemoveSignaturesOperation.operator ==(PowerSharp.AgentInterface.Operations.Security.RemoveSignaturesOperation? left, PowerSharp.AgentInterface.Operations.Security.RemoveSignaturesOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Security.RemoveSignaturesOperation.ToString() -> string!
+PowerSharp.AgentInterface.Operations.Security.VerifySignaturesOperation
+override PowerSharp.AgentInterface.Operations.Security.VerifySignaturesOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Security.VerifySignaturesOperation!
+PowerSharp.AgentInterface.Operations.Security.VerifySignaturesOperation.Equals(PowerSharp.AgentInterface.Operations.Security.VerifySignaturesOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Security.VerifySignaturesOperation.VerifySignaturesOperation() -> void
+override PowerSharp.AgentInterface.Operations.Security.VerifySignaturesOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Security.VerifySignaturesOperation.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Security.VerifySignaturesOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+static PowerSharp.AgentInterface.Operations.Security.VerifySignaturesOperation.operator !=(PowerSharp.AgentInterface.Operations.Security.VerifySignaturesOperation? left, PowerSharp.AgentInterface.Operations.Security.VerifySignaturesOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Security.VerifySignaturesOperation.operator ==(PowerSharp.AgentInterface.Operations.Security.VerifySignaturesOperation? left, PowerSharp.AgentInterface.Operations.Security.VerifySignaturesOperation? right) -> bool
+override PowerSharp.AgentInterface.Operations.Security.VerifySignaturesOperation.ToString() -> string!
+PowerSharp.AgentInterface.Lint.SecurityLintOptions
+override PowerSharp.AgentInterface.Lint.SecurityLintOptions.<Clone>$() -> PowerSharp.AgentInterface.Lint.SecurityLintOptions!
+PowerSharp.AgentInterface.Lint.SecurityLintOptions.Equals(PowerSharp.AgentInterface.Lint.SecurityLintOptions? other) -> bool
+PowerSharp.AgentInterface.Lint.SecurityLintOptions.MinSpinCount.get -> int
+PowerSharp.AgentInterface.Lint.SecurityLintOptions.MinSpinCount.init -> void
+PowerSharp.AgentInterface.Lint.SecurityLintOptions.RequiredLabelSiteId.get -> System.Guid?
+PowerSharp.AgentInterface.Lint.SecurityLintOptions.RequiredLabelSiteId.init -> void
+PowerSharp.AgentInterface.Lint.SecurityLintOptions.DefaultLabelId.get -> System.Guid?
+PowerSharp.AgentInterface.Lint.SecurityLintOptions.DefaultLabelId.init -> void
+PowerSharp.AgentInterface.Lint.SecurityLintOptions.SecurityLintOptions() -> void
+override PowerSharp.AgentInterface.Lint.SecurityLintOptions.GetHashCode() -> int
+override PowerSharp.AgentInterface.Lint.SecurityLintOptions.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Lint.SecurityLintOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+static PowerSharp.AgentInterface.Lint.SecurityLintOptions.operator !=(PowerSharp.AgentInterface.Lint.SecurityLintOptions? left, PowerSharp.AgentInterface.Lint.SecurityLintOptions? right) -> bool
+static PowerSharp.AgentInterface.Lint.SecurityLintOptions.operator ==(PowerSharp.AgentInterface.Lint.SecurityLintOptions? left, PowerSharp.AgentInterface.Lint.SecurityLintOptions? right) -> bool
+override PowerSharp.AgentInterface.Lint.SecurityLintOptions.ToString() -> string!
+override PowerSharp.AgentInterface.Lint.SecurityLintOptions.Validate() -> void
+PowerSharp.AgentInterface.Lint.VbaLintOptions
+override PowerSharp.AgentInterface.Lint.VbaLintOptions.<Clone>$() -> PowerSharp.AgentInterface.Lint.VbaLintOptions!
+PowerSharp.AgentInterface.Lint.VbaLintOptions.Equals(PowerSharp.AgentInterface.Lint.VbaLintOptions? other) -> bool
+PowerSharp.AgentInterface.Lint.VbaLintOptions.MinCapabilitySeverity.get -> PowerSharp.Vba.Risk.MacroSeverity
+PowerSharp.AgentInterface.Lint.VbaLintOptions.MinCapabilitySeverity.init -> void
+PowerSharp.AgentInterface.Lint.VbaLintOptions.VbaLintOptions() -> void
+override PowerSharp.AgentInterface.Lint.VbaLintOptions.GetHashCode() -> int
+override PowerSharp.AgentInterface.Lint.VbaLintOptions.Equals(object? obj) -> bool
+override sealed PowerSharp.AgentInterface.Lint.VbaLintOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+static PowerSharp.AgentInterface.Lint.VbaLintOptions.operator !=(PowerSharp.AgentInterface.Lint.VbaLintOptions? left, PowerSharp.AgentInterface.Lint.VbaLintOptions? right) -> bool
+static PowerSharp.AgentInterface.Lint.VbaLintOptions.operator ==(PowerSharp.AgentInterface.Lint.VbaLintOptions? left, PowerSharp.AgentInterface.Lint.VbaLintOptions? right) -> bool
+override PowerSharp.AgentInterface.Lint.VbaLintOptions.ToString() -> string!
+override PowerSharp.AgentInterface.Lint.VbaLintOptions.Validate() -> void
+PowerSharp.AgentInterface.Lint.LintOptions.Security.get -> PowerSharp.AgentInterface.Lint.SecurityLintOptions!
+PowerSharp.AgentInterface.Lint.LintOptions.Security.init -> void
+PowerSharp.AgentInterface.Lint.LintOptions.Vba.get -> PowerSharp.AgentInterface.Lint.VbaLintOptions!
+PowerSharp.AgentInterface.Lint.LintOptions.Vba.init -> void
+override PowerSharp.AgentInterface.Operations.Equations.ConvertLatexTextOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Equations.ConvertLatexTextOperation!
+override PowerSharp.AgentInterface.Operations.Equations.ConvertLatexTextOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Equations.ConvertLatexTextOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Equations.ConvertLatexTextOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Equations.ConvertMathToTextOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Equations.ConvertMathToTextOperation!
+override PowerSharp.AgentInterface.Operations.Equations.ConvertMathToTextOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Equations.ConvertMathToTextOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Equations.ConvertMathToTextOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Equations.DeleteMathOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Equations.DeleteMathOperation!
+override PowerSharp.AgentInterface.Operations.Equations.DeleteMathOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Equations.DeleteMathOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Equations.DeleteMathOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation!
+override PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Equations.SetMathFormatOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Equations.SetMathFormatOperation!
+override PowerSharp.AgentInterface.Operations.Equations.SetMathFormatOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Equations.SetMathFormatOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Equations.SetMathFormatOperation.ToString() -> string!
+override PowerSharp.AgentInterface.Operations.Equations.SetMathOperation.<Clone>$() -> PowerSharp.AgentInterface.Operations.Equations.SetMathOperation!
+override PowerSharp.AgentInterface.Operations.Equations.SetMathOperation.Equals(object? obj) -> bool
+override PowerSharp.AgentInterface.Operations.Equations.SetMathOperation.GetHashCode() -> int
+override PowerSharp.AgentInterface.Operations.Equations.SetMathOperation.ToString() -> string!
+override PowerSharp.Equations.LatexTextFailure.Equals(object? obj) -> bool
+override PowerSharp.Equations.LatexTextFailure.GetHashCode() -> int
+override PowerSharp.Equations.LatexTextFailure.ToString() -> string!
+override PowerSharp.Equations.LatexTextOptions.<Clone>$() -> PowerSharp.Equations.LatexTextOptions!
+override PowerSharp.Equations.LatexTextOptions.Equals(object? obj) -> bool
+override PowerSharp.Equations.LatexTextOptions.GetHashCode() -> int
+override PowerSharp.Equations.LatexTextOptions.ToString() -> string!
+override PowerSharp.Equations.LatexTextOptions.Validate() -> void
+override PowerSharp.Equations.LatexTextResult.Equals(object? obj) -> bool
+override PowerSharp.Equations.LatexTextResult.GetHashCode() -> int
+override PowerSharp.Equations.LatexTextResult.ToString() -> string!
+override sealed PowerSharp.AgentInterface.Operations.Equations.ConvertLatexTextOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Equations.ConvertMathToTextOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Equations.DeleteMathOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Equations.SetMathFormatOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.AgentInterface.Operations.Equations.SetMathOperation.Equals(PowerSharp.AgentInterface.Operations.DeckOperation? other) -> bool
+override sealed PowerSharp.Equations.LatexTextOptions.Equals(PowerSharp.Primitives.OptionsBase? other) -> bool
+PowerSharp.AgentInterface.Operations.Equations.ConvertLatexTextOperation
+PowerSharp.AgentInterface.Operations.Equations.ConvertLatexTextOperation.ConvertLatexTextOperation() -> void
+PowerSharp.AgentInterface.Operations.Equations.ConvertLatexTextOperation.Display.get -> bool?
+PowerSharp.AgentInterface.Operations.Equations.ConvertLatexTextOperation.Display.init -> void
+PowerSharp.AgentInterface.Operations.Equations.ConvertLatexTextOperation.Equals(PowerSharp.AgentInterface.Operations.Equations.ConvertLatexTextOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Equations.ConvertLatexTextOperation.Inline.get -> bool?
+PowerSharp.AgentInterface.Operations.Equations.ConvertLatexTextOperation.Inline.init -> void
+PowerSharp.AgentInterface.Operations.Equations.ConvertLatexTextOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Equations.ConvertLatexTextOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Equations.ConvertLatexTextOperation.Target.get -> string?
+PowerSharp.AgentInterface.Operations.Equations.ConvertLatexTextOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Equations.ConvertLatexTextOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Equations.ConvertLatexTextOperation.Targets.init -> void
+PowerSharp.AgentInterface.Operations.Equations.ConvertMathToTextOperation
+PowerSharp.AgentInterface.Operations.Equations.ConvertMathToTextOperation.ConvertMathToTextOperation() -> void
+PowerSharp.AgentInterface.Operations.Equations.ConvertMathToTextOperation.Equals(PowerSharp.AgentInterface.Operations.Equations.ConvertMathToTextOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Equations.ConvertMathToTextOperation.Format.get -> PowerSharp.AgentInterface.Operations.Equations.MathTextFormat?
+PowerSharp.AgentInterface.Operations.Equations.ConvertMathToTextOperation.Format.init -> void
+PowerSharp.AgentInterface.Operations.Equations.ConvertMathToTextOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Equations.ConvertMathToTextOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Equations.ConvertMathToTextOperation.Target.get -> string?
+PowerSharp.AgentInterface.Operations.Equations.ConvertMathToTextOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Equations.ConvertMathToTextOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Equations.ConvertMathToTextOperation.Targets.init -> void
+PowerSharp.AgentInterface.Operations.Equations.DeleteMathOperation
+PowerSharp.AgentInterface.Operations.Equations.DeleteMathOperation.DeleteMathOperation() -> void
+PowerSharp.AgentInterface.Operations.Equations.DeleteMathOperation.Equals(PowerSharp.AgentInterface.Operations.Equations.DeleteMathOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Equations.DeleteMathOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Equations.DeleteMathOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Equations.DeleteMathOperation.Target.get -> string?
+PowerSharp.AgentInterface.Operations.Equations.DeleteMathOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Equations.DeleteMathOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Equations.DeleteMathOperation.Targets.init -> void
+PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation
+PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation.Color.get -> PowerSharp.AgentInterface.Operations.ColorValueJson?
+PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation.Color.init -> void
+PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation.Display.get -> bool?
+PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation.Display.init -> void
+PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation.Equals(PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation.Font.get -> string?
+PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation.Font.init -> void
+PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation.InsertMathOperation() -> void
+PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation.Justification.get -> PowerSharp.Equations.MathJustification?
+PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation.Justification.init -> void
+PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation.Latex.get -> string?
+PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation.Latex.init -> void
+PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation.MathML.get -> string?
+PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation.MathML.init -> void
+PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation.Omml.get -> string?
+PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation.Omml.init -> void
+PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation.ParagraphIndex.get -> int?
+PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation.ParagraphIndex.init -> void
+PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation.Size.get -> double?
+PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation.Size.init -> void
+PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation.UnicodeMath.get -> string?
+PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation.UnicodeMath.init -> void
+PowerSharp.AgentInterface.Operations.Equations.MathTextFormat
+PowerSharp.AgentInterface.Operations.Equations.MathTextFormat.Latex = 1 -> PowerSharp.AgentInterface.Operations.Equations.MathTextFormat
+PowerSharp.AgentInterface.Operations.Equations.MathTextFormat.UnicodeMath = 0 -> PowerSharp.AgentInterface.Operations.Equations.MathTextFormat
+PowerSharp.AgentInterface.Operations.Equations.SetMathFormatOperation
+PowerSharp.AgentInterface.Operations.Equations.SetMathFormatOperation.Bold.get -> bool?
+PowerSharp.AgentInterface.Operations.Equations.SetMathFormatOperation.Bold.init -> void
+PowerSharp.AgentInterface.Operations.Equations.SetMathFormatOperation.Color.get -> PowerSharp.AgentInterface.Operations.ColorValueJson?
+PowerSharp.AgentInterface.Operations.Equations.SetMathFormatOperation.Color.init -> void
+PowerSharp.AgentInterface.Operations.Equations.SetMathFormatOperation.Equals(PowerSharp.AgentInterface.Operations.Equations.SetMathFormatOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Equations.SetMathFormatOperation.Font.get -> string?
+PowerSharp.AgentInterface.Operations.Equations.SetMathFormatOperation.Font.init -> void
+PowerSharp.AgentInterface.Operations.Equations.SetMathFormatOperation.Italic.get -> bool?
+PowerSharp.AgentInterface.Operations.Equations.SetMathFormatOperation.Italic.init -> void
+PowerSharp.AgentInterface.Operations.Equations.SetMathFormatOperation.Justification.get -> PowerSharp.Equations.MathJustification?
+PowerSharp.AgentInterface.Operations.Equations.SetMathFormatOperation.Justification.init -> void
+PowerSharp.AgentInterface.Operations.Equations.SetMathFormatOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Equations.SetMathFormatOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Equations.SetMathFormatOperation.SetMathFormatOperation() -> void
+PowerSharp.AgentInterface.Operations.Equations.SetMathFormatOperation.Size.get -> double?
+PowerSharp.AgentInterface.Operations.Equations.SetMathFormatOperation.Size.init -> void
+PowerSharp.AgentInterface.Operations.Equations.SetMathFormatOperation.Target.get -> string?
+PowerSharp.AgentInterface.Operations.Equations.SetMathFormatOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Equations.SetMathFormatOperation.Targets.get -> System.Collections.Generic.IReadOnlyList<string!>?
+PowerSharp.AgentInterface.Operations.Equations.SetMathFormatOperation.Targets.init -> void
+PowerSharp.AgentInterface.Operations.Equations.SetMathOperation
+PowerSharp.AgentInterface.Operations.Equations.SetMathOperation.Equals(PowerSharp.AgentInterface.Operations.Equations.SetMathOperation? other) -> bool
+PowerSharp.AgentInterface.Operations.Equations.SetMathOperation.ExpectLatex.get -> string?
+PowerSharp.AgentInterface.Operations.Equations.SetMathOperation.ExpectLatex.init -> void
+PowerSharp.AgentInterface.Operations.Equations.SetMathOperation.Latex.get -> string?
+PowerSharp.AgentInterface.Operations.Equations.SetMathOperation.Latex.init -> void
+PowerSharp.AgentInterface.Operations.Equations.SetMathOperation.MathML.get -> string?
+PowerSharp.AgentInterface.Operations.Equations.SetMathOperation.MathML.init -> void
+PowerSharp.AgentInterface.Operations.Equations.SetMathOperation.Omml.get -> string?
+PowerSharp.AgentInterface.Operations.Equations.SetMathOperation.Omml.init -> void
+PowerSharp.AgentInterface.Operations.Equations.SetMathOperation.OverrideLocks.get -> bool
+PowerSharp.AgentInterface.Operations.Equations.SetMathOperation.OverrideLocks.init -> void
+PowerSharp.AgentInterface.Operations.Equations.SetMathOperation.SetMathOperation() -> void
+PowerSharp.AgentInterface.Operations.Equations.SetMathOperation.Target.get -> string!
+PowerSharp.AgentInterface.Operations.Equations.SetMathOperation.Target.init -> void
+PowerSharp.AgentInterface.Operations.Equations.SetMathOperation.UnicodeMath.get -> string?
+PowerSharp.AgentInterface.Operations.Equations.SetMathOperation.UnicodeMath.init -> void
+PowerSharp.Equations.LatexTextFailure
+PowerSharp.Equations.LatexTextFailure.<Clone>$() -> PowerSharp.Equations.LatexTextFailure!
+PowerSharp.Equations.LatexTextFailure.Deconstruct(out PowerSharp.RichText.Paragraph! Paragraph, out int Offset, out string! Text, out string! Message) -> void
+PowerSharp.Equations.LatexTextFailure.Equals(PowerSharp.Equations.LatexTextFailure? other) -> bool
+PowerSharp.Equations.LatexTextFailure.LatexTextFailure(PowerSharp.RichText.Paragraph! Paragraph, int Offset, string! Text, string! Message) -> void
+PowerSharp.Equations.LatexTextFailure.Message.get -> string!
+PowerSharp.Equations.LatexTextFailure.Message.init -> void
+PowerSharp.Equations.LatexTextFailure.Offset.get -> int
+PowerSharp.Equations.LatexTextFailure.Offset.init -> void
+PowerSharp.Equations.LatexTextFailure.Paragraph.get -> PowerSharp.RichText.Paragraph!
+PowerSharp.Equations.LatexTextFailure.Paragraph.init -> void
+PowerSharp.Equations.LatexTextFailure.Text.get -> string!
+PowerSharp.Equations.LatexTextFailure.Text.init -> void
+PowerSharp.Equations.LatexTextOptions
+PowerSharp.Equations.LatexTextOptions.Display.get -> bool
+PowerSharp.Equations.LatexTextOptions.Display.init -> void
+PowerSharp.Equations.LatexTextOptions.Equals(PowerSharp.Equations.LatexTextOptions? other) -> bool
+PowerSharp.Equations.LatexTextOptions.Inline.get -> bool
+PowerSharp.Equations.LatexTextOptions.Inline.init -> void
+PowerSharp.Equations.LatexTextOptions.LatexTextOptions() -> void
+PowerSharp.Equations.LatexTextResult
+PowerSharp.Equations.LatexTextResult.<Clone>$() -> PowerSharp.Equations.LatexTextResult!
+PowerSharp.Equations.LatexTextResult.Converted.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Equations.MathItem!>!
+PowerSharp.Equations.LatexTextResult.Converted.init -> void
+PowerSharp.Equations.LatexTextResult.Deconstruct(out System.Collections.Generic.IReadOnlyList<PowerSharp.Equations.MathItem!>! Converted, out System.Collections.Generic.IReadOnlyList<PowerSharp.Equations.LatexTextFailure!>! Failed) -> void
+PowerSharp.Equations.LatexTextResult.Equals(PowerSharp.Equations.LatexTextResult? other) -> bool
+PowerSharp.Equations.LatexTextResult.Failed.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Equations.LatexTextFailure!>!
+PowerSharp.Equations.LatexTextResult.Failed.init -> void
+PowerSharp.Equations.LatexTextResult.LatexTextResult(System.Collections.Generic.IReadOnlyList<PowerSharp.Equations.MathItem!>! Converted, System.Collections.Generic.IReadOnlyList<PowerSharp.Equations.LatexTextFailure!>! Failed) -> void
+PowerSharp.Presentation.ConvertLatexText(PowerSharp.Equations.LatexTextOptions? options = null) -> PowerSharp.Equations.LatexTextResult!
+PowerSharp.RichText.Paragraph.ConvertLatexText(PowerSharp.Equations.LatexTextOptions? options = null) -> PowerSharp.Equations.LatexTextResult!
+PowerSharp.RichText.TextBody.ConvertLatexText(PowerSharp.Equations.LatexTextOptions? options = null) -> PowerSharp.Equations.LatexTextResult!
+PowerSharp.Shapes.Shape.ConvertLatexText(PowerSharp.Equations.LatexTextOptions? options = null) -> PowerSharp.Equations.LatexTextResult!
+PowerSharp.SlideBase.ConvertLatexText(PowerSharp.Equations.LatexTextOptions? options = null) -> PowerSharp.Equations.LatexTextResult!
+static PowerSharp.AgentInterface.Operations.Equations.ConvertLatexTextOperation.operator !=(PowerSharp.AgentInterface.Operations.Equations.ConvertLatexTextOperation? left, PowerSharp.AgentInterface.Operations.Equations.ConvertLatexTextOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Equations.ConvertLatexTextOperation.operator ==(PowerSharp.AgentInterface.Operations.Equations.ConvertLatexTextOperation? left, PowerSharp.AgentInterface.Operations.Equations.ConvertLatexTextOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Equations.ConvertMathToTextOperation.operator !=(PowerSharp.AgentInterface.Operations.Equations.ConvertMathToTextOperation? left, PowerSharp.AgentInterface.Operations.Equations.ConvertMathToTextOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Equations.ConvertMathToTextOperation.operator ==(PowerSharp.AgentInterface.Operations.Equations.ConvertMathToTextOperation? left, PowerSharp.AgentInterface.Operations.Equations.ConvertMathToTextOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Equations.DeleteMathOperation.operator !=(PowerSharp.AgentInterface.Operations.Equations.DeleteMathOperation? left, PowerSharp.AgentInterface.Operations.Equations.DeleteMathOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Equations.DeleteMathOperation.operator ==(PowerSharp.AgentInterface.Operations.Equations.DeleteMathOperation? left, PowerSharp.AgentInterface.Operations.Equations.DeleteMathOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation.operator !=(PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation? left, PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation.operator ==(PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation? left, PowerSharp.AgentInterface.Operations.Equations.InsertMathOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Equations.SetMathFormatOperation.operator !=(PowerSharp.AgentInterface.Operations.Equations.SetMathFormatOperation? left, PowerSharp.AgentInterface.Operations.Equations.SetMathFormatOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Equations.SetMathFormatOperation.operator ==(PowerSharp.AgentInterface.Operations.Equations.SetMathFormatOperation? left, PowerSharp.AgentInterface.Operations.Equations.SetMathFormatOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Equations.SetMathOperation.operator !=(PowerSharp.AgentInterface.Operations.Equations.SetMathOperation? left, PowerSharp.AgentInterface.Operations.Equations.SetMathOperation? right) -> bool
+static PowerSharp.AgentInterface.Operations.Equations.SetMathOperation.operator ==(PowerSharp.AgentInterface.Operations.Equations.SetMathOperation? left, PowerSharp.AgentInterface.Operations.Equations.SetMathOperation? right) -> bool
+static PowerSharp.Equations.LatexTextFailure.operator !=(PowerSharp.Equations.LatexTextFailure? left, PowerSharp.Equations.LatexTextFailure? right) -> bool
+static PowerSharp.Equations.LatexTextFailure.operator ==(PowerSharp.Equations.LatexTextFailure? left, PowerSharp.Equations.LatexTextFailure? right) -> bool
+static PowerSharp.Equations.LatexTextOptions.Default.get -> PowerSharp.Equations.LatexTextOptions!
+static PowerSharp.Equations.LatexTextOptions.operator !=(PowerSharp.Equations.LatexTextOptions? left, PowerSharp.Equations.LatexTextOptions? right) -> bool
+static PowerSharp.Equations.LatexTextOptions.operator ==(PowerSharp.Equations.LatexTextOptions? left, PowerSharp.Equations.LatexTextOptions? right) -> bool
+static PowerSharp.Equations.LatexTextResult.operator !=(PowerSharp.Equations.LatexTextResult? left, PowerSharp.Equations.LatexTextResult? right) -> bool
+static PowerSharp.Equations.LatexTextResult.operator ==(PowerSharp.Equations.LatexTextResult? left, PowerSharp.Equations.LatexTextResult? right) -> bool

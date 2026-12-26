@@ -75,13 +75,7 @@ internal static class TextLayoutViewBuilder
         {
             var members = new List<KeyValuePair<string, DeckViewValue>>(10)
             {
-                new("insets", DeckViewValue.FromObject(new DeckViewObject(
-                [
-                    new("left", TextStyleViewBuilder.PointsOf(body.InsetLeft)),
-                    new("top", TextStyleViewBuilder.PointsOf(body.InsetTop)),
-                    new("right", TextStyleViewBuilder.PointsOf(body.InsetRight)),
-                    new("bottom", TextStyleViewBuilder.PointsOf(body.InsetBottom)),
-                ]))),
+                new("insets", ValueRendering.InsetsOf(new Insets(body.InsetLeft, body.InsetTop, body.InsetRight, body.InsetBottom))),
                 new("anchor", TextStyleViewBuilder.TokenOf(body.Anchor)),
                 new("wrap", TextStyleViewBuilder.TokenOf(body.Wrap)),
             };
@@ -107,7 +101,7 @@ internal static class TextLayoutViewBuilder
 
             if (body.Rotation.Units != 0)
             {
-                members.Add(new("rotation", DeckViewValue.FromNumber(body.Rotation.Degrees)));
+                members.Add(new("rotation", ValueRendering.AngleOf(body.Rotation)));
             }
 
             if (body.Upright)

@@ -263,9 +263,9 @@ internal static class AnimationPresetTable
         ("out-from-screen-center", 36),
     ];
 
-    private static readonly FrozenDictionary<string, AnimationPresetRow> s_byName = s_rows.ToFrozenDictionary(static row => row.Name, StringComparer.Ordinal);
-    private static readonly FrozenDictionary<(EffectClass, int), string> s_byPreset = s_rows.ToFrozenDictionary(static row => (row.Class, row.PresetId), static row => row.Name);
-    private static readonly FrozenDictionary<string, int> s_bySubtypeName = s_subtypes.ToFrozenDictionary(static row => row.Name, static row => row.Subtype, StringComparer.Ordinal);
+    private static readonly Lazy<FrozenDictionary<string, AnimationPresetRow>> s_byName = new(static () => s_rows.ToFrozenDictionary(static row => row.Name, StringComparer.Ordinal));
+    private static readonly Lazy<FrozenDictionary<(EffectClass, int), string>> s_byPreset = new(static () => s_rows.ToFrozenDictionary(static row => (row.Class, row.PresetId), static row => row.Name));
+    private static readonly Lazy<FrozenDictionary<string, int>> s_bySubtypeName = new(static () => s_subtypes.ToFrozenDictionary(static row => row.Name, static row => row.Subtype, StringComparer.Ordinal));
 
     /// <summary>Gets the rows.</summary>
     public static IReadOnlyList<AnimationPresetRow> Rows => s_rows;
@@ -277,7 +277,7 @@ internal static class AnimationPresetTable
     public static bool TryFind(string? name, out AnimationPresetRow row)
     {
         row = default;
-        return name is not null && s_byName.TryGetValue(name.Trim(), out row);
+        return name is not null && s_byName.Value.TryGetValue(name.Trim(), out row);
     }
 
     /// <summary>Finds the identifier of a preset.</summary>
@@ -286,7 +286,7 @@ internal static class AnimationPresetTable
     /// <returns>The identifier, or <see langword="null"/>.</returns>
     public static string? FindName(EffectClass effectClass, int presetId)
     {
-        return s_byPreset.GetValueOrDefault((effectClass, presetId));
+        return s_byPreset.Value.GetValueOrDefault((effectClass, presetId));
     }
 
     /// <summary>Gets the number of a subtype.</summary>
@@ -296,7 +296,7 @@ internal static class AnimationPresetTable
     {
         string text = name?.Trim() ?? string.Empty;
         return text.Length == 0 ? 0
-            : s_bySubtypeName.TryGetValue(text, out int subtype) ? subtype
+            : s_bySubtypeName.Value.TryGetValue(text, out int subtype) ? subtype
             : int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out int number) ? number
             : null;
     }

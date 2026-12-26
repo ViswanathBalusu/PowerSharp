@@ -1,6 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Buffers;
+using System.Linq;
 using System.Text;
 using System.Xml;
 
@@ -9,7 +11,7 @@ namespace PowerSharp.Formats.Odf.Writer;
 /// <summary>
 /// An <see cref="XmlWriter"/> that passes to another writer only what an <see cref="OdfTargetProfile"/> allows (FR-ODP-392): an element or attribute
 /// that the profile does not allow is not written, an element that is not written takes its content with it, and a namespace declaration of a
-/// namespace that is not allowed is left out.
+/// namespace that is not allowed is left out. The characters that XML 1.0 forbids are dropped from the text and the values: a damaged file can have them in any string of the model.
 /// </summary>
 /// <remarks>
 /// A namespace declaration is held until its value is known, because the namespace it declares is only known from the value. Everything else is
@@ -19,8 +21,11 @@ internal sealed class OdfProfileXmlWriter : XmlWriter
 {
     private const string XmlnsNamespace = "http://www.w3.org/2000/xmlns/";
 
+    private static readonly SearchValues<char> s_forbidden = SearchValues.Create(
+        "\u0000\u0001\u0002\u0003\u0004\u0005\u0006\u0007\u0008\u000B\u000C\u000E\u000F\u0010\u0011\u0012\u0013\u0014\u0015\u0016\u0017\u0018\u0019\u001A\u001B\u001C\u001D\u001E\u001F\uFFFE\uFFFF");
+
     private readonly XmlWriter _inner;
-    private readonly OdfTargetProfile _profile;
+    private readonly OdfTargetProfile? _profile;
     private int _skippedElements;
     private bool _skippingAttribute;
     private StringBuilder? _declaration;
@@ -39,6 +44,11 @@ internal sealed class OdfProfileXmlWriter : XmlWriter
         _profile = profile;
     }
 
+    private OdfProfileXmlWriter(XmlWriter inner)
+    {
+        _inner = inner;
+    }
+
     /// <inheritdoc/>
     public override WriteState WriteState => _inner.WriteState;
 
@@ -46,6 +56,20 @@ internal sealed class OdfProfileXmlWriter : XmlWriter
     public override XmlWriterSettings? Settings => _inner.Settings;
 
     private bool Dropping => _skippedElements > 0 || _skippingAttribute;
+
+    /// <summary>Wraps a callback that writes a fragment, so that only the forbidden characters are dropped: the profile decides when the fragment gets into its part.</summary>
+    /// <param name="write">The callback.</param>
+    /// <returns>A callback to give to the writer in its place.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="write"/> is <see langword="null"/>.</exception>
+    internal static Action<XmlWriter> DropForbiddenCharacters(Action<XmlWriter> write)
+    {
+        ArgumentNullException.ThrowIfNull(write);
+        return xml =>
+        {
+            using var clean = new OdfProfileXmlWriter(xml);
+            write(clean);
+        };
+    }
 
     /// <inheritdoc/>
     public override void WriteStartDocument()
@@ -80,7 +104,7 @@ internal sealed class OdfProfileXmlWriter : XmlWriter
             return;
         }
 
-        if (!_profile.Allows(ns, localName, isElement: true))
+        if (_profile?.Allows(ns, localName, isElement: true) == false)
         {
             _skippedElements = 1;
             return;
@@ -130,7 +154,7 @@ internal sealed class OdfProfileXmlWriter : XmlWriter
             return;
         }
 
-        if (!_profile.Allows(ns, localName, isElement: false))
+        if (_profile?.Allows(ns, localName, isElement: false) == false)
         {
             _skippingAttribute = true;
             return;
@@ -146,7 +170,7 @@ internal sealed class OdfProfileXmlWriter : XmlWriter
         {
             _declaration = null;
             string uri = declaration.ToString();
-            if (_profile.AllowsNamespace(uri))
+            if (_profile?.AllowsNamespace(uri) != false)
             {
                 _inner.WriteStartAttribute(_declarationPrefix.Length == 0 ? null : _declarationPrefix, _declarationLocalName, XmlnsNamespace);
                 _inner.WriteString(uri);
@@ -170,7 +194,7 @@ internal sealed class OdfProfileXmlWriter : XmlWriter
     {
         if (!Dropping && _declaration is null)
         {
-            _inner.WriteCData(text);
+            _inner.WriteCData(Clean(text));
         }
     }
 
@@ -179,7 +203,7 @@ internal sealed class OdfProfileXmlWriter : XmlWriter
     {
         if (!Dropping && _declaration is null)
         {
-            _inner.WriteComment(text);
+            _inner.WriteComment(Clean(text));
         }
     }
 
@@ -208,7 +232,7 @@ internal sealed class OdfProfileXmlWriter : XmlWriter
         {
             _ = declaration.Append(ch);
         }
-        else if (!Dropping)
+        else if (!Dropping && !s_forbidden.Contains(ch))
         {
             _inner.WriteCharEntity(ch);
         }
@@ -236,7 +260,7 @@ internal sealed class OdfProfileXmlWriter : XmlWriter
         }
         else if (!Dropping)
         {
-            _inner.WriteString(text);
+            _inner.WriteString(Clean(text));
         }
     }
 
@@ -262,6 +286,13 @@ internal sealed class OdfProfileXmlWriter : XmlWriter
         }
         else if (!Dropping)
         {
+            // Text that comes in chunks can have the halves of a pair in two of them.
+            if (buffer.AsSpan(index, count).IndexOfAny(s_forbidden) >= 0)
+            {
+                buffer = [.. buffer.AsSpan(index, count).ToArray().Where(static c => !s_forbidden.Contains(c))];
+                (index, count) = (0, buffer.Length);
+            }
+
             _inner.WriteChars(buffer, index, count);
         }
     }
@@ -315,6 +346,48 @@ internal sealed class OdfProfileXmlWriter : XmlWriter
     public override string? LookupPrefix(string ns)
     {
         return _inner.LookupPrefix(ns);
+    }
+
+    // Without the characters that XML 1.0 forbids: control characters, U+FFFE, U+FFFF and surrogates without their other half.
+    private static string? Clean(string? text)
+    {
+        if (text is null || (text.AsSpan().IndexOfAny(s_forbidden) < 0 && !HasLoneSurrogate(text)))
+        {
+            return text;
+        }
+
+        var result = new StringBuilder(text.Length);
+        for (int i = 0; i < text.Length; i++)
+        {
+            if (char.IsSurrogatePair(text, i))
+            {
+                _ = result.Append(text, i, 2);
+                i++;
+            }
+            else if (XmlConvert.IsXmlChar(text[i]))
+            {
+                _ = result.Append(text[i]);
+            }
+        }
+
+        return result.ToString();
+    }
+
+    private static bool HasLoneSurrogate(string text)
+    {
+        for (int i = text.AsSpan().IndexOfAnyInRange('\uD800', '\uDFFF'); i >= 0 && i < text.Length; i++)
+        {
+            if (char.IsSurrogatePair(text, i))
+            {
+                i++;
+            }
+            else if (char.IsSurrogate(text[i]))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static bool IsNamespaceDeclaration(string? prefix, string localName)

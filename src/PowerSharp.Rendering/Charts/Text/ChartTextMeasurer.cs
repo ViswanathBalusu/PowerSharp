@@ -16,11 +16,13 @@ using PowerSharp.Themes;
 namespace PowerSharp.Rendering.Charts;
 
 /// <summary>A chart text after layout (T17.02.01).</summary>
+/// <param name="Owner">What laid out the text and makes its body.</param>
 /// <param name="Input">The text.</param>
-/// <param name="Source">The input of the layout.</param>
+/// <param name="Box">The settings of the box of the layout.</param>
 /// <param name="Layout">The layout.</param>
 /// <param name="Lines">The box around the lines, before the rotation of the text.</param>
-internal sealed record ChartTextBlock(ChartTextInput Input, TextLayoutInput Source, TextLayout Layout, RectangleF Lines)
+/// <param name="Wraps">Whether lines break at the width of the box.</param>
+internal sealed record ChartTextBlock(ChartTextMeasurer Owner, ChartTextInput Input, TextBoxSettings Box, TextLayout Layout, RectangleF Lines, bool Wraps) : ISceneTextSource
 {
     private TextBody? _body;
 
@@ -28,13 +30,10 @@ internal sealed record ChartTextBlock(ChartTextInput Input, TextLayoutInput Sour
     internal TextBody Body => _body ?? GetBody();
 
     /// <summary>Gets <see cref="Body"/>, which is made once: a drawn text can be read by several threads.</summary>
-    internal TextBody GetBody()
+    public TextBody GetBody()
     {
-        return _body ?? Interlocked.CompareExchange(ref _body, CreateBody(), null) ?? _body;
+        return _body ?? Interlocked.CompareExchange(ref _body, Owner.CreateBody(Input, Wraps), null) ?? _body;
     }
-
-    /// <summary>Gets what makes the body.</summary>
-    internal required Func<TextBody> CreateBody { get; init; }
 
     internal int LineCount => Layout.Lines.Count;
 
@@ -92,6 +91,14 @@ internal sealed class ChartTextMeasurer
     private readonly Dictionary<(ChartTextStyle Style, TextAlignment Alignment, bool Wraps), TextLayoutInput> _lines = [];
     private readonly Dictionary<(string Text, ChartTextStyle Style, TextAlignment Alignment), ChartTextInput> _labels = [];
 
+    // The light layouts of texts on one line, for each formatting, or null where a text needs the full layout.
+    private readonly Func<TextLayoutInput, bool, LineLayouts?>? _getLight;
+    private readonly Dictionary<(ChartTextStyle Style, TextAlignment Alignment, bool IsTitle), (TextBoxSettings Box, LineLayouts? Layouts)> _light = [];
+
+    // One style for all that were made of the same formats: each series has its own style for its labels.
+    private readonly Dictionary<ChartTextStyle, ChartTextStyle> _styles = new(ChartTextStyle.SourceComparer);
+    private readonly CancellationToken _ct;
+
     /// <summary>Creates a measurer.</summary>
     /// <param name="owner">The frame of the chart, which gives the theme and the language of the page.</param>
     /// <param name="inputs">Builds the inputs of the layouts. Who draws the text has to use the same one, as it knows the paints.</param>
@@ -105,18 +112,39 @@ internal sealed class ChartTextMeasurer
         _layOut = layOut;
     }
 
+    private ChartTextMeasurer(ModelNode owner, TextLayoutInputBuilder inputs, Func<TextLayoutInput, bool, TextLayout> layOut, Func<TextLayoutInput, bool, LineLayouts?> getLight, EffectiveTheme? theme, CancellationToken ct)
+        : this(owner, inputs, layOut, theme)
+    {
+        _getLight = getLight;
+        _ct = ct;
+    }
+
     /// <summary>Creates a measurer for a frame on a page.</summary>
     internal static ChartTextMeasurer Create(PageBuildState page, ModelNode owner, EffectiveTheme? theme = null)
     {
         (TextLayoutOptions options, TextLayoutOptions titles) = GetOptions(SessionFonts.LayoutOptions(page.Options));
-        return new ChartTextMeasurer(owner, page.TextInputs, (input, isTitle) => page.Request.Caches.TextLayouts.GetOrLayout(input, page.Snapshot.Fonts, isTitle ? titles : options, page.CancellationToken), theme);
+        TextLayoutCache layouts = page.Request.Caches.TextLayouts;
+        IFontProvider fonts = page.Snapshot.Fonts;
+        return new ChartTextMeasurer(
+            owner,
+            page.TextInputs,
+            (input, isTitle) => layouts.GetOrLayout(input, fonts, isTitle ? titles : options, page.CancellationToken),
+            (input, isTitle) => layouts.GetLines(input, fonts, isTitle ? titles : options),
+            theme,
+            page.CancellationToken);
     }
 
     /// <summary>Creates a measurer without a page.</summary>
     internal static ChartTextMeasurer Create(IFontProvider fonts, ModelNode owner, EffectiveTheme? theme = null, CancellationToken ct = default)
     {
         (TextLayoutOptions options, TextLayoutOptions titles) = GetOptions(TextLayoutOptions.Default);
-        return new ChartTextMeasurer(owner, new TextLayoutInputBuilder(), (input, isTitle) => TextLayoutEngine.Layout(input, fonts, isTitle ? titles : options, ct), theme);
+        return new ChartTextMeasurer(
+            owner,
+            new TextLayoutInputBuilder(),
+            (input, isTitle) => TextLayoutEngine.Layout(input, fonts, isTitle ? titles : options, ct),
+            (input, isTitle) => LineLayouter.Create(input, fonts, isTitle ? titles : options) is { } layouter ? new LineLayouts(layouter) : null,
+            theme,
+            ct);
     }
 
     // A line of a chart is as high as its font, in titles with the external leading, as measured in PowerPoint; a caller who chose other rules than those of PowerPoint keeps them.
@@ -140,16 +168,56 @@ internal sealed class ChartTextMeasurer
         }
 
         bool wraps = double.IsFinite(maxWidth);
-        TextLayoutInput input = CreateInput(text, wraps, new SizeF(wraps ? (float)Math.Max(maxWidth, 1) : 0, 0));
-        TextLayout layout = _layOut(input, text.IsTitle);
-        var block = new ChartTextBlock(text, input, layout, GetBounds(layout)) { CreateBody = () => CreateBody(text, wraps), RotationDegrees = rotationDegrees ?? text.RotationDegrees };
+        TextBoxSettings box;
+        TextLayout layout;
+        if (!wraps && _getLight is not null && IsLine(text) && GetLight(text) is { Layouts: { } layouts } light)
+        {
+            (box, layout) = (light.Box, layouts.GetOrLayout(text.Text, _ct));
+        }
+        else
+        {
+            TextLayoutInput input = CreateInput(text, wraps, new SizeF(wraps ? (float)Math.Max(maxWidth, 1) : 0, 0));
+            (box, layout) = (input.Box, _layOut(input, text.IsTitle));
+        }
+
+        var block = new ChartTextBlock(this, text, box, layout, GetBounds(layout), wraps) { RotationDegrees = rotationDegrees ?? text.RotationDegrees };
         _blocks.Add((text, maxWidth, rotationDegrees), block);
         return block;
     }
 
+    private (TextBoxSettings Box, LineLayouts? Layouts) GetLight(ChartTextInput text)
+    {
+        (ChartTextStyle, TextAlignment, bool) key = (GetShared(text.Style), text.Alignment, text.IsTitle);
+        if (!_light.TryGetValue(key, out (TextBoxSettings Box, LineLayouts? Layouts) known))
+        {
+            TextLayoutInput input = CreateInput(text, wraps: false, default);
+            known = (input.Box, _getLight!(input, text.IsTitle));
+            _light.Add(key, known);
+        }
+
+        return known;
+    }
+
+    /// <summary>Makes room for a number of texts at once.</summary>
+    internal void Reserve(int count)
+    {
+        _ = _blocks.EnsureCapacity(count);
+    }
+
+    private ChartTextStyle GetShared(ChartTextStyle style)
+    {
+        if (_styles.TryGetValue(style, out ChartTextStyle? known))
+        {
+            return known;
+        }
+
+        _styles.Add(style, style);
+        return style;
+    }
+
     private TextLayoutInput CreateInput(ChartTextInput text, bool wraps, SizeF size)
     {
-        (ChartTextStyle, TextAlignment, bool) key = (text.Style, text.Alignment, wraps);
+        (ChartTextStyle, TextAlignment, bool) key = (GetShared(text.Style), text.Alignment, wraps);
         bool isLine = IsLine(text);
         if (isLine && _lines.TryGetValue(key, out TextLayoutInput? known))
         {
@@ -172,7 +240,8 @@ internal sealed class ChartTextMeasurer
         return !text.IsRich && text.Text.Length > 0 && !text.Text.AsSpan().ContainsAnyInRange('\0', '\u001F') && !text.Text.AsSpan().ContainsAny('\u0085', '\u2028', '\u2029');
     }
 
-    private TextBody CreateBody(ChartTextInput text, bool wraps)
+    /// <summary>Makes the body of a text, on a shape of its own.</summary>
+    internal TextBody CreateBody(ChartTextInput text, bool wraps)
     {
         TextBody body = text.CreateBody(wraps);
         if (_theme is not null)
@@ -206,6 +275,7 @@ internal sealed class ChartTextMeasurer
     /// <summary>Lays out a short text on one line, once for each text and formatting.</summary>
     internal ChartTextBlock MeasureLabel(string text, ChartTextStyle style, double rotationDegrees = 0, TextAlignment alignment = TextAlignment.Center)
     {
+        style = GetShared(style);
         if (!_labels.TryGetValue((text, style, alignment), out ChartTextInput? input))
         {
             input = new ChartTextInput(text, style) { Alignment = alignment };

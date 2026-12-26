@@ -20,7 +20,7 @@ internal static class VisionRenderer
     /// <summary>Renders a slide.</summary>
     /// <param name="slide">The slide.</param>
     /// <param name="options">The options.</param>
-    /// <param name="fonts">The fonts, or <see langword="null"/> for those of the system.</param>
+    /// <param name="fonts">The fonts, or <see langword="null"/> for those that the presentation was loaded with (<see cref="LoadOptions.Fonts"/>).</param>
     /// <param name="ct">A token that cancels the rendering.</param>
     internal static VisionImage Render(Slide slide, VisionRenderOptions options, IFontProvider? fonts, CancellationToken ct)
     {

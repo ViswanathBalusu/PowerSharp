@@ -112,4 +112,18 @@ At the detail level Full, `chart.layout.trace` lists what the engine decided, in
 | `Accessibility.MaxDataTableCells` | The most cells of this table (2,000). |
 | `Accessibility.UseSummaryAltText` | A chart without alternative text gets a summary of its data as one (default true). |
 
+In JSON the first three are the optional object `charts`, whose members keep their defaults when they are left out and which refuses other members:
+
+```json
+{ "charts": { "colorVisionSafe": true, "resolveLabelCollisions": true, "dataTable": "always" } }
+```
+
+| Where | How |
+|---|---|
+| Tool `render_slide` | the argument `charts` |
+| Tool `export_presentation` and `ExportOperations` | the member `charts` of the request, for every format that draws charts; the schema is `export-request` |
+| `VisionRenderOptions.FromJson` | the member `charts`, which becomes `Render.Charts` |
+
+`dataTable` is `off`, `auto` or `always`, and matters only to a tagged file: an image has no table for screen readers. In code `VisionChartOptions` is the same object.
+
 To keep such a change in the deck, use `setSeriesFormat` or `setDataLabels`.

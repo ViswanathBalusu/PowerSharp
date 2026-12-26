@@ -41,10 +41,10 @@ public sealed partial class Workbook : IDisposable
     private WorkbookPalette? _palette;
     private bool _disposed;
 
-    private Workbook(WorkbookOpenOptions options)
+    private Workbook(WorkbookOpenOptions options, CancellationToken cancellationToken)
     {
         _options = options;
-        _scope = new OperationScope(ResourceLimits.Server, options.Diagnostics.CreateReporter());
+        _scope = new OperationScope(ResourceLimits.Server, options.Diagnostics.CreateReporter(), cancellation: cancellationToken);
         _blobs = new BlobStore(BlobStoreOptions.Default, _scope.Diagnostics);
         Worksheets = _sheets.AsReadOnly();
         DefinedNames = _names.AsReadOnly();
@@ -95,6 +95,7 @@ public sealed partial class Workbook : IDisposable
     /// <summary>Opens the workbook of a stream.</summary>
     /// <param name="stream">The stream, which is read from its position to its end and not closed.</param>
     /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>
+    /// <param name="cancellationToken">Stops the reading, also that of cells that are read later: a workbook whose token was cancelled can only be disposed.</param>
     /// <returns>The workbook, which the caller disposes.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="stream"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="stream"/> cannot be read, or an option is invalid.</exception>
@@ -103,17 +104,19 @@ public sealed partial class Workbook : IDisposable
     /// <exception cref="EncryptedDocumentException">The workbook is encrypted and no password was given.</exception>
     /// <exception cref="InvalidPasswordException">The password is wrong.</exception>
     /// <exception cref="ResourceLimitExceededException">A limit is exceeded.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
 #pragma warning disable RS0026 // The overloads differ in the type of the first parameter, so no call is ambiguous, and all of them are new.
-    public static Workbook Open(Stream stream, WorkbookOpenOptions? options = null)
+    public static Workbook Open(Stream stream, WorkbookOpenOptions? options = null, CancellationToken cancellationToken = default)
 #pragma warning restore RS0026
     {
         ArgumentNullException.ThrowIfNull(stream);
-        return Create(options, blobs => ImportSource.FromStream(stream, blobs));
+        return Create(options, blobs => ImportSource.FromStream(stream, blobs), cancellationToken);
     }
 
     /// <summary>Opens a workbook file.</summary>
     /// <param name="path">The path of the file.</param>
     /// <param name="options">The options, or <see langword="null"/> for the defaults.</param>
+    /// <param name="cancellationToken">Stops the reading, also that of cells that are read later: a workbook whose token was cancelled can only be disposed.</param>
     /// <returns>The workbook, which the caller disposes.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="path"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="path"/> is empty, or an option is invalid.</exception>
@@ -123,12 +126,13 @@ public sealed partial class Workbook : IDisposable
     /// <exception cref="EncryptedDocumentException">The workbook is encrypted and no password was given.</exception>
     /// <exception cref="InvalidPasswordException">The password is wrong.</exception>
     /// <exception cref="ResourceLimitExceededException">A limit is exceeded.</exception>
+    /// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled.</exception>
 #pragma warning disable RS0026 // The overloads differ in the type of the first parameter, so no call is ambiguous, and all of them are new.
-    public static Workbook Open(string path, WorkbookOpenOptions? options = null)
+    public static Workbook Open(string path, WorkbookOpenOptions? options = null, CancellationToken cancellationToken = default)
 #pragma warning restore RS0026
     {
         ArgumentException.ThrowIfNullOrEmpty(path);
-        return Create(options, blobs => ImportSource.FromPath(path, blobs));
+        return Create(options, blobs => ImportSource.FromPath(path, blobs), cancellationToken);
     }
 
     /// <summary>Finds a worksheet or chart sheet by its name, without regard to case.</summary>
@@ -187,11 +191,11 @@ public sealed partial class Workbook : IDisposable
         return _sheets.Find(sheet => ReferenceEquals(sheet.Cells, worksheet))!;
     }
 
-    private static Workbook Create(WorkbookOpenOptions? options, Func<BlobStore, ImportSource> source)
+    private static Workbook Create(WorkbookOpenOptions? options, Func<BlobStore, ImportSource> source, CancellationToken cancellationToken)
     {
         options ??= WorkbookOpenOptions.Default;
         options.Validate();
-        var workbook = new Workbook(options);
+        var workbook = new Workbook(options, cancellationToken);
         try
         {
             workbook.Load(source(workbook._blobs));

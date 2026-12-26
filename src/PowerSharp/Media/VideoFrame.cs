@@ -19,9 +19,11 @@ public sealed partial class VideoFrame : MediaFrame
     }
 
     /// <summary>Gets <see cref="ShapeKind.Video"/>.</summary>
+    /// <remarks>Maps to <c>a:videoFile</c> and <c>a:quickTimeFile</c> (ECMA-376 Part 1, PresentationML).</remarks>
     public override ShapeKind Kind => ShapeKind.Video;
 
     /// <summary>Gets <see cref="MediaKind.Video"/>.</summary>
+    /// <remarks>Maps to <c>a:videoFile</c> and <c>a:quickTimeFile</c> (ECMA-376 Part 1, PresentationML).</remarks>
     public override MediaKind MediaKind => MediaKind.Video;
 
     private protected override MediaFrame CreateCopy(Lazy<MediaSource>? read)

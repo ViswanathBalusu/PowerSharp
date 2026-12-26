@@ -11,6 +11,7 @@ using PowerSharp.Primitives.Blobs;
 namespace PowerSharp.Media;
 
 /// <summary>Whether a media asset is sound or moving pictures.</summary>
+/// <remarks>Maps to <c>a:audioFile</c> and <c>a:videoFile</c> (ECMA-376 Part 1, PresentationML).</remarks>
 public enum MediaKind
 {
     /// <summary>Sound (<c>a:audioFile</c>, <c>a:wavAudioFile</c>).</summary>
@@ -24,6 +25,7 @@ public enum MediaKind
 /// One embedded audio or video content of a presentation, an item of <see cref="PowerSharp.Presentation.Media"/> (spec 15 section 3.2,
 /// FR-MED-001, FR-MED-005). The bytes stay in the package or the blob store until they are asked for.
 /// </summary>
+/// <remarks>Holds a part that a relationship of the type audio or video (ECMA-376 Part 1) or <c>p14:media</c> ([MS-PPTX]) refers to.</remarks>
 public sealed class MediaAsset : ModelNode
 {
     private readonly Presentation _home;
@@ -71,6 +73,7 @@ public sealed class MediaAsset : ModelNode
     /// The first use of a part of a loaded file brings it into the blob store once.
     /// </summary>
     /// <exception cref="ObjectDisposedException">The presentation has been disposed.</exception>
+    /// <remarks>Reads the headers of ISO/IEC 14496-12, RIFF, ASF and MPEG audio only.</remarks>
     public MediaProbeInfo? Probe
     {
         get

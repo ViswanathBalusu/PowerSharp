@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading;
 
 namespace PowerSharp.AgentInterface.Operations.Objects;
 
@@ -14,7 +15,7 @@ internal sealed class ObjectOperationModule : IOperationModule
     {
     }
 
-    internal static ObjectOperationModule Instance { get; } = new();
+    internal static ObjectOperationModule Instance => LazyInitializer.EnsureInitialized(ref field, static () => new ObjectOperationModule());
 
     public string Name => "PowerSharp.Objects";
 

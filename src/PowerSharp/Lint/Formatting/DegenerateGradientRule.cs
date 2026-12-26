@@ -4,6 +4,7 @@ using System.Buffers;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using System.Threading;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Formatting;
 using PowerSharp.Formatting;
@@ -17,11 +18,11 @@ namespace PowerSharp.AgentInterface.Lint.Style;
 /// <summary>What the formatting lint rules of chapter 10 share.</summary>
 internal static class StyleRules
 {
-    internal static ILintRule[] All { get; } =
+    internal static ILintRule[] All => LazyInitializer.EnsureInitialized(ref field, static () =>
     [
         new DegenerateGradientRule(), new InvisibleShapeRule(), new NearInvisibleFillRule(), new ThinLineRule(), new DistortedPictureFillRule(),
         new EffectRadiusRule(), new ApproximateRenderingRule(), new UnresolvedLinkedImageRule(), new LowResolutionFillRule(), new EffectClutterRule(),
-    ];
+    ]);
 
     /// <summary>Every shape of the slide with a fill, line and effects of its own: auto shapes, connectors and pictures.</summary>
     internal static IEnumerable<Shape> Formatted(LintContext context)
@@ -89,7 +90,7 @@ internal sealed class DegenerateGradientRule : ILintRule
             var buffer = new ArrayBufferWriter<byte>();
             using (var writer = new Utf8JsonWriter(buffer))
             {
-                ColorLiteral.Write(writer, gradient.Stops[0].Color);
+                ColorLiteralJson.Write(writer, gradient.Stops[0].Color);
             }
 
             var reference = ElementRef.Of(shape);

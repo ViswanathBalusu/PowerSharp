@@ -1,0 +1,202 @@
+{
+  "schemaVersion": 1,
+  "license": "MIT",
+  "author": "PowerSharp team",
+  "purpose": "SVG files written by hand, one subject of the static part of SVG 1.1 in each, and icons, with pictures of a browser at twice the size (T14.26.03, TR-IMG-012). render.py makes the pictures and this file. The test suite of the W3C is not here.",
+  "browser": "Google Chrome 159.0.8154.113",
+  "files": [
+    {
+      "path": "static/clip-paths.svg",
+      "sha256": "86f5a1bbac17360dcfd03efec8fda0c5f6e5287fd0e3fbbd1dde2ac9ec337f0c",
+      "reference": "references/static-clip-paths.png"
+    },
+    {
+      "path": "static/css-cascade.svg",
+      "sha256": "0b63e4fe3dbc6d23a62c73b647bab6689ec10ab73bbafd5894e6ec6cba42f21a",
+      "reference": "references/static-css-cascade.png"
+    },
+    {
+      "path": "static/fill-rules.svg",
+      "sha256": "fa9868ffaa681c5fc18c23962c894490c5351a41bd1430f78c2808857d97ae53",
+      "reference": "references/static-fill-rules.png"
+    },
+    {
+      "path": "static/filters-basic.svg",
+      "sha256": "0c3b6822a800ed79fb4cc5c09d54c51d6afec50b8656506a65b1a4ec459fd2ec",
+      "reference": "references/static-filters-basic.png"
+    },
+    {
+      "path": "static/filters-pixels.svg",
+      "sha256": "1a3529bdd46c5754178d5d04d1cac2d3a32a2950f71e90e5b62078cbd5fd1719",
+      "reference": "references/static-filters-pixels.png",
+      "open": "SvgDocument.Interpret has no rasterizer, so a filter that needs pixels is left out with PS1410."
+    },
+    {
+      "path": "static/gradient-linear.svg",
+      "sha256": "83470fcb515ba7cc1a7648ad0419bb24a0d3fa5ba6a6bcb9776763f2ace06f93",
+      "reference": "references/static-gradient-linear.png"
+    },
+    {
+      "path": "static/gradient-radial.svg",
+      "sha256": "a2a014c704b30a5275e59486074a0eeb1232a30e51b230b3dbd504f955f4bab6",
+      "reference": "references/static-gradient-radial.png"
+    },
+    {
+      "path": "static/image-embedded.svg",
+      "sha256": "b194c311047ec89626687131cb8805ccb0842d88070b76defcecfd7f61b01841",
+      "reference": "references/static-image-embedded.png",
+      "open": "SvgDocument.Interpret does not draw image elements."
+    },
+    {
+      "path": "static/markers.svg",
+      "sha256": "9b56b5ebe8e18c137ed7c463d0432dbe49a6de1f6e375cad0a710203238cf3a0",
+      "reference": "references/static-markers.png"
+    },
+    {
+      "path": "static/masks.svg",
+      "sha256": "bf75f076cf702c093bf4595ab71440f361c23fa08f2c43cfcd3412fa1e88b6cd",
+      "reference": "references/static-masks.png"
+    },
+    {
+      "path": "static/nested-viewports.svg",
+      "sha256": "708861067249d140a7fd3020d8339ff12c9f486f9e0915c21a92fcb510a92b1e",
+      "reference": "references/static-nested-viewports.png"
+    },
+    {
+      "path": "static/opacity-groups.svg",
+      "sha256": "19cc09371f1e638a8d9a92bfaf5c67113eba7020e7f5d4656dd88bb90c7217f7",
+      "reference": "references/static-opacity-groups.png"
+    },
+    {
+      "path": "static/path-arcs.svg",
+      "sha256": "02d16a2621df67739fe6f03af59b64210d87b23bf6226d384d97836a8de705bf",
+      "reference": "references/static-path-arcs.png"
+    },
+    {
+      "path": "static/path-curves.svg",
+      "sha256": "23b0d2b609eb9c453cbe39a06b09ffb3e49bb447af5f134d3b78239f7fd72a99",
+      "reference": "references/static-path-curves.png"
+    },
+    {
+      "path": "static/patterns-fraction.svg",
+      "sha256": "2fa55c47e9d6cbde56ecfd8a76b72b7258e2c96f6319110ea68eddf83ab3565d",
+      "reference": "references/static-patterns-fraction.png",
+      "open": "The raster backend draws the pattern tile of 17.2 pixels 17 pixels wide, so the tiles drift from their places."
+    },
+    {
+      "path": "static/patterns.svg",
+      "sha256": "8e76f3799f6d8428fa8c406b06186ed3b2f93776b1a97b8ddaa33e5125901688",
+      "reference": "references/static-patterns.png"
+    },
+    {
+      "path": "static/shapes-basic.svg",
+      "sha256": "9a9a96d5c7ac6d5d8effd5fc332f7936a0dea443089b39f5221cd9c5fb4b12c2",
+      "reference": "references/static-shapes-basic.png"
+    },
+    {
+      "path": "static/shapes-rounded.svg",
+      "sha256": "7d71bde0795a30da8cba852f222cd4bd9e2b312af0d3710b68bfce24a92b1da7",
+      "reference": "references/static-shapes-rounded.png"
+    },
+    {
+      "path": "static/stroke-caps-joins.svg",
+      "sha256": "f435277a799c6cf5189f53b1911919df2d1c7b3d74ee5667e4693778ddae4f47",
+      "reference": "references/static-stroke-caps-joins.png"
+    },
+    {
+      "path": "static/stroke-dashes.svg",
+      "sha256": "6c138ac1924e9b31568afc8f4369b6f290a0e0898e85be468a8ed3260d741f26",
+      "reference": "references/static-stroke-dashes.png"
+    },
+    {
+      "path": "static/stroke-miter-limit.svg",
+      "sha256": "c0b2eafe9a628c47e735d08569850e87a0b1f83ffb4d241e53674d34fbe9de5a",
+      "reference": "references/static-stroke-miter-limit.png"
+    },
+    {
+      "path": "static/transforms.svg",
+      "sha256": "18db7923cb5f5ab7aa0081a4a46f611f7aacc73c46e7a552f2816f2c2165831d",
+      "reference": "references/static-transforms.png"
+    },
+    {
+      "path": "static/use-symbol.svg",
+      "sha256": "c7e00f128a5bada240df5ebaead73a8a4b04de38e23d8ef1e1c79886efc463fe",
+      "reference": "references/static-use-symbol.png"
+    },
+    {
+      "path": "static/visibility-switch.svg",
+      "sha256": "81dff80d9ecf1dc0f76934be49a2c8dc4e6f618413f91638f3c94020ea9c6ba5",
+      "reference": "references/static-visibility-switch.png"
+    },
+    {
+      "path": "icons/calendar.svg",
+      "sha256": "af0b3109e0b5fd6e3831a462db73b214466e9d781c4b864c7d168182c8574d91",
+      "reference": "references/icons-calendar.png"
+    },
+    {
+      "path": "icons/chart.svg",
+      "sha256": "1e09665514921ba00278739daf315cfd06f5f7435df1d1dc596321d483297ef8",
+      "reference": "references/icons-chart.png"
+    },
+    {
+      "path": "icons/cloud.svg",
+      "sha256": "ae270a696d9c621a94a23159a64a1c55f14eec44758d1f93acf9d9c6f3de1b03",
+      "reference": "references/icons-cloud.png"
+    },
+    {
+      "path": "icons/gear.svg",
+      "sha256": "dfc33813902151227cf7da0f1c6ab0f0a3ecc7e29ed3cad46d710c33f827834e",
+      "reference": "references/icons-gear.png"
+    },
+    {
+      "path": "icons/heart.svg",
+      "sha256": "26676cb08df75b247f53c82598a27a3d2bb64070ab5bfce44e4c4a0b1c7b7ac4",
+      "reference": "references/icons-heart.png"
+    },
+    {
+      "path": "icons/home.svg",
+      "sha256": "25614f8658d4da2fa8a82da5662a7ae6fb4407a3a736d6953f1d9fdd465b6548",
+      "reference": "references/icons-home.png"
+    },
+    {
+      "path": "icons/lock.svg",
+      "sha256": "37687d3342806b410a8d8d76c78b50f44d2e72825be89b95645258b17e191a5b",
+      "reference": "references/icons-lock.png"
+    },
+    {
+      "path": "icons/mail.svg",
+      "sha256": "6a61e4b7c9161132210ad95fd5a546015d51a176328f76d314c48199cbf2d3b4",
+      "reference": "references/icons-mail.png"
+    },
+    {
+      "path": "icons/search.svg",
+      "sha256": "64c7fd1b8898316d6a6f47b20a21181d19b38ed7f1ea9045abb3cb5d1029fdf9",
+      "reference": "references/icons-search.png"
+    },
+    {
+      "path": "icons/star.svg",
+      "sha256": "4a73100a53ef83e3796aad68b313b7e2d0492a2fbe95c43edd455b27470b25f2",
+      "reference": "references/icons-star.png"
+    },
+    {
+      "path": "icons/trash.svg",
+      "sha256": "7376e11850efc25b1b375dfd467a453d9b098c33f9f982e4f5b4de533e93c9b4",
+      "reference": "references/icons-trash.png"
+    },
+    {
+      "path": "icons/two-tone.svg",
+      "sha256": "efcd3e313de3b35951c51b8494fee4a971b6e0dee41e371e8895758132adda0b",
+      "reference": "references/icons-two-tone.png"
+    },
+    {
+      "path": "icons/user.svg",
+      "sha256": "e0ff50fbb00d038d2176f9bdfee97ed466b5e414b821009dcf92c4b4a94dfe65",
+      "reference": "references/icons-user.png"
+    },
+    {
+      "path": "icons/wifi.svg",
+      "sha256": "0f59b0db8cd3436973d30d573ced0ea3dd729e3b1081a74810d73b8940765966",
+      "reference": "references/icons-wifi.png"
+    }
+  ]
+}

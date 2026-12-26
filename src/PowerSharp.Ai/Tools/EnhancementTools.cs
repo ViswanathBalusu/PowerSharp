@@ -39,9 +39,11 @@ internal static class Enhancements
         "isDryRun": { "type": "boolean", "description": "Whether nothing was kept." }
         """;
 
+    private static readonly Lazy<JsonElement> s_newDeckSchema = new(static () => ToolSchemas.Output(NewDeckProperties, "\"created\",\"isDryRun\""));
+
     internal static ToolAnnotations Makes { get; } = new(ReadOnly: false, Destructive: false, Idempotent: false, OpenWorld: false);
 
-    internal static JsonElement NewDeckSchema { get; } = ToolSchemas.Output(NewDeckProperties, "\"created\",\"isDryRun\"");
+    internal static JsonElement NewDeckSchema => s_newDeckSchema.Value;
 
     /// <summary>The input schema of a tool that is one operation: the named members as the schema of the operation has them.</summary>
     internal static JsonElement OperationInput(string operation, string extra, string[] required, params string[] members)
@@ -258,9 +260,9 @@ internal abstract class NewDeckTool<TArguments>(ToolDefinition definition, Tools
 }
 
 /// <summary><c>diff_decks</c>: what differs between two open decks (FR-ENH-001).</summary>
-internal sealed class DiffDecksToolFunction(ToolsetOptions options) : Tool<DiffArguments>(s_definition, options, ToolJsonContext.Default.DiffArguments)
+internal sealed class DiffDecksToolFunction(ToolsetOptions options) : Tool<DiffArguments>(s_definition.Value, options, ToolJsonContext.Default.DiffArguments)
 {
-    private static readonly ToolDefinition s_definition = new(
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         "diff_decks",
         "Compare decks",
         "Lists what differs between two open decks. includeVisual adds pictures of the changed slides. Example: {\"before\":\"deck-…\",\"after\":\"deck-…\"}",
@@ -278,7 +280,7 @@ internal sealed class DiffDecksToolFunction(ToolsetOptions options) : Tool<DiffA
             "morePictures": { "type": "boolean", "description": "true when more slides changed than have a picture." }
             """,
             "sarif"),
-        ToolAnnotations.Reads);
+        ToolAnnotations.Reads));
 
     private protected override async ValueTask<ToolOutcome> RunAsync(DiffArguments arguments, JsonElement json, CancellationToken cancellationToken)
     {
@@ -312,9 +314,9 @@ internal sealed class DiffDecksToolFunction(ToolsetOptions options) : Tool<DiffA
 }
 
 /// <summary><c>merge_decks</c>: the changes of two decks that come from one (FR-ENH-004, FR-ENH-904).</summary>
-internal sealed class MergeDecksToolFunction(ToolsetOptions options) : NewDeckTool<MergeArguments>(s_definition, options, ToolJsonContext.Default.MergeArguments)
+internal sealed class MergeDecksToolFunction(ToolsetOptions options) : NewDeckTool<MergeArguments>(s_definition.Value, options, ToolJsonContext.Default.MergeArguments)
 {
-    private static readonly ToolDefinition s_definition = new(
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         "merge_decks",
         "Merge decks",
         "Merges the changes of two decks that both come from a base deck into a new deck. The three decks stay as they are. With policy fail, the default, conflicts make no deck; the report lists them. Example: {\"base\":\"deck-…\",\"ours\":\"deck-…\",\"theirs\":\"deck-…\"}",
@@ -326,7 +328,7 @@ internal sealed class MergeDecksToolFunction(ToolsetOptions options) : NewDeckTo
             {{Enhancements.DryRunProperty}}
             """, "\"base\",\"ours\",\"theirs\""),
         Enhancements.NewDeckSchema,
-        new ToolAnnotations(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: false));
+        new ToolAnnotations(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: false)));
 
     private protected override async ValueTask<ToolOutcome> RunAsync(MergeArguments arguments, JsonElement json, CancellationToken cancellationToken)
     {
@@ -400,22 +402,22 @@ internal sealed class AddProvenanceToolFunction : OperationTool
 }
 
 /// <summary><c>sanitize_document</c>: the operation <c>sanitizeDocument</c> as a tool of its own (FR-ENH-902). Its result names places and never values (FR-ENH-901).</summary>
-internal sealed class SanitizeToolFunction(ToolsetOptions options) : OperationTool("sanitizeDocument", s_definition, options)
+internal sealed class SanitizeToolFunction(ToolsetOptions options) : OperationTool("sanitizeDocument", s_definition.Value, options)
 {
-    private static readonly ToolDefinition s_definition = new(
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         "sanitize_document",
         "Sanitize document",
         "Removes hidden and personal data from a deck, such as notes, comments, hidden slides, personal properties and macros. It cannot be taken back once the deck is saved: run inspect_document first, and set dryRun to see what would go. Example: {\"categories\":[\"speakerNotes\",\"comments\"]}",
         Enhancements.OperationInput(
             "sanitizeDocument", ToolSchemas.DeckProperty + "," + Enhancements.DryRunProperty, ["categories"], "categories", "piiPatterns", "mask"),
         ToolSchemas.Published("apply-result"),
-        new ToolAnnotations(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: false));
+        new ToolAnnotations(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: false)));
 }
 
 /// <summary><c>bind_template</c>: data into the markers of a deck, in the deck or into a new one (FR-ENH-040, FR-ENH-904).</summary>
-internal sealed class BindTemplateToolFunction(ToolsetOptions options) : BatchTool(s_definition, options)
+internal sealed class BindTemplateToolFunction(ToolsetOptions options) : BatchTool(s_definition.Value, options)
 {
-    private static readonly ToolDefinition s_definition = new(
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         "bind_template",
         "Bind template",
         "Fills the markers of a template, such as {{ name }}, with data. extract_binding_schema says which data it takes. asNewDeck fills a copy and leaves the template as it is. Example: {\"data\":{\"name\":\"Q3\"},\"asNewDeck\":true}",
@@ -433,7 +435,7 @@ internal sealed class BindTemplateToolFunction(ToolsetOptions options) : BatchTo
             "report": { "type": "object", "description": "What was bound." }
             """,
             "created", "isDryRun"),
-        Enhancements.Makes);
+        Enhancements.Makes));
 
     private protected override async ValueTask<ToolOutcome> RunAsync(JsonElement arguments, CancellationToken cancellationToken)
     {
@@ -472,15 +474,15 @@ internal sealed class BindTemplateToolFunction(ToolsetOptions options) : BatchTo
 }
 
 /// <summary><c>extract_binding_schema</c>: the data that a template takes (FR-ENH-903).</summary>
-internal sealed class BindingSchemaToolFunction(ToolsetOptions options) : Tool<DeckArguments>(s_definition, options, ToolJsonContext.Default.DeckArguments)
+internal sealed class BindingSchemaToolFunction(ToolsetOptions options) : Tool<DeckArguments>(s_definition.Value, options, ToolJsonContext.Default.DeckArguments)
 {
-    private static readonly ToolDefinition s_definition = new(
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         "extract_binding_schema",
         "Extract binding schema",
         "Says which data a template takes, as a JSON Schema in the member schema. Fill the template with bind_template. Example: {}",
         ToolSchemas.Input(ToolSchemas.DeckProperty),
         ToolSchemas.Output("\"schema\": { \"type\": \"object\", \"description\": \"The JSON Schema of the data.\" }", "\"schema\""),
-        ToolAnnotations.Reads);
+        ToolAnnotations.Reads));
 
     private protected override async ValueTask<ToolOutcome> RunAsync(DeckArguments arguments, JsonElement json, CancellationToken cancellationToken)
     {
@@ -498,9 +500,9 @@ internal sealed class BindingSchemaToolFunction(ToolsetOptions options) : Tool<D
 }
 
 /// <summary><c>import_markdown</c>: a new deck from Markdown (FR-ENH-060, FR-ENH-902).</summary>
-internal sealed class ImportMarkdownToolFunction(ToolsetOptions options) : NewDeckTool<MarkdownArguments>(s_definition, options, ToolJsonContext.Default.MarkdownArguments)
+internal sealed class ImportMarkdownToolFunction(ToolsetOptions options) : NewDeckTool<MarkdownArguments>(s_definition.Value, options, ToolJsonContext.Default.MarkdownArguments)
 {
-    private static readonly ToolDefinition s_definition = new(
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         "import_markdown",
         "Import Markdown",
         "Makes a new deck from Markdown. Headings and thematic breaks start slides; lists, tables and code become slide content. It opens no file and no address that the text names. Example: {\"markdown\":\"# Plan\\n\\n- Grow\"}",
@@ -511,7 +513,7 @@ internal sealed class ImportMarkdownToolFunction(ToolsetOptions options) : NewDe
             {{Enhancements.DryRunProperty}}
             """, "\"markdown\""),
         Enhancements.NewDeckSchema,
-        Enhancements.Makes);
+        Enhancements.Makes));
 
     private protected override async ValueTask<ToolOutcome> RunAsync(MarkdownArguments arguments, JsonElement json, CancellationToken cancellationToken)
     {
@@ -534,15 +536,15 @@ internal sealed class ImportMarkdownToolFunction(ToolsetOptions options) : NewDe
 }
 
 /// <summary><c>pseudo_localize</c>: a copy of a deck with longer text, to find what overflows after translation (FR-ENH-144).</summary>
-internal sealed class PseudoLocalizeToolFunction(ToolsetOptions options) : PowerSharpToolFunction(s_definition, options)
+internal sealed class PseudoLocalizeToolFunction(ToolsetOptions options) : PowerSharpToolFunction(s_definition.Value, options)
 {
-    private static readonly ToolDefinition s_definition = new(
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         "pseudo_localize",
         "Pseudo-localize",
         "Makes a new deck whose text is longer and marked, to find what will not fit after translation. Lint it with PSL4010 or look at it. The deck stays as it is. Example: {\"factor\":1.4}",
         Enhancements.OperationInput("pseudoLocalize", ToolSchemas.DeckProperty + "," + Enhancements.DryRunProperty, [], "factor", "targets"),
         Enhancements.NewDeckSchema,
-        Enhancements.Makes);
+        Enhancements.Makes));
 
     private protected override async ValueTask<ToolOutcome> RunAsync(JsonElement arguments, CancellationToken cancellationToken)
     {
@@ -564,9 +566,9 @@ internal sealed class PseudoLocalizeToolFunction(ToolsetOptions options) : Power
 }
 
 /// <summary><c>preview_reflow</c>: pictures of the slides at another size, without changing the deck (FR-ENH-903).</summary>
-internal sealed class PreviewReflowToolFunction(ToolsetOptions options) : PowerSharpToolFunction(s_definition, options)
+internal sealed class PreviewReflowToolFunction(ToolsetOptions options) : PowerSharpToolFunction(s_definition.Value, options)
 {
-    private static readonly ToolDefinition s_definition = new(
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         "preview_reflow",
         "Preview slide size",
         "Shows the slides as resizeSlides would make them, without changing the deck: one picture for each slide, with what moved marked. Example: {\"size\":\"screen4x3\",\"mode\":\"reflow\",\"slides\":[\"slide:256\"]}",
@@ -578,7 +580,7 @@ internal sealed class PreviewReflowToolFunction(ToolsetOptions options) : PowerS
             ["size", "mode"],
             "size", "mode"),
         ToolSchemas.Published("reflow-preview"),
-        ToolAnnotations.Reads);
+        ToolAnnotations.Reads));
 
     private const int MaxSlides = 8;
 
@@ -609,17 +611,17 @@ internal sealed class PreviewReflowToolFunction(ToolsetOptions options) : PowerS
 }
 
 /// <summary><c>export_deck_as_code</c>: the deck as one JSON document (FR-ENH-024).</summary>
-internal sealed class ExportDeckAsCodeToolFunction(ToolsetOptions options) : Tool<DeckArguments>(s_definition, options, ToolJsonContext.Default.DeckArguments)
+internal sealed class ExportDeckAsCodeToolFunction(ToolsetOptions options) : Tool<DeckArguments>(s_definition.Value, options, ToolJsonContext.Default.DeckArguments)
 {
     internal const string ToolName = "export_deck_as_code";
 
-    private static readonly ToolDefinition s_definition = new(
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         ToolName,
         "Export deck as code",
         "Returns the whole deck as one JSON document that import_deck_as_code reads back. Pictures that do not fit are named and not included. For reading slides, describe_presentation is smaller. Example: {}",
         ToolSchemas.Input(ToolSchemas.DeckProperty),
         ToolSchemas.Published("deck-as-code"),
-        ToolAnnotations.Reads);
+        ToolAnnotations.Reads));
 
     private protected override async ValueTask<ToolOutcome> RunAsync(DeckArguments arguments, JsonElement json, CancellationToken cancellationToken)
     {
@@ -646,9 +648,9 @@ internal sealed class ExportDeckAsCodeToolFunction(ToolsetOptions options) : Too
 }
 
 /// <summary><c>import_deck_as_code</c>: a new deck from the document of <c>export_deck_as_code</c> (FR-ENH-903, FR-ENH-904).</summary>
-internal sealed class ImportDeckAsCodeToolFunction(ToolsetOptions options) : NewDeckTool<DeckAsCodeArguments>(s_definition, options, ToolJsonContext.Default.DeckAsCodeArguments)
+internal sealed class ImportDeckAsCodeToolFunction(ToolsetOptions options) : NewDeckTool<DeckAsCodeArguments>(s_definition.Value, options, ToolJsonContext.Default.DeckAsCodeArguments)
 {
-    private static readonly ToolDefinition s_definition = new(
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         "import_deck_as_code",
         "Import deck as code",
         "Makes a new deck from a deck-as-code document, as export_deck_as_code returns it. get_schema with deck-as-code has its members. Give as document what export_deck_as_code returned. Example: {\"document\":{},\"dryRun\":true}",
@@ -657,7 +659,7 @@ internal sealed class ImportDeckAsCodeToolFunction(ToolsetOptions options) : New
             {{Enhancements.DryRunProperty}}
             """, "\"document\""),
         Enhancements.NewDeckSchema,
-        Enhancements.Makes);
+        Enhancements.Makes));
 
     private protected override async ValueTask<ToolOutcome> RunAsync(DeckAsCodeArguments arguments, JsonElement json, CancellationToken cancellationToken)
     {
@@ -668,9 +670,9 @@ internal sealed class ImportDeckAsCodeToolFunction(ToolsetOptions options) : New
 }
 
 /// <summary><c>export_xliff</c>: the text of a deck for translators (FR-ENH-140).</summary>
-internal sealed class ExportXliffToolFunction(ToolsetOptions options) : Tool<XliffArguments>(s_definition, options, ToolJsonContext.Default.XliffArguments)
+internal sealed class ExportXliffToolFunction(ToolsetOptions options) : Tool<XliffArguments>(s_definition.Value, options, ToolJsonContext.Default.XliffArguments)
 {
-    private static readonly ToolDefinition s_definition = new(
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         "export_xliff",
         "Export XLIFF",
         "Returns the text of a deck as an XLIFF 2.1 document for translators. Bring the translation back with the operation importXliff. Example: {\"language\":\"de-DE\"}",
@@ -680,7 +682,7 @@ internal sealed class ExportXliffToolFunction(ToolsetOptions options) : Tool<Xli
             "granularity": { "type": "string", "enum": ["paragraph", "shape"], "default": "paragraph", "description": "What one unit of the document holds." }
             """),
         ToolSchemas.Output("\"xliff\": { \"type\": \"string\", \"description\": \"The XLIFF document.\" }", "\"xliff\""),
-        ToolAnnotations.Reads);
+        ToolAnnotations.Reads));
 
     private protected override async ValueTask<ToolOutcome> RunAsync(XliffArguments arguments, JsonElement json, CancellationToken cancellationToken)
     {
@@ -698,9 +700,9 @@ internal sealed class ExportXliffToolFunction(ToolsetOptions options) : Tool<Xli
 }
 
 /// <summary><c>export_operation_log</c>: what was done to a deck (FR-ENH-260).</summary>
-internal sealed class ExportOperationLogToolFunction(ToolsetOptions options) : Tool<OperationLogArguments>(s_definition, options, ToolJsonContext.Default.OperationLogArguments)
+internal sealed class ExportOperationLogToolFunction(ToolsetOptions options) : Tool<OperationLogArguments>(s_definition.Value, options, ToolJsonContext.Default.OperationLogArguments)
 {
-    private static readonly ToolDefinition s_definition = new(
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         "export_operation_log",
         "Export operation log",
         "Returns the batches that changed a deck, one JSON object on each line, when the host keeps a log. from and to are deck versions. Example: {}",
@@ -715,7 +717,7 @@ internal sealed class ExportOperationLogToolFunction(ToolsetOptions options) : T
             "entries": { "type": "integer", "minimum": 0 }
             """,
             "\"log\",\"entries\""),
-        ToolAnnotations.Reads);
+        ToolAnnotations.Reads));
 
     private protected override async ValueTask<ToolOutcome> RunAsync(OperationLogArguments arguments, JsonElement json, CancellationToken cancellationToken)
     {
@@ -733,9 +735,9 @@ internal sealed class ExportOperationLogToolFunction(ToolsetOptions options) : T
 }
 
 /// <summary><c>estimate_rehearsal</c>: how long a talk takes (FR-ENH-280).</summary>
-internal sealed class EstimateRehearsalToolFunction(ToolsetOptions options) : Tool<RehearsalArguments>(s_definition, options, ToolJsonContext.Default.RehearsalArguments)
+internal sealed class EstimateRehearsalToolFunction(ToolsetOptions options) : Tool<RehearsalArguments>(s_definition.Value, options, ToolJsonContext.Default.RehearsalArguments)
 {
-    private static readonly ToolDefinition s_definition = new(
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         "estimate_rehearsal",
         "Estimate talk time",
         "Estimates how long it takes to present a deck, from its notes, transitions, animations and media, slide by slide. Example: {\"wordsPerMinute\":130}",
@@ -744,7 +746,7 @@ internal sealed class EstimateRehearsalToolFunction(ToolsetOptions options) : To
             "wordsPerMinute": { "type": "number", "minimum": 1, "maximum": 1000, "description": "How fast the speaker talks." }
             """),
         ToolSchemas.Published("rehearsal-report"),
-        ToolAnnotations.Reads);
+        ToolAnnotations.Reads));
 
     private protected override async ValueTask<ToolOutcome> RunAsync(RehearsalArguments arguments, JsonElement json, CancellationToken cancellationToken)
     {
@@ -763,9 +765,9 @@ internal sealed class EstimateRehearsalToolFunction(ToolsetOptions options) : To
 }
 
 /// <summary><c>read_provenance</c>: where the content of a deck comes from (FR-ENH-160), from the service of the host.</summary>
-internal sealed class ReadProvenanceToolFunction(ToolsetOptions options) : Tool<DeckArguments>(s_definition, options, ToolJsonContext.Default.DeckArguments)
+internal sealed class ReadProvenanceToolFunction(ToolsetOptions options) : Tool<DeckArguments>(s_definition.Value, options, ToolJsonContext.Default.DeckArguments)
 {
-    private static readonly ToolDefinition s_definition = new(
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         "read_provenance",
         "Read provenance",
         "Says which images of a deck carry signed provenance or say how they were made, and what AI made or changed by the records of the deck. Names in it come from the files. Example: {}",
@@ -778,7 +780,7 @@ internal sealed class ReadProvenanceToolFunction(ToolsetOptions options) : Tool<
             "aiRecords": { "type": "array", "items": { "type": "object" } }
             """,
             "\"deck\",\"imageCount\",\"images\",\"aiRecords\""),
-        ToolAnnotations.Reads);
+        ToolAnnotations.Reads));
 
     private protected override async ValueTask<ToolOutcome> RunAsync(DeckArguments arguments, JsonElement json, CancellationToken cancellationToken)
     {

@@ -97,6 +97,11 @@ public sealed class RenderSession : IDisposable
         ArgumentNullException.ThrowIfNull(presentation);
         ObjectDisposedException.ThrowIf(presentation.IsDisposed, presentation);
         RenderOptions used = options ?? new RenderOptions();
+        if (fonts is null)
+        {
+            used = SessionFonts.Resolve(presentation, used);
+        }
+
         var sessionFonts = SessionFonts.Create(presentation, used, fonts);
         var snapshot = new SessionSnapshot(presentation, used, sessionFonts.Provider);
         return new RenderSession(snapshot, sessionFonts, builder ?? SceneBuilder.Instance, new SessionCaches(caches) { Store = RenderCacheStage.Create(snapshot) });

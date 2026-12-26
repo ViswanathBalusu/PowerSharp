@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Collections.Generic;
+using System.Threading;
 using PowerSharp.AgentInterface.Lint;
 using PowerSharp.Export.Svg.Lint;
 using PowerSharp.Export.Web.Lint;
@@ -15,5 +16,5 @@ namespace PowerSharp.Conversion;
 public static class ExportLintModules
 {
     /// <summary>Gets the modules.</summary>
-    public static IReadOnlyList<ILintRuleModule> All { get; } = [new XpsLintModule(), new SvgLintModule(), new WebLintModule()];
+    public static IReadOnlyList<ILintRuleModule> All => LazyInitializer.EnsureInitialized(ref field, static () => [new XpsLintModule(), new SvgLintModule(), new WebLintModule()]);
 }

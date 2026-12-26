@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Xml;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats.Ppt.Drawing;
 using PowerSharp.Formats.Ppt.Masters;
@@ -142,6 +143,7 @@ internal static class ContentMasterReader
             _ = context.Presentation.PageIds.AssignNewId(layout);
             context.Layouts.Attach(owner.Master, layout);
             context.AddRoundTripLayout(masterId, number, layout);
+            payloads.Use.Layouts++;
         }
 
         foreach ((_, SlideLayout layout, ContentMaster? content) in layouts)
@@ -210,6 +212,12 @@ internal static class ContentMasterReader
                 part,
                 reader =>
                 {
+                    // In a damaged file the relationship can lead to another part.
+                    if (reader.MoveToContent() != XmlNodeType.Element || reader.LocalName != "sldLayout" || reader.NamespaceURI != PptxNames.PresentationMl)
+                    {
+                        return null;
+                    }
+
                     var layout = new SlideLayout(presentation);
                     _ = SlideLayoutPartMapper.Read(payloads.Context, reader, layout, part, options);
                     shapes.Complete(layout);

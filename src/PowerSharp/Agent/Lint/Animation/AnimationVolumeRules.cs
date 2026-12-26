@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Animations;
 using PowerSharp.Animation;
@@ -12,7 +13,7 @@ namespace PowerSharp.AgentInterface.Lint.Animations;
 /// <summary>PSL2001 (effects per slide), PSL2002 (length and click steps) and PSL2012 (very short and very long effects), spec 20 section 12.4.</summary>
 internal static class AnimationVolumeRules
 {
-    internal static ILintRule[] All { get; } = [new EffectCount(), new Length(), new Durations()];
+    internal static ILintRule[] All => LazyInitializer.EnsureInitialized(ref field, static () => [new EffectCount(), new Length(), new Durations()]);
 
     private static SetAnimationTimingOperation Duration(SlideEffect effect, long milliseconds)
     {

@@ -52,7 +52,9 @@ impl Executor<'_, '_, '_> {
         let (width, height) = (side(pixels.width()), side(pixels.height()));
         let bytes = drawn.values_mut().as_flattened_mut();
         if let Some(mut target) = SurfaceMut::from_slice(bytes, width, height) {
-            self.draw_sub_list(mask.sub_list, &transform, &mut target)?;
+            let [x, y] = self.execution.grid;
+            let grid = [x.wrapping_add(pixels.left), y.wrapping_add(pixels.top)];
+            self.draw_sub_list(mask.sub_list, &transform, grid, &mut target)?;
         }
         let threads = (self.execution.crew, LIGHT);
         content.each_row(&kept, threads, cancel, |y, row| {

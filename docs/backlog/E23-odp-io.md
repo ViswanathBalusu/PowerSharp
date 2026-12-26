@@ -1545,7 +1545,7 @@ Packages, manifests and flat documents; XML processing, versions and preservatio
 
 #### T23.26.04 — Guide, samples and agent docs
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T23.24.04
 - Spec: TR-ODP-011, FR-ODP-505

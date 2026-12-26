@@ -1208,7 +1208,7 @@
       "severity": "info",
       "category": "Compatibility",
       "message": "A ZIP item name was decoded as code page 437.",
-      "remediation": "",
+      "remediation": "Nothing to do. If a file name in the archive looks wrong, make the archive again with a tool that writes UTF-8 names.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1223,7 +1223,7 @@
       "severity": "warning",
       "category": "Compatibility",
       "message": "A ZIP entry uses a method other than stored, Deflate or Deflate64.",
-      "remediation": "",
+      "remediation": "The part is not read. Pack the file again with Deflate, or open and save it in the program that wrote it.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1238,7 +1238,7 @@
       "severity": "warning",
       "category": "Security",
       "message": "A ZIP entry is encrypted.",
-      "remediation": "",
+      "remediation": "The part is not read. Remove the encryption of the ZIP archive; a presentation is encrypted as a whole with `setPassword`, not by its entries.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1253,7 +1253,7 @@
       "severity": "error",
       "category": "Compatibility",
       "message": "Spanned or split archive.",
-      "remediation": "",
+      "remediation": "Join the parts of the archive into one file and load that.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1268,7 +1268,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "An entry's CRC-32 differs from the central directory.",
-      "remediation": "",
+      "remediation": "The entry is damaged. Compare the slides with the source, and copy the file again if it was damaged on the way.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1283,7 +1283,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "An entry's decompressed size differs from the declared size.",
-      "remediation": "",
+      "remediation": "The entry is damaged or was changed. Compare the slides with the source, and copy the file again if it was damaged on the way.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1298,7 +1298,7 @@
       "severity": "error",
       "category": "SourceCorruption",
       "message": "End records, central directory or entry ranges are inconsistent.",
-      "remediation": "",
+      "remediation": "The archive is damaged and could not be repaired. Copy the file again.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1314,7 +1314,7 @@
       "severity": "warning",
       "category": "Security",
       "message": "Entries share or overlap data ranges and were made unreadable.",
-      "remediation": "",
+      "remediation": "Treat the file as hostile: ordinary programs never write such entries. Ask the sender for a new file.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1329,7 +1329,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Several items map to one part name; the first is used.",
-      "remediation": "",
+      "remediation": "Nothing to do for this deck: the next save writes it correctly. Compare the content of the part that the message names with the source, because only the first item was used.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1345,7 +1345,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "An item name is not a valid part name and was ignored.",
-      "remediation": "",
+      "remediation": "The item is ignored and a save leaves it out. Nothing to do unless content is missing.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1361,7 +1361,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "The entry list was rebuilt from local headers.",
-      "remediation": "",
+      "remediation": "Check the deck, because the directory of the archive was lost and the last parts can be missing. Ask for the original file if content is missing.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1376,7 +1376,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "The final entry is truncated and was dropped.",
-      "remediation": "",
+      "remediation": "The file was cut off. Copy it again; what came through can be saved as a new file.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1391,7 +1391,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Local and central headers disagree.",
-      "remediation": "",
+      "remediation": "Nothing to do for this deck: the next save writes it correctly. Check the parts that the message names if the file comes from an unknown source.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1406,7 +1406,7 @@
       "severity": "error",
       "category": "Limits",
       "message": "Zip64 is needed but Zip64Mode.Never was requested.",
-      "remediation": "",
+      "remediation": "Leave out `zip64`, or set it to `ifNecessary`.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1421,7 +1421,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "A part name is also the folder of other parts.",
-      "remediation": "",
+      "remediation": "Nothing to do unless another program refuses the file; then save it anew.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1436,7 +1436,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "A part has no content type; one was inferred.",
-      "remediation": "",
+      "remediation": "Nothing to do for this deck: the next save writes it correctly. Correct the program that wrote the file.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1451,7 +1451,7 @@
       "severity": "info",
       "category": "SourceCorruption",
       "message": "A duplicate Default or Override was ignored.",
-      "remediation": "",
+      "remediation": "Nothing to do for this deck: the next save writes it correctly.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1466,7 +1466,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "An Override names a part that does not exist.",
-      "remediation": "",
+      "remediation": "Nothing to do for this deck: the next save writes it correctly.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1481,7 +1481,7 @@
       "severity": "error",
       "category": "SourceCorruption",
       "message": "[Content_Types].xml is missing or unreadable (warning when recovered).",
-      "remediation": "",
+      "remediation": "Compare the slides with the source when the deck was read, because the types of the parts were inferred. Otherwise copy the file again.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1496,7 +1496,7 @@
       "severity": "info",
       "category": "Compatibility",
       "message": "Default@Extension with a dot or uppercase letters.",
-      "remediation": "",
+      "remediation": "Nothing to do for this deck: the next save writes it correctly.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1511,7 +1511,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "A duplicate relationship ID was ignored.",
-      "remediation": "",
+      "remediation": "Nothing to do for this deck: the next save writes it correctly. Check the pictures and links of the part that the message names, because only the first relationship with the ID was used.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1526,7 +1526,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "TargetMode is neither Internal nor External.",
-      "remediation": "",
+      "remediation": "The relationship was read as internal. Check the link that the message names.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1541,7 +1541,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "An internal target does not resolve to a valid part name.",
-      "remediation": "",
+      "remediation": "The part behind the relationship was not found. Check the slide or the picture that the message names, and insert it again if it is missing.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1556,7 +1556,7 @@
       "severity": "info",
       "category": "SourceCorruption",
       "message": "An internal target part does not exist; the relationship is kept.",
-      "remediation": "",
+      "remediation": "Nothing to do if the content is complete; otherwise insert the missing part again.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1571,7 +1571,7 @@
       "severity": "info",
       "category": "Compatibility",
       "message": "A relationship type matched a known type only case-insensitively.",
-      "remediation": "",
+      "remediation": "Nothing to do for this deck: the next save writes it correctly.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1586,7 +1586,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "A relationships part has its own relationships part, which was ignored.",
-      "remediation": "",
+      "remediation": "Nothing to do; the part has no meaning and a save leaves it out.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1601,7 +1601,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "A relationships part has the wrong root element or namespace.",
-      "remediation": "",
+      "remediation": "The relationships of the part were not read. Compare its content with the source.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1616,7 +1616,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Interleaved pieces are incomplete or inconsistent.",
-      "remediation": "",
+      "remediation": "Copy the file again, because a part of it is missing.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1631,7 +1631,7 @@
       "severity": "warning",
       "category": "Security",
       "message": "Markup compatibility or a DTD in the core properties part.",
-      "remediation": "",
+      "remediation": "Nothing to do; check title and author with `setProperties` if they are missing.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1646,7 +1646,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "An MCE attribute names an undeclared prefix.",
-      "remediation": "",
+      "remediation": "The attribute was ignored. Nothing to do unless content is missing; then correct the program that wrote the file.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1661,7 +1661,7 @@
       "severity": "error",
       "category": "Compatibility",
       "message": "mc:MustUnderstand names a namespace PowerSharp does not understand.",
-      "remediation": "",
+      "remediation": "Open the file in the program that wrote it and save it without the extension that the message names.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1676,7 +1676,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Malformed mc:AlternateContent.",
-      "remediation": "",
+      "remediation": "The alternate content was read as far as possible. Check the element that the message names.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1691,7 +1691,7 @@
       "severity": "warning",
       "category": "UnexpectedContent",
       "message": "Content in an unknown, non-ignorable namespace was preserved.",
-      "remediation": "",
+      "remediation": "Nothing to do; the content is kept and written again.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1706,7 +1706,7 @@
       "severity": "info",
       "category": "DataLoss",
       "message": "A branch of mc:AlternateContent was dropped after an edit.",
-      "remediation": "",
+      "remediation": "Nothing to do if the edited element looks right. The branch that was dropped described the element as it was before the edit.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1722,7 +1722,7 @@
       "severity": "warning",
       "category": "DataLoss",
       "message": "Content not allowed in Strict was omitted.",
-      "remediation": "",
+      "remediation": "Save with the conformance `transitional` to keep the content.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1737,7 +1737,7 @@
       "severity": "info",
       "category": "SourceCorruption",
       "message": "A CFB header field deviates without preventing reading.",
-      "remediation": "",
+      "remediation": "Nothing to do for this deck: the next save writes it correctly.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1752,7 +1752,7 @@
       "severity": "error",
       "category": "SourceCorruption",
       "message": "A CFB sector chain loops or leaves the file.",
-      "remediation": "",
+      "remediation": "The compound file is damaged. Copy the file again.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1767,7 +1767,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "A CFB directory entry is not reachable from the root.",
-      "remediation": "",
+      "remediation": "Nothing to do; the entry was deleted earlier.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1782,7 +1782,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Two entries in one storage share a name.",
-      "remediation": "",
+      "remediation": "Check the objects of the file, because only one of the entries was used.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1797,7 +1797,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "A CFB stream's chain is shorter than its size.",
-      "remediation": "",
+      "remediation": "The stream was cut off. Copy the file again and compare the content.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1812,7 +1812,7 @@
       "severity": "info",
       "category": "SourceCorruption",
       "message": "The file ends inside a sector.",
-      "remediation": "",
+      "remediation": "Nothing to do unless content is missing; then copy the file again.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1827,7 +1827,7 @@
       "severity": "info",
       "category": "Compatibility",
       "message": "The writer switched to version 4 because of size.",
-      "remediation": "",
+      "remediation": "Nothing to do. The programs that read version 3 also read version 4, except very old ones.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1842,7 +1842,7 @@
       "severity": "warning",
       "category": "UnexpectedContent",
       "message": "The file-name extension contradicts the detected format.",
-      "remediation": "",
+      "remediation": "Rename the file to the extension of its format.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1857,7 +1857,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "A part's declared content type {declared} contradicts its signature {signature}.",
-      "remediation": "",
+      "remediation": "Nothing to do; the picture or the media file was read by its signature.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1872,7 +1872,7 @@
       "severity": "warning",
       "category": "Compatibility",
       "message": "An OOXML part uses an encoding other than UTF-8 or UTF-16.",
-      "remediation": "",
+      "remediation": "Nothing to do for this deck: the next save writes it correctly. Correct the program that wrote the file.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1887,7 +1887,7 @@
       "severity": "warning",
       "category": "Compatibility",
       "message": "A part declares XML 1.1.",
-      "remediation": "",
+      "remediation": "Nothing to do for this deck: the next save writes it correctly.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -1902,7 +1902,7 @@
       "severity": "warning",
       "category": "DataLoss",
       "message": "{count} forbidden XML characters were replaced with U+FFFD.",
-      "remediation": "",
+      "remediation": "Check the text that the message names and type the lost characters again.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5084,7 +5084,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Part without content type.",
-      "remediation": "",
+      "remediation": "Nothing to do for this deck: the next save writes it correctly. Correct the program that wrote the file.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5099,7 +5099,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Content type does not match relationship type.",
-      "remediation": "",
+      "remediation": "The relationship was believed. Check the content that the message names.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5114,7 +5114,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Malformed XML in a non-main part.",
-      "remediation": "",
+      "remediation": "The part was not read and is kept as it is. Compare the slides with the source, or save the deck in the program that wrote it.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -5127,7 +5127,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Internal relationship target missing.",
-      "remediation": "",
+      "remediation": "Insert the missing picture, media file or slide again; the message names the place.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -5140,7 +5140,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Part names equal ignoring case.",
-      "remediation": "",
+      "remediation": "Nothing to do for this deck: the next save writes it correctly. Compare the content of the part that the message names, because only one of the two was used.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5155,7 +5155,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Duplicate relationship ID.",
-      "remediation": "",
+      "remediation": "Nothing to do for this deck: the next save writes it correctly. Check the pictures and links of the part that the message names.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -5168,7 +5168,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Relationship target malformed or outside the package.",
-      "remediation": "",
+      "remediation": "The relationship was ignored. Check the link or the picture that the message names; a target outside of the package can be an attack.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -5181,7 +5181,7 @@
       "severity": "warning",
       "category": "UnexpectedContent",
       "message": "Unexpected root element.",
-      "remediation": "",
+      "remediation": "The part was not read. Compare the slides with the source.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -5194,7 +5194,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "ID list entry repeats a target.",
-      "remediation": "",
+      "remediation": "Nothing to do for this deck: the next save writes it correctly. The slide or master is there once.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -5207,7 +5207,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Non-ignorable content in a non-understood namespace.",
-      "remediation": "",
+      "remediation": "Nothing to do for the content that the deck shows; the unknown content is kept.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5222,7 +5222,7 @@
       "severity": "info",
       "category": "MajorFormattingLoss",
       "message": "Alternate content without an understood choice or fallback.",
-      "remediation": "",
+      "remediation": "Nothing is shown for the element. Open the deck in the program that wrote it and save it with a fallback, or replace the element.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -5235,7 +5235,7 @@
       "severity": "warning",
       "category": "DataLoss",
       "message": "Alternate content fallback dropped.",
-      "remediation": "",
+      "remediation": "Nothing to do; the newer choice was read, and older programs that need the fallback do not show the element after a save.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -5248,7 +5248,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Unreachable part.",
-      "remediation": "",
+      "remediation": "Nothing to do; no part of the deck uses it and a save leaves it out.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -5261,7 +5261,7 @@
       "severity": "info",
       "category": "SourceCorruption",
       "message": "Presentation-properties, view-properties or table-styles part missing.",
-      "remediation": "",
+      "remediation": "Nothing to do; the defaults are used.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5276,7 +5276,7 @@
       "severity": "warning",
       "category": "Security",
       "message": "Macro content dropped.",
-      "remediation": "",
+      "remediation": "Save as `pptm`, `ppsm` or `potm` to keep the macros.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5291,7 +5291,7 @@
       "severity": "warning",
       "category": "Compatibility",
       "message": "Strict incompatible content.",
-      "remediation": "",
+      "remediation": "Save with the conformance `transitional` to keep the content.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5306,7 +5306,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Thumbnail stale.",
-      "remediation": "",
+      "remediation": "Nothing to do, or save with a renderer so that the thumbnail is made anew.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5321,7 +5321,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Extension and main content type disagree.",
-      "remediation": "",
+      "remediation": "Rename the file to the extension of its format.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5336,7 +5336,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Slide related but not listed in p:sldIdLst.",
-      "remediation": "",
+      "remediation": "The slide is not part of the show. Add it again with `importSlides` from the source if it is missing.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5351,7 +5351,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Layout related from a slide but not listed by its master.",
-      "remediation": "",
+      "remediation": "Nothing to do for this deck: the next save writes it correctly. The layout belongs to its master now.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5366,7 +5366,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Master without layouts.",
-      "remediation": "",
+      "remediation": "Add a layout to the master, or assign its slides to another one.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -5379,7 +5379,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Thumbnail rejected.",
-      "remediation": "",
+      "remediation": "Give a PNG or JPEG image within the limits of the message.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -5405,7 +5405,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Current User missing or invalid; user edit recovered by scanning.",
-      "remediation": "",
+      "remediation": "Nothing to do if the deck is complete; the last edit was found by a scan. The next save repairs the file.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5420,7 +5420,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "User-edit chain cycle or overflow; directory built from the edits read.",
-      "remediation": "",
+      "remediation": "Check the last changes of the deck, because an older state of the file can have been read. The next save repairs the file.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5435,7 +5435,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Invalid persist directory entry or persist object kind mismatch; reference dropped.",
-      "remediation": "",
+      "remediation": "Compare the slides with the source; the object that the message names was not found.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5451,7 +5451,7 @@
       "severity": "warning",
       "category": "Limits",
       "message": "Record length exceeds its parent or structure; record clamped or skipped.",
-      "remediation": "",
+      "remediation": "Check the slide that the message names; what followed in the damaged record was not read.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5467,7 +5467,7 @@
       "severity": "info",
       "category": "SourceCorruption",
       "message": "Unknown or misplaced record preserved.",
-      "remediation": "",
+      "remediation": "Nothing to do for a deck that stays a PPT. The record is not in a file of another format.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5482,7 +5482,7 @@
       "severity": "info",
       "category": "SourceCorruption",
       "message": "Unexpected record version, instance or duplicate property accepted.",
-      "remediation": "",
+      "remediation": "Nothing to do.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5500,7 +5500,7 @@
       "severity": "warning",
       "category": "Limits",
       "message": "Text style runs do not cover the text; runs repaired.",
-      "remediation": "",
+      "remediation": "Check the formatting at the end of the text that the message names.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5515,7 +5515,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Broken slide, master or notes reference; default used or ID renumbered.",
-      "remediation": "",
+      "remediation": "Check the layout or the notes of the slide that the message names and assign them again if they are wrong.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5531,7 +5531,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Missing or unreadable blip; empty picture placeholder.",
-      "remediation": "",
+      "remediation": "Insert the picture again; the message names the place.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5546,7 +5546,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Blip or storage decompression failed or size mismatch.",
-      "remediation": "",
+      "remediation": "Insert the picture or the object again; the message names the place.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5561,7 +5561,7 @@
       "severity": "info",
       "category": "SourceCorruption",
       "message": "Round-trip record or metroBlob checksum mismatch; binary data used.",
-      "remediation": "",
+      "remediation": "Check the shape or the theme that the message names. An old program changed the deck, so the newer description was not used.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5577,7 +5577,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Round-trip record content invalid; ignored.",
-      "remediation": "",
+      "remediation": "Check the shape or the theme that the message names; the plain data of the old format was used.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5592,7 +5592,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Layout, theme or derived master synthesized.",
-      "remediation": "",
+      "remediation": "Nothing to do. Old files have no layouts and themes, so they were made from the masters.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5608,7 +5608,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Extended timing invalid; legacy animation used.",
-      "remediation": "",
+      "remediation": "Check the animations of the slide that the message names in a slide show.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5623,7 +5623,7 @@
       "severity": "error",
       "category": "MajorFormattingLoss",
       "message": "PowerPoint 95 (or older) file not supported.",
-      "remediation": "",
+      "remediation": "Open the file in a program that reads PowerPoint 95 files, save it as PPT or PPTX and load that.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5638,7 +5638,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "PICT picture kept without decoding.",
-      "remediation": "",
+      "remediation": "Convert the picture to PNG in another program and replace it with `replaceImage` if it has to be drawn.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5653,7 +5653,7 @@
       "severity": "info",
       "category": "MajorFormattingLoss",
       "message": "Incremental saves flattened into one user edit.",
-      "remediation": "",
+      "remediation": "Nothing to do. Earlier states of the file are not in it any more.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5668,7 +5668,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Scheme color index out of range.",
-      "remediation": "",
+      "remediation": "Set the color of the element that the message names again.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5683,7 +5683,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Outline text reference or hyperlink location unresolved.",
-      "remediation": "",
+      "remediation": "Set the link that the message names again.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5700,7 +5700,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Invalid property in a property set skipped.",
-      "remediation": "",
+      "remediation": "Check the document properties and set the missing one again.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5715,7 +5715,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Table group could not be converted to a table.",
-      "remediation": "",
+      "remediation": "Make the table again with `addTable`; its shapes are kept as a group.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5745,7 +5745,7 @@
       "severity": "info",
       "category": "MinorFormattingLoss",
       "message": "Value clamped to the binary range (levels, sizes).",
-      "remediation": "",
+      "remediation": "Reduce the paragraph level or the size to the range of the format, or keep the PPTX.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5761,7 +5761,7 @@
       "severity": "warning",
       "category": "DataLoss",
       "message": "Shape effect dropped or approximated.",
-      "remediation": "",
+      "remediation": "Keep the PPTX, or use an effect that the format has: a plain shadow.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5776,7 +5776,7 @@
       "severity": "warning",
       "category": "MajorFormattingLoss",
       "message": "Fill approximated.",
-      "remediation": "",
+      "remediation": "Keep the PPTX, or choose a solid fill or a plain gradient.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5791,7 +5791,7 @@
       "severity": "warning",
       "category": "MajorFormattingLoss",
       "message": "Line approximated.",
-      "remediation": "",
+      "remediation": "Keep the PPTX, or choose a solid line of one color.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5806,7 +5806,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "SmartArt written as shapes or picture.",
-      "remediation": "",
+      "remediation": "Keep the PPTX if the diagram has to stay editable.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5821,7 +5821,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Chart written as picture.",
-      "remediation": "",
+      "remediation": "Keep the PPTX if the chart has to stay editable.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5836,7 +5836,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Media linked or reduced to poster frame.",
-      "remediation": "",
+      "remediation": "Keep the PPTX, or keep the media files beside the presentation.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5851,7 +5851,7 @@
       "severity": "warning",
       "category": "MajorFormattingLoss",
       "message": "Transition approximated.",
-      "remediation": "",
+      "remediation": "Keep the PPTX, or choose a transition of PowerPoint 2003, such as a fade.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5866,7 +5866,7 @@
       "severity": "warning",
       "category": "MajorFormattingLoss",
       "message": "Animation approximated.",
-      "remediation": "",
+      "remediation": "Keep the PPTX, or choose effects of PowerPoint 2003.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5881,7 +5881,7 @@
       "severity": "info",
       "category": "MajorFormattingLoss",
       "message": "Table style flattened into direct formatting.",
-      "remediation": "",
+      "remediation": "Nothing to do. The table looks the same, but its style cannot be changed any more.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5896,7 +5896,7 @@
       "severity": "warning",
       "category": "DataLoss",
       "message": "Text property dropped or approximated.",
-      "remediation": "",
+      "remediation": "Keep the PPTX, or remove the property from the text that the message names.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5911,7 +5911,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Preset written as custom geometry.",
-      "remediation": "",
+      "remediation": "Nothing to do. The shape looks the same, but it has no yellow handles in the old format.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5926,7 +5926,7 @@
       "severity": "warning",
       "category": "MajorFormattingLoss",
       "message": "Threaded comments flattened.",
-      "remediation": "",
+      "remediation": "Keep the PPTX if the replies have to stay with their comments.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5941,7 +5941,7 @@
       "severity": "warning",
       "category": "DataLoss",
       "message": "Sections dropped.",
-      "remediation": "",
+      "remediation": "Keep the PPTX if the sections are needed.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5956,7 +5956,7 @@
       "severity": "info",
       "category": "UnexpectedContent",
       "message": "Image converted to PNG.",
-      "remediation": "",
+      "remediation": "Nothing to do.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5971,7 +5971,7 @@
       "severity": "warning",
       "category": "MajorFormattingLoss",
       "message": "Placeholder type mapped to nearest.",
-      "remediation": "",
+      "remediation": "Check the placeholder that the message names after the conversion.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -5986,7 +5986,7 @@
       "severity": "warning",
       "category": "DataLoss",
       "message": "Hyperlink option dropped.",
-      "remediation": "",
+      "remediation": "Keep the PPTX, or remove the option from the link.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -6001,7 +6001,7 @@
       "severity": "warning",
       "category": "DataLoss",
       "message": "Embedded font dropped.",
-      "remediation": "",
+      "remediation": "Keep the PPTX, or install the font on the computers that show the deck.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -6016,7 +6016,7 @@
       "severity": "warning",
       "category": "DataLoss",
       "message": "Custom XML part dropped.",
-      "remediation": "",
+      "remediation": "Keep the PPTX if a program reads the data.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -6031,7 +6031,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Math written as picture.",
-      "remediation": "",
+      "remediation": "Keep the PPTX if the equation has to stay editable.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -6046,7 +6046,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Ink written as picture.",
-      "remediation": "",
+      "remediation": "Keep the PPTX if the ink has to stay editable.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -6061,7 +6061,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "Zoom object written as picture.",
-      "remediation": "",
+      "remediation": "Keep the PPTX, or replace the zoom by a link to the slide.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -6076,7 +6076,7 @@
       "severity": "warning",
       "category": "MinorFormattingLoss",
       "message": "3D model or other graphic frame written as picture.",
-      "remediation": "",
+      "remediation": "Keep the PPTX if the model has to stay a model.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -6091,7 +6091,7 @@
       "severity": "info",
       "category": "MinorFormattingLoss",
       "message": "Round-trip records disabled; theme features reduced to scheme colors and fonts.",
-      "remediation": "",
+      "remediation": "Leave the round-trip records on, unless the file has to be free of them.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -9369,7 +9369,7 @@
       "severity": "info",
       "category": "Security",
       "message": "Weak legacy encryption read or written (standard encryption, RC4 CryptoAPI).",
-      "remediation": "",
+      "remediation": "Save an OOXML format with agile encryption: `setPassword` with `kind` agile. The binary PowerPoint formats have only RC4.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -9386,7 +9386,7 @@
       "severity": "error",
       "category": "Security",
       "message": "Encrypted package integrity check failed.",
-      "remediation": "",
+      "remediation": "Do not trust the file: it was changed or damaged after it was encrypted. Ask for a new copy.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -9401,7 +9401,7 @@
       "severity": "warning",
       "category": "Signature",
       "message": "Signatures removed or kept invalid because signed content changed or the format changed.",
-      "remediation": "",
+      "remediation": "Sign the deck again after the last edit with `signPresentation`, or save an unchanged deck.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -9418,7 +9418,7 @@
       "severity": "warning",
       "category": "Signature",
       "message": "Signature uses an unsupported algorithm.",
-      "remediation": "",
+      "remediation": "Ask the signer for a signature with RSA or ECDSA and SHA-256 or better.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -9433,7 +9433,7 @@
       "severity": "info",
       "category": "Signature",
       "message": "Signature uses SHA-1 (verify-only).",
-      "remediation": "",
+      "remediation": "Ask the signer for a signature with SHA-256 or better.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -9448,7 +9448,7 @@
       "severity": "error",
       "category": "MajorFormattingLoss",
       "message": "IRM-protected document not supported.",
-      "remediation": "",
+      "remediation": "Open the file in a program that has the rights, save it without protection and load that.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -9463,7 +9463,7 @@
       "severity": "error",
       "category": "Security",
       "message": "Unsupported encryption scheme or algorithm.",
-      "remediation": "",
+      "remediation": "Open the file in the program that encrypted it and save it with agile encryption.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -9482,7 +9482,7 @@
       "severity": "error",
       "category": "Security",
       "message": "Invalid encryption parameters or structure.",
-      "remediation": "",
+      "remediation": "The file is damaged. Copy it again or ask for a new one.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -9499,7 +9499,7 @@
       "severity": "warning",
       "category": "Security",
       "message": "Encrypted package has no integrity information.",
-      "remediation": "",
+      "remediation": "Nothing to do to read it. Set the password again with agile encryption, which finds changes of the file.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -9514,7 +9514,7 @@
       "severity": "info",
       "category": "Security",
       "message": "Unknown key encryptor ignored.",
-      "remediation": "",
+      "remediation": "Nothing to do; the password opened the file.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -9529,7 +9529,7 @@
       "severity": "warning",
       "category": "MajorFormattingLoss",
       "message": "Write-protection hash algorithm not supported; protection preserved unverified.",
-      "remediation": "",
+      "remediation": "Set the protection again with `setWriteProtection` if its password is known.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -9544,7 +9544,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Malformed sensitivity label preserved and ignored.",
-      "remediation": "",
+      "remediation": "Set the label again with `setSensitivityLabel` and the GUIDs of the administrator.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -9559,7 +9559,7 @@
       "severity": "error",
       "category": "SourceCorruption",
       "message": "VBA compression stream corrupt.",
-      "remediation": "",
+      "remediation": "The macros are damaged. Take them from the source, or remove them with `removeVbaProject`.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -9574,7 +9574,7 @@
       "severity": "warning",
       "category": "Compatibility",
       "message": "Project code page unavailable; system ANSI used.",
-      "remediation": "",
+      "remediation": "Check texts with accents in the macros, because another code page was used to read them.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -9589,7 +9589,7 @@
       "severity": "error",
       "category": "SourceCorruption",
       "message": "Dir record overruns the stream.",
-      "remediation": "",
+      "remediation": "The macros are damaged. Take them from the source, or remove them with `removeVbaProject`.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -9604,7 +9604,7 @@
       "severity": "warning",
       "category": "SourceCorruption",
       "message": "Module name and VB_Name differ; repaired.",
-      "remediation": "",
+      "remediation": "Nothing to do; the name of the module was used.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -9619,7 +9619,7 @@
       "severity": "error",
       "category": "DataLoss",
       "message": "Source contains characters the project code page cannot encode.",
-      "remediation": "",
+      "remediation": "Replace the characters that the message names, or write them with `ChrW`.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -9634,7 +9634,7 @@
       "severity": "warning",
       "category": "Security",
       "message": "VBA project and macro hyperlinks removed for a macro-free format.",
-      "remediation": "",
+      "remediation": "Save as `pptm`, `ppsm` or `potm` to keep the macros.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -9651,7 +9651,7 @@
       "severity": "info",
       "category": "Signature",
       "message": "VBA signature uses SHA-1 or MD5 (weak).",
-      "remediation": "",
+      "remediation": "Sign the project again with a program that signs with SHA-256.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -9666,7 +9666,7 @@
       "severity": "warning",
       "category": "Signature",
       "message": "VBA signatures dropped because the project changed.",
-      "remediation": "",
+      "remediation": "Sign the project again after the last change of the macros.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -9681,7 +9681,7 @@
       "severity": "warning",
       "category": "Security",
       "message": "Macro hyperlink targets an unknown procedure.",
-      "remediation": "",
+      "remediation": "Correct the name of the macro in the link, or remove the link.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -10080,7 +10080,7 @@
       "kind": "operationError",
       "chapter": 6,
       "message": "Compression level outside 0 to 9.",
-      "remediation": "\"6 is the default; 0 stores without compression\"",
+      "remediation": "Give a level from 0 to 9: 6 is the default and 0 stores without compression.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -10093,10 +10093,12 @@
       "kind": "operationError",
       "chapter": 6,
       "message": "zip64: never but the deck needs Zip64.",
-      "remediation": "\"Use ifNecessary\"",
+      "remediation": "Set `zip64` to `ifNecessary`, which uses Zip64 only when the deck needs it.",
       "status": "active",
       "since": "1.0.0",
-      "requirements": []
+      "requirements": [
+        "FR-PKG-501"
+      ]
     },
     {
       "code": "PSA0603",
@@ -10104,10 +10106,12 @@
       "kind": "operationError",
       "chapter": 6,
       "message": "Strict requested but the deck has Transitional-only content that would be dropped.",
-      "remediation": "Lists the content kinds",
+      "remediation": "Save with the conformance `transitional`, or remove the content that the error lists.",
       "status": "active",
       "since": "1.0.0",
-      "requirements": []
+      "requirements": [
+        "FR-PKG-501"
+      ]
     },
     {
       "code": "PSA0604",
@@ -10115,7 +10119,7 @@
       "kind": "operationError",
       "chapter": 6,
       "message": "Unknown package option or value.",
-      "remediation": "nearest valid name",
+      "remediation": "Use one of the names or values that the error lists.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -12125,7 +12129,7 @@
       "kind": "operationError",
       "chapter": 19,
       "message": "LaTeX syntax error.",
-      "remediation": "Position, the token found and what was expected",
+      "remediation": "Correct the formula at the offset of the message: expected says what belongs there and found what stands there. In JSON every backslash of LaTeX is written twice.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -12136,7 +12140,7 @@
       "kind": "operationError",
       "chapter": 19,
       "message": "Unsupported LaTeX command or macro definition.",
-      "remediation": "Up to three similar supported commands",
+      "remediation": "Use one of the similar commands in expected. Macro definitions such as \\newcommand are not read: write their expansion, and put plain words in \\text{...}.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -12149,7 +12153,7 @@
       "kind": "operationError",
       "chapter": 19,
       "message": "Invalid MathML.",
-      "remediation": "Parser message and position",
+      "remediation": "Correct the MathML at the position in the message, or give the formula as latex. The root is a math element with presentation markup; content markup is not read.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -12160,7 +12164,7 @@
       "kind": "operationError",
       "chapter": 19,
       "message": "OMML does not validate.",
-      "remediation": "The first schema error",
+      "remediation": "Correct the first schema error, which the message names with its line and column; expected lists the elements allowed there. Or give the formula as latex, which needs no XML.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -12171,7 +12175,7 @@
       "kind": "operationError",
       "chapter": 19,
       "message": "Target is not a math item.",
-      "remediation": "The refs of math items in the target paragraph",
+      "remediation": "Use one of the math: refs in expected; they are the equations of the target paragraph or text. When there is none, read the deck for math entries or add one with insertMath.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -12182,7 +12186,7 @@
       "kind": "operationError",
       "chapter": 19,
       "message": "Equation exceeds MathMaxNestingDepth or MathMaxNodesPerItem.",
-      "remediation": "The limit",
+      "remediation": "Split the equation into several: the hint names the limits on nesting, on the number of nodes and on the length of the LaTeX.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -12193,7 +12197,7 @@
       "kind": "operationError",
       "chapter": 19,
       "message": "The target cannot contain math (for example chart or SmartArt text).",
-      "remediation": "Text bodies that can",
+      "remediation": "Insert the equation into the text of a shape, a text box, a table cell or the notes. Text of charts and SmartArt graphics takes the formula only as plain characters.",
       "status": "active",
       "since": "1.0.0",
       "requirements": []
@@ -12397,7 +12401,7 @@
       "kind": "operationError",
       "chapter": 21,
       "message": "The deck has macro content, macros is set to fail and the target format has no macros.",
-      "remediation": "",
+      "remediation": "Save as `pptm`, `ppsm` or `potm`, or let the save drop the macros.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -12410,7 +12414,7 @@
       "kind": "operationError",
       "chapter": 21,
       "message": "The option is not valid for the target format.",
-      "remediation": "",
+      "remediation": "Leave the option out, or save in a format that has it.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -12423,10 +12427,12 @@
       "kind": "operationError",
       "chapter": 21,
       "message": "The preserved content kind is unknown.",
-      "remediation": "",
+      "remediation": "Use extension, element, attribute, alternateContent or part.",
       "status": "active",
       "since": "1.0.0",
-      "requirements": []
+      "requirements": [
+        "FR-PPTX-302"
+      ]
     },
     {
       "code": "PSA2104",
@@ -12447,10 +12453,12 @@
       "kind": "operationError",
       "chapter": 22,
       "message": "The conversion preview format is unknown.",
-      "remediation": "",
+      "remediation": "Use one of the formats that the operation previews: ppt, pps, pot, odp, otp or fodp.",
       "status": "active",
       "since": "1.0.0",
-      "requirements": []
+      "requirements": [
+        "FR-PPT-502"
+      ]
     },
     {
       "code": "PSA2202",
@@ -12458,7 +12466,7 @@
       "kind": "operationError",
       "chapter": 22,
       "message": "A PPT save option is invalid.",
-      "remediation": "",
+      "remediation": "Use one of the names or values that the error lists.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -12471,7 +12479,7 @@
       "kind": "operationError",
       "chapter": 22,
       "message": "The save would lose content and the loss policy is fail; nothing was written.",
-      "remediation": "The result carries the conversion report.",
+      "remediation": "Read the conversion report of the result, remove what it lists, or choose `approximateAndReport`.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -13008,7 +13016,7 @@
       "kind": "operationError",
       "chapter": 32,
       "message": "The secret reference is unknown to the host.",
-      "remediation": "",
+      "remediation": "Use the name of a secret that the host registered. Never put the secret itself in an operation.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -13021,10 +13029,12 @@
       "kind": "operationError",
       "chapter": 32,
       "message": "The certificate reference is unknown or has no private key.",
-      "remediation": "",
+      "remediation": "Use the name of a certificate whose private key the host holds.",
       "status": "active",
       "since": "1.0.0",
-      "requirements": []
+      "requirements": [
+        "FR-SEC-304"
+      ]
     },
     {
       "code": "PSA3203",
@@ -13032,7 +13042,7 @@
       "kind": "operationError",
       "chapter": 32,
       "message": "The destructive operation needs approval, which was not given or was denied.",
-      "remediation": "Ask the host application to approve it.",
+      "remediation": "Ask the person or the host application to approve the operation, and send the batch again.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -13045,10 +13055,12 @@
       "kind": "operationError",
       "chapter": 32,
       "message": "A label or site identifier is not a GUID.",
-      "remediation": "",
+      "remediation": "Use the GUIDs that the administrator of the labels gives.",
       "status": "active",
       "since": "1.0.0",
-      "requirements": []
+      "requirements": [
+        "FR-SEC-304"
+      ]
     },
     {
       "code": "PSA3205",
@@ -13056,10 +13068,12 @@
       "kind": "operationError",
       "chapter": 32,
       "message": "The option is not valid for the current format.",
-      "remediation": "",
+      "remediation": "Leave the option out, or save the deck in a format that has it.",
       "status": "active",
       "since": "1.0.0",
-      "requirements": []
+      "requirements": [
+        "FR-SEC-304"
+      ]
     },
     {
       "code": "PSA3206",
@@ -13070,7 +13084,9 @@
       "remediation": "Choose agile encryption or set `allowWeak`.",
       "status": "active",
       "since": "1.0.0",
-      "requirements": []
+      "requirements": [
+        "FR-SEC-304"
+      ]
     },
     {
       "code": "PSA3207",
@@ -13078,7 +13094,7 @@
       "kind": "operationError",
       "chapter": 32,
       "message": "The baselineT signature level needs a host timestamp client.",
-      "remediation": "",
+      "remediation": "Use `baselineB`, or let the host configure a time stamp service.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -13091,10 +13107,12 @@
       "kind": "operationError",
       "chapter": 33,
       "message": "The macro module does not exist.",
-      "remediation": "",
+      "remediation": "Take the name from `describeMacros`, or give `kind` to add a module.",
       "status": "active",
       "since": "1.0.0",
-      "requirements": []
+      "requirements": [
+        "FR-VBA-202"
+      ]
     },
     {
       "code": "PSA3302",
@@ -13102,10 +13120,12 @@
       "kind": "operationError",
       "chapter": 33,
       "message": "The macro module name is invalid.",
-      "remediation": "",
+      "remediation": "Use 1 to 31 letters, digits and underscores, with a letter first, and no word that VBA reserves.",
       "status": "active",
       "since": "1.0.0",
-      "requirements": []
+      "requirements": [
+        "FR-VBA-202"
+      ]
     },
     {
       "code": "PSA3303",
@@ -13113,7 +13133,7 @@
       "kind": "operationError",
       "chapter": 33,
       "message": "Changing macro code needs approval, which was not given or was denied.",
-      "remediation": "Ask the host application to approve it.",
+      "remediation": "Ask the person or the host application to approve the change of the macros, and send the batch again.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -13126,10 +13146,12 @@
       "kind": "operationError",
       "chapter": 33,
       "message": "A document module cannot be removed.",
-      "remediation": "",
+      "remediation": "Replace its source with `setMacroSource`, or remove all macros with `removeVbaProject`.",
       "status": "active",
       "since": "1.0.0",
-      "requirements": []
+      "requirements": [
+        "FR-VBA-202"
+      ]
     },
     {
       "code": "PSA3305",
@@ -13137,10 +13159,12 @@
       "kind": "operationError",
       "chapter": 33,
       "message": "The macro source cannot be encoded in the code page of the project.",
-      "remediation": "",
+      "remediation": "Write the character that the error names with `ChrW`.",
       "status": "active",
       "since": "1.0.0",
-      "requirements": []
+      "requirements": [
+        "FR-VBA-202"
+      ]
     },
     {
       "code": "PSA3401",
@@ -13741,7 +13765,7 @@
       "chapter": 6,
       "severity": "info",
       "message": "Parts not reachable from the package relationships (orphans).",
-      "remediation": "chapter 40 sanitization removes them",
+      "remediation": "Nothing to do: a save leaves the parts out. `sanitizeDocument` lists and removes what else is hidden.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -13755,10 +13779,12 @@
       "chapter": 6,
       "severity": "info",
       "message": "The package needed structural repairs at load (PS06xx warnings); saving will normalize it.",
-      "remediation": "",
+      "remediation": "Check the deck and save it; the saved file is in order.",
       "status": "active",
       "since": "1.0.0",
-      "requirements": []
+      "requirements": [
+        "FR-PKG-502"
+      ]
     },
     {
       "code": "PSL0603",
@@ -13767,7 +13793,7 @@
       "chapter": 6,
       "severity": "info",
       "message": "The deck is digitally signed and has unsaved changes, so saving invalidates the signature.",
-      "remediation": "",
+      "remediation": "Sign again with `signPresentation` after the last edit, or remove the signatures with `removeSignatures`.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -15512,7 +15538,7 @@
       "chapter": 21,
       "severity": "warning",
       "message": "The deck has a VBA project and its target format is not macro-enabled.",
-      "remediation": "Save request with format = pptm",
+      "remediation": "Save with the save request of the message, which has the format with macros.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -15526,10 +15552,12 @@
       "chapter": 21,
       "severity": "info",
       "message": "Preserved content that a non-PPTX export will drop (counts by kind).",
-      "remediation": "",
+      "remediation": "Keep a PPTX beside the export, or accept that the content is not in it.",
       "status": "active",
       "since": "1.0.0",
-      "requirements": []
+      "requirements": [
+        "FR-PPTX-303"
+      ]
     },
     {
       "code": "PSL2103",
@@ -15538,10 +15566,12 @@
       "chapter": 21,
       "severity": "warning",
       "message": "Repairs were applied on load (codes and parts).",
-      "remediation": "",
+      "remediation": "Compare the parts that the message names with the source, and save the deck, which writes them correctly.",
       "status": "active",
       "since": "1.0.0",
-      "requirements": []
+      "requirements": [
+        "FR-PPTX-303"
+      ]
     },
     {
       "code": "PSL2104",
@@ -15550,10 +15580,12 @@
       "chapter": 21,
       "severity": "warning",
       "message": "Strict target with content Strict cannot express.",
-      "remediation": "Save request with conformance = transitional",
+      "remediation": "Save with the save request of the message, which has the conformance `transitional`.",
       "status": "active",
       "since": "1.0.0",
-      "requirements": []
+      "requirements": [
+        "FR-PPTX-303"
+      ]
     },
     {
       "code": "PSL2105",
@@ -15562,7 +15594,7 @@
       "chapter": 21,
       "severity": "info",
       "message": "External relationships (linked files, web targets) listed with their targets.",
-      "remediation": "chapter 40 inspector for sanitization",
+      "remediation": "Check that the targets may be seen by those who get the deck. `sanitizeDocument` with `externalLinks` removes them.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -15576,7 +15608,7 @@
       "chapter": 22,
       "severity": "warning",
       "message": "An element would be lost or approximated with severity Major or DataLoss when saved as PPT (one finding per loss feature and element).",
-      "remediation": "Keep PPTX, or accept; hint names the replacement written",
+      "remediation": "Keep the PPTX, or accept the loss. The message has the feature and what is written in its place.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -15590,10 +15622,12 @@
       "chapter": 22,
       "severity": "info",
       "message": "Paragraph levels deeper than 5 (threshold configurable).",
-      "remediation": "Reduce the level; hint gives the count",
+      "remediation": "Reduce the level of the paragraphs with `setParagraphFormat`; the format has five.",
       "status": "active",
       "since": "1.0.0",
-      "requirements": []
+      "requirements": [
+        "FR-PPT-504"
+      ]
     },
     {
       "code": "PSL2203",
@@ -15602,7 +15636,7 @@
       "chapter": 22,
       "severity": "warning",
       "message": "Embedded video or non-WAV audio would become a poster frame.",
-      "remediation": "Configure media links on the host, or keep PPTX",
+      "remediation": "Keep the PPTX, or let the host write the media files beside the presentation.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -15656,7 +15690,7 @@
       "chapter": 24,
       "severity": "warning",
       "message": "Element at least 90% covered by opaque elements above it.",
-      "remediation": "setZOrder to bring it to front",
+      "remediation": "Apply the suggested setZOrder, which brings the element to the front. Without a suggestion something else would be hidden instead: move one of the two with setBounds, or remove the hidden one with deleteShape.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -15670,10 +15704,12 @@
       "chapter": 24,
       "severity": "info",
       "message": "Visible slide that draws nothing but its background and master graphics.",
-      "remediation": "",
+      "remediation": "Give the slide content, for example with setText on its placeholders, or remove it with deleteSlide. A slide that is meant to be empty, such as a pause, can stay as it is.",
       "status": "active",
       "since": "1.0.0",
-      "requirements": []
+      "requirements": [
+        "FR-SCN-523"
+      ]
     },
     {
       "code": "PSL2403",
@@ -15682,10 +15718,12 @@
       "chapter": 24,
       "severity": "warning",
       "message": "Hyperlink to a missing or hidden slide.",
-      "remediation": "setSlideHidden false on the target, or setHyperlink null",
+      "remediation": "Apply the suggested operation: setSlideHidden with hidden false shows the target again, and setHyperlink with link null removes a link whose slide is gone. When the target is meant to stay hidden, remove the link.",
       "status": "active",
       "since": "1.0.0",
-      "requirements": []
+      "requirements": [
+        "FR-SCN-523"
+      ]
     },
     {
       "code": "PSL2404",
@@ -15694,10 +15732,12 @@
       "chapter": 24,
       "severity": "info",
       "message": "Notes text overflows the notes page body placeholder.",
-      "remediation": "setAutofit normal on the notes body",
+      "remediation": "Apply the suggested setAutofit with mode normal, which shrinks the notes until they fit. When they are too long for that, shorten them or let the export continue them on further pages.",
       "status": "active",
       "since": "1.0.0",
-      "requirements": []
+      "requirements": [
+        "FR-SCN-523"
+      ]
     },
     {
       "code": "PSL2405",
@@ -15706,7 +15746,7 @@
       "chapter": 24,
       "severity": "info",
       "message": "Shapes that differ only in hue: overlapping or adjacent fills with grayscale difference below 3% and hue difference above 30° (meaning lost in grayscale print, WCAG 1.4.1).",
-      "remediation": "",
+      "remediation": "Make one of the two fills lighter or darker with setFill, or tell the shapes apart with a pattern, an outline or a label, so that the difference does not depend on the hue.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -15720,7 +15760,7 @@
       "chapter": 24,
       "severity": "info",
       "message": "Element invisible in black-and-white output (bwMode hidden or white on white) while visible in colour.",
-      "remediation": "setBlackWhiteMode automatic",
+      "remediation": "Apply the suggested setBlackWhiteMode: automatic draws the element with black lines and text, and gray keeps the gray of its fill where automatic would leave it white.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -15734,7 +15774,7 @@
       "chapter": 24,
       "severity": "info",
       "message": "Slide with more than 50,000 display-list commands or raster islands over 25% of its area (slow fixed-layout export).",
-      "remediation": "",
+      "remediation": "Split the content over several slides, replace very detailed drawings by a picture, and remove soft edges, blurs and 3D effects of large shapes. The slide can also stay as it is; its export takes longer.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -16086,7 +16126,7 @@
       "chapter": 32,
       "severity": "warning",
       "message": "Encryption is weak (RC4 CryptoAPI, standard encryption, SHA-1, or spin count below 100,000).",
-      "remediation": "setPassword with agile SHA-512 settings (suggested op, needs the existing secretRef)",
+      "remediation": "Set the password again with `setPassword`, agile encryption and the defaults; the host has to know the secret.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -16100,10 +16140,12 @@
       "chapter": 32,
       "severity": "warning",
       "message": "A signature is invalid, or pending changes will invalidate it at save.",
-      "remediation": "Re-sign with signPresentation after edits, or removeSignatures",
+      "remediation": "Apply the suggested `removeSignatures`, and sign again with `signPresentation` after the last edit.",
       "status": "active",
       "since": "1.0.0",
-      "requirements": []
+      "requirements": [
+        "FR-SEC-305"
+      ]
     },
     {
       "code": "PSL3203",
@@ -16112,10 +16154,12 @@
       "chapter": 32,
       "severity": "error",
       "message": "No sensitivity label although LintOptions.Security.RequiredLabelSiteId is set.",
-      "remediation": "setSensitivityLabel with the configured default label",
+      "remediation": "Apply the suggested `setSensitivityLabel`, or set the label that fits the content.",
       "status": "active",
       "since": "1.0.0",
-      "requirements": []
+      "requirements": [
+        "FR-SEC-305"
+      ]
     },
     {
       "code": "PSL3204",
@@ -16124,10 +16168,12 @@
       "chapter": 32,
       "severity": "info",
       "message": "Labels exist only as legacy MSIP_Label_* properties.",
-      "remediation": "Saving writes LabelInfo automatically; no operation needed",
+      "remediation": "Nothing to do: a save writes the current form.",
       "status": "active",
       "since": "1.0.0",
-      "requirements": []
+      "requirements": [
+        "FR-SEC-305"
+      ]
     },
     {
       "code": "PSL3205",
@@ -16136,10 +16182,12 @@
       "chapter": 32,
       "severity": "warning",
       "message": "An OLE object carries Executable, Script, Shortcut or MacroEnabledDocument flags.",
-      "remediation": "deleteElement on the object (suggested, destructive)",
+      "remediation": "Do not open the object. Apply the suggested `deleteElement` unless its sender confirms it.",
       "status": "active",
       "since": "1.0.0",
-      "requirements": []
+      "requirements": [
+        "FR-SEC-305"
+      ]
     },
     {
       "code": "PSL3206",
@@ -16148,7 +16196,7 @@
       "chapter": 32,
       "severity": "info",
       "message": "Write protection uses SHA-1 or the legacy form.",
-      "remediation": "setWriteProtection with SHA-512",
+      "remediation": "Set the protection again with `setWriteProtection`; the host has to know the secret.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -16162,7 +16210,7 @@
       "chapter": 33,
       "severity": "warning",
       "message": "The deck contains macros with auto-execution entry points.",
-      "remediation": "Review; removeVbaProject (destructive) if unwanted",
+      "remediation": "Read the macros with `getMacroSource` without running them. Apply the suggested `removeVbaProject` if nobody needs them. The finding is a heuristic, not a verdict.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [
@@ -16176,10 +16224,12 @@
       "chapter": 33,
       "severity": "warning",
       "message": "A macro combines an auto-exec entry point with a flagged capability (shell, download, dynamic code).",
-      "remediation": "Review the finding; the report names module and line",
+      "remediation": "Review the places that the message names with `getMacroSource`; `analyzeMacros` has the whole report. The finding is a heuristic, not a verdict.",
       "status": "active",
       "since": "1.0.0",
-      "requirements": []
+      "requirements": [
+        "FR-VBA-204"
+      ]
     },
     {
       "code": "PSL3303",
@@ -16188,10 +16238,12 @@
       "chapter": 33,
       "severity": "info",
       "message": "The deck has macros but no VBA signature.",
-      "remediation": "Sign with PowerPoint, or accept",
+      "remediation": "Sign the project with PowerPoint, or accept that programs warn of the macros.",
       "status": "active",
       "since": "1.0.0",
-      "requirements": []
+      "requirements": [
+        "FR-VBA-204"
+      ]
     },
     {
       "code": "PSL3304",
@@ -16200,10 +16252,12 @@
       "chapter": 33,
       "severity": "warning",
       "message": "A macro hyperlink targets an unknown procedure (PS3309).",
-      "remediation": "Fix the target or remove the hyperlink",
+      "remediation": "Correct the name of the macro in the link, or remove the link.",
       "status": "active",
       "since": "1.0.0",
-      "requirements": []
+      "requirements": [
+        "FR-VBA-204"
+      ]
     },
     {
       "code": "PSL3305",
@@ -16212,7 +16266,7 @@
       "chapter": 33,
       "severity": "info",
       "message": "Saving to the current target format would drop macros.",
-      "remediation": "Save as a macro-enabled format to keep them",
+      "remediation": "Save as `pptm`, `ppsm`, `potm` or a binary PowerPoint format to keep the macros.",
       "status": "active",
       "since": "1.0.0",
       "requirements": [

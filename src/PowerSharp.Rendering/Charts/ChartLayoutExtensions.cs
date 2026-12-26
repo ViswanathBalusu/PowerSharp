@@ -20,6 +20,6 @@ public static class ChartLayoutExtensions
     {
         ArgumentNullException.ThrowIfNull(frame);
         options ??= ChartLayoutOptions.Default;
-        return ChartLayoutCache.Get(frame, options, ChartLayoutCache.GetFonts(options.Fonts), cancellationToken);
+        return ChartLayoutCache.Get(frame, options, ChartLayoutCache.GetFonts(options.Fonts, frame.Presentation), cancellationToken);
     }
 }

@@ -285,6 +285,7 @@
           "PowerSharp": "[0.1.0-dev, )",
           "PowerSharp.Agents": "[0.1.0-dev, )",
           "PowerSharp.Import.Html": "[0.1.0-dev, )",
+          "PowerSharp.Import.Pdf": "[0.1.0-dev, )",
           "PowerSharp.Rendering": "[0.1.0-dev, )"
         }
       },

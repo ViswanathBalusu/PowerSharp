@@ -30,4 +30,5 @@ Every RID runs the managed backend. The managed backend is the reference impleme
 
 - Library code does not branch on the OS, except for font discovery defaults and temporary-directory defaults. Both can be overridden.
 - Library code does not assume threads. Parallel APIs fall back to sequential code where threads are missing (`browser-wasm`).
+- In a browser a program has no fonts of the system, so it has to bring them. `samples/PowerSharp.Samples.BrowserWasm` opens a deck, draws its slides and saves a PDF in a page, without a server.
 - File paths use `Path` APIs only. Nothing assumes `\` or a drive letter.

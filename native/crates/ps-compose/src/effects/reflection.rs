@@ -1,6 +1,6 @@
 //! The reflection (T26.09.05): the content with an opacity that changes along a direction, blurred and transformed.
 
-use ps_image::blur::{blur_plane, half_width};
+use ps_image::blur::half_width;
 use ps_raster::bands::HEAVY;
 use ps_raster::{PixelBox, Plane, RasterError};
 
@@ -76,14 +76,7 @@ impl Reflection {
         }
         let mut faded = self.faded(source, &projection, steps)?;
         if blurred != pixels {
-            faded = blur_plane(
-                &faded,
-                blurred,
-                (sigma, sigma),
-                steps.budget,
-                steps.crew,
-                steps.cancel,
-            )?;
+            faded = steps.blurred(faded, blurred, sigma)?;
         }
         let sampler = Sampler(&faded);
         let threads = (steps.crew, HEAVY);

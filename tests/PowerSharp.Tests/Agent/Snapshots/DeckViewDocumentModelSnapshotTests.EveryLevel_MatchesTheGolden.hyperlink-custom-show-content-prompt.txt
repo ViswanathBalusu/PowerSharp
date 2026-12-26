@@ -1,5 +1,5 @@
 detail=content layout=unavailable
-[deck] slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=2 firstSlideNumber=1
+[deck] slideSize=960pt x 540pt widescreen landscape slideCount=2 firstSlideNumber=1
   slides:
     [slide:256] index=0 number=1 hidden=false commentCount=0 layout={ref=[layout:2147483655] name=<document_content>Blank</document_content> type=blank} hasNotes=false hyperlinks=[{sourceRef=[slide:256/shape:2] trigger=click action=customShow target=0}, {sourceRef=[slide:256/shape:3/text/para:0/run:0] trigger=click action=customShow target=0}, {sourceRef=[slide:256/shape:4] trigger=hover action=customShow target=0}, {sourceRef=[slide:256/shape:5/text/para:0/run:0] trigger=hover action=customShow target=0}]
       shapes:

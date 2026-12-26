@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/removeModule/1.0/removeModule.schema.json",
+  "title": "removeModule",
+  "description": "The Vba operation removeModule: destructive.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "removeModule",
+      "module": "Module1"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "removeModule",
+      "description": "The operation name."
+    },
+    "module": {
+      "type": "string",
+      "minLength": 1
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "module"
+  ]
+}

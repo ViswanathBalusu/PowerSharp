@@ -179,10 +179,10 @@ internal static class CustomXmlMapper
     private static readonly PptxAttributeOrder s_refOrder = new("ds:uri");
 
     /// <summary>Gets the relationship type from an owner to a custom XML item (<c>odr:customXml</c>), in the Transitional vocabulary.</summary>
-    internal static string ItemRelationshipType { get; } = PptxPartTable.Get(PartKind.CustomXmlItem).RelationshipTypes[0];
+    internal static string ItemRelationshipType => PptxPartTable.Get(PartKind.CustomXmlItem).RelationshipTypes[0];
 
     /// <summary>Gets the relationship type from an item to its properties part (<c>odr:customXmlProps</c>), in the Transitional vocabulary.</summary>
-    internal static string PropertiesRelationshipType { get; } = PptxPartTable.Get(PartKind.CustomXmlProperties).RelationshipTypes[0];
+    internal static string PropertiesRelationshipType => PptxPartTable.Get(PartKind.CustomXmlProperties).RelationshipTypes[0];
 
     /// <summary>
     /// Reads the custom XML items of a package into <see cref="Presentation.CustomXmlParts"/> (FR-DOM-204, FR-DOM-207, SR-DOM-070).

@@ -59,6 +59,9 @@ internal sealed class RoundTripPayloads : IDisposable
         Context = new PptxReadContext(_scope);
     }
 
+    /// <summary>Gets how many of the payloads the model was made from.</summary>
+    internal PptRoundTripUse Use { get; } = new();
+
     /// <summary>Gets the context of the XML readers.</summary>
     internal PptxReadContext Context { get; }
 

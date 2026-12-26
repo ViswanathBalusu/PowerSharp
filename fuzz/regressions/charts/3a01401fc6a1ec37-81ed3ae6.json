@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "target": "charts",
+  "kind": "UnexpectedException",
+  "signature": "3a01401fc6a1ec37",
+  "exception": "System.InvalidOperationException",
+  "engine": "powersharp-fuzz",
+  "engineVersion": "1.1",
+  "seed": 3,
+  "firstSeen": "2026-12-25T22:54:06.7129970Z",
+  "lastSeen": "2026-12-25T22:54:06.7129970Z",
+  "message": "Unexpected System.InvalidOperationException: The written chart reads as another one: \u003C?xml version=\u00221.0\u0022 encoding=\u0022UTF-8\u0022 standalone=\u0022yes\u0022?\u003E \u003Ccx:chartSpace xmlns:cx=\u0022http://schemas.microsoft.com/office/drawing/2014/chartex\u0022 xmlns:a=\u0022http://schemas.openxmlformats.org/drawingml/2006/main\u0022\u003E\u003Ccx:chartData..."
+}

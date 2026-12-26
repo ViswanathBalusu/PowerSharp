@@ -36,7 +36,7 @@ public sealed class UnicodeStressTests
 
     private static readonly Lazy<Dictionary<string, StressText>> s_texts = new(Load);
 
-    private static readonly RenderOptions s_rendering = new() { Fonts = TestFonts.Options };
+    private static RenderOptions Rendering => field ??= new() { Fonts = TestFonts.Options };
 
     public static IEnumerable<string> Texts()
     {
@@ -56,7 +56,7 @@ public sealed class UnicodeStressTests
         _ = PdfText(deck);
         _ = SvgText(deck);
         _ = XpsText(deck);
-        deck.Slides[0].RenderToImage(render: s_rendering).Dispose();
+        deck.Slides[0].RenderToImage(render: Rendering).Dispose();
     }
 
     [TestMethod]
@@ -119,8 +119,8 @@ public sealed class UnicodeStressTests
     {
         using Presentation deck = TextBoxOnly(s_texts.Value[text]);
         using Presentation blank = TextBoxOnly(new StressText("latin", "en-US", " "));
-        using RenderedImage drawn = deck.Slides[0].RenderToImage(render: s_rendering);
-        using RenderedImage undrawn = blank.Slides[0].RenderToImage(render: s_rendering);
+        using RenderedImage drawn = deck.Slides[0].RenderToImage(render: Rendering);
+        using RenderedImage undrawn = blank.Slides[0].RenderToImage(render: Rendering);
         (RasterImage image, RasterImage empty) = (drawn.Pixels, undrawn.Pixels);
 
         bool differs = false;
@@ -188,21 +188,21 @@ public sealed class UnicodeStressTests
     private static string PdfText(Presentation deck)
     {
         using var output = new MemoryStream();
-        _ = deck.SaveAsPdf(output, new PdfExportOptions { Rendering = s_rendering, Compression = new PdfCompressionOptions { ObjectStreams = false } });
+        _ = deck.SaveAsPdf(output, new PdfExportOptions { Rendering = Rendering, Compression = new PdfCompressionOptions { ObjectStreams = false } });
         return PdfTextExtractor.Extract(output.ToArray()).Single().Text;
     }
 
     private static string SvgText(Presentation deck)
     {
         XNamespace svg = "http://www.w3.org/2000/svg";
-        string document = deck.Slides[0].ToSvgString(new SvgExportOptions { Rendering = s_rendering, Text = SvgTextMode.Text });
+        string document = deck.Slides[0].ToSvgString(new SvgExportOptions { Rendering = Rendering, Text = SvgTextMode.Text });
         return string.Concat(XDocument.Parse(document, LoadOptionsOfXml).Descendants(svg + "text").Select(static element => element.Value));
     }
 
     private static string XpsText(Presentation deck)
     {
         using var output = new MemoryStream();
-        _ = deck.SaveAsXps(output, new XpsExportOptions { Rendering = s_rendering });
+        _ = deck.SaveAsXps(output, new XpsExportOptions { Rendering = Rendering });
         output.Position = 0;
         using var package = new ZipArchive(output);
         using Stream page = package.Entries.Single(static entry => entry.FullName.EndsWith(".fpage", StringComparison.Ordinal)).Open();

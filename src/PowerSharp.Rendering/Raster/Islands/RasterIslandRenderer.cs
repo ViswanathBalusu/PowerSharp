@@ -134,6 +134,7 @@ internal sealed class RasterIslandRenderer
             GlyphMasks = _glyphMasks,
             ImageMaterializer = _options.ImageMaterializer,
             StrokeOutlineCacheBytes = _options.StrokeOutlineCacheBytes,
+            GridOrigin = (unchecked((int)grid.Left), unchecked((int)grid.Top)),
         };
 
         // The backdrop of an island starts with the page background, like a whole page does.

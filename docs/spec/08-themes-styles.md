@@ -544,7 +544,7 @@ Epic exit: TR-THM-001..009 pass and every type in section 11 is mapped.
 
 | Detail level | Fields contributed by this chapter |
 |---|---|
-| `Outline` | Per master: `theme.name` |
+| `Outline` | The deck's `themes` with their names, when a theme was renamed or there are several masters |
 | `Style` | Per master: `theme.colors` {slot: hex}, `theme.mapped` {bg1, tx1, bg2, tx2: slot}, `theme.fonts` {major, minor: {latin, eastAsian, complexScript}}; per element effective colors as {slot name or null, hex} (chapter 38) and style references {line, fill, effect: index; font: collection} |
 | `Full` | Format scheme summary (per list: fill kinds, line widths and dashes, effect kinds), extra color scheme names, custom colors, theme family, per page `themeOverride` {colors, fonts, formats present} and `colorMapOverride` |
 

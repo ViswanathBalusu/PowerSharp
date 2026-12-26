@@ -214,9 +214,9 @@ internal static class FilterPrimitives
     // The lines that are blurred together: their sums do not wait for each other, and neighboring columns come from the same cache lines.
     private const int LinesAtOnce = 4;
 
-    private static readonly float[] s_decodeTable = CreateTransferTable(decode: true);
+    private static readonly Lazy<float[]> s_decodeTable = new(static () => CreateTransferTable(decode: true));
 
-    private static readonly float[] s_encodeTable = CreateTransferTable(decode: false);
+    private static readonly Lazy<float[]> s_encodeTable = new(static () => CreateTransferTable(decode: false));
 
     /// <summary>Converts an image between colour spaces: unpremultiplies, applies the sRGB transfer function (or its inverse) and premultiplies again.</summary>
     /// <param name="source">The image.</param>
@@ -232,7 +232,7 @@ internal static class FilterPrimitives
             return source;
         }
 
-        float[] table = to == FilterColorSpace.LinearRgb ? s_decodeTable : s_encodeTable;
+        float[] table = to == FilterColorSpace.LinearRgb ? s_decodeTable.Value : s_encodeTable.Value;
         var result = new FilterImage(source.Width, source.Height);
         float[] input = source.Pixels;
         float[] output = result.Pixels;
@@ -266,7 +266,7 @@ internal static class FilterPrimitives
     /// <returns>The converted component.</returns>
     internal static float ConvertComponent(float value, FilterColorSpace to)
     {
-        return Transfer(to == FilterColorSpace.LinearRgb ? s_decodeTable : s_encodeTable, value);
+        return Transfer(to == FilterColorSpace.LinearRgb ? s_decodeTable.Value : s_encodeTable.Value, value);
     }
 
     /// <summary>Clears every pixel outside a rectangle (the clip of a result to its primitive subregion).</summary>

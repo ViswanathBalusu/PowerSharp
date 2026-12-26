@@ -4,6 +4,7 @@ using System;
 using System.Globalization;
 using System.Xml;
 using PowerSharp.Diagnostics;
+using PowerSharp.Formats.Odf.Media;
 using PowerSharp.Formats.Odf.Styles;
 using PowerSharp.Formats.Odf.Values;
 using PowerSharp.Formats.Odf.Xml;
@@ -47,6 +48,9 @@ internal sealed class OdfMetaReader
 
     /// <summary>Gets the producer that <c>meta:generator</c> names.</summary>
     public OdfGenerator Generator { get; private set; } = OdfGenerator.Unknown;
+
+    /// <summary>Gets the template that <c>meta:template</c> names, or <see langword="null"/>.</summary>
+    public OdfTemplateLink? Template { get; private set; }
 
     /// <summary>Reads the element.</summary>
     /// <param name="reader">The reader, on the start tag of <c>office:meta</c>. It ends on the node after the element.</param>
@@ -143,17 +147,19 @@ internal sealed class OdfMetaReader
         }
     }
 
-    private static void ReadTemplate(XmlReader child, ExtendedProperties extended)
+    private void ReadTemplate(XmlReader child, ExtendedProperties extended)
     {
+        string address = OdfNamespaces.GetAttribute(child, OdfNamespace.Xlink, "href") ?? string.Empty;
         string? name = OdfNamespaces.GetAttribute(child, OdfNamespace.Xlink, "title");
         if (string.IsNullOrEmpty(name))
         {
-            name = OdfNamespaces.GetAttribute(child, OdfNamespace.Xlink, "href");
+            name = address;
         }
 
         if (!string.IsNullOrEmpty(name))
         {
             extended.Template = name;
+            Template = new OdfTemplateLink(name, address, OdfDocumentContent.GetExternalTarget(_part.Document.Content, address));
         }
 
         child.Skip();

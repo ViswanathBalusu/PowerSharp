@@ -1907,7 +1907,7 @@ PPT and ODP animation mappings belong to E22 and E23, media objects and their pl
 
 #### T20.24.07 — Click-step sheets for vision
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T20.21.07, T20.19.08
 - Spec: FR-ANI-955

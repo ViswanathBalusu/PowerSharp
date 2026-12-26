@@ -28,7 +28,7 @@ namespace PowerSharp.Security;
 /// </remarks>
 internal static class OoxmlLabelScanner
 {
-    private const string ClassificationLabelsRelationshipType = "http://schemas.microsoft.com/office/2020/02/relationships/classificationlabels";
+    internal const string ClassificationLabelsRelationshipType = "http://schemas.microsoft.com/office/2020/02/relationships/classificationlabels";
     private const string CustomPropertiesRelationshipType = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/custom-properties";
 
     /// <summary>Lists the labels of a package.</summary>

@@ -2264,11 +2264,11 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.33.01 — Blazor WebAssembly sample
 
-- Status: todo
+- Status: in-progress (the sample works without Blazor; D-183)
 - Estimate: M
 - Depends on: none
 - Spec: FR-ENH-320
-- Files: samples/PowerSharp.Samples.BlazorWasm/
+- Files: samples/PowerSharp.Samples.BrowserWasm/
 - Done when: The sample (no threads) lets the user pick a PPTX, shows slide thumbnails rendered with the managed backend, and downloads a PDF export, with no server round trip; fonts come from an embedded OFL font set.
 - Tests: Covered by the CI job of T40.33.05.
 
@@ -2308,7 +2308,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 - Estimate: S
 - Depends on: T40.33.01, T40.33.03
 - Spec: TR-ENH-019
-- Files: .github/workflows/weekly.yml, samples/PowerSharp.Samples.BlazorWasm/e2e/run-headless.mjs
+- Files: .github/workflows/weekly.yml, samples/PowerSharp.Samples.BrowserWasm/e2e/run-headless.mjs
 - Done when: The weekly workflow publishes the Blazor sample and drives it in headless Chromium (open a fixture PPTX, wait for thumbnails, trigger PDF export, check the downloaded PDF header), and runs the serverless cold-start measurement.
 - Tests: A dispatched weekly run is green (link recorded).
 
@@ -2763,7 +2763,7 @@ Out of scope: the operations engine, lint engine, vision renderer and schema cat
 
 #### T40.40.01 — Chart change detector
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T40.01.04, T16.17.05, T16.17.06, T16.17.07
 - Spec: FR-ENH-001, FR-ENH-010

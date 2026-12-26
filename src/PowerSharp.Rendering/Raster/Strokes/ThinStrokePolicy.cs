@@ -83,8 +83,9 @@ internal static class ThinStrokePolicy
     /// </summary>
     /// <param name="source">The source of the paint.</param>
     /// <param name="factor">The factor; 255 returns the source as it is.</param>
+    /// <param name="kernels">The kernels that scale the pixels of a shader.</param>
     /// <returns>The scaled source.</returns>
-    internal static SpanSource Scale(in SpanSource source, byte factor)
+    internal static SpanSource Scale(in SpanSource source, byte factor, SimdKernelSet kernels)
     {
         if (factor == 255)
         {
@@ -93,7 +94,7 @@ internal static class ThinStrokePolicy
 
         if (source.Shader is { } shader)
         {
-            return SpanSource.FromShader(new ScaledShader(shader, factor));
+            return SpanSource.FromShader(new ScaledShader(shader, factor, kernels));
         }
 
         return SpanSource.Solid(
@@ -104,18 +105,14 @@ internal static class ThinStrokePolicy
     }
 
     // A shader whose premultiplied pixels are all multiplied by a factor.
-    private sealed class ScaledShader(ISpanShader inner, byte factor) : ISpanShader
+    private sealed class ScaledShader(ISpanShader inner, byte factor, SimdKernelSet kernels) : ISpanShader
     {
         public bool IsOpaque => inner.IsOpaque && factor == 255;
 
         public void Shade(int x, int y, Span<byte> destination)
         {
             inner.Shade(x, y, destination);
-            int length = destination.Length & ~3;
-            for (int i = 0; i < length; i++)
-            {
-                destination[i] = Div255.Multiply(destination[i], factor);
-            }
+            SpanKernels.Multiply(kernels, destination[..(destination.Length & ~3)], factor);
         }
     }
 }

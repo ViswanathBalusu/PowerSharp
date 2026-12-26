@@ -6,6 +6,7 @@ using System.Linq;
 using PowerSharp.Formats;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Shapes;
+using PowerSharp.SmartArt;
 
 namespace PowerSharp;
 
@@ -135,6 +136,7 @@ public sealed class Importer
         {
             SlideLayout copy = PageCloner.Clone(source, importer);
             master.Layouts.AttachAt(index, copy);
+            SmartArtThemeFonts.OnCopied(source, copy);
             return copy;
         });
     }

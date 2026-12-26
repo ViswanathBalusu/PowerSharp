@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using PowerSharp.Benchmarks.DocumentModel;
 using PowerSharp.Rendering;
 using PowerSharp.Tables;
 
@@ -18,19 +19,31 @@ public static class TableSceneBenchmarks
     /// <summary>Times the scene construction.</summary>
     /// <param name="warmup">The runs that are not measured.</param>
     /// <param name="iterations">The measured runs; the median of them is the result.</param>
-    /// <returns>The median time that the table adds, in milliseconds.</returns>
+    /// <returns>The median time that the table adds, with its budget.</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="warmup"/> is negative or <paramref name="iterations"/> is below 1.</exception>
-    public static double Measure(int warmup = 5, int iterations = 25)
+    public static BudgetResult Measure(int warmup = 5, int iterations = 25)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(warmup);
         ArgumentOutOfRangeException.ThrowIfLessThan(iterations, 1);
-        using var empty = Presentation.Create();
-        _ = empty.Slides.Add(empty.Masters[0].Layouts[0]);
-        using var presentation = Presentation.Create();
-        _ = presentation.Slides.Add(presentation.Masters[0].Layouts[0]);
-        _ = presentation.Slides[0].Shapes.Shapes.AddTable(20, 10, BuiltInTableStyle.MediumStyle2Accent1);
+        using Presentation empty = CreateDeck(table: false);
+        using Presentation presentation = CreateDeck(table: true);
         double without = TableMappingBenchmarks.Time(() => empty.Slides[0].BuildDisplayList(), null, warmup, iterations);
         double with = TableMappingBenchmarks.Time(() => presentation.Slides[0].BuildDisplayList(), null, warmup, iterations);
-        return Math.Max(0, with - without);
+        return new BudgetResult("NFR-TBL-005 scene of a 20 x 10 table", Math.Max(0, with - without), 0, BudgetMilliseconds, 0);
+    }
+
+    /// <summary>Makes a deck with one slide, with or without the table.</summary>
+    /// <param name="table">Whether the slide has the table.</param>
+    /// <returns>The deck; the caller disposes of it.</returns>
+    internal static Presentation CreateDeck(bool table)
+    {
+        var presentation = Presentation.Create();
+        _ = presentation.Slides.Add(presentation.Masters[0].Layouts[0]);
+        if (table)
+        {
+            _ = presentation.Slides[0].Shapes.Shapes.AddTable(20, 10, BuiltInTableStyle.MediumStyle2Accent1);
+        }
+
+        return presentation;
     }
 }

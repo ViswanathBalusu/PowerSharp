@@ -20,7 +20,7 @@ internal static class RoundTripHashes
 
     private const int Size = 256;
 
-    private static readonly uint[] s_random = CreateRandom();
+    private static readonly Lazy<uint[]> s_random = new(CreateRandom);
 
     /// <summary>Computes the hash of the animation of a slide.</summary>
     /// <param name="shapes">The shapes that have an AnimationInfoAtom: their identifiers and the content of the atom.</param>
@@ -28,6 +28,7 @@ internal static class RoundTripHashes
     internal static uint ComputeAnimationHash(IEnumerable<(uint ShapeId, ReadOnlyMemory<byte> Atom)> shapes)
     {
         ArgumentNullException.ThrowIfNull(shapes);
+        uint[] random = s_random.Value;
         uint hash = 0;
         foreach ((uint shapeId, ReadOnlyMemory<byte> atom) in shapes)
         {
@@ -35,7 +36,7 @@ internal static class RoundTripHashes
             for (int i = 0; i < AnimationAtomLength; i++)
             {
                 uint row = unchecked(shapeId * (uint)(i + 1)) % Size;
-                hash ^= s_random[(row * Size) + (i < bytes.Length ? bytes[i] : 0)];
+                hash ^= random[(row * Size) + (i < bytes.Length ? bytes[i] : 0)];
             }
         }
 

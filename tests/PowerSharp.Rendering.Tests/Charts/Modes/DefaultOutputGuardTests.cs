@@ -7,11 +7,12 @@ using PowerSharp.Primitives;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Rendering.Charts;
 using PowerSharp.Rendering.Tests.Scene.Testing;
+using PowerSharp.Rendering.Tests.Visual;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Rendering.Tests.Charts.Modes;
 
-/// <summary>T17.33.04, TR-CHR-042: nothing of the modes is seen until somebody asks for them. The committed list has the hash of the drawing of a new chart of every type.</summary>
+/// <summary>T17.33.04, TR-CHR-042: nothing of the modes is seen until somebody asks for them. The committed lists have the hash of the drawing of a new chart of every type and of every chart of the corpus.</summary>
 [TestClass]
 [Requirement("TR-CHR-042")]
 public sealed class DefaultOutputGuardTests
@@ -40,5 +41,39 @@ public sealed class DefaultOutputGuardTests
         // The modes do something, or this test would guard nothing.
         Assert.IsGreaterThan(ChartTypes.All.Count / 2, changed);
         PowerSharp.Testing.Snapshots.Snapshot.Match(list.ToString().ReplaceLineEndings("\n"), "sha256");
+    }
+
+    /// <summary>The same for the charts of the corpus, which PowerPoint wrote: with labels, axes, titles and views that new charts do not have.</summary>
+    [TestMethod]
+    [Timeout(120_000, CooperativeCancellation = true)]
+    [DataRow("charts-default")]
+    [DataRow("charts-labels")]
+    [DataRow("charts-axes")]
+    [DataRow("charts-view3d")]
+    [DataRow("charts-title-legend")]
+    public void EveryChartOfTheCorpus_LooksAsBefore(string feature)
+    {
+        using Presentation deck = PowerPointRenders.Deck(feature);
+        using var fonts = new ChartTestDeck();
+        var disabled = new RenderOptions { Charts = new ChartRenderOptions { ColorVisionSafe = false, ResolveLabelCollisions = false } };
+        var list = new StringBuilder();
+        int changed = 0;
+        for (int i = 0; i < deck.Slides.Count; i++)
+        {
+            string usual = Draw(i, new RenderOptions());
+            changed += usual == Draw(i, s_modes) ? 0 : 1;
+
+            Assert.AreEqual(usual, Draw(i, disabled), $"slide {i + 1} with the modes switched off");
+            _ = list.Append(i + 1).Append(' ').AppendLine(Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(usual))));
+        }
+
+        Assert.IsGreaterThan(deck.Slides.Count / 2, changed);
+        PowerSharp.Testing.Snapshots.Snapshot.Match(list.ToString().ReplaceLineEndings("\n"), feature);
+
+        string Draw(int slide, RenderOptions options)
+        {
+            using var session = RenderSession.Create(deck, options, fonts.Fonts);
+            return TestSceneEnvironment.Text(session.BuildPage(session.GetPages(PageSelection.AllSlides with { IncludeHidden = true })[slide]));
+        }
     }
 }

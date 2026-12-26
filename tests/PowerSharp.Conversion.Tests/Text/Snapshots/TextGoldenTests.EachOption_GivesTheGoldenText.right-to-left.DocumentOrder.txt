@@ -1,0 +1,440 @@
+==== defaults ====
+כותרת
+One
+Two café
+ימין
+שמאל
+Above the title
+7
+--- notes ---
+Say hello
+Then go on
+--- master ---
+Text of the master
+--- layout ---
+Text of the layout<FF>
+r0 c0 r0 c1<TAB>r0 c2
+r1 c0<TAB>r1 c1<TAB>r1 c2
+r2 c0<TAB>r2 c1<TAB>two lines
+--- master ---
+Text of the master<FF>
+ימין in a group
+שמאל in a group
+Plan
+  Scope
+Build
+Decoration
+--- comments ---
+Ada: Check this
+  Bob: Done
+Bob: Second thread
+--- master ---
+Text of the master
+==== no notes ====
+כותרת
+One
+Two café
+ימין
+שמאל
+Above the title
+7
+--- master ---
+Text of the master
+--- layout ---
+Text of the layout<FF>
+r0 c0 r0 c1<TAB>r0 c2
+r1 c0<TAB>r1 c1<TAB>r1 c2
+r2 c0<TAB>r2 c1<TAB>two lines
+--- master ---
+Text of the master<FF>
+ימין in a group
+שמאל in a group
+Plan
+  Scope
+Build
+Decoration
+--- comments ---
+Ada: Check this
+  Bob: Done
+Bob: Second thread
+--- master ---
+Text of the master
+==== no comments ====
+כותרת
+One
+Two café
+ימין
+שמאל
+Above the title
+7
+--- notes ---
+Say hello
+Then go on
+--- master ---
+Text of the master
+--- layout ---
+Text of the layout<FF>
+r0 c0 r0 c1<TAB>r0 c2
+r1 c0<TAB>r1 c1<TAB>r1 c2
+r2 c0<TAB>r2 c1<TAB>two lines
+--- master ---
+Text of the master<FF>
+ימין in a group
+שמאל in a group
+Plan
+  Scope
+Build
+Decoration
+--- master ---
+Text of the master
+==== no master text ====
+כותרת
+One
+Two café
+ימין
+שמאל
+Above the title
+7
+--- notes ---
+Say hello
+Then go on
+--- layout ---
+Text of the layout<FF>
+r0 c0 r0 c1<TAB>r0 c2
+r1 c0<TAB>r1 c1<TAB>r1 c2
+r2 c0<TAB>r2 c1<TAB>two lines<FF>
+ימין in a group
+שמאל in a group
+Plan
+  Scope
+Build
+Decoration
+--- comments ---
+Ada: Check this
+  Bob: Done
+Bob: Second thread
+==== no layout text ====
+כותרת
+One
+Two café
+ימין
+שמאל
+Above the title
+7
+--- notes ---
+Say hello
+Then go on
+--- master ---
+Text of the master<FF>
+r0 c0 r0 c1<TAB>r0 c2
+r1 c0<TAB>r1 c1<TAB>r1 c2
+r2 c0<TAB>r2 c1<TAB>two lines
+--- master ---
+Text of the master<FF>
+ימין in a group
+שמאל in a group
+Plan
+  Scope
+Build
+Decoration
+--- comments ---
+Ada: Check this
+  Bob: Done
+Bob: Second thread
+--- master ---
+Text of the master
+==== no hidden slides ====
+כותרת
+One
+Two café
+ימין
+שמאל
+Above the title
+7
+--- notes ---
+Say hello
+Then go on
+--- master ---
+Text of the master
+--- layout ---
+Text of the layout<FF>
+ימין in a group
+שמאל in a group
+Plan
+  Scope
+Build
+Decoration
+--- comments ---
+Ada: Check this
+  Bob: Done
+Bob: Second thread
+--- master ---
+Text of the master
+==== no tables ====
+כותרת
+One
+Two café
+ימין
+שמאל
+Above the title
+7
+--- notes ---
+Say hello
+Then go on
+--- master ---
+Text of the master
+--- layout ---
+Text of the layout<FF>
+--- master ---
+Text of the master<FF>
+ימין in a group
+שמאל in a group
+Plan
+  Scope
+Build
+Decoration
+--- comments ---
+Ada: Check this
+  Bob: Done
+Bob: Second thread
+--- master ---
+Text of the master
+==== no SmartArt ====
+כותרת
+One
+Two café
+ימין
+שמאל
+Above the title
+7
+--- notes ---
+Say hello
+Then go on
+--- master ---
+Text of the master
+--- layout ---
+Text of the layout<FF>
+r0 c0 r0 c1<TAB>r0 c2
+r1 c0<TAB>r1 c1<TAB>r1 c2
+r2 c0<TAB>r2 c1<TAB>two lines
+--- master ---
+Text of the master<FF>
+ימין in a group
+שמאל in a group
+Decoration
+--- comments ---
+Ada: Check this
+  Bob: Done
+Bob: Second thread
+--- master ---
+Text of the master
+==== chart text ====
+כותרת
+One
+Two café
+ימין
+שמאל
+Above the title
+7
+--- notes ---
+Say hello
+Then go on
+--- master ---
+Text of the master
+--- layout ---
+Text of the layout<FF>
+r0 c0 r0 c1<TAB>r0 c2
+r1 c0<TAB>r1 c1<TAB>r1 c2
+r2 c0<TAB>r2 c1<TAB>two lines
+--- master ---
+Text of the master<FF>
+ימין in a group
+שמאל in a group
+Plan
+  Scope
+Build
+Sales
+Quarter
+Units
+North
+South
+Q1
+Q2
+Decoration
+--- comments ---
+Ada: Check this
+  Bob: Done
+Bob: Second thread
+--- master ---
+Text of the master
+==== alternative text ====
+כותרת
+One
+Two café
+ימין
+שמאל
+Above the title
+7
+[alt: A box above]
+--- notes ---
+Say hello
+Then go on
+--- master ---
+Text of the master
+--- layout ---
+Text of the layout<FF>
+r0 c0 r0 c1<TAB>r0 c2
+r1 c0<TAB>r1 c1<TAB>r1 c2
+r2 c0<TAB>r2 c1<TAB>two lines
+--- master ---
+Text of the master<FF>
+[alt: Two boxes]
+ימין in a group
+שמאל in a group
+Plan
+  Scope
+Build
+Decoration
+--- comments ---
+Ada: Check this
+  Bob: Done
+Bob: Second thread
+--- master ---
+Text of the master
+==== NFC ====
+כותרת
+One
+Two café
+ימין
+שמאל
+Above the title
+7
+--- notes ---
+Say hello
+Then go on
+--- master ---
+Text of the master
+--- layout ---
+Text of the layout<FF>
+r0 c0 r0 c1<TAB>r0 c2
+r1 c0<TAB>r1 c1<TAB>r1 c2
+r2 c0<TAB>r2 c1<TAB>two lines
+--- master ---
+Text of the master<FF>
+ימין in a group
+שמאל in a group
+Plan
+  Scope
+Build
+Decoration
+--- comments ---
+Ada: Check this
+  Bob: Done
+Bob: Second thread
+--- master ---
+Text of the master
+==== hidden SmartArt nodes ====
+כותרת
+One
+Two café
+ימין
+שמאל
+Above the title
+7
+--- notes ---
+Say hello
+Then go on
+--- master ---
+Text of the master
+--- layout ---
+Text of the layout<FF>
+r0 c0 r0 c1<TAB>r0 c2
+r1 c0<TAB>r1 c1<TAB>r1 c2
+r2 c0<TAB>r2 c1<TAB>two lines
+--- master ---
+Text of the master<FF>
+ימין in a group
+שמאל in a group
+Plan
+  Scope
+Build
+Decoration
+--- comments ---
+Ada: Check this
+  Bob: Done
+Bob: Second thread
+--- master ---
+Text of the master
+==== no fast path ====
+כותרת
+One
+Two café
+ימין
+שמאל
+Above the title
+7
+--- notes ---
+Say hello
+Then go on
+--- master ---
+Text of the master
+--- layout ---
+Text of the layout<FF>
+r0 c0 r0 c1<TAB>r0 c2
+r1 c0<TAB>r1 c1<TAB>r1 c2
+r2 c0<TAB>r2 c1<TAB>two lines
+--- master ---
+Text of the master<FF>
+ימין in a group
+שמאל in a group
+Plan
+  Scope
+Build
+Decoration
+--- comments ---
+Ada: Check this
+  Bob: Done
+Bob: Second thread
+--- master ---
+Text of the master
+==== everything ====
+כותרת
+One
+Two café
+ימין
+שמאל
+Above the title
+7
+[alt: A box above]
+--- notes ---
+Say hello
+Then go on
+--- master ---
+Text of the master
+--- layout ---
+Text of the layout<FF>
+r0 c0 r0 c1<TAB>r0 c2
+r1 c0<TAB>r1 c1<TAB>r1 c2
+r2 c0<TAB>r2 c1<TAB>two lines
+--- master ---
+Text of the master<FF>
+[alt: Two boxes]
+ימין in a group
+שמאל in a group
+Plan
+  Scope
+Build
+Sales
+Quarter
+Units
+North
+South
+Q1
+Q2
+Decoration
+--- comments ---
+Ada: Check this
+  Bob: Done
+Bob: Second thread
+--- master ---
+Text of the master

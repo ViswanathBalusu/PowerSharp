@@ -3,6 +3,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using PowerSharp.Formats.Pptx;
@@ -22,16 +23,15 @@ namespace PowerSharp.Security;
 /// </remarks>
 public sealed class SignatureCollection : IReadOnlyList<DigitalSignature>
 {
-    private readonly List<SignatureRequest> _queued = [];
-    private readonly HashSet<PartName> _removed = [];
+    private readonly SignatureEdits _edits;
 
-    // The signatures of an ODF or a binary file are in no part of their own, so the place in the list says which one was removed.
-    private readonly HashSet<int> _removedPlaces = [];
-    private readonly ConditionalWeakTable<DigitalSignature, object> _places = [];
-    private IReadOnlyList<DigitalSignature>? _loaded;
+    private readonly VerifiedCache _verified = new();
 
-    internal SignatureCollection()
+    /// <summary>Initializes the collection.</summary>
+    /// <param name="edits">What a caller adds and removes, which the settings own.</param>
+    internal SignatureCollection(SignatureEdits edits)
     {
+        _edits = edits;
     }
 
     /// <summary>Gets the number of signatures of the loaded document that were not removed.</summary>
@@ -50,18 +50,32 @@ public sealed class SignatureCollection : IReadOnlyList<DigitalSignature>
     internal ISignatureSigner? Signer { get; set; }
 
     /// <summary>Gets the requests of the next save, in the order they were added.</summary>
-    internal IReadOnlyList<SignatureRequest> Queued => _queued;
+    internal IReadOnlyList<SignatureRequest> Queued => _edits.State.Queued;
 
     /// <summary>Gets whether <see cref="Clear"/> was called: the save writes no signature of the loaded package, not even one that cannot be read.</summary>
-    internal bool IsCleared { get; private set; }
+    internal bool IsCleared => Removals.IsCleared;
 
     /// <summary>Gets whether signatures of the loaded ODF or binary file are left that the caller did not remove; a save that cannot keep them reports them.</summary>
-    internal bool LeavesFileSignatures => !IsCleared && (_removedPlaces.Count == 0 || Loaded.Any(static signature => IsOfFile(signature)));
+    internal bool LeavesFileSignatures => !IsCleared && (Removals.Places.Count == 0 || Loaded.Any(static signature => IsOfFile(signature)));
 
     /// <summary>Gets whether every signature of the loaded ODF or binary file is still wanted.</summary>
-    internal bool KeepsFileSignatures => !IsCleared && _removedPlaces.Count == 0;
+    internal bool KeepsFileSignatures => !IsCleared && Removals.Places.Count == 0;
 
-    private IReadOnlyList<DigitalSignature> Loaded => _loaded ??= Verify();
+    private SignatureRemovals Removals => _edits.State.Removals;
+
+    private IReadOnlyList<DigitalSignature> Loaded
+    {
+        get
+        {
+            if (_verified.Signatures is null || !ReferenceEquals(_verified.For, Removals))
+            {
+                _verified.Signatures = Verify();
+                _verified.For = Removals;
+            }
+
+            return _verified.Signatures;
+        }
+    }
 
     /// <summary>Gets a signature of the loaded document, verified with the default options.</summary>
     /// <param name="index">The index.</param>
@@ -80,7 +94,7 @@ public sealed class SignatureCollection : IReadOnlyList<DigitalSignature>
     public void Add(SignatureRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
-        _queued.Add(request);
+        _edits.Change(_edits.State.Queued.Add(request), Removals);
     }
 
     /// <summary>
@@ -96,9 +110,9 @@ public sealed class SignatureCollection : IReadOnlyList<DigitalSignature>
     public void Remove(DigitalSignature signature)
     {
         ArgumentNullException.ThrowIfNull(signature);
-        if (IsOfFile(signature) && _places.TryGetValue(signature, out object? place) && _removedPlaces.Add((int)place))
+        if (IsOfFile(signature) && _verified.Places.TryGetValue(signature, out object? place) && !Removals.Places.Contains((int)place))
         {
-            _loaded = [.. Loaded.Where(loaded => !(_places.TryGetValue(loaded, out object? other) && (int)other == (int)place))];
+            Keep([.. Loaded.Where(loaded => !(_verified.Places.TryGetValue(loaded, out object? other) && (int)other == (int)place))], Removals with { Places = Removals.Places.Add((int)place) });
             return;
         }
 
@@ -107,8 +121,15 @@ public sealed class SignatureCollection : IReadOnlyList<DigitalSignature>
             throw new ArgumentException("The signature is not a package signature of this presentation, or it was removed before.", nameof(signature));
         }
 
-        _ = _removed.Add(part);
-        _loaded = [.. Loaded.Where(loaded => loaded.Part != part)];
+        Keep([.. Loaded.Where(loaded => loaded.Part != part)], Removals with { Parts = Removals.Parts.Add(part) });
+
+        // The signatures that stay were verified, so they are not verified again.
+        void Keep(IReadOnlyList<DigitalSignature> rest, SignatureRemovals removals)
+        {
+            _edits.Change(_edits.State.Queued, removals);
+            _verified.Signatures = rest;
+            _verified.For = removals;
+        }
     }
 
     /// <summary>
@@ -118,17 +139,28 @@ public sealed class SignatureCollection : IReadOnlyList<DigitalSignature>
     /// </summary>
     public void Clear()
     {
-        IsCleared = true;
-        _queued.Clear();
-        _loaded = null;
+        _edits.Change([], Removals with { IsCleared = true });
     }
+
+    /// <summary>Gets whether a signature part of the loaded package was removed.</summary>
+    internal bool RemovesParts => !Removals.Parts.IsEmpty;
 
     /// <summary>Gets whether a signature part of the loaded package was removed.</summary>
     /// <param name="part">The part.</param>
     /// <returns>Whether it was.</returns>
     internal bool IsRemoved(PartName part)
     {
-        return IsCleared || _removed.Contains(part);
+        return IsCleared || Removals.Parts.Contains(part);
+    }
+
+    /// <summary>Gets the name by which an operation removes a signature: its part in a package, else its place in the file. It stays the same when others are removed.</summary>
+    /// <param name="signature">A signature that this collection or <see cref="Verify"/> returned.</param>
+    /// <returns>The name, or <see langword="null"/> for the signature of a VBA project.</returns>
+    internal string? IdOf(DigitalSignature signature)
+    {
+        return signature.Part is { } part ? part.Value
+            : _verified.Places.TryGetValue(signature, out object? place) ? string.Create(CultureInfo.InvariantCulture, $"signature{(int)place + 1}")
+            : null;
     }
 
     /// <summary>Verifies the signatures of the loaded document (FR-SEC-119).</summary>
@@ -141,7 +173,7 @@ public sealed class SignatureCollection : IReadOnlyList<DigitalSignature>
         {
             foreach (DigitalSignature signature in SignatureVerifier.Verify(source.Package, options, source.Scope))
             {
-                if (signature.Part is not { } part || !_removed.Contains(part))
+                if (signature.Part is not { } part || !Removals.Parts.Contains(part))
                 {
                     results.Add(signature);
                 }
@@ -153,9 +185,9 @@ public sealed class SignatureCollection : IReadOnlyList<DigitalSignature>
             int place = 0;
             foreach (DigitalSignature signature in verifyFile(options))
             {
-                if (!_removedPlaces.Contains(place))
+                if (!Removals.Places.Contains(place))
                 {
-                    _places.Add(signature, place);
+                    _verified.Places.Add(signature, place);
                     results.Add(signature);
                 }
 
@@ -193,5 +225,17 @@ public sealed class SignatureCollection : IReadOnlyList<DigitalSignature>
         return Loaded.Any(loaded => loaded.Kind == signature.Kind
             && loaded.Part == signature.Part
             && string.Equals(loaded.Certificate?.Thumbprint, signature.Certificate?.Thumbprint, StringComparison.Ordinal));
+    }
+
+    // What was read of the file, which can be read again.
+    private sealed class VerifiedCache
+    {
+        // The signatures of an ODF or a binary file are in no part of their own, so the place in the list says which one was removed.
+        internal ConditionalWeakTable<DigitalSignature, object> Places { get; } = [];
+
+        internal IReadOnlyList<DigitalSignature>? Signatures { get; set; }
+
+        // The removals that the signatures were read for: a rollback brings others back.
+        internal SignatureRemovals? For { get; set; }
     }
 }

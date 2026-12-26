@@ -66,6 +66,7 @@ internal sealed class TextBodyFiller
     internal void Fill(TextBody body, TextSource source, TextPageContext page, TextStyleTable styles, TextExtensions? extensions = null)
     {
         _context.Offset = source.Offset;
+        _context.Body = body;
         string text = source.Characters is { } atom ? TextDecoder.Decode(source.Reader, atom, _limits, _context.Reporter) : string.Empty;
         TextStyleRuns runs = ReadRuns(source, text.Length);
         Span<TextLevelState> levels = stackalloc TextLevelState[StyleTextPropReader.LevelCount];

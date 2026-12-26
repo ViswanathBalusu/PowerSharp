@@ -917,6 +917,10 @@ Exit criteria for E19:
 | `convertLatexText` | Scope refs | `inline` and `display` (booleans, default true): which `$…$` and `$$…$$` spans to convert | none (unparsable spans are reported) |
 | `convertMathToText` | `math:` refs or scope refs | `format` (`unicodeMath` default, `latex`) | PSA1905 |
 
+- `insertMath`: without `size` the equation declares no size and takes that of the text around it.
+- `setMathFormat`: `justification` with a ref to an equation in a line of text is PSA3806; with a wider ref such equations are left as they are.
+- `convertLatexText`: a single `$` opens a span when no space follows and closes one when no space precedes and no digit follows; `\$` is never a delimiter. Text of charts and SmartArt graphics is left as it is.
+
 Operation error codes:
 
 | Code | Meaning | Hint |

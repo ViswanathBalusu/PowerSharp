@@ -53,7 +53,7 @@ The tools `import_markdown` and `read_provenance` are in the list only when the 
 
 | Tool | Wraps | Read-only |
 |---|---|---|
-| `describe_presentation` | `Describe` with detail level and token budget | yes |
+| `describe_presentation` | `Describe` with detail level and token budget; `unicodeMath` (default false) also gives the linear form of equations, as in `describe_slide` | yes |
 | `describe_slide` | `Describe` scoped to one slide | yes |
 | `describe_template` | `TemplateView` | yes |
 | `find_text` | text search returning refs and snippets | yes |

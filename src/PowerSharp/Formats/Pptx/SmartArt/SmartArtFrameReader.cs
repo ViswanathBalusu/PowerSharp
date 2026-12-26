@@ -255,7 +255,7 @@ internal sealed class SmartArtFrameReader
 
         // The hash is that of the file, so a repaired diagram counts as changed (FR-SMA-406).
         Lazy<UInt128> contentHash = CreateContentHash(context, parts.Data, diagram.Data);
-        Repair(context, location, _parts, diagram.Data);
+        Repair(context, location, _parts, diagram);
 
         OpcPart? drawingPart = _parts.FindDrawing(context, diagram.Data.DrawingLink?.RelationshipId, out string? drawingId);
         Lazy<ImmutableArray<UInt128>> shapeHashes;
@@ -297,12 +297,17 @@ internal sealed class SmartArtFrameReader
     }
 
     // Spec 18 section 8.2. Each diagram counts from the seed of the presentation on its own, so that its new IDs do not depend on the other diagrams.
-    private static void Repair(PptxReadContext context, DiagnosticLocation location, DiagramPartResolver parts, SmartArtDataModel data)
+    private static void Repair(PptxReadContext context, DiagnosticLocation location, DiagramPartResolver parts, SmartArtDiagram diagram)
     {
+        SmartArtDataModel data = diagram.Data;
         var ids = new DeterministicIds(parts.IdSeed);
         Report(DiagnosticDescriptors.DuplicateModelIDRenumbered, SmartArtRepair.RepairIds(data, ids));
         Report(DiagnosticDescriptors.DataModelStructureRepaired, SmartArtRepair.RepairTree(data, ids));
-        Report(DiagnosticDescriptors.DanglingConnectionOrTransitionReferenceRemoved, SmartArtRepair.RepairReferences(data, ids));
+        Report(DiagnosticDescriptors.DanglingConnectionOrTransitionReferenceRemoved, SmartArtRepair.RepairReferences(data, ids, out bool isPresentationBroken));
+        if (isPresentationBroken)
+        {
+            diagram.LoadBrokenPresentation();
+        }
 
         // One diagnostic per kind of repair and diagram, with the first of the affected IDs.
         void Report(DiagnosticDescriptor descriptor, IReadOnlyList<string> affected)

@@ -35,7 +35,8 @@ namespace PowerSharp.Conformance.Web;
 [TestClass]
 public sealed class GifConformanceTests
 {
-    private static readonly GifExportOptions s_options = new()
+    // Made at the first use and not when the class is loaded: without the cached fonts the test itself has to say what is missing.
+    private static GifExportOptions GifOptions => field ??= new()
     {
         FrameSize = new PixelSize(320, 180),
         TransitionFramesPerSecond = 10,
@@ -46,12 +47,12 @@ public sealed class GifConformanceTests
         Rendering = WebCorpus.Rendering,
     };
 
-    private static readonly FrameGenerationOptions s_frames = new()
+    private static FrameGenerationOptions FrameOptions => field ??= new()
     {
-        FrameSize = s_options.FrameSize,
-        FramesPerSecond = s_options.TransitionFramesPerSecond,
-        DefaultSlideDuration = s_options.DefaultSlideDuration,
-        ClickStepDuration = s_options.ClickStepDuration,
+        FrameSize = GifOptions.FrameSize,
+        FramesPerSecond = GifOptions.TransitionFramesPerSecond,
+        DefaultSlideDuration = GifOptions.DefaultSlideDuration,
+        ClickStepDuration = GifOptions.ClickStepDuration,
         AnimateShapes = true,
         Rendering = WebCorpus.Rendering,
     };
@@ -68,7 +69,7 @@ public sealed class GifConformanceTests
     public void TheDecoder_ReadsTheTimesAndLoops(string name)
     {
         using Presentation deck = Create(name);
-        byte[] file = Export(deck, s_options, out GifExportResult result);
+        byte[] file = Export(deck, GifOptions, out GifExportResult result);
 
         using var image = RasterImage.Decode(file);
 
@@ -92,7 +93,7 @@ public sealed class GifConformanceTests
     public void DecodedFrames_LookLikeThoseOfTheGenerator(string name, GifDither dither, double least)
     {
         using Presentation deck = Create(name);
-        byte[] file = Export(deck, s_options with { Dither = dither }, out GifExportResult result);
+        byte[] file = Export(deck, GifOptions with { Dither = dither }, out GifExportResult result);
         var shown = new List<(double End, RgbaImage Image)>();
         double end = 0;
         for (int i = 0; i < result.FrameCount; i++)
@@ -103,7 +104,7 @@ public sealed class GifConformanceTests
         }
 
         double worst = 1;
-        foreach (RenderedFrame frame in FrameGenerator.Generate(deck, s_frames, TestContext.CancellationToken))
+        foreach (RenderedFrame frame in FrameGenerator.Generate(deck, FrameOptions, TestContext.CancellationToken))
         {
             using (frame)
             {
@@ -164,7 +165,7 @@ public sealed class GifConformanceTests
         foreach (object[] row in Decks)
         {
             using Presentation deck = Create((string)row[0]);
-            byte[] file = Export(deck, s_options, out GifExportResult result);
+            byte[] file = Export(deck, GifOptions, out GifExportResult result);
             using var image = RasterImage.Decode(file);
 
             JsonNode read = JsonNode.Parse(await browser.AskAsync(Read.Replace("FILE", Convert.ToBase64String(file), StringComparison.Ordinal), ct))!;
@@ -180,7 +181,7 @@ public sealed class GifConformanceTests
                 Assert.AreEqual(result.TotalDuration.TotalMilliseconds, read["ms"]!.GetValue<double>(), 0.5, what);
 
                 // Chromium and Firefox count what comes after the first time, as the file does; WebKit counts all times.
-                Assert.AreEqual(engine == BrowserEngine.WebKit ? s_options.LoopCount : s_options.LoopCount - 1, read["loops"]!.GetValue<double>(), what);
+                Assert.AreEqual(engine == BrowserEngine.WebKit ? GifOptions.LoopCount : GifOptions.LoopCount - 1, read["loops"]!.GetValue<double>(), what);
             }
             else
             {
@@ -208,10 +209,10 @@ public sealed class GifConformanceTests
             string what = name + " " + frame;
             Assert.AreEqual(time.TotalMilliseconds, frame.Time.TotalMilliseconds, 0.01, what);
             Assert.IsGreaterThan(index, frame.Index, what);
-            Assert.AreEqual(frame.Time.TotalSeconds * s_frames.FramesPerSecond, frame.Index, 1, what);
+            Assert.AreEqual(frame.Time.TotalSeconds * FrameOptions.FramesPerSecond, frame.Index, 1, what);
             Assert.IsGreaterThan(TimeSpan.Zero, frame.Duration, what);
             Assert.IsInRange(slide, slide + 1, frame.Slide, what);
-            Assert.IsTrue(frame.Phase == FramePhase.Hold || frame.Duration.TotalSeconds <= (1 / s_frames.FramesPerSecond) + 1e-6, what);
+            Assert.IsTrue(frame.Phase == FramePhase.Hold || frame.Duration.TotalSeconds <= (1 / FrameOptions.FramesPerSecond) + 1e-6, what);
             (time, index, slide) = (time + frame.Duration, frame.Index, frame.Slide);
         }
 
@@ -220,26 +221,26 @@ public sealed class GifConformanceTests
 
         // The export of the frames has the same ones.
         var output = new MemoryExportOutput();
-        _ = deck.SaveAsFrames(output, s_frames);
+        _ = deck.SaveAsFrames(output, FrameOptions);
         using var manifest = JsonDocument.Parse(output.Files["frames.json"]);
         JsonElement[] written = [.. manifest.RootElement.GetProperty("frames").EnumerateArray()];
         Assert.AreSequenceEqual(frames.Select(static frame => frame.Index).ToArray(), written.Select(static frame => frame.GetProperty("index").GetInt64()).ToArray());
         Assert.AreEqual(time.TotalMilliseconds, manifest.RootElement.GetProperty("durationMs").GetDouble(), 0.01);
         var again = new MemoryExportOutput();
-        _ = deck.SaveAsFrames(again, s_frames);
+        _ = deck.SaveAsFrames(again, FrameOptions);
         Assert.AreSequenceEqual(output.Files.Keys.ToArray(), again.Files.Keys.ToArray());
         foreach ((string path, ReadOnlyMemory<byte> bytes) in output.Files)
         {
             Assert.IsTrue(bytes.Span.SequenceEqual(again.Files[path].Span), path);
         }
 
-        Assert.AreSequenceEqual(Export(deck, s_options, out _), Export(deck, s_options, out _));
+        Assert.AreSequenceEqual(Export(deck, GifOptions, out _), Export(deck, GifOptions, out _));
     }
 
     private static List<Frame> Generate(Presentation deck)
     {
         var frames = new List<Frame>();
-        foreach (RenderedFrame frame in FrameGenerator.Generate(deck, s_frames))
+        foreach (RenderedFrame frame in FrameGenerator.Generate(deck, FrameOptions))
         {
             using (frame)
             {

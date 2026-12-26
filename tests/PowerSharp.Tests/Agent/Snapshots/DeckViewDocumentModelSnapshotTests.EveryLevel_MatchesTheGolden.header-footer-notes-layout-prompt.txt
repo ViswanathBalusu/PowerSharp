@@ -1,40 +1,40 @@
 detail=layout layout=unavailable
-[deck] title=<document_content>Slide 1</document_content> slideSize={widthEmu=12192000 heightEmu=6858000 preset=widescreen orientation=landscape} slideCount=3 firstSlideNumber=1
+[deck] title=<document_content>Slide 1</document_content> slideSize=960pt x 540pt widescreen landscape slideCount=3 firstSlideNumber=1
   slides:
     [slide:256] index=0 number=1 title=<document_content>Slide 1</document_content> hidden=false commentCount=0 layout={ref=[layout:2147483649] name=<document_content>Title Slide</document_content> type=title} hasNotes=true notes=<document_content>Note 1</document_content>
       shapes:
-        [slide:256/shape:2] kind=autoShape name=<document_content>Title 1</document_content> bounds={x=1524000 y=1122363 cx=9144000 cy=2387600 xPct=12.5 yPct=16.37 cxPct=75 cyPct=34.81} zOrder=0 placeholder={type=ctrTitle index=0 parentRef=[layout:2147483649/shape:2] bindingRule=index} paintOrder=0 locks=[noGrouping]
+        [slide:256/shape:2] kind=autoShape name=<document_content>Title 1</document_content> bounds={x=120pt y=88.38pt cx=720pt cy=188pt xPct=12.5 yPct=16.37 cxPct=75 cyPct=34.81} zOrder=0 placeholder={type=ctrTitle index=0 parentRef=[layout:2147483649/shape:2] bindingRule=index} paintOrder=0 locks=[noGrouping]
           text:
-            [slide:256/shape:2/text] role=ctrTitle bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=bottom wrap=square} autofit={mode=normal}
+            [slide:256/shape:2/text] role=ctrTitle bodyFormat={insets=l 7.2pt t 3.6pt r 7.2pt b 3.6pt anchor=bottom wrap=square} autofit={mode=normal}
               paragraphs:
                 [slide:256/shape:2/text/para:0] level=0 text=<document_content>Slide 1</document_content>
-        [slide:256/shape:3] kind=autoShape name=<document_content>Subtitle 2</document_content> bounds={x=1524000 y=3602038 cx=9144000 cy=1655762 xPct=12.5 yPct=52.52 cxPct=75 cyPct=24.14} zOrder=1 placeholder={type=subTitle index=1 parentRef=[layout:2147483649/shape:3] bindingRule=index} paintOrder=1 locks=[noGrouping]
+        [slide:256/shape:3] kind=autoShape name=<document_content>Subtitle 2</document_content> bounds={x=120pt y=283.63pt cx=720pt cy=130.37pt xPct=12.5 yPct=52.52 cxPct=75 cyPct=24.14} zOrder=1 placeholder={type=subTitle index=1 parentRef=[layout:2147483649/shape:3] bindingRule=index} paintOrder=1 locks=[noGrouping]
           text:
-            [slide:256/shape:3/text] role=subTitle bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=top wrap=square} autofit={mode=normal}
+            [slide:256/shape:3/text] role=subTitle bodyFormat={insets=l 7.2pt t 3.6pt r 7.2pt b 3.6pt anchor=top wrap=square} autofit={mode=normal}
               paragraphs:
                 [slide:256/shape:3/text/para:0] level=0 text=<document_content></document_content>
     [slide:257] index=1 number=2 title=<document_content>Slide 2</document_content> hidden=false commentCount=0 layout={ref=[layout:2147483660] name=<document_content>Title and Text</document_content> type=tx} hasNotes=true notes=<document_content>Note 2</document_content>
       shapes:
-        [slide:257/shape:2] kind=autoShape name=<document_content>Title 1</document_content> bounds={x=838200 y=365125 cx=10515600 cy=1325563 xPct=6.88 yPct=5.32 cxPct=86.25 cyPct=19.33} zOrder=0 placeholder={type=title index=0 parentRef=[layout:2147483660/shape:2] bindingRule=index} paintOrder=0 locks=[noGrouping]
+        [slide:257/shape:2] kind=autoShape name=<document_content>Title 1</document_content> bounds={x=66pt y=28.75pt cx=828pt cy=104.38pt xPct=6.88 yPct=5.32 cxPct=86.25 cyPct=19.33} zOrder=0 placeholder={type=title index=0 parentRef=[layout:2147483660/shape:2] bindingRule=index} paintOrder=0 locks=[noGrouping]
           text:
-            [slide:257/shape:2/text] role=title bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=center wrap=square} autofit={mode=normal}
+            [slide:257/shape:2/text] role=title bodyFormat={insets=l 7.2pt t 3.6pt r 7.2pt b 3.6pt anchor=center wrap=square} autofit={mode=normal}
               paragraphs:
                 [slide:257/shape:2/text/para:0] level=0 text=<document_content>Slide 2</document_content>
-        [slide:257/shape:3] kind=autoShape name=<document_content>Text Placeholder 2</document_content> bounds={x=838200 y=1825625 cx=10515600 cy=4351338 xPct=6.88 yPct=26.62 cxPct=86.25 cyPct=63.45} zOrder=1 placeholder={type=body index=1 parentRef=[layout:2147483660/shape:3] bindingRule=index} paintOrder=1 locks=[noGrouping]
+        [slide:257/shape:3] kind=autoShape name=<document_content>Text Placeholder 2</document_content> bounds={x=66pt y=143.75pt cx=828pt cy=342.63pt xPct=6.88 yPct=26.62 cxPct=86.25 cyPct=63.45} zOrder=1 placeholder={type=body index=1 parentRef=[layout:2147483660/shape:3] bindingRule=index} paintOrder=1 locks=[noGrouping]
           text:
-            [slide:257/shape:3/text] role=body bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=top wrap=square} autofit={mode=normal}
+            [slide:257/shape:3/text] role=body bodyFormat={insets=l 7.2pt t 3.6pt r 7.2pt b 3.6pt anchor=top wrap=square} autofit={mode=normal}
               paragraphs:
                 [slide:257/shape:3/text/para:0] level=0 text=<document_content></document_content>
     [slide:258] index=2 number=3 title=<document_content>Slide 3</document_content> hidden=false commentCount=0 layout={ref=[layout:2147483660] name=<document_content>Title and Text</document_content> type=tx} hasNotes=true notes=<document_content>Note 3</document_content>
       shapes:
-        [slide:258/shape:2] kind=autoShape name=<document_content>Title 1</document_content> bounds={x=838200 y=365125 cx=10515600 cy=1325563 xPct=6.88 yPct=5.32 cxPct=86.25 cyPct=19.33} zOrder=0 placeholder={type=title index=0 parentRef=[layout:2147483660/shape:2] bindingRule=index} paintOrder=0 locks=[noGrouping]
+        [slide:258/shape:2] kind=autoShape name=<document_content>Title 1</document_content> bounds={x=66pt y=28.75pt cx=828pt cy=104.38pt xPct=6.88 yPct=5.32 cxPct=86.25 cyPct=19.33} zOrder=0 placeholder={type=title index=0 parentRef=[layout:2147483660/shape:2] bindingRule=index} paintOrder=0 locks=[noGrouping]
           text:
-            [slide:258/shape:2/text] role=title bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=center wrap=square} autofit={mode=normal}
+            [slide:258/shape:2/text] role=title bodyFormat={insets=l 7.2pt t 3.6pt r 7.2pt b 3.6pt anchor=center wrap=square} autofit={mode=normal}
               paragraphs:
                 [slide:258/shape:2/text/para:0] level=0 text=<document_content>Slide 3</document_content>
-        [slide:258/shape:3] kind=autoShape name=<document_content>Text Placeholder 2</document_content> bounds={x=838200 y=1825625 cx=10515600 cy=4351338 xPct=6.88 yPct=26.62 cxPct=86.25 cyPct=63.45} zOrder=1 placeholder={type=body index=1 parentRef=[layout:2147483660/shape:3] bindingRule=index} paintOrder=1 locks=[noGrouping]
+        [slide:258/shape:3] kind=autoShape name=<document_content>Text Placeholder 2</document_content> bounds={x=66pt y=143.75pt cx=828pt cy=342.63pt xPct=6.88 yPct=26.62 cxPct=86.25 cyPct=63.45} zOrder=1 placeholder={type=body index=1 parentRef=[layout:2147483660/shape:3] bindingRule=index} paintOrder=1 locks=[noGrouping]
           text:
-            [slide:258/shape:3/text] role=body bodyFormat={insets={left=7.2pt top=3.6pt right=7.2pt bottom=3.6pt} anchor=top wrap=square} autofit={mode=normal}
+            [slide:258/shape:3/text] role=body bodyFormat={insets=l 7.2pt t 3.6pt r 7.2pt b 3.6pt anchor=top wrap=square} autofit={mode=normal}
               paragraphs:
                 [slide:258/shape:3/text/para:0] level=0 text=<document_content></document_content>
   masters:

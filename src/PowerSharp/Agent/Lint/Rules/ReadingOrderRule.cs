@@ -72,7 +72,7 @@ internal sealed class ReadingOrderRule : ILintRule
     /// <summary>The default of <see cref="RowOverlapPercent"/>.</summary>
     internal const double DefaultRowOverlapPercent = ReadingOrder.RowOverlapPercent;
 
-    private static readonly LintRuleDescriptor s_descriptor = new(
+    private static readonly Lazy<LintRuleDescriptor> s_descriptor = new(static () => new LintRuleDescriptor(
         "PSL3811",
         LintRuleTarget.Slide,
         [
@@ -88,17 +88,17 @@ internal sealed class ReadingOrderRule : ILintRule
                 1,
                 100,
                 "How much of the smaller of two shapes must lie within the vertical extent of the first shape of a row, in percent, for the two to be in one row."),
-        ]);
+        ]));
 
     private ReadingOrderRule()
     {
     }
 
     /// <summary>Gets the rules of this file.</summary>
-    internal static ILintRule[] All { get; } = [new ReadingOrderRule()];
+    internal static ILintRule[] All => LazyInitializer.EnsureInitialized(ref field, static () => [new ReadingOrderRule()]);
 
     /// <inheritdoc/>
-    public LintRuleDescriptor Descriptor => s_descriptor;
+    public LintRuleDescriptor Descriptor => s_descriptor.Value;
 
     /// <inheritdoc/>
     public void Check(LintContext context)

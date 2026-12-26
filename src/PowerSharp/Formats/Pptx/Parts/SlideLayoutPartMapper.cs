@@ -60,7 +60,7 @@ internal static class SlideLayoutPartMapper
     private const string Preserve = "preserve";
     private const string UserDrawn = "userDrawn";
 
-    private static readonly string s_masterRelationshipType = PptxPartTable.Get(PartKind.SlideMaster).RelationshipTypes[0];
+    private static string MasterRelationshipType => PptxPartTable.Get(PartKind.SlideMaster).RelationshipTypes[0];
 
     /// <summary>Reads a slide-layout part into a layout.</summary>
     /// <param name="context">The read context of the load.</param>
@@ -111,7 +111,7 @@ internal static class SlideLayoutPartMapper
     public static ImmutableArray<Relationship> PlanRelationships(ImmutableArray<Relationship> relationships, PartName layoutPart, PartName masterPart)
     {
         ImmutableArray<Relationship> kept = SlideMasterPartMapper.DropStale(relationships, PartKind.SlideMaster, target => target == masterPart);
-        return CustomerDataMapper.EnsureRelationship(kept, s_masterRelationshipType, layoutPart, masterPart, out _);
+        return CustomerDataMapper.EnsureRelationship(kept, MasterRelationshipType, layoutPart, masterPart, out _);
     }
 
     /// <summary>

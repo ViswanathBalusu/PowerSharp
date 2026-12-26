@@ -19,7 +19,7 @@ namespace PowerSharp.Rendering;
 /// <c>overflowPt</c>, <c>overflowWidthPt</c> when a line is too wide, <c>lines</c>, <c>visibleLines</c>, <c>firstHidden</c> {<c>paragraph</c>, <c>offset</c>} when lines
 /// are hidden}, and <c>autofitComputed</c> {<c>fontScale</c>, <c>lineSpacingReduction</c>} in percent for a body whose text changed since its autofit was computed.
 /// </summary>
-/// <param name="fonts">The fonts, or <see langword="null"/> for those of the system.</param>
+/// <param name="fonts">The fonts, or <see langword="null"/> for those that the presentation was loaded with (<see cref="LoadOptions.Fonts"/>).</param>
 internal sealed class TextLayoutViewContributor(IFontProvider? fonts) : DeckViewContributor<TextBody>
 {
     private static readonly DeckViewField s_overflow = new("overflow", DetailLevel.Layout);
@@ -80,11 +80,11 @@ public static class RenderingDeckView
     /// <summary>
     /// Creates the contributors of <see cref="DeckViewContributors.Default"/> with the text layout, font and export fields, for <see cref="DescribeOptions.Contributors"/>.
     /// </summary>
-    /// <param name="fonts">The fonts, or <see langword="null"/> for those of the system. Use those that the slides are rendered with.</param>
+    /// <param name="fonts">The fonts, or <see langword="null"/> for those that the presentation was loaded with (<see cref="LoadOptions.Fonts"/>). Use those that the slides are rendered with.</param>
     /// <returns>The contributors. They can be used from several threads when the fonts can.</returns>
     public static DeckViewContributors CreateContributors(IFontProvider? fonts = null)
     {
         return new DeckViewContributors([
-            .. DeckViewContributors.Default.Contributors, new TextLayoutViewContributor(fonts), new FontViewContributor(fonts), new DeckFontViewContributor(fonts), new ExportDeckViewContributor(fonts)]);
+            .. DeckViewContributors.Default.Contributors, new TextLayoutViewContributor(fonts), new MathLayoutViewContributor(fonts), new FontViewContributor(fonts), new DeckFontViewContributor(fonts), new ExportDeckViewContributor(fonts)]);
     }
 }

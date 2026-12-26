@@ -352,6 +352,7 @@ internal sealed class BrowserRenderer : IAsyncDisposable
             "user_pref('datareporting.policy.dataSubmissionEnabled', false);",
             "user_pref('browser.shell.checkDefaultBrowser', false);",
             "user_pref('gfx.color_management.mode', 0);",
+            "user_pref('ui.prefersReducedMotion', 0);",
         ]);
         var start = new ProcessStartInfo(program, ["--headless", "--no-remote", "--profile", profile, "--remote-debugging-port=0", "about:blank"]);
         start.Environment["HOME"] = home;
@@ -454,6 +455,9 @@ internal sealed class BrowserRenderer : IAsyncDisposable
         {
             case BrowserEngine.Chromium:
                 _ = await SendAsync("Emulation.setDeviceMetricsOverride", new() { ["width"] = width, ["height"] = height, ["deviceScaleFactor"] = 1, ["mobile"] = false }, ct);
+
+                // Windows on a server has animations off, and a page then plays none.
+                _ = await SendAsync("Emulation.setEmulatedMedia", new() { ["features"] = new JsonArray(new JsonObject { ["name"] = "prefers-reduced-motion", ["value"] = "no-preference" }) }, ct);
                 _received.Clear();
                 _ = await SendAsync("Page.navigate", new() { ["url"] = url }, ct);
                 _ = await WaitAsync(static found => Method(found) == "Page.loadEventFired", ct);

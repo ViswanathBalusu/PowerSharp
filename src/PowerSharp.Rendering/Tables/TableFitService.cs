@@ -20,13 +20,11 @@ internal sealed class TableFitService : ITableFitService, ITableAutoFitter
     private readonly IFontProvider? _fonts;
 
     /// <summary>Creates the service.</summary>
-    /// <param name="fonts">The fonts, or <see langword="null"/> for those of <see cref="SharedFonts"/>, which are looked for at the first use.</param>
+    /// <param name="fonts">The fonts, or <see langword="null"/> for those that the presentation was loaded with (<see cref="SharedFonts"/>), which are looked for at the first use.</param>
     internal TableFitService(IFontProvider? fonts = null)
     {
         _fonts = fonts;
     }
-
-    private IFontProvider Fonts => _fonts ?? SharedFonts.Provider;
 
     /// <inheritdoc/>
     public TableFitReport Apply(Presentation presentation, AutofitRecompute scope, CancellationToken cancellationToken)
@@ -46,7 +44,7 @@ internal sealed class TableFitService : ITableFitService, ITableAutoFitter
                 }
 
                 examined++;
-                TableLayout layout = TableLayoutEngine.Build(table, CellTextMeasurer.Create(SharedFonts.For(presentation, Fonts), cancellationToken: cancellationToken), cancellationToken).Layout;
+                TableLayout layout = TableLayoutEngine.Build(table, CellTextMeasurer.Create(SharedFonts.For(presentation, _fonts), cancellationToken: cancellationToken), cancellationToken).Layout;
                 DeclaredTransform? frame = GetFrame(table, layout.Size);
                 if (frame is not null || HasOtherSizes(table, layout))
                 {
@@ -75,7 +73,7 @@ internal sealed class TableFitService : ITableFitService, ITableAutoFitter
             throw new ArgumentException(cell.DiagnosticName + " is not in a table.", nameof(cell));
         }
 
-        TableLayout layout = TableLayoutEngine.Build(table, CellTextMeasurer.Create(SharedFonts.For(cell.Presentation, Fonts), cancellationToken: cancellationToken), cancellationToken).Layout;
+        TableLayout layout = TableLayoutEngine.Build(table, CellTextMeasurer.Create(SharedFonts.For(cell.Presentation, _fonts), cancellationToken: cancellationToken), cancellationToken).Layout;
         CellLayout place = layout.GetCell(cell.RowIndex, cell.ColumnIndex);
         return new TableCellBounds(place.Bounds.X, place.Bounds.Y, place.Bounds.Width, place.Bounds.Height, place.MinimalHeight);
     }
@@ -83,13 +81,13 @@ internal sealed class TableFitService : ITableFitService, ITableAutoFitter
     /// <inheritdoc/>
     IReadOnlyList<TableRange> ITableAutoFitter.FitColumns(Table table, Length? targetWidth, CancellationToken cancellationToken)
     {
-        return TableAutoFit.AutoFitColumns(table, new ColumnFitOptions { Fonts = Fonts, TargetWidth = targetWidth }, cancellationToken).OverflowingCells;
+        return TableAutoFit.AutoFitColumns(table, new ColumnFitOptions { Fonts = _fonts, TargetWidth = targetWidth }, cancellationToken).OverflowingCells;
     }
 
     /// <inheritdoc/>
     bool ITableAutoFitter.ShrinkText(Table table, Length targetHeight, Length minimumSize, CancellationToken cancellationToken)
     {
-        var options = new TextShrinkOptions { Fonts = Fonts, MinimumSize = minimumSize };
+        var options = new TextShrinkOptions { Fonts = _fonts, MinimumSize = minimumSize };
         return TableAutoFit.ShrinkTextToFit(table, targetHeight, options, cancellationToken).Fits;
     }
     private static bool HasOtherSizes(Table table, TableLayout layout)

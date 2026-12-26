@@ -27,7 +27,7 @@ public sealed class SchemaConstraints
 {
     private static readonly SchemaConstraints s_empty = new([], []);
 
-    private static readonly SchemaConstraints s_core = CreateCore();
+    private static readonly Lazy<SchemaConstraints> s_core = new(CreateCore);
 
     private readonly Dictionary<Type, SharedSchemaDefinition> _definitionsByType;
     private readonly Dictionary<string, SharedSchemaDefinition> _definitionsByName;
@@ -59,7 +59,7 @@ public sealed class SchemaConstraints
     /// Gets the table of the core package: the definitions <c>elementRef</c>, <c>deckViewNode</c>, <c>deckViewObject</c> and
     /// <c>deckViewValue</c>, and the constraints of the members that every <see cref="DeckView"/> has.
     /// </summary>
-    public static SchemaConstraints Core => s_core;
+    public static SchemaConstraints Core => s_core.Value;
 
     /// <summary>Gets the shared definitions, in the order they were given.</summary>
     public IReadOnlyList<SharedSchemaDefinition> Definitions { get; }

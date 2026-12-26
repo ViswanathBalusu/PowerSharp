@@ -2,6 +2,7 @@
 
 using System;
 using System.Text;
+using System.Text.Json.Serialization;
 
 namespace PowerSharp.Primitives.Colors;
 
@@ -17,6 +18,7 @@ namespace PowerSharp.Primitives.Colors;
 /// Two transforms are equal when their kind and value are equal. A transform that was constructed with a <c>Kind</c> that
 /// is not a defined member has no element name and is never in the schema range.
 /// </remarks>
+[JsonConverter(typeof(ColorTransformJsonConverter))]
 public readonly record struct ColorTransform(ColorTransformKind Kind, int Value)
 {
     /// <summary>Gets the value as a <see cref="Ratio"/> when the kind takes a percentage; <see cref="Ratio.Zero"/> for an angle or for a kind without a value.</summary>

@@ -112,14 +112,9 @@ internal static class ShadowEffects
         }
 
         LayerRect bounds = source.Bounds;
-        LayerRect grown = GaussianBlur.Grow(bounds, reach);
-        ushort outside = 0;
-        if (GaussianBlur.UsesBoxApproximation(sigma))
-        {
-            // The reach is large. Only the pixels that the shifted content touches differ from 65,535, and the blur takes that value for the others.
-            grown = Shifted(bounds, offsetX, offsetY, grown);
-            outside = ushort.MaxValue;
-        }
+
+        // Only the pixels that the shifted content touches differ from 65,535, and the blur takes that value for the others.
+        LayerRect grown = reach > 0 ? Shifted(bounds, offsetX, offsetY, GaussianBlur.Grow(bounds, BlurPlan.Create(sigma).Support)) : bounds;
 
         // M0 = shift(1 − A): the inverted alpha at the pixel centre minus the offset, 65,535 outside the content.
         var shadow = AlphaPlane.Rent(context, grown.Width, grown.Height);
@@ -144,7 +139,7 @@ internal static class ShadowEffects
                 var blurred = AlphaPlane.Rent(context, bounds.Width, bounds.Height);
                 try
                 {
-                    AlphaBlur.Blur(context, new AlphaRows(shadow), grown, blurred, bounds, sigma, outside);
+                    AlphaBlur.Blur(context, new AlphaRows(shadow), grown, blurred, bounds, sigma, outside: ushort.MaxValue);
                 }
                 catch
                 {
@@ -277,7 +272,8 @@ internal static class ShadowEffects
             }
 
             var sampler = new Sampler16(alpha, needed, blurred);
-            for (int x = output.Left; x < output.Right; x++)
+            int end = Math.Min(output.Right, left + (row.Length / Surface16.SamplesPerPixel));
+            for (int x = Math.Max(output.Left, left); x < end; x++)
             {
                 (double sx, double sy) = transform.MapBack(x + 0.5, y + 0.5);
                 if (!sampler.Locate(sx, sy, out int x0, out int y0, out uint wx, out uint wy))

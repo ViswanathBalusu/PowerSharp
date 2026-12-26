@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/removeSignatures/1.0/removeSignatures.schema.json",
+  "title": "removeSignatures",
+  "description": "The Security operation removeSignatures: destructive.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "removeSignatures",
+      "all": true
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "removeSignatures",
+      "description": "The operation name."
+    },
+    "signatureIds": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "description": "IDs from verifySignatures. An OpenDocument or binary file loses all signatures when one is removed."
+    },
+    "all": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Instead of signatureIds."
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op"
+  ]
+}

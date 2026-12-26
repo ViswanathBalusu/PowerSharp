@@ -1216,7 +1216,7 @@ Test projects and conventions; shared utilities, snapshot testing and the indepe
 
 #### T36.21.05 — Builder independence and self-tests
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T36.21.03
 - Spec: FR-TST-324, TR-TST-010

@@ -84,6 +84,9 @@ public sealed class ValidationContext
 
     internal PowerSharp.Primitives.Resources.IResourceResolver? Resources { get; init; }
 
+    // Finds the passwords and certificates that an operation names.
+    internal HostSecurityServices Host { get; init; } = HostSecurityServices.None;
+
     // The decks that importSlides reads, open until the batch ends.
     internal Slides.ImportSources Sources { get; init; } = new(null);
 

@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setWriteProtection/1.0/setWriteProtection.schema.json",
+  "title": "setWriteProtection",
+  "description": "The Security operation setWriteProtection: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setWriteProtection",
+      "secretRef": "edit-password"
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setWriteProtection",
+      "description": "The operation name."
+    },
+    "secretRef": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "description": "The name of a secret that the host holds. Never the secret itself."
+    },
+    "hash": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "sha256",
+        "sha384",
+        "sha512",
+        null
+      ],
+      "description": "sha512 when absent."
+    },
+    "spinCount": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 10000,
+      "maximum": 10000000,
+      "description": "100000 when absent; fewer is weak."
+    },
+    "allowWeak": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Accept a low spin count."
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "secretRef"
+  ]
+}

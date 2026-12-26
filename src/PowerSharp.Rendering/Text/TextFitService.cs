@@ -23,25 +23,23 @@ internal sealed class TextFitService : ITextFitService, ITextOverflowProbe, ITex
     private readonly IFontProvider? _fonts;
 
     /// <summary>Creates the service.</summary>
-    /// <param name="fonts">The fonts, or <see langword="null"/> for those of <see cref="SharedFonts"/>, which are looked for at the first use.</param>
+    /// <param name="fonts">The fonts, or <see langword="null"/> for those that the presentation was loaded with (<see cref="SharedFonts"/>), which are looked for at the first use.</param>
     internal TextFitService(IFontProvider? fonts = null)
     {
         _fonts = fonts;
     }
 
-    private IFontProvider Fonts => _fonts ?? SharedFonts.Provider;
-
     /// <inheritdoc/>
     public IReadOnlyList<ContrastProposal>? Propose(Slide slide, RefScopeSet? scope, CancellationToken cancellationToken)
     {
-        return ContrastFixer.Propose(slide, scope, Fonts, cancellationToken);
+        return ContrastFixer.Propose(slide, scope, _fonts ?? SharedFonts.Of(slide.HomePresentation), cancellationToken);
     }
 
     /// <inheritdoc/>
     public IReadOnlyList<ReflowProblem> Reflow(Presentation presentation, SlideSize size, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(presentation);
-        ReflowReport report = ReflowPass.Reflow(presentation, size, SharedFonts.For(presentation, Fonts), cancellationToken);
+        ReflowReport report = ReflowPass.Reflow(presentation, size, SharedFonts.For(presentation, _fonts), cancellationToken);
         return [.. report.Unplaced.Select(static shape => new ReflowProblem(shape.Shape, shape.Describe()))];
     }
 
@@ -49,7 +47,7 @@ internal sealed class TextFitService : ITextFitService, ITextOverflowProbe, ITex
     public TextFitReport Apply(Presentation presentation, AutofitRecompute scope, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(presentation);
-        IFontProvider fonts = SharedFonts.For(presentation, Fonts);
+        IFontProvider fonts = SharedFonts.For(presentation, _fonts);
         int examined = 0;
         int updated = 0;
         DerivedUpdate? update = null;
@@ -92,7 +90,7 @@ internal sealed class TextFitService : ITextFitService, ITextOverflowProbe, ITex
     public TextFitMeasurement Measure(ModelNode textOwner, CancellationToken cancellationToken)
     {
         TextFrame frame = FrameOf(textOwner, cancellationToken);
-        IFontProvider fonts = SharedFonts.For(textOwner.Presentation, Fonts);
+        IFontProvider fonts = SharedFonts.For(textOwner.Presentation, _fonts);
         OverflowInfo overflow = frame.LayOut(fonts, LayoutAutofit.None, cancellationToken).Overflow;
         AutofitResult size = frame.LayOut(fonts, new LayoutAutofit(LayoutAutofitKind.Shape), cancellationToken).Autofit!;
         AutofitResult scale = frame.LayOut(fonts, new LayoutAutofit(LayoutAutofitKind.Normal, IsStale: true), cancellationToken).Autofit!;
@@ -106,13 +104,13 @@ internal sealed class TextFitService : ITextFitService, ITextOverflowProbe, ITex
     /// <inheritdoc/>
     public bool Overflows(ModelNode textOwner, CancellationToken cancellationToken)
     {
-        return !FrameOf(textOwner, cancellationToken).LayOut(SharedFonts.For(textOwner.Presentation, Fonts), LayoutAutofit.None, cancellationToken).Overflow.Fits;
+        return !FrameOf(textOwner, cancellationToken).LayOut(SharedFonts.For(textOwner.Presentation, _fonts), LayoutAutofit.None, cancellationToken).Overflow.Fits;
     }
 
     /// <inheritdoc/>
     public TextFitOutcome FitByAutofit(TextBody body, CancellationToken cancellationToken)
     {
-        TextLayout layout = FrameOf(body.Parent!, cancellationToken).LayOut(SharedFonts.For(body.Presentation, Fonts), new LayoutAutofit(LayoutAutofitKind.Normal, IsStale: true), cancellationToken);
+        TextLayout layout = FrameOf(body.Parent!, cancellationToken).LayOut(SharedFonts.For(body.Presentation, _fonts), new LayoutAutofit(LayoutAutofitKind.Normal, IsStale: true), cancellationToken);
         AutofitResult scale = layout.Autofit!;
         return new TextFitOutcome(Length.Zero, Ratio.FromFraction(scale.FontScale), Ratio.FromFraction(scale.LineSpacingReduction), GetExcess(layout.Overflow));
     }
@@ -120,8 +118,8 @@ internal sealed class TextFitService : ITextFitService, ITextOverflowProbe, ITex
     /// <inheritdoc/>
     public TextFitOutcome FitBySize(TextBody body, Length minimum, Length maximum, CancellationToken cancellationToken)
     {
-        IFontProvider fonts = SharedFonts.For(body.Presentation, Fonts);
-        Length size = body.FindMaxFontSize(new FitOptions { MinFontSize = minimum, MaxFontSize = maximum, Fonts = Fonts }, cancellationToken);
+        IFontProvider fonts = SharedFonts.For(body.Presentation, _fonts);
+        Length size = body.FindMaxFontSize(new FitOptions { MinFontSize = minimum, MaxFontSize = maximum, Fonts = _fonts }, cancellationToken);
         if (size > Length.Zero)
         {
             return new TextFitOutcome(size, Ratio.One, Ratio.Zero, Length.Zero);

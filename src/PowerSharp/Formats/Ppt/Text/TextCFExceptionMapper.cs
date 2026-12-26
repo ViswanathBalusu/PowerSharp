@@ -63,7 +63,7 @@ internal static class TextCFExceptionMapper
             target.Preserved.Add(PreservedPayload.CreateRecord(PreservedAnchor.PartLevel, EmbossRecordName, [emboss ? (byte)1 : (byte)0]));
             if (emboss)
             {
-                context.Report?.Emboss(null);
+                context.ReportLater(static (report, target) => report.Emboss(target));
             }
         }
 

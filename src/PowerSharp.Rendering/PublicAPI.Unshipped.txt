@@ -2847,6 +2847,8 @@ PowerSharp.Rendering.Export.Requests.ExportOutputRequest.Target.get -> string!
 PowerSharp.Rendering.Export.Requests.ExportOutputRequest.Target.init -> void
 PowerSharp.Rendering.Export.Requests.ExportRequest
 PowerSharp.Rendering.Export.Requests.ExportRequest.<Clone>$() -> PowerSharp.Rendering.Export.Requests.ExportRequest!
+PowerSharp.Rendering.Export.Requests.ExportRequest.Charts.get -> PowerSharp.Rendering.Vision.VisionChartOptions?
+PowerSharp.Rendering.Export.Requests.ExportRequest.Charts.init -> void
 PowerSharp.Rendering.Export.Requests.ExportRequest.DryRun.get -> bool?
 PowerSharp.Rendering.Export.Requests.ExportRequest.DryRun.init -> void
 PowerSharp.Rendering.Export.Requests.ExportRequest.Equals(PowerSharp.Rendering.Export.Requests.ExportRequest? other) -> bool
@@ -3007,3 +3009,66 @@ static PowerSharp.Rendering.Reflow.PreviewReflowTool.Run(PowerSharp.Presentation
 PowerSharp.Rendering.Model3DPosterRenderer
 static PowerSharp.Rendering.Model3DPosterRenderer.Instance.get -> PowerSharp.Rendering.Model3DPosterRenderer!
 PowerSharp.Rendering.Model3DPosterRenderer.RenderPoster(PowerSharp.Objects.Model3DFrame! frame, System.Threading.CancellationToken cancellationToken) -> System.ReadOnlyMemory<byte>?
+override PowerSharp.Rendering.Vision.StepSheetOptions.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Vision.StepSheetOptions.GetHashCode() -> int
+override PowerSharp.Rendering.Vision.StepSheetOptions.ToString() -> string!
+PowerSharp.Rendering.Vision.StepSheetOptions
+PowerSharp.Rendering.Vision.StepSheetOptions.<Clone>$() -> PowerSharp.Rendering.Vision.StepSheetOptions!
+PowerSharp.Rendering.Vision.StepSheetOptions.Equals(PowerSharp.Rendering.Vision.StepSheetOptions? other) -> bool
+static PowerSharp.Rendering.Vision.StepSheetOptions.operator !=(PowerSharp.Rendering.Vision.StepSheetOptions? left, PowerSharp.Rendering.Vision.StepSheetOptions? right) -> bool
+static PowerSharp.Rendering.Vision.StepSheetOptions.operator ==(PowerSharp.Rendering.Vision.StepSheetOptions? left, PowerSharp.Rendering.Vision.StepSheetOptions? right) -> bool
+PowerSharp.Rendering.Vision.StepSheetOptions.StepSheetOptions() -> void
+PowerSharp.Rendering.Vision.StepSheetOptions.Columns.get -> int?
+PowerSharp.Rendering.Vision.StepSheetOptions.Columns.init -> void
+PowerSharp.Rendering.Vision.StepSheetOptions.MaxLongEdge.get -> int
+PowerSharp.Rendering.Vision.StepSheetOptions.MaxLongEdge.init -> void
+PowerSharp.Rendering.Vision.StepSheetOptions.MaxPixels.get -> long
+PowerSharp.Rendering.Vision.StepSheetOptions.MaxPixels.init -> void
+PowerSharp.Rendering.Vision.StepSheetOptions.Format.get -> PowerSharp.Rendering.Vision.VisionImageFormat
+PowerSharp.Rendering.Vision.StepSheetOptions.Format.init -> void
+PowerSharp.Rendering.Vision.StepSheetOptions.JpegQuality.get -> int
+PowerSharp.Rendering.Vision.StepSheetOptions.JpegQuality.init -> void
+PowerSharp.Rendering.Vision.StepSheetOptions.Simulation.get -> PowerSharp.Rendering.Raster.VisionSimulation
+PowerSharp.Rendering.Vision.StepSheetOptions.Simulation.init -> void
+PowerSharp.Rendering.Vision.StepSheetOptions.Marks.get -> bool
+PowerSharp.Rendering.Vision.StepSheetOptions.Marks.init -> void
+PowerSharp.Rendering.Vision.StepSheetOptions.MarkScope.get -> PowerSharp.Rendering.Vision.MarkScope
+PowerSharp.Rendering.Vision.StepSheetOptions.MarkScope.init -> void
+PowerSharp.Rendering.Vision.StepSheetOptions.Render.get -> PowerSharp.Rendering.RenderOptions!
+PowerSharp.Rendering.Vision.StepSheetOptions.Render.init -> void
+override PowerSharp.Rendering.Vision.StepSheetCell.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Vision.StepSheetCell.GetHashCode() -> int
+override PowerSharp.Rendering.Vision.StepSheetCell.ToString() -> string!
+PowerSharp.Rendering.Vision.StepSheetCell
+PowerSharp.Rendering.Vision.StepSheetCell.<Clone>$() -> PowerSharp.Rendering.Vision.StepSheetCell!
+PowerSharp.Rendering.Vision.StepSheetCell.Equals(PowerSharp.Rendering.Vision.StepSheetCell? other) -> bool
+static PowerSharp.Rendering.Vision.StepSheetCell.operator !=(PowerSharp.Rendering.Vision.StepSheetCell? left, PowerSharp.Rendering.Vision.StepSheetCell? right) -> bool
+static PowerSharp.Rendering.Vision.StepSheetCell.operator ==(PowerSharp.Rendering.Vision.StepSheetCell? left, PowerSharp.Rendering.Vision.StepSheetCell? right) -> bool
+PowerSharp.Rendering.Vision.StepSheetCell.StepSheetCell(int Step, PowerSharp.Rendering.Vision.PixelBounds Bounds, PowerSharp.Rendering.Vision.MarkMap! Marks) -> void
+PowerSharp.Rendering.Vision.StepSheetCell.Deconstruct(out int Step, out PowerSharp.Rendering.Vision.PixelBounds Bounds, out PowerSharp.Rendering.Vision.MarkMap! Marks) -> void
+PowerSharp.Rendering.Vision.StepSheetCell.Step.get -> int
+PowerSharp.Rendering.Vision.StepSheetCell.Step.init -> void
+PowerSharp.Rendering.Vision.StepSheetCell.Bounds.get -> PowerSharp.Rendering.Vision.PixelBounds
+PowerSharp.Rendering.Vision.StepSheetCell.Bounds.init -> void
+PowerSharp.Rendering.Vision.StepSheetCell.Marks.get -> PowerSharp.Rendering.Vision.MarkMap!
+PowerSharp.Rendering.Vision.StepSheetCell.Marks.init -> void
+PowerSharp.Rendering.Vision.StepSheet
+PowerSharp.Rendering.Vision.StepSheet.Image.get -> PowerSharp.Rendering.Vision.VisionImage!
+PowerSharp.Rendering.Vision.StepSheet.Cells.get -> System.Collections.Generic.IReadOnlyList<PowerSharp.Rendering.Vision.StepSheetCell!>!
+static PowerSharp.Rendering.Vision.VisionExtensions.RenderStepSheet(this PowerSharp.Slide! slide, PowerSharp.Rendering.Vision.StepSheetOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> PowerSharp.Rendering.Vision.StepSheet!
+PowerSharp.Rendering.Vision.VisionChartOptions
+PowerSharp.Rendering.Vision.VisionChartOptions.<Clone>$() -> PowerSharp.Rendering.Vision.VisionChartOptions!
+PowerSharp.Rendering.Vision.VisionChartOptions.ColorVisionSafe.get -> bool?
+PowerSharp.Rendering.Vision.VisionChartOptions.ColorVisionSafe.init -> void
+PowerSharp.Rendering.Vision.VisionChartOptions.DataTable.get -> PowerSharp.Rendering.Charts.HiddenDataTableMode?
+PowerSharp.Rendering.Vision.VisionChartOptions.DataTable.init -> void
+PowerSharp.Rendering.Vision.VisionChartOptions.Equals(PowerSharp.Rendering.Vision.VisionChartOptions? other) -> bool
+PowerSharp.Rendering.Vision.VisionChartOptions.ResolveLabelCollisions.get -> bool?
+PowerSharp.Rendering.Vision.VisionChartOptions.ResolveLabelCollisions.init -> void
+PowerSharp.Rendering.Vision.VisionChartOptions.ToOptions() -> PowerSharp.Rendering.Charts.ChartRenderOptions!
+PowerSharp.Rendering.Vision.VisionChartOptions.VisionChartOptions() -> void
+override PowerSharp.Rendering.Vision.VisionChartOptions.Equals(object? obj) -> bool
+override PowerSharp.Rendering.Vision.VisionChartOptions.GetHashCode() -> int
+override PowerSharp.Rendering.Vision.VisionChartOptions.ToString() -> string!
+static PowerSharp.Rendering.Vision.VisionChartOptions.operator !=(PowerSharp.Rendering.Vision.VisionChartOptions? left, PowerSharp.Rendering.Vision.VisionChartOptions? right) -> bool
+static PowerSharp.Rendering.Vision.VisionChartOptions.operator ==(PowerSharp.Rendering.Vision.VisionChartOptions? left, PowerSharp.Rendering.Vision.VisionChartOptions? right) -> bool

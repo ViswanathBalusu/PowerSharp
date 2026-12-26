@@ -74,9 +74,11 @@ public sealed partial class InkShape : ContentPart
     }
 
     /// <summary>Gets <see cref="ShapeKind.Ink"/>.</summary>
+    /// <remarks>Maps to <c>p:contentPart</c> (ECMA-376 Part 1, PresentationML).</remarks>
     public override ShapeKind Kind => ShapeKind.Ink;
 
     /// <summary>Gets the traces in document order, which is drawing order (RR-MED-010). Never <see langword="null"/>.</summary>
+    /// <remarks>Maps to <c>inkml:trace</c> (W3C InkML).</remarks>
     public IReadOnlyList<InkTrace> Traces => _traces;
 
     /// <summary>
@@ -95,6 +97,7 @@ public sealed partial class InkShape : ContentPart
     /// <returns>The new trace, which is the last of <see cref="Traces"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="points"/> or <paramref name="brush"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="points"/> is empty, or the pressure of a point is negative, infinite or not a number. Nothing changes.</exception>
+    /// <remarks>Maps to <c>inkml:trace</c> (W3C InkML).</remarks>
     public InkTrace AddTrace(IReadOnlyList<InkPoint> points, InkBrush brush)
     {
         ArgumentNullException.ThrowIfNull(points);
@@ -112,6 +115,7 @@ public sealed partial class InkShape : ContentPart
     /// <param name="trace">A trace of <see cref="Traces"/>, found by reference.</param>
     /// <exception cref="ArgumentNullException"><paramref name="trace"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="trace"/> is not a trace of this shape (for example, it was replaced by <see cref="SetBrush"/>). Nothing changes.</exception>
+    /// <remarks>Maps to <c>inkml:trace</c> (W3C InkML).</remarks>
     public void RemoveTrace(InkTrace trace)
     {
         int index = IndexOfTrace(trace);
@@ -129,6 +133,7 @@ public sealed partial class InkShape : ContentPart
     /// <param name="brush">The new brush; it is added to <see cref="Brushes"/> when no equal brush is there.</param>
     /// <exception cref="ArgumentNullException"><paramref name="trace"/> or <paramref name="brush"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="trace"/> is not a trace of this shape. Nothing changes.</exception>
+    /// <remarks>Maps to <c>inkml:trace@brushRef</c> (W3C InkML).</remarks>
     public void SetBrush(InkTrace trace, InkBrush brush)
     {
         ArgumentNullException.ThrowIfNull(brush);

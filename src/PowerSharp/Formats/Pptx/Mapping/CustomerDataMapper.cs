@@ -72,7 +72,7 @@ internal static class CustomerDataMapper
     private static readonly PptxAttributeOrder s_idOrder = new("r:id");
 
     /// <summary>Gets the relationship type from an owner to its tags part (<c>odr:tags</c>), in the Transitional vocabulary.</summary>
-    internal static string TagsRelationshipType { get; } = PptxPartTable.Get(PartKind.Tags).RelationshipTypes[0];
+    internal static string TagsRelationshipType => PptxPartTable.Get(PartKind.Tags).RelationshipTypes[0];
 
     /// <summary>
     /// Reads a <c>p:custDataLst</c> into the customer data of its owner (SR-DOM-010, FR-DOM-203).

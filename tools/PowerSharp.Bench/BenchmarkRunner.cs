@@ -78,6 +78,7 @@ public sealed class BenchmarkRunner : IBenchmarkRunner
             }
 
             MemoryReading reading = memory.End();
+            IReadOnlyDictionary<string, double>? measurements = benchmark.Measure();
             EnvironmentProbeResult environment = _environment();
             return new BenchmarkResult(
                 descriptor.Id,
@@ -105,6 +106,7 @@ public sealed class BenchmarkRunner : IBenchmarkRunner
                 WarmupIterations = warmups,
                 WarmupEnd = warmupEnd,
                 DegreeOfParallelism = degree,
+                Measurements = measurements,
             };
         }
         finally

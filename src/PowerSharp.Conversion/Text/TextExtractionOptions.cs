@@ -9,8 +9,8 @@ public enum TextArrangement
     DocumentOrder = 0,
 
     /// <summary>
-    /// Position on the page (spec 34 section 6.6, FR-LOW-123). Not implemented yet (T34.07.02): until then the text is emitted in
-    /// <see cref="DocumentOrder"/>.
+    /// Position on the page (spec 34 section 6.6, FR-LOW-123): titles first, then row by row, and in a presentation that is set to right-to-left from the
+    /// right edge.
     /// </summary>
     ReadingOrder = 1,
 }

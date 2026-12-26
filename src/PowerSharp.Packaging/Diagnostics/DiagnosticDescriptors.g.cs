@@ -5,6 +5,7 @@
 #nullable enable
 
 using System;
+using System.Threading;
 using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Packaging.Diagnostics;
@@ -13,425 +14,431 @@ namespace PowerSharp.Packaging.Diagnostics;
 internal static partial class DiagnosticDescriptors
 {
     /// <summary>PS0602 info: A ZIP item name was decoded as code page 437.</summary>
-    public static readonly DiagnosticDescriptor NonUtf8EntryName = new(
+    public static DiagnosticDescriptor NonUtf8EntryName => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0602"),
         "NonUtf8EntryName",
         DiagnosticSeverity.Info,
         DiagnosticCategory.Compatibility,
         CompositeFormatTemplate.Parse("A ZIP item name was decoded as code page 437."),
-        "ps0602");
+        "ps0602"));
 
     /// <summary>PS0603 warning: A ZIP entry uses a method other than stored, Deflate or Deflate64.</summary>
-    public static readonly DiagnosticDescriptor UnsupportedCompressionMethod = new(
+    public static DiagnosticDescriptor UnsupportedCompressionMethod => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0603"),
         "UnsupportedCompressionMethod",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Compatibility,
         CompositeFormatTemplate.Parse("A ZIP entry uses a method other than stored, Deflate or Deflate64."),
-        "ps0603");
+        "ps0603"));
 
     /// <summary>PS0604 warning: A ZIP entry is encrypted.</summary>
-    public static readonly DiagnosticDescriptor EncryptedZipEntry = new(
+    public static DiagnosticDescriptor EncryptedZipEntry => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0604"),
         "EncryptedZipEntry",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Security,
         CompositeFormatTemplate.Parse("A ZIP entry is encrypted."),
-        "ps0604");
+        "ps0604"));
 
     /// <summary>PS0605 error: Spanned or split archive.</summary>
-    public static readonly DiagnosticDescriptor MultiDiskArchive = new(
+    public static DiagnosticDescriptor MultiDiskArchive => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0605"),
         "MultiDiskArchive",
         DiagnosticSeverity.Error,
         DiagnosticCategory.Compatibility,
         CompositeFormatTemplate.Parse("Spanned or split archive."),
-        "ps0605");
+        "ps0605"));
 
     /// <summary>PS0606 warning: An entry's CRC-32 differs from the central directory.</summary>
-    public static readonly DiagnosticDescriptor CrcMismatch = new(
+    public static DiagnosticDescriptor CrcMismatch => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0606"),
         "CrcMismatch",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("An entry's CRC-32 differs from the central directory."),
-        "ps0606");
+        "ps0606"));
 
     /// <summary>PS0607 warning: An entry's decompressed size differs from the declared size.</summary>
-    public static readonly DiagnosticDescriptor SizeMismatch = new(
+    public static DiagnosticDescriptor SizeMismatch => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0607"),
         "SizeMismatch",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("An entry's decompressed size differs from the declared size."),
-        "ps0607");
+        "ps0607"));
 
     /// <summary>PS0610 error: End records, central directory or entry ranges are inconsistent.</summary>
-    public static readonly DiagnosticDescriptor CorruptZipStructure = new(
+    public static DiagnosticDescriptor CorruptZipStructure => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0610"),
         "CorruptZipStructure",
         DiagnosticSeverity.Error,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("End records, central directory or entry ranges are inconsistent."),
-        "ps0610");
+        "ps0610"));
 
     /// <summary>PS0611 warning: Entries share or overlap data ranges and were made unreadable.</summary>
-    public static readonly DiagnosticDescriptor OverlappingZipEntries = new(
+    public static DiagnosticDescriptor OverlappingZipEntries => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0611"),
         "OverlappingZipEntries",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Security,
         CompositeFormatTemplate.Parse("Entries share or overlap data ranges and were made unreadable."),
-        "ps0611");
+        "ps0611"));
 
     /// <summary>PS0612 warning: Several items map to one part name; the first is used.</summary>
-    public static readonly DiagnosticDescriptor DuplicatePartName = new(
+    public static DiagnosticDescriptor DuplicatePartName => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0612"),
         "DuplicatePartName",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Several items map to one part name; the first is used."),
-        "ps0612");
+        "ps0612"));
 
     /// <summary>PS0613 warning: An item name is not a valid part name and was ignored.</summary>
-    public static readonly DiagnosticDescriptor InvalidPartName = new(
+    public static DiagnosticDescriptor InvalidPartName => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0613"),
         "InvalidPartName",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("An item name is not a valid part name and was ignored."),
-        "ps0613");
+        "ps0613"));
 
     /// <summary>PS0615 warning: The entry list was rebuilt from local headers.</summary>
-    public static readonly DiagnosticDescriptor ZipRecovered = new(
+    public static DiagnosticDescriptor ZipRecovered => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0615"),
         "ZipRecovered",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("The entry list was rebuilt from local headers."),
-        "ps0615");
+        "ps0615"));
 
     /// <summary>PS0616 warning: The final entry is truncated and was dropped.</summary>
-    public static readonly DiagnosticDescriptor TruncatedZipEntry = new(
+    public static DiagnosticDescriptor TruncatedZipEntry => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0616"),
         "TruncatedZipEntry",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("The final entry is truncated and was dropped."),
-        "ps0616");
+        "ps0616"));
 
     /// <summary>PS0617 warning: Local and central headers disagree.</summary>
-    public static readonly DiagnosticDescriptor LocalHeaderMismatch = new(
+    public static DiagnosticDescriptor LocalHeaderMismatch => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0617"),
         "LocalHeaderMismatch",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Local and central headers disagree."),
-        "ps0617");
+        "ps0617"));
 
     /// <summary>PS0620 error: Zip64 is needed but Zip64Mode.Never was requested.</summary>
-    public static readonly DiagnosticDescriptor Zip64Required = new(
+    public static DiagnosticDescriptor Zip64Required => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0620"),
         "Zip64Required",
         DiagnosticSeverity.Error,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("Zip64 is needed but Zip64Mode.Never was requested."),
-        "ps0620");
+        "ps0620"));
 
     /// <summary>PS0621 warning: A part name is also the folder of other parts.</summary>
-    public static readonly DiagnosticDescriptor PartNamePrefixConflict = new(
+    public static DiagnosticDescriptor PartNamePrefixConflict => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0621"),
         "PartNamePrefixConflict",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("A part name is also the folder of other parts."),
-        "ps0621");
+        "ps0621"));
 
     /// <summary>PS0623 warning: A part has no content type; one was inferred.</summary>
-    public static readonly DiagnosticDescriptor MissingContentType = new(
+    public static DiagnosticDescriptor MissingContentType => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0623"),
         "MissingContentType",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("A part has no content type; one was inferred."),
-        "ps0623");
+        "ps0623"));
 
     /// <summary>PS0624 info: A duplicate Default or Override was ignored.</summary>
-    public static readonly DiagnosticDescriptor DuplicateContentTypeEntry = new(
+    public static DiagnosticDescriptor DuplicateContentTypeEntry => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0624"),
         "DuplicateContentTypeEntry",
         DiagnosticSeverity.Info,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("A duplicate Default or Override was ignored."),
-        "ps0624");
+        "ps0624"));
 
     /// <summary>PS0625 info: An Override names a part that does not exist.</summary>
-    public static readonly DiagnosticDescriptor OverrideForMissingPart = new(
+    public static DiagnosticDescriptor OverrideForMissingPart => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0625"),
         "OverrideForMissingPart",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("An Override names a part that does not exist."),
-        "ps0625");
+        "ps0625"));
 
     /// <summary>PS0626 error: [Content_Types].xml is missing or unreadable (warning when recovered).</summary>
-    public static readonly DiagnosticDescriptor ContentTypesMissing = new(
+    public static DiagnosticDescriptor ContentTypesMissing => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0626"),
         "ContentTypesMissing",
         DiagnosticSeverity.Error,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("[Content_Types].xml is missing or unreadable (warning when recovered)."),
-        "ps0626");
+        "ps0626"));
 
     /// <summary>PS0627 info: Default@Extension with a dot or uppercase letters.</summary>
-    public static readonly DiagnosticDescriptor NonCanonicalContentTypes = new(
+    public static DiagnosticDescriptor NonCanonicalContentTypes => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0627"),
         "NonCanonicalContentTypes",
         DiagnosticSeverity.Info,
         DiagnosticCategory.Compatibility,
         CompositeFormatTemplate.Parse("Default@Extension with a dot or uppercase letters."),
-        "ps0627");
+        "ps0627"));
 
     /// <summary>PS0630 warning: A duplicate relationship ID was ignored.</summary>
-    public static readonly DiagnosticDescriptor DuplicateRelationshipId = new(
+    public static DiagnosticDescriptor DuplicateRelationshipId => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0630"),
         "DuplicateRelationshipId",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("A duplicate relationship ID was ignored."),
-        "ps0630");
+        "ps0630"));
 
     /// <summary>PS0631 warning: TargetMode is neither Internal nor External.</summary>
-    public static readonly DiagnosticDescriptor InvalidTargetMode = new(
+    public static DiagnosticDescriptor InvalidTargetMode => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0631"),
         "InvalidTargetMode",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("TargetMode is neither Internal nor External."),
-        "ps0631");
+        "ps0631"));
 
     /// <summary>PS0632 warning: An internal target does not resolve to a valid part name.</summary>
-    public static readonly DiagnosticDescriptor InvalidRelationshipTarget = new(
+    public static DiagnosticDescriptor InvalidRelationshipTarget => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0632"),
         "InvalidRelationshipTarget",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("An internal target does not resolve to a valid part name."),
-        "ps0632");
+        "ps0632"));
 
     /// <summary>PS0633 info: An internal target part does not exist; the relationship is kept.</summary>
-    public static readonly DiagnosticDescriptor DanglingRelationship = new(
+    public static DiagnosticDescriptor DanglingRelationship => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0633"),
         "DanglingRelationship",
         DiagnosticSeverity.Info,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("An internal target part does not exist; the relationship is kept."),
-        "ps0633");
+        "ps0633"));
 
     /// <summary>PS0634 info: A relationship type matched a known type only case-insensitively.</summary>
-    public static readonly DiagnosticDescriptor RelationshipTypeCaseMismatch = new(
+    public static DiagnosticDescriptor RelationshipTypeCaseMismatch => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0634"),
         "RelationshipTypeCaseMismatch",
         DiagnosticSeverity.Info,
         DiagnosticCategory.Compatibility,
         CompositeFormatTemplate.Parse("A relationship type matched a known type only case-insensitively."),
-        "ps0634");
+        "ps0634"));
 
     /// <summary>PS0635 info: A relationships part has its own relationships part, which was ignored.</summary>
-    public static readonly DiagnosticDescriptor RelationshipsOfRelationshipsPart = new(
+    public static DiagnosticDescriptor RelationshipsOfRelationshipsPart => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0635"),
         "RelationshipsOfRelationshipsPart",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("A relationships part has its own relationships part, which was ignored."),
-        "ps0635");
+        "ps0635"));
 
     /// <summary>PS0636 warning: A relationships part has the wrong root element or namespace.</summary>
-    public static readonly DiagnosticDescriptor InvalidRelationshipsPart = new(
+    public static DiagnosticDescriptor InvalidRelationshipsPart => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0636"),
         "InvalidRelationshipsPart",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("A relationships part has the wrong root element or namespace."),
-        "ps0636");
+        "ps0636"));
 
     /// <summary>PS0637 warning: Interleaved pieces are incomplete or inconsistent.</summary>
-    public static readonly DiagnosticDescriptor InvalidInterleavedPart = new(
+    public static DiagnosticDescriptor InvalidInterleavedPart => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0637"),
         "InvalidInterleavedPart",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Interleaved pieces are incomplete or inconsistent."),
-        "ps0637");
+        "ps0637"));
 
     /// <summary>PS0640 warning: Markup compatibility or a DTD in the core properties part.</summary>
-    public static readonly DiagnosticDescriptor ForbiddenMarkupInCoreProperties = new(
+    public static DiagnosticDescriptor ForbiddenMarkupInCoreProperties => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0640"),
         "ForbiddenMarkupInCoreProperties",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Security,
         CompositeFormatTemplate.Parse("Markup compatibility or a DTD in the core properties part."),
-        "ps0640");
+        "ps0640"));
 
     /// <summary>PS0650 warning: An MCE attribute names an undeclared prefix.</summary>
-    public static readonly DiagnosticDescriptor UndeclaredMcePrefix = new(
+    public static DiagnosticDescriptor UndeclaredMcePrefix => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0650"),
         "UndeclaredMcePrefix",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("An MCE attribute names an undeclared prefix."),
-        "ps0650");
+        "ps0650"));
 
     /// <summary>PS0651 error: mc:MustUnderstand names a namespace PowerSharp does not understand.</summary>
-    public static readonly DiagnosticDescriptor MustUnderstandNotUnderstood = new(
+    public static DiagnosticDescriptor MustUnderstandNotUnderstood => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0651"),
         "MustUnderstandNotUnderstood",
         DiagnosticSeverity.Error,
         DiagnosticCategory.Compatibility,
         CompositeFormatTemplate.Parse("mc:MustUnderstand names a namespace PowerSharp does not understand."),
-        "ps0651");
+        "ps0651"));
 
     /// <summary>PS0652 warning: Malformed mc:AlternateContent.</summary>
-    public static readonly DiagnosticDescriptor InvalidAlternateContent = new(
+    public static DiagnosticDescriptor InvalidAlternateContent => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0652"),
         "InvalidAlternateContent",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Malformed mc:AlternateContent."),
-        "ps0652");
+        "ps0652"));
 
     /// <summary>PS0653 warning: Content in an unknown, non-ignorable namespace was preserved.</summary>
-    public static readonly DiagnosticDescriptor NonIgnorableUnknownNamespace = new(
+    public static DiagnosticDescriptor NonIgnorableUnknownNamespace => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0653"),
         "NonIgnorableUnknownNamespace",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Content in an unknown, non-ignorable namespace was preserved."),
-        "ps0653");
+        "ps0653"));
 
     /// <summary>PS0654 info: A branch of mc:AlternateContent was dropped after an edit.</summary>
-    public static readonly DiagnosticDescriptor AlternateContentBranchDropped = new(
+    public static DiagnosticDescriptor AlternateContentBranchDropped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0654"),
         "AlternateContentBranchDropped",
         DiagnosticSeverity.Info,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("A branch of mc:AlternateContent was dropped after an edit."),
-        "ps0654");
+        "ps0654"));
 
     /// <summary>PS0660 warning: Content not allowed in Strict was omitted.</summary>
-    public static readonly DiagnosticDescriptor TransitionalOnlyContentDropped = new(
+    public static DiagnosticDescriptor TransitionalOnlyContentDropped => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0660"),
         "TransitionalOnlyContentDropped",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Content not allowed in Strict was omitted."),
-        "ps0660");
+        "ps0660"));
 
     /// <summary>PS0670 info: A CFB header field deviates without preventing reading.</summary>
-    public static readonly DiagnosticDescriptor CfbHeaderDeviation = new(
+    public static DiagnosticDescriptor CfbHeaderDeviation => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0670"),
         "CfbHeaderDeviation",
         DiagnosticSeverity.Info,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("A CFB header field deviates without preventing reading."),
-        "ps0670");
+        "ps0670"));
 
     /// <summary>PS0671 error: A CFB sector chain loops or leaves the file.</summary>
-    public static readonly DiagnosticDescriptor CfbChainCorrupt = new(
+    public static DiagnosticDescriptor CfbChainCorrupt => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0671"),
         "CfbChainCorrupt",
         DiagnosticSeverity.Error,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("A CFB sector chain loops or leaves the file."),
-        "ps0671");
+        "ps0671"));
 
     /// <summary>PS0672 info: A CFB directory entry is not reachable from the root.</summary>
-    public static readonly DiagnosticDescriptor CfbUnreachableEntry = new(
+    public static DiagnosticDescriptor CfbUnreachableEntry => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0672"),
         "CfbUnreachableEntry",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("A CFB directory entry is not reachable from the root."),
-        "ps0672");
+        "ps0672"));
 
     /// <summary>PS0673 warning: Two entries in one storage share a name.</summary>
-    public static readonly DiagnosticDescriptor CfbDuplicateName = new(
+    public static DiagnosticDescriptor CfbDuplicateName => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0673"),
         "CfbDuplicateName",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Two entries in one storage share a name."),
-        "ps0673");
+        "ps0673"));
 
     /// <summary>PS0674 warning: A CFB stream's chain is shorter than its size.</summary>
-    public static readonly DiagnosticDescriptor CfbShortChain = new(
+    public static DiagnosticDescriptor CfbShortChain => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0674"),
         "CfbShortChain",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("A CFB stream's chain is shorter than its size."),
-        "ps0674");
+        "ps0674"));
 
     /// <summary>PS0675 info: The file ends inside a sector.</summary>
-    public static readonly DiagnosticDescriptor CfbTruncatedSector = new(
+    public static DiagnosticDescriptor CfbTruncatedSector => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0675"),
         "CfbTruncatedSector",
         DiagnosticSeverity.Info,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("The file ends inside a sector."),
-        "ps0675");
+        "ps0675"));
 
     /// <summary>PS0676 info: The writer switched to version 4 because of size.</summary>
-    public static readonly DiagnosticDescriptor CfbVersion4Used = new(
+    public static DiagnosticDescriptor CfbVersion4Used => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0676"),
         "CfbVersion4Used",
         DiagnosticSeverity.Info,
         DiagnosticCategory.Compatibility,
         CompositeFormatTemplate.Parse("The writer switched to version 4 because of size."),
-        "ps0676");
+        "ps0676"));
 
     /// <summary>PS0680 warning: The file-name extension contradicts the detected format.</summary>
-    public static readonly DiagnosticDescriptor ExtensionMismatch = new(
+    public static DiagnosticDescriptor ExtensionMismatch => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0680"),
         "ExtensionMismatch",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("The file-name extension contradicts the detected format."),
-        "ps0680");
+        "ps0680"));
 
     /// <summary>PS0681 info: A part's declared content type {declared} contradicts its signature {signature}.</summary>
-    public static readonly DiagnosticDescriptor ContentTypeSignatureMismatch = new(
+    public static DiagnosticDescriptor ContentTypeSignatureMismatch => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0681"),
         "ContentTypeSignatureMismatch",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("A part's declared content type {declared} contradicts its signature {signature}."),
-        "ps0681");
+        "ps0681"));
 
     /// <summary>PS0690 warning: An OOXML part uses an encoding other than UTF-8 or UTF-16.</summary>
-    public static readonly DiagnosticDescriptor NonUtfXmlEncoding = new(
+    public static DiagnosticDescriptor NonUtfXmlEncoding => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0690"),
         "NonUtfXmlEncoding",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Compatibility,
         CompositeFormatTemplate.Parse("An OOXML part uses an encoding other than UTF-8 or UTF-16."),
-        "ps0690");
+        "ps0690"));
 
     /// <summary>PS0691 warning: A part declares XML 1.1.</summary>
-    public static readonly DiagnosticDescriptor Xml11Document = new(
+    public static DiagnosticDescriptor Xml11Document => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0691"),
         "Xml11Document",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.Compatibility,
         CompositeFormatTemplate.Parse("A part declares XML 1.1."),
-        "ps0691");
+        "ps0691"));
 
     /// <summary>PS0692 warning: {count} forbidden XML characters were replaced with U+FFFD.</summary>
-    public static readonly DiagnosticDescriptor InvalidXmlCharactersReplaced = new(
+    public static DiagnosticDescriptor InvalidXmlCharactersReplaced => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0692"),
         "InvalidXmlCharactersReplaced",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("{count} forbidden XML characters were replaced with U+FFFD."),
-        "ps0692");
+        "ps0692"));
+
+    // The first of several threads wins, so that a descriptor stays one object.
+    private static DiagnosticDescriptor Publish(ref DiagnosticDescriptor? location, DiagnosticDescriptor created)
+    {
+        return Interlocked.CompareExchange(ref location, created, null) ?? created;
+    }
 }

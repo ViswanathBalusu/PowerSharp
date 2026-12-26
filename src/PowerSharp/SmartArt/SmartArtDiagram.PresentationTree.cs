@@ -32,6 +32,12 @@ public sealed partial class SmartArtDiagram
     // Whether the presentation points are older than the nodes, the definition or the layout variables (spec 18 section 6.9).
     internal bool IsPresentationStale => _isPresentationStale;
 
+    // The repair of a file took connections of the presentation points away. The next build, which a save makes, puts them in order and keeps the formatting of the points.
+    internal void LoadBrokenPresentation()
+    {
+        _isPresentationStale = true;
+    }
+
     /// <summary>Builds the presentation points from the layout definition and writes them into the data model, as one change.</summary>
     /// <param name="diagnostics">Receives what stopped the build (PS1808) or was wrong in the definition (PS1810, PS1811), or <see langword="null"/>.</param>
     /// <param name="location">The location for the diagnostics.</param>

@@ -22,7 +22,29 @@ old.Save(Path.Combine(folder, "deck.pptx"));
 
 A damaged file is repaired where that is safe, and the load report says what was done. A file that has no usable `Current User` stream is recovered by scanning.
 
-The reader has settings (`PptLoadOptions`: animation records, round-trip records, PowerPoint 95), but `LoadOptions` has no property that takes them yet, so a load always uses the defaults.
+`LoadOptions.Ppt` has the settings of the reader:
+
+```csharp
+var load = new LoadOptions
+{
+    Ppt = new PptLoadOptions
+    {
+        UseRoundTripRecords = true,
+        LegacyAnimation = LegacyAnimationMode.PreferExtendedTiming,
+        RecoverMissingCurrentUser = false,
+        ReportConversion = true,
+    },
+};
+using var strict = Presentation.Load(Path.Combine(folder, "deck.ppt"), load);
+```
+
+| Setting | Default | What it does |
+|---|---|---|
+| `UseRoundTripRecords` | on | Reads the newer XML that PowerPoint 2007 and later keep in the file (see below). |
+| `LegacyAnimation` | `PreferExtendedTiming` | Which animation records are read: the newest that is valid, only those of PowerPoint 97 (`LegacyOnly`) or none (`Ignore`). |
+| `RecoverMissingCurrentUser` | on | Scans for the newest state of a file without a usable `Current User` stream. When it is off, such a file is refused as damaged. |
+| `PowerPoint95` | `Reject` | See PowerPoint 95 below. |
+| `ReportConversion` | on | Fills `LoadReport.Conversion`. |
 
 ## Round-trip records
 

@@ -1103,7 +1103,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.18.06 — PPT options reachable from the load options
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T22.18.05
 - Spec: IR-PPT-001
@@ -1538,7 +1538,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.25.01 — DeckView fields
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T22.22.07
 - Spec: FR-PPT-500
@@ -1558,7 +1558,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.25.03 — Save-options schema and errors
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T22.18.05
 - Spec: FR-PPT-502, FR-PPT-503
@@ -1578,7 +1578,7 @@ Record and persist-object infrastructure, the user-edit chain, every [MS-PPT] co
 
 #### T22.25.05 — Schemas and code catalog
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T22.25.03, T22.25.04
 - Spec: FR-PPT-505

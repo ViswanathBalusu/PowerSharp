@@ -31,8 +31,8 @@ internal readonly record struct SlideCommentParts(Slide Slide, PartName? LegacyP
 /// </remarks>
 internal sealed class CommentPartsPlan
 {
-    private static readonly string s_legacyType = PptxPartTable.Get(PartKind.LegacyComments).RelationshipTypes[0];
-    private static readonly string s_modernType = PptxPartTable.Get(PartKind.ModernComments).RelationshipTypes[0];
+    private static string LegacyType => PptxPartTable.Get(PartKind.LegacyComments).RelationshipTypes[0];
+    private static string ModernType => PptxPartTable.Get(PartKind.ModernComments).RelationshipTypes[0];
 
     private readonly Presentation _presentation;
     private readonly Dictionary<PartName, (PartKind Kind, Slide? Slide)> _parts = [];
@@ -190,12 +190,12 @@ internal sealed class CommentPartsPlan
         ImmutableArray<Relationship> planned = Prune(relationships, parts);
         if (parts.LegacyPart is { } legacy)
         {
-            planned = CustomerDataMapper.EnsureRelationship(planned, s_legacyType, slidePart, legacy, out _);
+            planned = CustomerDataMapper.EnsureRelationship(planned, LegacyType, slidePart, legacy, out _);
         }
 
         if (parts.ModernPart is { } modern)
         {
-            planned = CustomerDataMapper.EnsureRelationship(planned, s_modernType, slidePart, modern, out string id);
+            planned = CustomerDataMapper.EnsureRelationship(planned, ModernType, slidePart, modern, out string id);
             CommentPartsWiring.SetCommentRelationship(slide, id);
         }
         else

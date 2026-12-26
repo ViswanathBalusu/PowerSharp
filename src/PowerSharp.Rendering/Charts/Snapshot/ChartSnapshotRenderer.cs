@@ -72,7 +72,7 @@ internal static class ChartSnapshotRenderer
     private static void ThrowIfLimited(ChartFrame frame, ChartSnapshotRequest request, IFontProvider? fonts, CancellationToken ct)
     {
         var options = new ChartLayoutOptions { Fonts = request.Fonts, Limits = request.Limits, IncludePoints = false, IncludeLabels = false };
-        ChartRun run = ChartLayoutCache.Get(frame, options, fonts ?? ChartLayoutCache.GetFonts(request.Fonts), ct).Run!;
+        ChartRun run = ChartLayoutCache.Get(frame, options, fonts ?? ChartLayoutCache.GetFonts(request.Fonts, frame.Presentation), ct).Run!;
         foreach (ChartLimitHit hit in run.Input.LimitHits.Concat(run.Groups.Select(static group => group.LimitHit).OfType<ChartLimitHit>()).Take(1))
         {
             new DiagnosticsReporter(DiagnosticsSinks.Null).ThrowLimitExceeded(new LimitId(hit.Name), hit.Value, hit.Value + 1);

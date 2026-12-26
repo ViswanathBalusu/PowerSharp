@@ -127,7 +127,7 @@ Composition order for an `EffectStack` applied to the layer content C (the defau
 4. `FillOverlay`: blended over the content within its alpha.
 5. Output = Reflection (bottom) → OuterShadow → Glow → content (top), each computed from the content after steps 1 to 4. In PowerPoint the glow casts a shadow and both are reflected; the scene builder nests layers for that ([10 §6.12](10-fill-line-effects-3d.md)).
 
-Blur kernels are Gaussian with σ = radius / 2 evaluated to 3σ. Backends that approximate with box blurs (three passes) MUST stay within the parity tolerance in section 7.
+Blur kernels are Gaussian with σ = radius / 2 evaluated to 3σ. Backends that approximate wide blurs MUST stay within the parity tolerance in section 7.
 
 ### 4.6 Images
 

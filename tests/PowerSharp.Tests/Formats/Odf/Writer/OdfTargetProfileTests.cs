@@ -575,6 +575,44 @@ public sealed class OdfTargetProfileTests
     }
 
     [TestMethod]
+    public void Flat_AStyleNameOfBothFilesOfASubdocumentKeepsWhatEachFileMeans()
+    {
+        using var run = new Run();
+        const string Namespaces = " xmlns:office=\"" + OfficeNs + "\" xmlns:style=\"" + StyleNs + "\" xmlns:draw=\"" + DrawNs + "\" xmlns:text=\"" + TextNs + "\" office:version=\"1.3\">";
+        const string Same = "<style:style style:name=\"P2\" style:family=\"paragraph\" style:display-name=\"same\"/>";
+        const string Styles = "<office:document-styles" + Namespaces + "<office:automatic-styles><style:style style:name=\"P1\" style:family=\"paragraph\" style:display-name=\"of the master\"/>" + Same
+            + "</office:automatic-styles><office:master-styles><style:master-page style:name=\"P1\"><text:p text:style-name=\"P1\"/><text:p text:style-name=\"P2\"/></style:master-page></office:master-styles></office:document-styles>";
+        const string Content = "<office:document-content" + Namespaces + "<office:automatic-styles><style:style style:name=\"P1\" style:family=\"paragraph\" style:display-name=\"of the page\"/>" + Same
+            + "<style:style style:name=\"P1s\" style:family=\"paragraph\"/></office:automatic-styles><office:body><text:p text:style-name=\"P1\"/><text:p text:style-name=\"P2\"/></office:body></office:document-content>";
+        FlatOdfWriter writer = FlatWriter(run, new OdfTargetProfile(OdfVersion.Odf13, OdfExtensions.None, flat: true));
+        writer.SetPart(OdfRootKind.Content, static xml =>
+        {
+            xml.WriteStartElement("office", "body", OfficeNs);
+            xml.WriteStartElement("draw", "object", DrawNs);
+            xml.WriteAttributeString("xlink", "href", XlinkNs, "./Object 1");
+            xml.WriteEndElement();
+            xml.WriteEndElement();
+        });
+        writer.AddDirectory("Object 1/", "application/vnd.oasis.opendocument.text");
+        writer.AddFile("Object 1/styles.xml", "text/xml", run.Blob(Encoding.UTF8.GetBytes(Styles)));
+        writer.AddFile("Object 1/content.xml", "text/xml", run.Blob(Encoding.UTF8.GetBytes(Content)));
+        using var output = new MemoryStream();
+
+        writer.Write(output);
+
+        XElement inner = Parse(output.ToArray()).Descendants(s_draw + "object").Single().Element(s_office + "document")!;
+        var name = XName.Get("name", StyleNs);
+        var text = XName.Get("style-name", TextNs);
+        Assert.AreEqual(
+            "P1ss of the master, P2 same, P1 of the page, P1s ",
+            string.Join(", ", inner.Element(s_office + "automatic-styles")!.Elements().Select(style => (string?)style.Attribute(name) + " " + (string?)style.Attribute(XName.Get("display-name", StyleNs)))));
+        XElement master = inner.Element(s_office + "master-styles")!.Elements().Single();
+        Assert.AreEqual("P1", (string?)master.Attribute(name), "Only the automatic style has another name.");
+        Assert.AreEqual("P1ss, P2", string.Join(", ", master.Elements().Select(paragraph => (string?)paragraph.Attribute(text))));
+        Assert.AreEqual("P1, P2", string.Join(", ", inner.Element(s_office + "body")!.Elements().Select(paragraph => (string?)paragraph.Attribute(text))));
+    }
+
+    [TestMethod]
     public void Flat_RepeatedWritesGiveEqualBytes()
     {
         using var run = new Run();
@@ -586,6 +624,38 @@ public sealed class OdfTargetProfileTests
         CollectionAssert.AreEqual(first, second);
         Assert.AreEqual((byte)'<', first[0]);
         Assert.AreNotEqual(0xEF, first[0]);
+    }
+
+    /// <summary>The strings of a damaged file can have characters that XML forbids. They are left out, and pairs of surrogates stay.</summary>
+    [TestMethod]
+    [Requirement("NFR-NFR-153")]
+    [DataRow("a\u0001b\uFFFFc", "abc")]
+    [DataRow("<a>", "a")]
+    [DataRow("a\tb \U0001F600", "a\tb \U0001F600")]
+    public void Filter_ForbiddenCharacters_AreDropped(string text, string expected)
+    {
+        // The arguments of an attribute are stored as UTF-8, which has no half of a pair.
+        text = text.Replace('<', '\uD800').Replace('>', '\uDC00');
+        var profile = new OdfTargetProfile(OdfVersion.Odf13, OdfExtensions.None);
+        Action<XmlWriter> write = xml =>
+        {
+            xml.WriteStartElement("style", "style", StyleNs);
+            xml.WriteAttributeString("style", "name", StyleNs, text);
+            xml.WriteString(text);
+            xml.WriteEndElement();
+        };
+
+        foreach (Action<XmlWriter> filtered in (Action<XmlWriter>[])[profile.Filter(write), OdfProfileXmlWriter.DropForbiddenCharacters(write)])
+        {
+            var output = new StringBuilder();
+            using (var xml = XmlWriter.Create(output))
+            {
+                filtered(xml);
+            }
+
+            var element = XElement.Parse(output.ToString());
+            Assert.AreEqual((expected, expected), (element.Attribute(XName.Get("name", StyleNs))!.Value, element.Value));
+        }
     }
 
     [TestMethod]

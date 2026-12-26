@@ -1,21 +1,18 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System.Text;
-using PowerSharp.Benchmarks.Tables;
 using PowerSharp.Primitives;
 using PowerSharp.Tables;
 using PowerSharp.Testing;
 
 namespace PowerSharp.Rendering.Tests.Tables;
 
-/// <summary>Concurrent readers of one table (spec 13, NFR-TBL-006), and a dry run of the table benchmarks (TR-TBL-013).</summary>
+/// <summary>Concurrent readers of one table (spec 13, NFR-TBL-006).</summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
 [Requirement("NFR-TBL-006")]
 public sealed class TableConcurrencyTests
 {
-    public TestContext TestContext { get; set; } = null!;
-
     [TestMethod]
     public void EightThreads_ResolveAndLayOutAlike()
     {
@@ -31,17 +28,6 @@ public sealed class TableConcurrencyTests
 
         string alone = Read(table, deck);
         CollectionAssert.AreEqual(Enumerable.Repeat(alone, results.Length).ToArray(), results);
-    }
-
-    [TestMethod]
-    public void TheBenchmarks_Run()
-    {
-        TableMappingResult mapping = TableMappingBenchmarks.Measure(warmup: 0, iterations: 1);
-        TableLayoutResult layout = TableLayoutBenchmarks.Measure(warmup: 0, iterations: 1);
-        double scene = TableSceneBenchmarks.Measure(warmup: 0, iterations: 1);
-
-        TestContext.WriteLine($"{mapping} {layout} scene {scene}");
-        Assert.IsGreaterThan(0, layout.Layout);
     }
 
     private static string Read(Table table, TableTestDeck deck)

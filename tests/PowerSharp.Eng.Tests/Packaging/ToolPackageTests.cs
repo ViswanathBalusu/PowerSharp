@@ -18,9 +18,7 @@ public sealed class ToolPackageTests
 {
     private const int SlowTimeout = 240_000;
 
-    private const string ToolName = "PowerSharp.Cli";
-    private const string ToolImport = "<Import Project=\"$(PowerSharpEngDir)ToolPackage.props\" />";
-    private const string Program = "internal static class Program { private static int Main(string[] args) { System.Console.WriteLine(args.Length > 0 && args[0] == \"--version\" ? \"fixture-tool 1.2.3\" : \"hello\"); return 0; } }";
+    private const string ToolName = SharedPacks.ToolName;
 
     [TestMethod]
     public void TheSharedPropsFile_SetsTheToolPackagingSettings()
@@ -74,14 +72,8 @@ public sealed class ToolPackageTests
     [Timeout(PackableRepository.SlowTimeout)]
     public void Pack_OfAToolProject_ProducesADotnetToolPackage()
     {
-        using var repository = new PackableRepository();
-        string project = AddTool(repository);
-
-        ProcessResult result = PackableRepository.Pack(project, repository.PackageFolder);
-
-        Assert.AreEqual(0, result.ExitCode, result.AllOutput);
-        string nupkg = Path.Combine(repository.PackageFolder, ToolName + ".0.1.0-dev.nupkg");
-        Assert.IsTrue(File.Exists(nupkg), result.AllOutput);
+        string nupkg = Path.Combine(SharedPacks.Good.PackedFolder(SharedPacks.Tool), ToolName + ".0.1.0-dev.nupkg");
+        Assert.IsTrue(File.Exists(nupkg), SharedPacks.Good.Result.AllOutput);
         using ZipArchive archive = ZipFile.OpenRead(nupkg);
 
         string[] entries = [.. archive.Entries.Select(static e => e.FullName).Order(StringComparer.Ordinal)];
@@ -108,31 +100,19 @@ public sealed class ToolPackageTests
     [Timeout(PackableRepository.SlowTimeout)]
     public void TheToolInstallsFromTheLocalPackageFolderAndRunsItsCommand()
     {
-        using var repository = new PackableRepository();
-        string project = AddTool(repository);
-        ProcessResult pack = PackableRepository.Pack(project, repository.PackageFolder);
-        Assert.AreEqual(0, pack.ExitCode, pack.AllOutput);
-        string toolPath = Path.Combine(repository.Root, "tools-installed");
+        string packageFolder = SharedPacks.Good.PackedFolder(SharedPacks.Tool);
+        using TempFolder folder = new();
+        string toolPath = Path.Combine(folder.Path, "tools-installed");
 
         // --source restricts the install to the package folder, so it needs no network and no nuget.org.
-        ProcessResult install = ProcessRunner.Dotnet(["tool", "install", "--tool-path", toolPath, "--source", repository.PackageFolder, ToolName, "--version", "0.1.0-dev"], repository.Root);
+        ProcessResult install = ProcessRunner.Dotnet(["tool", "install", "--tool-path", toolPath, "--source", packageFolder, ToolName, "--version", "0.1.0-dev"], folder.Path);
 
         Assert.AreEqual(0, install.ExitCode, install.AllOutput);
         string executable = Path.Combine(toolPath, OperatingSystem.IsWindows() ? "powersharp.exe" : "powersharp");
         Assert.IsTrue(File.Exists(executable), "the tool shim of the command name 'powersharp': " + install.AllOutput);
-        ProcessResult run = ProcessRunner.Run(executable, ["--version"], repository.Root);
+        ProcessResult run = ProcessRunner.Run(executable, ["--version"], folder.Path);
         Assert.AreEqual(0, run.ExitCode, run.AllOutput);
         Assert.AreEqual("fixture-tool 1.2.3", run.StandardOutput.Trim());
-    }
-
-    private static string AddTool(PackableRepository repository)
-    {
-        string project = repository.AddPackage(
-            name: ToolName,
-            extraProperties: "<ToolCommandName>powersharp</ToolCommandName>",
-            extraBody: ToolImport);
-        File.WriteAllText(Path.Combine(Path.GetDirectoryName(project)!, "Program.cs"), Program);
-        return project;
     }
 
     private static string ReadText(ZipArchive archive, string name)

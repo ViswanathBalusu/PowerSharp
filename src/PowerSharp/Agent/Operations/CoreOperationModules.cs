@@ -1,5 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Threading;
+
 namespace PowerSharp.AgentInterface.Operations;
 
 /// <summary>
@@ -24,5 +26,5 @@ namespace PowerSharp.AgentInterface.Operations;
 internal static class CoreOperationModules
 {
     /// <summary>Gets the modules, in a fixed order; each name is unique and each operation name is unique across the modules.</summary>
-    internal static IOperationModule[] All { get; } = [Shapes.ShapeOperationModule.Instance, Package.PackageOperationModule.Instance, Brand.BrandOperationModule.Instance, Media.MediaOperationModule.Instance, Pictures.PictureOperationModule.Instance, Objects.ObjectOperationModule.Instance, Tables.TableOperationModule.Instance, SmartArt.SmartArtOperationModule.Instance, Text.TextOperationModule.Instance, Formatting.FormattingOperationModule.Instance, Slides.DocumentOperationModule.Instance, Charts.ChartOperationModule.Instance, Animations.AnimationOperationModule.Instance, DocumentPartOperationModule.Instance, Themes.ThemeOperationModule.Instance, Fonts.FontOperationModule.Instance, Localization.LocalizationOperationModule.Instance, Compression.CompressionOperationModule.Instance, OperationLogOperationModule.Instance, Accessibility.AccessibilityOperationModule.Instance, BindingOperationModule.Instance, Workbooks.WorkbookImportOperationModule.Instance, Importing.ImportOperationModule.Instance, Rendering.RenderingOperationModule.Instance];
+    internal static IOperationModule[] All => LazyInitializer.EnsureInitialized(ref field, static () => [Shapes.ShapeOperationModule.Instance, Package.PackageOperationModule.Instance, Brand.BrandOperationModule.Instance, Media.MediaOperationModule.Instance, Pictures.PictureOperationModule.Instance, Objects.ObjectOperationModule.Instance, Tables.TableOperationModule.Instance, SmartArt.SmartArtOperationModule.Instance, Text.TextOperationModule.Instance, Formatting.FormattingOperationModule.Instance, Slides.DocumentOperationModule.Instance, Charts.ChartOperationModule.Instance, Animations.AnimationOperationModule.Instance, DocumentPartOperationModule.Instance, Themes.ThemeOperationModule.Instance, Fonts.FontOperationModule.Instance, Localization.LocalizationOperationModule.Instance, Compression.CompressionOperationModule.Instance, OperationLogOperationModule.Instance, Accessibility.AccessibilityOperationModule.Instance, BindingOperationModule.Instance, Workbooks.WorkbookImportOperationModule.Instance, Importing.ImportOperationModule.Instance, Security.SecurityOperationModule.Instance, Vba.VbaOperationModule.Instance, Rendering.RenderingOperationModule.Instance, Equations.MathOperationModule.Instance]);
 }

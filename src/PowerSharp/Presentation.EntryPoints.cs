@@ -15,6 +15,7 @@ using PowerSharp.OutOfScope;
 using PowerSharp.Packaging.Detection;
 using PowerSharp.Primitives.Blobs;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Fonts;
 using PowerSharp.RichText;
 
 namespace PowerSharp;
@@ -329,10 +330,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
         // The source package and the file under it go before the blob store, which can hold the copy that the package is read from (spec 01 section 6.5).
         _disposed = true;
         _vbaProjectReader?.Dispose();
-        foreach (Vba.VbaProjectReader reader in _detachedVbaProjectReaders ?? [])
-        {
-            reader.Dispose();
-        }
+        _releaseDetachedVbaProjects();
 
         _security?.Release();
         DisposeSource();
@@ -455,7 +453,8 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
 
     private static bool NeedsNothingAfterRead(LoadOptions options)
     {
-        return !options.EnableHistory && !options.EnableOperationLog && options.DefaultTextLanguage is null && ReferenceEquals(options.Text, TextOptions.Default);
+        return !options.EnableHistory && !options.EnableOperationLog && options.DefaultTextLanguage is null && ReferenceEquals(options.Text, TextOptions.Default)
+            && ReferenceEquals(options.Fonts, FontOptions.Default) && ReferenceEquals(options.TimeProvider, TimeProvider.System);
     }
 
     // A stream that cannot seek may refuse synchronous reads, so the prefix that detection looks at is read asynchronously and replayed.
@@ -477,6 +476,7 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
     private static Presentation WithHistory(Presentation presentation, LoadOptions options)
     {
         presentation.TimeProvider = options.TimeProvider;
+        presentation.LoadedFonts = options.Fonts;
         presentation.TextOptions = options.DefaultTextLanguage is { } language ? options.Text with { DefaultLanguage = language } : options.Text;
         if (options.EnableHistory)
         {
@@ -793,6 +793,14 @@ public sealed partial class Presentation : IDisposable, IAsyncDisposable
     private static DocumentFormat? ResolveFormat(DocumentFormat? hint, DetectionResult detection, LoadOptions options)
     {
         DocumentFormat? detected = FormatHint.FromDetected(detection.Format);
+        if (detected == DocumentFormat.Ppt95)
+        {
+            // Detection sees only that there is no Current User stream. The PPT reader tells a damaged PowerPoint 97-2003 file, which it can recover (FR-PPT-026), from one of
+            // PowerPoint 95, which it refuses with PS2218 (FR-PPT-381).
+            detected = DocumentFormat.Ppt;
+            hint = hint == DocumentFormat.Ppt95 ? null : hint;
+        }
+
         if (detected is not { } actual || actual == DocumentFormat.Unknown)
         {
             // An encrypted container does not say what it holds: the container names the family.

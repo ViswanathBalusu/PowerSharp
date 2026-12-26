@@ -15,6 +15,7 @@ using PowerSharp.Security;
 namespace PowerSharp.Objects;
 
 /// <summary>A read-only view of the embedded part of an OLE object (spec 15 section 4.8, FR-MED-110 to FR-MED-113). Nothing in it is ever opened by an application or run (FR-MED-117).</summary>
+/// <remarks>Maps to <c>p:oleObj/p:embed</c> (ECMA-376 Part 1, PresentationML).</remarks>
 public sealed class OleEmbeddedData
 {
     private readonly Lazy<BlobId> _data;
@@ -35,18 +36,23 @@ public sealed class OleEmbeddedData
     }
 
     /// <summary>Gets the bytes of the part in the blob store of the presentation. The first use of a part of a loaded file reads it once.</summary>
+    /// <remarks>Maps to <c>p:oleObj/p:embed</c> (ECMA-376 Part 1, PresentationML).</remarks>
     public BlobId Data => _data.Value;
 
     /// <summary>Gets what the bytes are. A compound file that cannot be read is <see cref="OleDataKind.Unknown"/> and is reported as <c>PS1504</c>; its bytes are kept.</summary>
+    /// <remarks>A compound file is that of [MS-CFB].</remarks>
     public OleDataKind Kind => SignatureKind == OleDataKind.CompoundFile && Home is not null && !Info.IsValid ? OleDataKind.Unknown : SignatureKind;
 
     /// <summary>Gets the class identifier of the root storage of a compound file, or <see langword="null"/>.</summary>
+    /// <remarks>Read from the root storage ([MS-CFB]).</remarks>
     public Guid? ClassId => Info.ClassId;
 
     /// <summary>Gets the user type of the <c>\1CompObj</c> stream of a compound file, or <see langword="null"/>.</summary>
+    /// <remarks>Read from <c>\1CompObj</c> ([MS-OLEDS]).</remarks>
     public string? UserType => Info.CompObj?.UserType;
 
     /// <summary>Gets what the <c>\1Ole10Native</c> stream of a <c>Package</c> object says, or <see langword="null"/>. Its texts are data of the document, as they are written.</summary>
+    /// <remarks>Read from <c>\1Ole10Native</c> ([MS-OLEDS]).</remarks>
     public OlePackageInfo? Package => Info.Package;
 
     /// <summary>Gets a name for <see cref="OpenNativeData"/> without any path: the label of a package, else the object name with the extension of the content.</summary>
@@ -102,6 +108,7 @@ public sealed class OleEmbeddedData
     /// <summary>Opens the original file where it is known: the file of a package, an OOXML package, the content stream of a known type, else the whole part (FR-MED-113). Nothing is run.</summary>
     /// <returns>A read-only stream that the caller disposes.</returns>
     /// <exception cref="InvalidOperationException">The data is not part of a presentation.</exception>
+    /// <remarks>Reads <c>\1Ole10Native</c> ([MS-OLEDS]) of a package and the streams of a compound file ([MS-CFB]).</remarks>
     public Stream OpenNativeData()
     {
         Presentation home = Home ?? throw new InvalidOperationException("The data is not part of a presentation.");
@@ -184,6 +191,7 @@ public sealed class OleEmbeddedData
 /// <param name="SourcePath">The path of the file that was packaged.</param>
 /// <param name="TempPath">The temporary path that the package names.</param>
 /// <param name="DataLength">The length of the embedded file in bytes.</param>
+/// <remarks>Read from <c>\1Ole10Native</c> ([MS-OLEDS]).</remarks>
 public sealed record OlePackageInfo(string Label, string? SourcePath, string? TempPath, long DataLength);
 
 /// <summary>What was read from a compound file.</summary>

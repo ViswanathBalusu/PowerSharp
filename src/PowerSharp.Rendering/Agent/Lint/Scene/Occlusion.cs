@@ -3,6 +3,7 @@
 using System;
 using System.Buffers;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using PowerSharp.AgentInterface;
 using PowerSharp.Graphics.Paths;
@@ -63,6 +64,41 @@ internal static class Occlusion
         }
 
         return found;
+    }
+
+    /// <summary>Gets how much of an element others hide together.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="above">Opaque elements above it.</param>
+    /// <param name="least">The share that is of interest: a smaller one may be given as 0.</param>
+    /// <returns>The share, from 0 to 1, and the elements that hide a part.</returns>
+    internal static (double Share, IReadOnlyList<ElementMetrics> Covers) GetHidden(ElementMetrics element, IReadOnlyList<ElementMetrics> above, double least)
+    {
+        var covers = new List<ElementMetrics>();
+        double most = 0;
+        foreach (ElementMetrics cover in above)
+        {
+            if (RectangleF.Intersect(cover.GeometryBounds, element.VisualBounds) is { IsEmpty: false } common)
+            {
+                covers.Add(cover);
+                most += (double)common.Width * common.Height;
+            }
+        }
+
+        if (covers.Count == 0)
+        {
+            return (0, covers);
+        }
+
+        // The common parts of the boxes are the most that can be hidden.
+        (Path outline, double area) = GetVisible(element);
+        if (!(area > 0) || most < least * area)
+        {
+            return (0, covers);
+        }
+
+        Path[] hiding = [.. covers.Select(static cover => cover.Outline ?? GetRectangle(cover.GeometryBounds))];
+        double hidden = area + GetArea(hiding) - GetArea([outline, .. hiding]);
+        return (Math.Clamp(hidden / area, 0, 1), covers);
     }
 
     private static (Path Outline, double Area) GetVisible(ElementMetrics element)

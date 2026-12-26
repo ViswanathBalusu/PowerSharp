@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading;
 
 namespace PowerSharp.AgentInterface.Operations.Rendering;
 
@@ -14,7 +15,7 @@ internal sealed class RenderingOperationModule : IOperationModule
     {
     }
 
-    internal static RenderingOperationModule Instance { get; } = new();
+    internal static RenderingOperationModule Instance => LazyInitializer.EnsureInitialized(ref field, static () => new RenderingOperationModule());
 
     public string Name => "PowerSharp.Rendering";
 

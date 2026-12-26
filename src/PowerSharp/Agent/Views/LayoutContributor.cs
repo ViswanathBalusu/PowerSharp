@@ -160,10 +160,10 @@ internal static class LayoutContributor
                 Rect2D frame = node.GetSlideBounds(BoundsKind.Frame);
                 _ = builder.Set(s_bounds, DeckViewValue.FromObject(new DeckViewObject(
                 [
-                    new("x", DeckViewValue.FromInteger(frame.X.Emu)),
-                    new("y", DeckViewValue.FromInteger(frame.Y.Emu)),
-                    new("cx", DeckViewValue.FromInteger(frame.Width.Emu)),
-                    new("cy", DeckViewValue.FromInteger(frame.Height.Emu)),
+                    new("x", ValueRendering.LengthOf(frame.X)),
+                    new("y", ValueRendering.LengthOf(frame.Y)),
+                    new("cx", ValueRendering.LengthOf(frame.Width)),
+                    new("cy", ValueRendering.LengthOf(frame.Height)),
                     new("xPct", Percent(frame.X, size.Width)),
                     new("yPct", Percent(frame.Y, size.Height)),
                     new("cxPct", Percent(frame.Width, size.Width)),
@@ -174,7 +174,7 @@ internal static class LayoutContributor
             ShapeFrame effective = node.GetEffectiveFrame().Value;
             if (effective.Rotation.Units != 0)
             {
-                _ = builder.Set(s_rotation, DeckViewValue.FromNumber(effective.Rotation.Degrees));
+                _ = builder.Set(s_rotation, ValueRendering.AngleOf(effective.Rotation));
             }
 
             if (effective.FlipHorizontal)

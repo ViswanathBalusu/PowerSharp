@@ -15,9 +15,9 @@
     <Compile Include="..\PowerSharp.Smoke.Scenarios\Steps\ImagingKernels.cs" Link="Processing\ImagingKernels.cs" />
   </ItemGroup>
 
-  <!-- T14.12.04: the resize benchmark, compiled in so that a test keeps it working and the nightly benchmark job times it. -->
+  <!-- T14.12.04, T14.28.01, T14.28.02: the benchmarks of pictures, compiled in so that a test keeps them working and the nightly benchmark job times them. -->
   <ItemGroup>
-    <Compile Include="..\..\benchmarks\PowerSharp.Benchmarks\DocumentModel\BudgetResult.cs;..\..\benchmarks\PowerSharp.Benchmarks\Imaging\ResampleBenchmarks.cs" Link="Benchmarks\Sources\%(Filename).cs" />
+    <Compile Include="..\..\benchmarks\PowerSharp.Benchmarks\DocumentModel\BudgetResult.cs;..\..\benchmarks\PowerSharp.Benchmarks\Imaging\*.cs" Link="Benchmarks\Sources\%(Filename).cs" />
   </ItemGroup>
 
   <!-- T14.02.05: the golden hashes of the PngSuite images (Codecs/Png/pngsuite-golden.json), read by PngSuiteTests without any file access. -->

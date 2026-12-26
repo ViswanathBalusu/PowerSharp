@@ -97,6 +97,9 @@ public sealed class ApplyContext
     // Reads what an operation takes from outside, such as the linked images.
     internal PowerSharp.Primitives.Resources.IResourceResolver? Resources { get; init; }
 
+    // Finds the passwords and certificates that an operation names.
+    internal HostSecurityServices Host { get; init; } = HostSecurityServices.None;
+
     /// <summary>Gets the aliases that earlier operations of the batch declared and bound (FR-AIX-137), the same set the validator saw.</summary>
     public BatchAliases Aliases { get; }
 

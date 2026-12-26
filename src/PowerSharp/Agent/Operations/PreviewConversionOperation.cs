@@ -66,7 +66,7 @@ public sealed record PreviewConversionOperation() : DeckOperation("previewConver
 internal static class PreviewConversionOperations
 {
     private const string UnknownFormat = "PSA2201";
-    private const string InvalidPptOption = "PSA2202";
+    private const string InvalidPptOption = PptSaveOptionsSchema.InvalidValue;
     private const string InvalidOdpOption = OdpSaveOptionsJson.InvalidValue;
 
     internal static readonly string[] FormatNames = ["ppt", "pps", "pot", "odp", "otp", "fodp"];
@@ -103,10 +103,9 @@ internal static class PreviewConversionOperations
             return;
         }
 
-        if (options.LossPolicy is { } policy && !PolicyNames.Contains(policy, StringComparer.Ordinal))
+        foreach (OpError error in PptSaveOptionsSchema.Validate(isOpenDocument ? new PreviewConversionOptions { LossPolicy = options.LossPolicy } : options))
         {
-            string found = MessageText.Sanitize(policy);
-            context.Report(isOpenDocument ? InvalidOdpOption : InvalidPptOption, "/options/lossPolicy", "'" + found + "' is not a loss policy.", null, PolicyNames, found, "Use one of the listed policies.");
+            context.Report(isOpenDocument ? InvalidOdpOption : error.Code, "/options" + error.JsonPointer, error.Message, null, error.Expected, error.Found, error.Hint);
         }
 
         if (isOpenDocument)
@@ -120,10 +119,6 @@ internal static class PreviewConversionOperations
             {
                 context.Report(InvalidOdpOption, "/options/lossPolicy", "The loss policy is given twice.", null, ["odpSaveOptions"], "lossPolicy", "Give it in odpSaveOptions only.");
             }
-        }
-        else if (options.RootStorageClassId is { } id && !Guid.TryParse(id, out _))
-        {
-            context.Report(InvalidPptOption, "/options/rootStorageClassId", "The class identifier of the root storage is not a GUID.", null, ["a GUID, such as 64818d10-4f9b-11cf-86ea-00aa00b929e8"], MessageText.Sanitize(id), "Give a GUID, or leave the option out.");
         }
     }
 

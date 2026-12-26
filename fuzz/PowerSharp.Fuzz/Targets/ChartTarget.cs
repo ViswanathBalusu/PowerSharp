@@ -3,6 +3,7 @@
 using System.Globalization;
 using System.IO.Compression;
 using System.Text;
+using System.Xml.Linq;
 using PowerSharp.Charts;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Formats.Pptx.Charts;
@@ -99,7 +100,7 @@ internal sealed class ChartTarget : IFuzzTarget
         }
 
         string? second = ReadAndWrite(Encoding.UTF8.GetBytes(first), scope);
-        if (first != second)
+        if (first != second && (second is null || !IsSame(first, second)))
         {
             throw new InvalidOperationException("The written chart reads as another one: " + first + " then " + (second ?? "none"));
         }
@@ -112,6 +113,17 @@ internal sealed class ChartTarget : IFuzzTarget
         }
 
         return new FuzzRunResult(first.Count(static character => character == '<'), string.Concat(TextInput.Ok, "-", parts.ToString("x4", CultureInfo.InvariantCulture)), ZipFuzz.HashOf(first));
+    }
+
+    // An element that the model does not know is written with the namespaces that it needs to stand alone, also when the root has them already. That is the same chart.
+    private static bool IsSame(string first, string second)
+    {
+        return Normalize(first) == Normalize(second);
+
+        static string Normalize(string text)
+        {
+            return XDocument.Parse(text, System.Xml.Linq.LoadOptions.PreserveWhitespace).ToString(System.Xml.Linq.SaveOptions.DisableFormatting | System.Xml.Linq.SaveOptions.OmitDuplicateNamespaces);
+        }
     }
 
     /// <summary>Opens the deck with one chart, whose part is the input.</summary>

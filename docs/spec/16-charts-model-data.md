@@ -1258,7 +1258,7 @@ public abstract record ChartDataBinding
 | FR-CHM-108 | `TickLabelRotation` MUST map to the axis `txPr` body rotation within −90 to 90 degrees; file values outside the range MUST clamp with PS1602. | P1 | M4 | U |
 | FR-CHM-109 | Major and minor gridlines MUST be present or absent per axis with their line formats, and `SetGridlines` MUST create gridlines formatted from the active style (section 6.2). | P0 | M4 | U |
 | FR-CHM-110 | Axis titles MUST support rich text and references in the same way as chart titles (FR-CHM-120). | P0 | M4 | U |
-| FR-CHM-111 | Moving a series to the secondary axis group MUST create a secondary value axis on the opposite side, crossing at the maximum, and a deleted secondary category axis, when none exist (section 6.5). | P0 | M4 | U |
+| FR-CHM-111 | Moving a series to the secondary axis group MUST create a secondary value axis on the opposite side, crossing at the maximum, and a deleted secondary category axis, when none exist (section 6.5). New charts declare `none` for major and minor tick marks; new secondary axes take the tick marks of the primary value axis; an absent element still means `cross`. | P0 | M4 | U |
 | FR-CHM-112 | Extended-chart axes (`cx:axis`) MUST expose `IsHidden`, `CategoryGapWidth`, value scaling bounds and units, gridlines, tick marks, tick labels, number format, title and formats. | P1 | M4 | U |
 
 ### 4.8 Titles, legend and manual layout

@@ -972,7 +972,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.18.01 — DeckView math fields
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-MTH-400
@@ -982,17 +982,17 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.18.02 — The math ref step
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: none
 - Spec: FR-MTH-401
-- Files: src/PowerSharp/Agent/Refs/MathRefResolver.cs
+- Files: src/PowerSharp/Agent/Refs/CoreStepResolvers.cs
 - Done when: `math:k` resolves to the paragraph's k-th math item and round-trips through `ElementRef`.
 - Tests: tests/PowerSharp.Tests/Agent/MathRefTests.cs.
 
 #### T19.18.03 — insertMath
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T19.18.02
 - Spec: FR-MTH-402
@@ -1002,7 +1002,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.18.04 — setMath, deleteMath and setMathFormat
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T19.18.03
 - Spec: FR-MTH-403, FR-MTH-404
@@ -1012,7 +1012,7 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.18.05 — convertLatexText and convertMathToText
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T19.18.03
 - Spec: FR-MTH-077, FR-MTH-405
@@ -1022,11 +1022,11 @@ Not in this epic: paragraphs and agent-text rules around math (E11); fonts, shap
 
 #### T19.18.06 — Math error catalogue and operation tests
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T19.18.04, T19.18.05
 - Spec: FR-MTH-406, TR-MTH-010
-- Files: src/PowerSharp/Agent/Errors/MathOperationErrors.cs, docs/ai/codes/PSA19xx.md, tests/PowerSharp.Tests/Agent/Operations/Math/MathOperationMatrixTests.cs
+- Files: src/PowerSharp/Agent/Errors/MathOperationErrors.cs, docs/agents/codes/PSA19xx.md, tests/PowerSharp.Tests/Agent/Operations/Math/MathOperationMatrixTests.cs
 - Done when: PSA1901–PSA1907 exist with hints and catalogue entries, and every operation has valid, error, dry-run and rollback tests.
 - Tests: tests/PowerSharp.Tests/Agent/Operations/Math/MathOperationMatrixTests.cs.
 

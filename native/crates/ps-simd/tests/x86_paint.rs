@@ -28,18 +28,13 @@ fn every_phase_at_the_extremes_of_the_texels() {
 }
 
 #[test]
-fn weighted_sums() {
-    on_x86(support::weighted_sums);
+fn convolutions() {
+    on_x86(support::convolutions);
 }
 
 #[test]
-fn means() {
-    on_x86(support::means);
-}
-
-#[test]
-fn the_largest_boxes() {
-    on_x86(support::the_largest_boxes);
+fn levels_of_a_blur() {
+    on_x86(support::levels_of_a_blur);
 }
 
 #[test]

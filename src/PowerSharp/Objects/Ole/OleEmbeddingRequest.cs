@@ -18,12 +18,15 @@ namespace PowerSharp.Objects;
 public sealed record OleEmbeddingRequest(ReadOnlyMemory<byte> Data, string FileName, string? ProgId = null, string? ContentType = null);
 
 /// <summary>What happens to the preview when the data of an OLE object is replaced.</summary>
+/// <remarks>Maps to <c>p:oleObj/p:pic</c> (ECMA-376 Part 1, PresentationML).</remarks>
 public enum OlePreviewPolicy
 {
     /// <summary>The preview stays and is marked as stale.</summary>
+    /// <remarks>Maps to <c>p:oleObj/p:pic</c> (ECMA-376 Part 1, PresentationML).</remarks>
     Keep = 0,
 
     /// <summary>The preview is replaced by an icon.</summary>
+    /// <remarks>Maps to <c>p:oleObj/p:pic</c> (ECMA-376 Part 1, PresentationML).</remarks>
     Replace = 1,
 }
 

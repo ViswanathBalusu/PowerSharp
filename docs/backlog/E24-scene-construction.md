@@ -121,7 +121,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.01.09 — Rendering uses the fonts of the load
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T24.01.01
 - Spec: FR-LYT-401, FR-DOM-300
@@ -1559,7 +1559,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.21.04 — Lint rules PSL2401–PSL2404
 
-- Status: todo
+- Status: done
 - Priority: P1
 - Estimate: M
 - Depends on: T24.21.03
@@ -1570,7 +1570,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.21.05 — Lint rules PSL2405 and PSL2407
 
-- Status: todo
+- Status: done
 - Priority: P1
 - Estimate: S
 - Depends on: T24.21.03, S03.08
@@ -1581,7 +1581,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.21.06 — Lint rule PSL2406 for black-and-white output
 
-- Status: todo
+- Status: done
 - Milestone: M3
 - Priority: P1
 - Estimate: S
@@ -1917,7 +1917,7 @@ Out of scope: display-list types, the builder and the backend contract (E03); ra
 
 #### T24.27.01 — Scene benchmark decks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T24.25.02, T35.03.02
 - Spec: TR-SCN-019, NFR-SCN-001, NFR-SCN-002

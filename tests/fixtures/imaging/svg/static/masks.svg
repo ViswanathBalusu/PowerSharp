@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+<defs>
+    <linearGradient id="g"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>
+    <mask id="a"><rect width="100" height="100" fill="url(#g)"/></mask>
+    <mask id="b" maskContentUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".4" fill="#fff" fill-opacity=".8"/></mask>
+  </defs>
+  <rect x="5" y="5" width="90" height="40" fill="#c33" mask="url(#a)"/>
+  <g mask="url(#b)"><rect x="20" y="52" width="60" height="44" fill="#36c"/><path d="M20 52L80 96" stroke="#ff0" stroke-width="6"/></g>
+</svg>

@@ -16,7 +16,6 @@ pub(super) type Floats = __m128;
 
 memory!("sse4.1": load_bytes, store_bytes, [u8; 16], __m128i, _mm_loadu_si128, _mm_storeu_si128);
 memory!("sse4.1": load_u32, store_u32, [u32; 4], __m128i, _mm_loadu_si128, _mm_storeu_si128);
-memory!("sse4.1": load_half, store_half, [u16; 4], __m128i, _mm_loadl_epi64, _mm_storel_epi64);
 
 /// Gives an intrinsic the name that both levels share.
 macro_rules! same {
@@ -35,13 +34,11 @@ same! {
     splat_u32 = _mm_set1_epi32(value: i32) -> Integers;
     add_u16 = _mm_add_epi16(a: Integers, b: Integers) -> Integers;
     add_u32 = _mm_add_epi32(a: Integers, b: Integers) -> Integers;
-    sub_u32 = _mm_sub_epi32(a: Integers, b: Integers) -> Integers;
     add_u8 = _mm_add_epi8(a: Integers, b: Integers) -> Integers;
     add_saturated_u8 = _mm_adds_epu8(a: Integers, b: Integers) -> Integers;
     multiply_u16 = _mm_mullo_epi16(a: Integers, b: Integers) -> Integers;
     multiply_high_u16 = _mm_mulhi_epu16(a: Integers, b: Integers) -> Integers;
     multiply_u32 = _mm_mullo_epi32(a: Integers, b: Integers) -> Integers;
-    multiply_even_u32 = _mm_mul_epu32(a: Integers, b: Integers) -> Integers;
     multiply_add_i16 = _mm_madd_epi16(a: Integers, b: Integers) -> Integers;
     min_i32 = _mm_min_epi32(a: Integers, b: Integers) -> Integers;
     max_i32 = _mm_max_epi32(a: Integers, b: Integers) -> Integers;
@@ -79,13 +76,6 @@ pub(super) fn select(mask: Floats, a: Floats, b: Floats) -> Floats {
     _mm_blendv_ps(b, a, mask)
 }
 
-/// Shifts each item of 32 bits to the right by the count of [`shift_count`].
-#[inline]
-#[target_feature(enable = "sse4.1")]
-pub(super) fn shift_u32(a: Integers, count: __m128i) -> Integers {
-    _mm_srl_epi32(a, count)
-}
-
 #[inline]
 #[target_feature(enable = "sse4.1")]
 pub(super) fn shift_right_u16<const BITS: i32>(a: Integers) -> Integers {
@@ -102,19 +92,6 @@ pub(super) fn shift_right_u32<const BITS: i32>(a: Integers) -> Integers {
 #[target_feature(enable = "sse4.1")]
 pub(super) fn shift_right_i32<const BITS: i32>(a: Integers) -> Integers {
     _mm_srai_epi32::<BITS>(a)
-}
-
-#[inline]
-#[target_feature(enable = "sse4.1")]
-pub(super) fn shift_right_u64<const BITS: i32>(a: Integers) -> Integers {
-    _mm_srli_epi64::<BITS>(a)
-}
-
-/// The odd items of 32 bits of `odd` beside the even ones of `even`.
-#[inline]
-#[target_feature(enable = "sse4.1")]
-pub(super) fn interleave_u32(even: Integers, odd: Integers) -> Integers {
-    _mm_blend_epi16::<0b1100_1100>(even, odd)
 }
 
 /// The last of each four items of 32 bits, four times.
@@ -152,20 +129,6 @@ pub(super) fn widen_u8(values: [u8; LANES]) -> Integers {
     _mm_cvtepu8_epi32(_mm_cvtsi32_si128(i32::from_le_bytes(values)))
 }
 
-/// Each sample as an item of 32 bits.
-#[inline]
-#[target_feature(enable = "sse4.1")]
-pub(super) fn widen_u16(values: &[u16; LANES]) -> Integers {
-    _mm_cvtepu16_epi32(load_half(values))
-}
-
-/// Writes items of 32 bits that are below 2^16.
-#[inline]
-#[target_feature(enable = "sse4.1")]
-pub(super) fn narrow_u16(values: &mut [u16; LANES], items: Integers) {
-    store_half(values, _mm_packus_epi32(items, items));
-}
-
 /// Pixels whose channels are items of 32 bits below 256.
 #[inline]
 #[target_feature(enable = "sse4.1")]
@@ -194,23 +157,8 @@ pub(super) fn join([bytes]: [&[u8; 16]; WIDE]) -> Integers {
 pub(super) mod blend {
     blend_kernels!("sse4.1");
 }
-pub(super) mod blur {
+mod blur {
     blur_kernels!("sse4.1");
-
-    #[target_feature(enable = "sse4.1")]
-    pub(in crate::x86) fn mean(
-        line: &[u16],
-        output: &mut [u16],
-        lanes: usize,
-        reach: (usize, usize),
-    ) {
-        match (size_of(reach), lanes) {
-            (Some(size), 4) => mean_of::<1>(line, output, size, reach),
-            (Some(size), 16) => mean_of::<4>(line, output, size, reach),
-            (Some(size), 64) => mean_of::<16>(line, output, size, reach),
-            _ => crate::scalar::mean(line, output, lanes, reach),
-        }
-    }
 }
 mod composite {
     composite_kernels!("sse4.1");

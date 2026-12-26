@@ -11,6 +11,32 @@ namespace PowerSharp.Cli.Tests;
 [Requirement("FR-LOW-155")]
 public sealed class OutputTests
 {
+    private static readonly string[] s_formats = ["pdf", "png", "svg", "html5", "pptx", "text", "markdown"];
+    private static readonly List<CliRun> s_first = [];
+    private static CliRunner s_converted = null!;
+
+    /// <summary>
+    /// Makes the first of the two conversions that <see cref="TheSameInput_GivesTheSameFilesAndText"/> compares. The first one into a format compiles its
+    /// exporter, which is more than half of its time; a coverage run on Windows did not get all fourteen conversions done in the ten seconds of a test.
+    /// </summary>
+    [ClassInitialize]
+    public static void ConvertOnce(TestContext context)
+    {
+        s_converted = new CliRunner();
+        string deck = s_converted.Deck();
+        foreach (string format in s_formats)
+        {
+            s_first.Add(s_converted.Run("convert", deck, "--to", format, "--json", "-o", s_converted["one"] + "/"));
+            context.CancellationToken.ThrowIfCancellationRequested();
+        }
+    }
+
+    [ClassCleanup]
+    public static void DeleteFiles()
+    {
+        s_converted.Dispose();
+    }
+
     [TestMethod]
     public void Text_IsTheSameOnEverySystem()
     {
@@ -97,11 +123,10 @@ public sealed class OutputTests
     [TestMethod]
     public void TheSameInput_GivesTheSameFilesAndText()
     {
-        using var cli = new CliRunner();
-        string deck = cli.Deck();
-        foreach (string format in new[] { "pdf", "png", "svg", "html5", "pptx", "text", "markdown" })
+        CliRunner cli = s_converted;
+        string deck = cli["deck.pptx"];
+        foreach ((string format, CliRun first) in s_formats.Zip(s_first))
         {
-            CliRun first = cli.Run("convert", deck, "--to", format, "--json", "-o", cli["one"] + "/");
             CliRun second = cli.Run("convert", deck, "--to", format, "--json", "--parallel", "4", "-o", cli["two"] + "/");
             Assert.AreEqual(0, first.ExitCode, first.Error);
             Assert.AreEqual(first.Output.Replace("/one/", "/two/", StringComparison.Ordinal), second.Output);

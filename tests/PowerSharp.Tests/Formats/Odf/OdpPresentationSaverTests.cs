@@ -5,6 +5,7 @@ using PowerSharp.Formats.Conversion;
 using PowerSharp.Formats.Odf;
 using PowerSharp.Formats.Ppt;
 using PowerSharp.Formatting;
+using PowerSharp.Objects;
 using PowerSharp.Primitives;
 using PowerSharp.Primitives.Colors;
 using PowerSharp.Primitives.Diagnostics;
@@ -16,6 +17,7 @@ using PowerSharp.Shapes.Geometry;
 using PowerSharp.Tables;
 using PowerSharp.Testing;
 using PowerSharp.Testing.Odf;
+using PowerSharp.Tests.Formats.Odf.Media;
 
 namespace PowerSharp.Tests.Formats.Odf;
 
@@ -241,5 +243,93 @@ public sealed class OdpPresentationSaverTests
         byte[] bytes = new byte[3];
         content.ReadExactly(bytes);
         CollectionAssert.AreEqual(new byte[] { 1, 2, 3 }, bytes);
+    }
+
+    /// <summary>A damaged manifest names directories that no package can have, and an archive can have two files whose names differ only in case. The save leaves those out and does not fail.</summary>
+    [TestMethod]
+    [Requirement("FR-ODP-393")]
+    [Requirement("NFR-NFR-153")]
+    public void Save_KeptFilesThatNoPackageCanHave_AreLeftOut()
+    {
+        byte[] source = OdpPresentationLoaderTests.Package(files: [("Extra/data.bin", [1], "application/octet-stream"), ("extra/DATA.bin", [2], "application/octet-stream")]);
+        using Presentation presentation = Reload(source);
+        presentation.OdfSource = presentation.OdfSource! with { Directories = [("Extra//", string.Empty), ("../", string.Empty), ("Extra/", string.Empty)] };
+
+        using Presentation loaded = Reload(Save(presentation, DocumentFormat.Odp));
+
+        Assert.HasCount(1, loaded.OdfSource!.Files.Where(static kept => kept.Path.Equals("Extra/data.bin", StringComparison.OrdinalIgnoreCase)));
+        using Presentation flat = Reload(Save(presentation, DocumentFormat.Fodp));
+        Assert.HasCount(1, flat.Slides);
+    }
+
+    /// <summary>A preset that nobody knows is written as it is drawn: the shape as a rectangle, the pattern as its background.</summary>
+    [TestMethod]
+    [Requirement("NFR-NFR-153")]
+    public void Save_UnknownPresets_AreWrittenAsTheyAreDrawn()
+    {
+        using var stream = new MemoryStream();
+        using (var deck = Presentation.Create())
+        {
+            AutoShape shape = deck.Slides.Add(deck.Masters[0].Layouts[0]).Shapes.Shapes.AddAutoShape(PresetShape.RoundRectangle, Bounds(2, 3, 6, 4));
+            shape.Format.Fill = Fill.Pattern(PresetPattern.Percent5, ColorSpec.FromSrgb(0, 0, 0), ColorSpec.FromSrgb(0x12, 0x34, 0x56));
+            deck.Save(stream, DocumentFormat.Pptx);
+        }
+
+        using (var zip = new System.IO.Compression.ZipArchive(stream, System.IO.Compression.ZipArchiveMode.Update, leaveOpen: true))
+        {
+            System.IO.Compression.ZipArchiveEntry part = zip.GetEntry("ppt/slides/slide1.xml")!;
+            string xml;
+            using (var reader = new StreamReader(part.Open()))
+            {
+                xml = reader.ReadToEnd();
+            }
+
+            Assert.Contains("\"roundRect\"", xml);
+            Assert.Contains("\"pct5\"", xml);
+            using Stream changed = part.Open();
+            changed.SetLength(0);
+            changed.Write(System.Text.Encoding.UTF8.GetBytes(xml.Replace("\"roundRect\"", "\"future\"", StringComparison.Ordinal).Replace("\"pct5\"", "\"future\"", StringComparison.Ordinal)));
+        }
+
+        using var loaded = Presentation.Load(stream.ToArray());
+        using var saved = new MemoryStream();
+        loaded.Save(saved, DocumentFormat.Fodp);
+        string text = System.Text.Encoding.UTF8.GetString(saved.ToArray());
+        Assert.Contains("ooxml-rect\"", text);
+        Assert.Contains("#123456", text);
+    }
+
+    /// <summary>A spreadsheet that is embedded in an ODF presentation is a document in the document again, with its files and the kind of the documents inside.</summary>
+    [TestMethod]
+    [Requirement("FR-ODP-255")]
+    [DataRow(DocumentFormat.Odp)]
+    [DataRow(DocumentFormat.Fodp)]
+    public void Save_EmbeddedOpenDocument_ComesBack(DocumentFormat format)
+    {
+        const string Type = "application/vnd.oasis.opendocument.";
+        const string Sheet = "<office:document-content xmlns:office=\"urn:oasis:names:tc:opendocument:xmlns:office:1.0\" xmlns:draw=\"urn:oasis:names:tc:opendocument:xmlns:drawing:1.0\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" office:version=\"1.3\"><office:body><office:spreadsheet><draw:object xlink:href=\"./Object 2\"/></office:spreadsheet></office:body></office:document-content>";
+        byte[] source = OdpPresentationLoaderTests.Package(
+            OdfPackageRun.Frame("<draw:object xlink:href=\"./Object 1\"/>"),
+            files:
+            [
+                ("Object 1/", [], Type + "spreadsheet"),
+                ("Object 1/content.xml", System.Text.Encoding.UTF8.GetBytes(Sheet), "text/xml"),
+                ("Object 1/Object 2/", [], Type + "chart"),
+                ("Object 1/Object 2/content.xml", System.Text.Encoding.UTF8.GetBytes(Sheet.Replace("<office:spreadsheet><draw:object xlink:href=\"./Object 2\"/></office:spreadsheet>", "<office:chart/>", StringComparison.Ordinal)), "text/xml"),
+            ]);
+        using Presentation presentation = Reload(source);
+
+        using Presentation loaded = Reload(Save(presentation, format));
+
+        OleEmbeddedData data = ((EmbeddedOle)((OleObjectFrame)loaded.Slides[0].Shapes.Shapes.Single()).Source).Data;
+        Assert.AreEqual(Type + "spreadsheet", data.ContentType);
+        using var zip = new System.IO.Compression.ZipArchive(loaded.Blobs.Get(data.Data).OpenRead());
+        using var content = new StreamReader(zip.GetEntry("content.xml")!.Open());
+        Assert.Contains("spreadsheet", content.ReadToEnd());
+        using var manifest = new StreamReader(zip.GetEntry("META-INF/manifest.xml")!.Open());
+        Assert.Contains(Type + "chart", manifest.ReadToEnd());
+
+        // A flat document has no names for the documents in it, so they get new numbers.
+        Assert.IsNotNull(zip.GetEntry(format == DocumentFormat.Odp ? "Object 2/content.xml" : "Object 1/content.xml"));
     }
 }

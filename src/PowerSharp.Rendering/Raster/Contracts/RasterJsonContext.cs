@@ -7,6 +7,7 @@ using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using PowerSharp.Graphics.Images;
 using PowerSharp.Imaging;
+using PowerSharp.Rendering.Charts;
 using PowerSharp.Rendering.Vision;
 
 namespace PowerSharp.Rendering.Raster.Contracts;
@@ -61,7 +62,7 @@ internal static class RasterJson
         typeof(RasterJson.Names<ImageInterpolation>), typeof(RasterJson.Names<BlackWhiteConversion>), typeof(RasterJson.Names<DitherKind>),
         typeof(RasterJson.Names<CompressionLevel>), typeof(RasterJson.Names<OutputColorMode>), typeof(RasterJson.Names<CommentsPlacement>),
         typeof(RasterJson.Names<NotesPageSource>), typeof(RasterJson.Names<NotesPlacement>), typeof(RasterJson.Names<HandoutKind>),
-        typeof(RasterJson.Names<VisionImageFormat>), typeof(RasterJson.Names<MarkScope>),
+        typeof(RasterJson.Names<VisionImageFormat>), typeof(RasterJson.Names<MarkScope>), typeof(RasterJson.Names<HiddenDataTableMode>),
     ])]
 [JsonSerializable(typeof(RasterOptionsContract))]
 [JsonSerializable(typeof(TiffOptionsContract))]

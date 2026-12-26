@@ -1,7 +1,6 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
-using System.Linq;
 using System.Numerics;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formatting;
@@ -71,10 +70,13 @@ internal readonly record struct TextLineFrame(ElementContext Element, Matrix3x2 
         LayoutLine content = layout.Lines[line];
         float left = content.Bounds.Left;
         float right = content.Bounds.Right;
-        foreach (PositionedBullet bullet in layout.Bullets.Where(bullet => bullet.LineIndex == line))
+        for (int i = 0; i < layout.Bullets.Count; i++)
         {
-            left = Math.Min(left, bullet.Bounds.Left);
-            right = Math.Max(right, bullet.Bounds.Right);
+            if (layout.Bullets[i] is { } bullet && bullet.LineIndex == line)
+            {
+                left = Math.Min(left, bullet.Bounds.Left);
+                right = Math.Max(right, bullet.Bounds.Right);
+            }
         }
 
         return new TextLineFrame(element, toPage, RectangleF.FromEdges(left, content.BaselinePt - content.AscentPt, right, content.BaselinePt + content.DescentPt)) { Baseline = content.BaselinePt };

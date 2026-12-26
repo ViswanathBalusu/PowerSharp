@@ -1,0 +1,158 @@
+==== Markdown ====
+## Slide 1
+
+Title
+
+Above the title
+
+7
+
+\[alt: A box above\]
+
+One
+
+Two café
+
+Left
+
+Right
+
+> Say hello
+>
+> Then go on
+
+## Slide 2
+
+r0 c0 r0 c1<TAB>r0 c2
+
+r1 c0<TAB>r1 c1<TAB>r1 c2
+
+r2 c0<TAB>r2 c1<TAB>two lines
+
+## Slide 3
+
+\[alt: Two boxes\]
+
+Left in a group
+
+Right in a group
+
+Plan
+
+Scope
+
+Build
+
+Sales
+
+Quarter
+
+Units
+
+North
+
+South
+
+Q1
+
+Q2
+
+Decoration
+
+- Ada: Check this
+  - Bob: Done
+- Bob: Second thread
+==== JSON ====
+[{"index":0,"number":1,"slideId":256,"hidden":false,"text":"Title\nAbove the title\n7\n[alt: A box above]\nOne\nTwo café\nLeft\nRight","masterText":"Text of the master","layoutText":"Text of the layout","notesText":"Say hello\nThen go on","commentsText":"","contentHash":"43c1e699ccd5fd3ec24fe1a0ccbb3f0a2ad520a056d536328ba6b89a344e235f"},{"index":1,"number":2,"slideId":257,"hidden":true,"text":"r0 c0 r0 c1\tr0 c2\nr1 c0\tr1 c1\tr1 c2\nr2 c0\tr2 c1\ttwo lines","masterText":"Text of the master","layoutText":"","notesText":"","commentsText":"","contentHash":"409b987b5ba1fa2ec60b7d482db97ba6a6c7751f09424c45223cdbadb7bb54f7"},{"index":2,"number":3,"slideId":258,"hidden":false,"text":"[alt: Two boxes]\nLeft in a group\nRight in a group\nPlan\n  Scope\nBuild\nSales\nQuarter\nUnits\nNorth\nSouth\nQ1\nQ2\nDecoration","masterText":"Text of the master","layoutText":"","notesText":"","commentsText":"Ada: Check this\n  Bob: Done\nBob: Second thread","contentHash":"b82fa6596521e0d94cc2a65affc1a016fb853dd9f5bb4fdce7ce35432a60db35"}]
+==== prompt text ====
+[slide 1 slide:256]
+<document_content>
+Title
+Above the title
+7
+[alt: A box above]
+One
+Two café
+Left
+Right
+</document_content>
+[notes]
+<document_content>
+Say hello
+Then go on
+</document_content>
+
+[slide 2 slide:257]
+<document_content>
+r0 c0 r0 c1<TAB>r0 c2
+r1 c0<TAB>r1 c1<TAB>r1 c2
+r2 c0<TAB>r2 c1<TAB>two lines
+</document_content>
+
+[slide 3 slide:258]
+<document_content>
+[alt: Two boxes]
+Left in a group
+Right in a group
+Plan
+  Scope
+Build
+Sales
+Quarter
+Units
+North
+South
+Q1
+Q2
+Decoration
+</document_content>
+[comments]
+<document_content>
+Ada: Check this
+  Bob: Done
+Bob: Second thread
+</document_content>
+
+[deck]
+slides: 3
+[title]
+<document_content>
+Golden
+</document_content>
+==== prompt text of the slides ====
+[slide 1 slide:256]
+<document_content>
+Title
+Above the title
+7
+[alt: A box above]
+One
+Two café
+Left
+Right
+</document_content>
+
+[slide 2 slide:257]
+<document_content>
+r0 c0 r0 c1<TAB>r0 c2
+r1 c0<TAB>r1 c1<TAB>r1 c2
+r2 c0<TAB>r2 c1<TAB>two lines
+</document_content>
+
+[slide 3 slide:258]
+<document_content>
+[alt: Two boxes]
+Left in a group
+Right in a group
+Plan
+  Scope
+Build
+Sales
+Quarter
+Units
+North
+South
+Q1
+Q2
+Decoration
+</document_content>

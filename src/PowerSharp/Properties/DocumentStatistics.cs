@@ -97,7 +97,7 @@ internal sealed class DocumentStatistics
         return policy switch
         {
             StatisticsPolicy.Always => true,
-            StatisticsPolicy.UpdateIfModified => presentation.LoadedVersion is not { } loaded || loaded != presentation.Version,
+            StatisticsPolicy.UpdateIfModified => !presentation.IsContentAsLoaded,
             _ => false,
         };
     }

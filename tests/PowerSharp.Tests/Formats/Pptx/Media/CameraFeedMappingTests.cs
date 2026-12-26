@@ -44,7 +44,7 @@ public sealed class CameraFeedMappingTests
         Assert.IsFalse(picture.IsCameo);
     }
 
-    private static string Picture(string type)
+    internal static string Picture(string type)
     {
         return "<p:pic><p:nvPicPr><p:cNvPr id=\"20\" name=\"Camera\"/><p:cNvPicPr/><p:nvPr><p:ph type=\"body\" idx=\"10\"><p:extLst>"
             + "<p:ext uri=\"{00000000-0000-0000-0000-000000000232}\"><p232:phTypeExt xmlns:p232=\"" + s_p232.NamespaceName + "\"><p232:type><p232:" + type + "/></p232:type></p232:phTypeExt></p:ext>"

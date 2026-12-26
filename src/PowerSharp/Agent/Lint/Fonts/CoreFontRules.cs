@@ -5,6 +5,7 @@ using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Fonts;
 using PowerSharp.Primitives.Blobs;
@@ -16,7 +17,7 @@ namespace PowerSharp.AgentInterface.Lint.Fonts;
 /// <summary>The rules about the fonts of a deck that need no font files (chapter 12 section 12.4, FR-LYT-456): PSL1203, PSL1204 and PSL1207.</summary>
 internal static class CoreFontRules
 {
-    internal static ILintRule[] All { get; } = [new RestrictedFontRule(), new ManyFontsRule(), new NotEmbeddedRule()];
+    internal static ILintRule[] All => LazyInitializer.EnsureInitialized(ref field, static () => [new RestrictedFontRule(), new ManyFontsRule(), new NotEmbeddedRule()]);
 
     // The fonts that text of the slides is in, the most used one first. Symbol fonts draw pictures, not text.
     private static List<(string Font, int Characters)> GetSlideFonts(Presentation presentation)

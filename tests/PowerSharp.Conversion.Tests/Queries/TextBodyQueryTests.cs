@@ -1,8 +1,11 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using PowerSharp.Conversion.Tests.Traversal;
+using PowerSharp.Primitives;
+using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
+using PowerSharp.SmartArt;
 using PowerSharp.Tables;
 using PowerSharp.Testing;
 
@@ -32,6 +35,23 @@ public sealed class TextBodyQueryTests
         CollectionAssert.AreEqual(
             new[] { first.TextBody!, child.TextBody!, empty.TextBody! },
             slide.GetTextBodies(new TextBodyQuery { IncludeTableCells = false, IncludeEmptyPlaceholders = true }).ToArray());
+    }
+
+    [TestMethod]
+    [Requirement("FR-LOW-102")]
+    public void GetTextBodies_HasTheNodesOfADiagram_UnlessTheQueryLeavesThemOut()
+    {
+        (Presentation presentation, Slide slide) = QueryDeck.Blank();
+        AutoShape box = QueryDeck.Text(slide, "box", 0, 0);
+        SmartArtFrame frame = slide.Shapes.Shapes.AddSmartArt(
+            new Rect2D(Length.Zero, Length.Zero, Length.FromInches(4), Length.FromInches(3)), SmartArtLayout.BasicBlockList,
+            new SmartArtCreateOptions { Nodes = [new SmartArtNodeSpec("Plan") { Children = [new SmartArtNodeSpec("Scope")] }, new SmartArtNodeSpec("Build")] });
+        TextBody[] nodes = [.. frame.Diagram.GetAllNodes().Select(static node => node.Text)];
+
+        CollectionAssert.AreEqual((TextBody[])[box.TextBody!, .. nodes], slide.GetTextBodies().ToArray());
+        CollectionAssert.AreEqual(new[] { box.TextBody! }, slide.GetTextBodies(new TextBodyQuery { IncludeSmartArtNodes = false }).ToArray());
+        Assert.HasCount(4, presentation.GetTextBodies(includeMasters: false));
+        CollectionAssert.AreEqual(new[] { nodes[1] }, slide.FindTextBodies("Scope", includePlaceholderPrompts: false).ToArray());
     }
 
     [TestMethod]

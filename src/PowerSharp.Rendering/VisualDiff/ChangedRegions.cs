@@ -33,7 +33,7 @@ internal static class ChangedRegions
     /// <param name="presentation">The deck of the page.</param>
     /// <param name="changes">The changes of the slide.</param>
     /// <param name="isAfter">Whether the page is of the after deck.</param>
-    /// <param name="fonts">The fonts, or <see langword="null"/> for those of the system.</param>
+    /// <param name="fonts">The fonts, or <see langword="null"/> for those that the presentation was loaded with (<see cref="LoadOptions.Fonts"/>).</param>
     /// <param name="ct">A token that cancels the layout of text.</param>
     /// <returns>The regions from top to bottom. No two of them overlap. A change that the page does not show is in none.</returns>
     internal static IReadOnlyList<ChangedRegion> Find(ScenePage page, Presentation presentation, IReadOnlyList<DiffChange> changes, bool isAfter, IFontProvider? fonts, CancellationToken ct)

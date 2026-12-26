@@ -25,16 +25,6 @@ namespace PowerSharp.Spreadsheet;
 /// </remarks>
 internal static class SpreadsheetDiagnostics
 {
-    private static readonly DiagnosticDescriptor[] s_descriptors =
-    [
-        DiagnosticDescriptors.UnsupportedFunction,
-        DiagnosticDescriptors.CircularReference,
-        DiagnosticDescriptors.InvalidNumberFormat,
-        DiagnosticDescriptors.FormulaParseFailedOnLoad,
-        DiagnosticDescriptors.TableRangeAdjusted,
-        DiagnosticDescriptors.IterativeCalculationIgnored,
-    ];
-
     /// <summary>Gets PS1610: recalculation met a function outside the supported set (FR-CHM-313). Reported once per function name and workbook.</summary>
     internal static DiagnosticDescriptor UnsupportedFunction => DiagnosticDescriptors.UnsupportedFunction;
 
@@ -54,7 +44,15 @@ internal static class SpreadsheetDiagnostics
     internal static DiagnosticDescriptor IterativeCalculationIgnored => DiagnosticDescriptors.IterativeCalculationIgnored;
 
     /// <summary>Gets the descriptors of the six codes of the workbook model in the order of their numbers.</summary>
-    internal static IReadOnlyList<DiagnosticDescriptor> Descriptors => s_descriptors;
+    internal static IReadOnlyList<DiagnosticDescriptor> Descriptors =>
+    [
+        DiagnosticDescriptors.UnsupportedFunction,
+        DiagnosticDescriptors.CircularReference,
+        DiagnosticDescriptors.InvalidNumberFormat,
+        DiagnosticDescriptors.FormulaParseFailedOnLoad,
+        DiagnosticDescriptors.TableRangeAdjusted,
+        DiagnosticDescriptors.IterativeCalculationIgnored,
+    ];
 
     /// <summary>Gets the code of <see cref="FormulaSyntaxException"/>: PS1620, the code of a formula that does not parse.</summary>
     internal static DiagnosticCode FormulaSyntaxCode => DiagnosticDescriptors.FormulaParseFailedOnLoad.Code;

@@ -1,1 +1,1 @@
-{"changes":[{"afterRef":"slide:258/shape:3","afterValue":"Sales","beforeRef":"slide:258/shape:3","beforeValue":"Chart Title","element":"chart","kind":"changed","property":"title"}],"slides":[{"afterRef":"slide:258","beforeRef":"slide:258","position":3}]}
+{"changes":[{"afterRef":"slide:258/shape:3","afterValue":"Sales","beforeRef":"slide:258/shape:3","beforeValue":"Chart Title","element":"chart","kind":"changed","property":"chart/title"}],"slides":[{"afterRef":"slide:258","beforeRef":"slide:258","position":3}]}

@@ -55,7 +55,7 @@ internal sealed class TextLinkEmitter
 {
     private readonly DisplayListBuilder _builder;
     private readonly SceneText _text;
-    private readonly List<(TextLinkArea Area, LinkTarget Target)> _links = [];
+    private readonly List<(TextLinkArea Area, LinkTarget Target)>? _links;
 
     /// <summary>Finds the targets of the hyperlinks of a text and reports those that are dropped.</summary>
     internal TextLinkEmitter(PageBuildState page, SceneText text)
@@ -71,19 +71,19 @@ internal sealed class TextLinkEmitter
         {
             if (LinkTargetMapper.Resolve(area.Hyperlink, page, text.Ref) is { } target)
             {
-                _links.Add((area, target));
+                (_links ??= []).Add((area, target));
             }
         }
     }
 
     /// <summary>Gets a value that tells whether the text has a link.</summary>
-    internal bool HasLinks => _links.Count > 0;
+    internal bool HasLinks => _links is not null;
 
     /// <summary>Marks the links on a line. The space of the layout is current.</summary>
     /// <param name="line">The index of the line.</param>
     internal void Emit(int line)
     {
-        foreach ((TextLinkArea area, LinkTarget target) in _links)
+        foreach ((TextLinkArea area, LinkTarget target) in _links ?? [])
         {
             if (area.GetRectangles(_text.Layout, line) is { Count: > 0 } rectangles)
             {
@@ -96,7 +96,7 @@ internal sealed class TextLinkEmitter
     internal void Emit(TextSegment segment)
     {
         LayoutLine line = _text.Layout.Lines[segment.Line];
-        foreach ((TextLinkArea area, LinkTarget target) in _links)
+        foreach ((TextLinkArea area, LinkTarget target) in _links ?? [])
         {
             if (area.Paragraph == line.ParagraphIndex && segment.Unit.Start >= area.Start && segment.Unit.Start < area.Start + area.Length && segment.Right > segment.Left)
             {

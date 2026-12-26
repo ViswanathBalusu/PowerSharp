@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using PowerSharp.AgentInterface.Lint.Rules;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Shapes;
@@ -18,7 +19,7 @@ namespace PowerSharp.AgentInterface.Lint.Tables;
 /// </summary>
 internal static class CoreTableRules
 {
-    internal static ILintRule[] All { get; } = [new EmptyTableRule(), new HeaderMergeRule(), new UnknownStyleRule(), new EmptyHeaderRowRule(), new LargeTableRule()];
+    internal static ILintRule[] All => LazyInitializer.EnsureInitialized(ref field, static () => [new EmptyTableRule(), new HeaderMergeRule(), new UnknownStyleRule(), new EmptyHeaderRowRule(), new LargeTableRule()]);
 
     // The visible tables of the slide with their refs, those of groups too.
     internal static IEnumerable<(Table Table, ElementRef Reference)> Tables(LintContext context)

@@ -1,8 +1,10 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Linq;
 
 namespace PowerSharp.Formats;
 
@@ -241,6 +243,11 @@ public static class ProvenanceTags
     /// <summary>The name of the tag that holds the importer version.</summary>
     public static readonly string ImporterVersionName = NamePrefix + "ImporterVersion";
 
+    // The families that stand for fonts that the source did not have, on a slide of an import. The lint rule PSL3106 reads it.
+    internal static readonly string SubstitutedFontsName = NamePrefix + "SubstitutedFonts";
+
+    private const char FontSeparator = ';';
+
     /// <summary>
     /// Writes the provenance tags of <paramref name="provenance"/>, when provenance is on. Tags of an earlier import that
     /// <paramref name="provenance"/> does not set, such as a page, are removed, so that the tags always describe one import; tags that
@@ -367,6 +374,28 @@ public static class ProvenanceTags
         }
 
         return removed;
+    }
+
+    /// <summary>Records on a slide which families stand for other fonts in its text.</summary>
+    /// <param name="data">The customer data of the slide.</param>
+    /// <param name="families">The families, in the order in which they are written.</param>
+    internal static void WriteSubstitutedFonts(CustomData data, IEnumerable<string> families)
+    {
+        string text = string.Join(FontSeparator, families.Where(static family => family.Length > 0 && !family.Contains(FontSeparator, StringComparison.Ordinal)));
+        if (ImportProvenance.IsValidText(text))
+        {
+            data.Tags[SubstitutedFontsName] = text;
+        }
+    }
+
+    /// <summary>Reads what <see cref="WriteSubstitutedFonts"/> wrote.</summary>
+    /// <param name="data">The customer data of the slide.</param>
+    /// <returns>The families, compared ignoring case; empty when there are none.</returns>
+    internal static HashSet<string> ReadSubstitutedFonts(CustomData data)
+    {
+        return data.Tags.TryGetValue(SubstitutedFontsName, out string? text)
+            ? new HashSet<string>(text.Split(FontSeparator, StringSplitOptions.RemoveEmptyEntries), StringComparer.OrdinalIgnoreCase)
+            : [];
     }
 
     private static bool IsProvenanceName(string name)

@@ -61,6 +61,9 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
     // The forms of nearly every run: all upright. The array is never written, and longer runs have one of their own.
     private static readonly VerticalGlyphForm[] s_upright = new VerticalGlyphForm[1024];
 
+    // The clusters of nearly every run: one character for each glyph, in their order. The array is never written, and other runs have one of their own.
+    private static readonly GlyphCluster[] s_characters = CreateCharacters(1024);
+
     private readonly uint[] _glyphIds;
     private readonly GlyphCluster[] _clusters;
     private readonly VerticalGlyphForm[] _forms;
@@ -128,7 +131,7 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
     public string SourceText { get; }
 
     /// <summary>Gets, for every glyph in visual order, the UTF-16 range of <see cref="SourceText"/> it stands for, as a read-only view of the private storage.</summary>
-    public ReadOnlySpan<GlyphCluster> Clusters => _clusters;
+    public ReadOnlySpan<GlyphCluster> Clusters => _clusters.AsSpan(0, _glyphIds.Length);
 
     /// <summary>
     /// Gets, for every glyph in visual order, how it stands in its column, as a read-only view of the private storage. Every entry
@@ -388,7 +391,7 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
             bidiLevel,
             language,
             sourceText,
-            clusters.ToArray(),
+            clusters.Length <= s_characters.Length && clusters.SequenceEqual(s_characters.AsSpan(0, clusters.Length)) ? s_characters : clusters.ToArray(),
             glyphIds.Length <= s_upright.Length && !forms.ContainsAnyExcept(VerticalGlyphForm.Upright) ? s_upright : forms.ToArray(),
             syntheticStyle);
     }
@@ -411,7 +414,7 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
     public GlyphCluster GetCluster(int index)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(index);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _clusters.Length);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, _glyphIds.Length);
         return _clusters[index];
     }
 
@@ -496,7 +499,7 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
             && string.Equals(Language, other.Language, StringComparison.Ordinal)
             && string.Equals(SourceText, other.SourceText, StringComparison.Ordinal)
             && _glyphIds.AsSpan().SequenceEqual(other._glyphIds)
-            && _clusters.AsSpan().SequenceEqual(other._clusters)
+            && Clusters.SequenceEqual(other.Clusters)
             && GlyphForms.SequenceEqual(other.GlyphForms)
             && SyntheticStyle.Equals(other.SyntheticStyle)
             && Positions.Equals(other.Positions)
@@ -523,7 +526,7 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
         hash.Add(SourceText, StringComparer.Ordinal);
         hash.Add(_glyphIds.Length);
         hash.AddBytes(MemoryMarshal.AsBytes(_glyphIds.AsSpan()));
-        hash.AddBytes(MemoryMarshal.AsBytes(_clusters.AsSpan()));
+        hash.AddBytes(MemoryMarshal.AsBytes(Clusters));
         hash.AddBytes(MemoryMarshal.AsBytes(GlyphForms));
         hash.Add(Positions);
         hash.Add(SyntheticStyle);
@@ -550,5 +553,16 @@ public sealed class GlyphRun : IEquatable<GlyphRun>
         return Orientation == GlyphOrientation.Vertical
             ? new PointF((float)(Origin.X + (double)offset.X), (float)(Origin.Y + pen + offset.Y))
             : new PointF((float)(Origin.X + pen + offset.X), (float)(Origin.Y + (double)offset.Y));
+    }
+
+    private static GlyphCluster[] CreateCharacters(int count)
+    {
+        var result = new GlyphCluster[count];
+        for (int i = 0; i < count; i++)
+        {
+            result[i] = new GlyphCluster(i, 1);
+        }
+
+        return result;
     }
 }

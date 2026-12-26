@@ -15,14 +15,8 @@ namespace PowerSharp.Eng.Tests.Packaging;
 [TestClass]
 public sealed class PackageValidationTests
 {
-    // A library-kind project of the packable list; the fixture class has the members that the baseline and the new version differ in.
-    private const string Name = "PowerSharp.Primitives";
-    private const string Both = "namespace Fixture;\n\n/// <summary>Greets.</summary>\npublic static class Greeter\n{\n    /// <summary>First.</summary>\n    public static string A() => \"a\";\n\n    /// <summary>Second.</summary>\n    public static string B() => \"b\";\n}\n";
-    private const string OnlyA = "namespace Fixture;\n\n/// <summary>Greets.</summary>\npublic static class Greeter\n{\n    /// <summary>First.</summary>\n    public static string A() => \"a\";\n}\n";
-    private const string Plus = "namespace Fixture;\n\n/// <summary>Greets.</summary>\npublic static class Greeter\n{\n    /// <summary>First.</summary>\n    public static string A() => \"a\";\n\n    /// <summary>Second.</summary>\n    public static string B() => \"b\";\n\n    /// <summary>Third.</summary>\n    public static string C() => \"c\";\n}\n";
-    private const string ApiBoth = "#nullable enable\nFixture.Greeter\nstatic Fixture.Greeter.A() -> string!\nstatic Fixture.Greeter.B() -> string!\n";
-    private const string ApiOnlyA = "#nullable enable\nFixture.Greeter\nstatic Fixture.Greeter.A() -> string!\n";
-    private const string ApiPlus = "#nullable enable\nFixture.Greeter\nstatic Fixture.Greeter.A() -> string!\nstatic Fixture.Greeter.B() -> string!\nstatic Fixture.Greeter.C() -> string!\n";
+    // A library-kind project of the packable list; the versions of its public API are those of GreeterLibrary.
+    private const string Name = SharedPacks.LibraryName;
     private const string Suppressions = "<?xml version=\"1.0\" encoding=\"utf-8\"?><Suppressions xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\"><Suppression><DiagnosticId>CP0002</DiagnosticId><Target>M:Fixture.Greeter.B</Target><Left>lib/net10.0/" + Name + ".dll</Left><Right>lib/net10.0/" + Name + ".dll</Right></Suppression></Suppressions>";
 
     [TestMethod]
@@ -87,12 +81,7 @@ public sealed class PackageValidationTests
     [Timeout(PackableRepository.SlowTimeout)]
     public void Pack_AgainstABaselineWithOneMorePublicMethod_FailsWithCp0002()
     {
-        using var repository = new PackableRepository();
-        string project = AddLibrary(repository, Both, ApiBoth);
-        string baseline = PackBaseline(repository, project);
-
-        SetSource(project, OnlyA, ApiOnlyA);
-        ProcessResult result = PackAgainst(project, repository.PackageFolder, baseline, "v1.1.0");
+        ProcessResult result = SharedPacks.Rejected.Result;
 
         Assert.AreNotEqual(0, result.ExitCode, "a removed public method must fail the pack" + Environment.NewLine + result.AllOutput);
         Assert.Contains("error CP0002", result.AllOutput);
@@ -104,17 +93,9 @@ public sealed class PackageValidationTests
     [Timeout(PackableRepository.SlowTimeout)]
     public void Pack_AgainstTheSameApiOrAnAddedMethod_Passes()
     {
-        using var repository = new PackableRepository();
-        string project = AddLibrary(repository, Both, ApiBoth);
-        string baseline = PackBaseline(repository, project);
-
-        ProcessResult same = PackAgainst(project, repository.PackageFolder, baseline, "v1.0.1");
-        SetSource(project, Plus, ApiPlus);
-        ProcessResult added = PackAgainst(project, repository.PackageFolder, baseline, "v1.1.0");
-
-        Assert.AreEqual(0, same.ExitCode, same.AllOutput);
-        Assert.AreEqual(0, added.ExitCode, added.AllOutput);
-        Assert.DoesNotContain("CP0", added.AllOutput);
+        Assert.IsTrue(File.Exists(Path.Combine(SharedPacks.Good.PackedFolder(SharedPacks.SameApi), Name + ".1.0.1.nupkg")));
+        Assert.IsTrue(File.Exists(Path.Combine(SharedPacks.Good.PackedFolder(SharedPacks.AddedMethod), Name + ".1.1.0.nupkg")));
+        Assert.DoesNotContain("CP0", SharedPacks.Good.Result.AllOutput);
     }
 
     [TestMethod]
@@ -193,36 +174,6 @@ public sealed class PackageValidationTests
         Assert.Contains("CompatibilitySuppressions.xml", document);
         Assert.Contains("PSPACK003", document);
         Assert.Contains("| Project | Diagnostic | Member | API review (PR or decision) | Reason |", document);
-    }
-
-    private static string AddLibrary(PackableRepository repository, string source, string api)
-    {
-        string project = repository.AddPackage(name: Name);
-        SetSource(project, source, api);
-        return project;
-    }
-
-    private static void SetSource(string project, string source, string api)
-    {
-        string directory = Path.GetDirectoryName(project)!;
-        File.WriteAllText(Path.Combine(directory, "Greeter.cs"), source);
-        File.WriteAllText(Path.Combine(directory, "PublicAPI.Unshipped.txt"), api);
-    }
-
-    /// <summary>Packs version 1.0.0 into its own folder and returns the path of the package, which is the baseline of the next packs.</summary>
-    private static string PackBaseline(PackableRepository repository, string project)
-    {
-        string folder = Path.Combine(repository.Root, "baseline");
-        ProcessResult result = PackableRepository.Pack(project, folder, ["-p:PowerSharpReleaseTag=v1.0.0"]);
-        Assert.AreEqual(0, result.ExitCode, result.AllOutput);
-        return Path.Combine(folder, Name + ".1.0.0.nupkg");
-    }
-
-    private static ProcessResult PackAgainst(string project, string outputFolder, string baselinePackage, string tag)
-    {
-        // PackageValidationBaselinePath is the SDK's way to name the baseline package by file; the version property of
-        // eng/ReleaseBaseline.props makes the SDK download the same package from the package source instead.
-        return PackableRepository.Pack(project, outputFolder, ["-p:PowerSharpReleaseTag=" + tag, "-p:PackageValidationBaselinePath=" + baselinePackage]);
     }
 
     private static void WriteApprovals(PackableRepository repository, string row)

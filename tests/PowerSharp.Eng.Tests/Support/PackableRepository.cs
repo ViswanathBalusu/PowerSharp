@@ -1,5 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Globalization;
+using System.Xml.Linq;
+
 namespace PowerSharp.Eng.Tests.Support;
 
 /// <summary>
@@ -49,6 +52,40 @@ internal sealed class PackableRepository : IDisposable
 
     public string PackageFolder => Path.Combine(_repository.Root, "pkg");
 
+    /// <summary>The folder that <see cref="SetOutput"/> names.</summary>
+    public string OutputFolder(string name)
+    {
+        return Path.Combine(PackageFolder, name);
+    }
+
+    /// <summary>
+    /// Gives a project of a solution what the pack of a single project gets on the command line: an output folder of its own below
+    /// <see cref="PackageFolder"/>, and other <paramref name="properties"/>. They go into a Directory.Build.props beside the project, which imports the one
+    /// above it, so they are set before the files of the repository read them. Returns the project path.
+    /// </summary>
+    public string SetOutput(string project, string name, params (string Name, string Value)[] properties)
+    {
+        IEnumerable<XElement> elements = properties.Append(("PackageOutputPath", OutputFolder(name))).Select(static property => new XElement(property.Item1, property.Item2));
+        XElement file = new(
+            "Project",
+            new XElement("PropertyGroup", elements),
+            new XElement("Import", new XAttribute("Project", "$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))")));
+        file.Save(Path.Combine(Path.GetDirectoryName(project)!, "Directory.Build.props"));
+        return project;
+    }
+
+    /// <summary>Writes a solution of the projects into <paramref name="root"/>, each one in a solution folder of its own because some have the same name.</summary>
+    public static string WriteSolution(string root, IEnumerable<string> projects)
+    {
+        string file = Path.Combine(root, "Fixture.slnx");
+        XElement solution = new("Solution", projects.Select((project, index) => new XElement(
+            "Folder",
+            new XAttribute("Name", string.Create(CultureInfo.InvariantCulture, $"/p{index}/")),
+            new XElement("Project", new XAttribute("Path", Path.GetRelativePath(root, project).Replace('\\', '/'))))));
+        solution.Save(file);
+        return file;
+    }
+
     /// <summary>Creates the packable project; a null <paramref name="description"/> or <paramref name="tags"/> leaves the property out.</summary>
     public string AddPackage(
         string? description = DescriptionText,
@@ -81,7 +118,7 @@ internal sealed class PackableRepository : IDisposable
     /// </summary>
     public string AddRealProject(string realProjectFile)
     {
-        var document = System.Xml.Linq.XDocument.Load(realProjectFile);
+        var document = XDocument.Load(realProjectFile);
         string name = Path.GetFileNameWithoutExtension(realProjectFile);
         string body = string.Concat(document.Root!.Nodes());
         string project = _repository.AddProjectIn("src", name, body);
@@ -108,12 +145,18 @@ internal sealed class PackableRepository : IDisposable
     }
 
     /// <summary>
-    /// Packs a project in Release configuration into <paramref name="outputFolder"/>. The Unicode table generator of
+    /// Packs a project in Release configuration into <paramref name="outputFolder"/>, or a solution whose projects name their own folders
+    /// (<see cref="SetOutput"/>) with <see langword="null"/>. The Unicode table generator of
     /// eng/Unicode.targets is switched off: a fixture named like PowerSharp.Text has none of its inputs.
     /// </summary>
-    public static ProcessResult Pack(string project, string outputFolder, IEnumerable<string>? arguments = null, IReadOnlyDictionary<string, string?>? environment = null)
+    public static ProcessResult Pack(string project, string? outputFolder, IEnumerable<string>? arguments = null, IReadOnlyDictionary<string, string?>? environment = null)
     {
-        List<string> args = ["pack", project, "-c", "Release", "-nologo", "-v:minimal", "-nodeReuse:false", "-p:PowerSharpGenerateUnicodeTables=false", "-o", outputFolder];
+        List<string> args = ["pack", project, "-c", "Release", "-nologo", "-v:minimal", "-nodeReuse:false", "-p:PowerSharpGenerateUnicodeTables=false"];
+        if (outputFolder is not null)
+        {
+            args.AddRange(["-o", outputFolder]);
+        }
+
         if (arguments is not null)
         {
             args.AddRange(arguments);

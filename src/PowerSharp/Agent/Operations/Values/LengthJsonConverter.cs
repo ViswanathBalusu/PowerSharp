@@ -38,12 +38,12 @@ public sealed class LengthJsonConverter : JsonConverter<LengthJson>
                     return LengthJson.FromEmu(emu);
                 }
 
-                throw new ValueLiteralException(LengthJson.NumberFailure(reader.HasValueSequence ? System.Buffers.BuffersExtensions.ToArray(reader.ValueSequence) : reader.ValueSpan));
+                throw new ValueLiteralException(UnitLiterals.LengthNumber(System.Text.Encoding.UTF8.GetString(reader.HasValueSequence ? System.Buffers.BuffersExtensions.ToArray(reader.ValueSequence) : reader.ValueSpan)));
             case JsonTokenType.String:
                 int raw = reader.HasValueSequence ? (int)Math.Min(reader.ValueSequence.Length, int.MaxValue) : reader.ValueSpan.Length;
                 if (raw > MaxRawBytes)
                 {
-                    throw new ValueLiteralException(LengthJson.TooLong(raw));
+                    throw new ValueLiteralException(LiteralErrors.LongerThanAllowed("length", raw, "bytes"));
                 }
 
                 string text = reader.GetString() ?? string.Empty;
@@ -54,7 +54,7 @@ public sealed class LengthJsonConverter : JsonConverter<LengthJson>
 
                 throw new ValueLiteralException(failure);
             default:
-                throw new ValueLiteralException(LengthJson.WrongType(Kind(reader.TokenType)));
+                throw new ValueLiteralException(UnitLiterals.LengthType(Kind(reader.TokenType)));
         }
     }
 

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+<path d="M25 5L40 45 5 20H45L10 45Z" fill="#c22"/>
+  <path d="M75 5L90 45 55 20H95L60 45Z" fill="#22c" fill-rule="evenodd"/>
+  <path d="M5 55h40v40h-40zM15 65h20v20h-20z" fill="#282"/>
+  <path d="M55 55h40v40h-40zM65 65h20v20h-20z" fill="#a60" fill-rule="evenodd"/>
+</svg>

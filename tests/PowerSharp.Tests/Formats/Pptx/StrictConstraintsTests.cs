@@ -117,7 +117,7 @@ public sealed class StrictConstraintsTests
         Assert.AreEqual(0L, output.Length);
     }
 
-    private static byte[] DeckWithVml()
+    internal static byte[] DeckWithVml()
     {
         OpcBuilder builder = new RepairDeck().Build();
         _ = builder.AddPart("/ppt/drawings/vmlDrawing1.vml", "application/vnd.openxmlformats-officedocument.vmlDrawing", Encoding.UTF8.GetBytes("<xml xmlns:v=\"urn:schemas-microsoft-com:vml\"><v:shape id=\"s1\"/></xml>"));

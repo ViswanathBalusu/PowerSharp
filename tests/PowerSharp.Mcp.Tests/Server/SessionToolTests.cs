@@ -100,6 +100,53 @@ public sealed class SessionToolTests
     }
 
     [TestMethod]
+    [Requirement("FR-PPT-502")]
+    [Requirement("FR-PPT-503")]
+    [Requirement("FR-PKG-501")]
+    [DataRow("plan.ppt", "pptSaveOptions", """{"lossPolicy":"ignore"}""", "PSA2202", "/pptSaveOptions/lossPolicy")]
+    [DataRow("plan.ppt", "pptSaveOptions", """{"writeThumbnail":1}""", "PSA2202", "/pptSaveOptions/writeThumbnail")]
+    [DataRow("plan.pptx", "pptSaveOptions", "{}", "PSA2202", "/pptSaveOptions")]
+    [DataRow("plan.pptx", "package", """{"compressionLevel":12}""", "PSA0601", "/package/compressionLevel")]
+    [DataRow("plan.pptx", "package", """{"zip":"always"}""", "PSA0604", "/package/zip")]
+    [DataRow("plan.odp", "package", "{}", "PSA0604", "/package")]
+    public async Task Save_WrongOptions_AreRefused(string path, string argument, string options, string code, string place)
+    {
+        using var folder = new TestFolder();
+        await using var client = TestClient.Create(new PowerSharpMcpServerOptions { AllowedRoots = [folder.Path] });
+        _ = await client.BuildAsync();
+
+        JsonElement error = await client.FailAsync("save_presentation", "{\"path\":\"" + path + "\",\"" + argument + "\":" + options + "}", code);
+
+        Assert.AreEqual(place, error.GetProperty("jsonPointer").GetString());
+        Assert.IsEmpty(Directory.GetFileSystemEntries(folder.Path));
+    }
+
+    [TestMethod]
+    [Requirement("FR-PPT-503")]
+    [Requirement("FR-PKG-501")]
+    public async Task Save_WithPptAndPackageOptions_UsesThem()
+    {
+        using var folder = new TestFolder();
+        await using var client = TestClient.Create(new PowerSharpMcpServerOptions { AllowedRoots = [folder.Path] });
+        _ = await client.BuildAsync();
+        _ = await client.UseAsync(
+            "apply_operations",
+            """{"ops":[{"op":"addChart","slide":"slide#1","bounds":{"x":"1in","y":"1in","width":"6in","height":"4in"},"type":"waterfall","data":{"categories":["a","b"],"series":[{"name":"s","values":[1,2]}]}}]}""");
+
+        JsonElement error = await client.FailAsync("save_presentation", """{"path":"plan.ppt","pptSaveOptions":{"lossPolicy":"fail"}}""", "PSA2203");
+
+        Assert.AreEqual("/pptSaveOptions/lossPolicy", error.GetProperty("jsonPointer").GetString());
+        Assert.AreNotEqual(0, error.GetProperty("report").GetProperty("losses").GetArrayLength());
+        Assert.IsEmpty(Directory.GetFileSystemEntries(folder.Path));
+
+        _ = await client.UseAsync("save_presentation", """{"path":"small.pptx","package":{"compressionLevel":9,"conformance":"strict","allowContentLoss":true}}""");
+        _ = await client.UseAsync("save_presentation", """{"path":"large.pptx","package":{"compressionLevel":0}}""");
+        Assert.IsGreaterThan(new FileInfo(folder.File("small.pptx")).Length, new FileInfo(folder.File("large.pptx")).Length);
+        using var strict = Presentation.Load(folder.File("small.pptx"));
+        Assert.AreEqual(PowerSharp.Formats.Pptx.OoxmlConformance.Strict, strict.SourceConformance);
+    }
+
+    [TestMethod]
     [Requirement("FR-AIS-011")]
     public async Task Save_OverAFile_WithNobodyToAsk_IsRefused()
     {

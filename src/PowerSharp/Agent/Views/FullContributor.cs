@@ -18,8 +18,8 @@ namespace PowerSharp.AgentInterface.Views;
 /// <para>
 /// <c>preserved</c> counts the content that the model keeps without understanding it, per kind and name, with its bytes; the kinds are
 /// those of the <c>removePreservedContent</c> operation. Content held below a shape (its text, fills and so on) counts on the shape, and
-/// content of pages that the view does not show, such as layouts and masters, counts on the deck node, which also lists the preserved
-/// package parts as <c>preservedParts</c>. <c>tags</c> holds each tag as <c>name</c> and <c>text</c>; <c>customData</c> holds each
+/// content of pages that the view does not show, such as layouts and masters, counts on the deck node; the preserved
+/// package parts are in its <c>package</c> object (<see cref="PackageViewContributor"/>). <c>tags</c> holds each tag as <c>name</c> and <c>text</c>; <c>customData</c> holds each
 /// referred custom XML part with its item ID, the name of its root element and its size. Empty fields are left out.
 /// </para>
 /// </remarks>
@@ -143,34 +143,16 @@ internal static class FullContributor
     private sealed class DeckFullContributor : DeckViewContributor<Presentation>
     {
         private static readonly DeckViewField s_preserved = new("preserved", DetailLevel.Full, DeckViewFieldKind.DocumentText);
-        private static readonly DeckViewField s_preservedParts = new("preservedParts", DetailLevel.Full, DeckViewFieldKind.DocumentText);
         private static readonly DeckViewField s_tags = new("tags", DetailLevel.Full, DeckViewFieldKind.DocumentText);
         private static readonly DeckViewField s_customData = new("customData", DetailLevel.Full, DeckViewFieldKind.DocumentText);
 
-        public override IReadOnlyList<DeckViewField> Fields { get; } = [s_preserved, s_preservedParts, s_tags, s_customData];
+        public override IReadOnlyList<DeckViewField> Fields { get; } = [s_preserved, s_tags, s_customData];
 
         protected override void ContributeCore(Presentation node, DeckViewNodeBuilder builder)
         {
             if (MarkersOf(node, node, builder) is { } items)
             {
                 _ = builder.Set(s_preserved, Markers(items));
-            }
-
-            if (node.PreservedContent.Parts is { Count: > 0 } parts)
-            {
-                var values = new List<DeckViewValue>(parts.Count);
-                // The inventory follows the relationships, whose order differs between the editions a package is saved in.
-                foreach (PreservedPartInfo part in parts.OrderBy(static part => part.PartName, StringComparer.Ordinal))
-                {
-                    values.Add(DeckViewValue.FromObject(new DeckViewObject(
-                    [
-                        new("name", DeckViewValue.FromText(part.PartName)),
-                        new("contentType", DeckViewValue.FromText(part.ContentType)),
-                        new("bytes", part.Bytes is { } bytes ? DeckViewValue.FromInteger(bytes) : DeckViewValue.Null),
-                    ])));
-                }
-
-                _ = builder.Set(s_preservedParts, DeckViewValue.FromArray(values));
             }
 
             if (Tags(node.ExistingCustomData) is { } tags)

@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using PowerSharp.AgentInterface.Views;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Rendering.Charts;
 using PowerSharp.Rendering.Vision;
 
 namespace PowerSharp.Ai;
@@ -23,6 +24,8 @@ internal sealed record DescribePresentationArguments
 
     public bool IncludeHidden { get; set; }
 
+    public bool UnicodeMath { get; set; }
+
     public int? MaxTokens { get; set; }
 }
 
@@ -35,6 +38,8 @@ internal sealed record DescribeSlideArguments
     public DetailLevel Detail { get; set; } = DetailLevel.Content;
 
     public bool IncludeNotes { get; set; } = true;
+
+    public bool UnicodeMath { get; set; }
 
     public int? MaxTokens { get; set; }
 }
@@ -76,6 +81,8 @@ internal sealed record RenderSlideArguments
     public MarkScope MarkScope { get; set; } = MarkScope.TopLevelShapes;
 
     public string? Crop { get; set; }
+
+    public VisionChartOptions? Charts { get; set; }
 
     public VisionImageFormat Format { get; set; } = VisionImageFormat.Png;
 }
@@ -339,7 +346,7 @@ internal sealed record AskArguments
     Converters =
     [
         typeof(DetailLevelConverter), typeof(MarkScopeConverter), typeof(ImageFormatConverter), typeof(SeverityConverter), typeof(ReportFormatConverter), typeof(DocumentFormatConverter),
-        typeof(DensityConverter),
+        typeof(DensityConverter), typeof(DataTableConverter),
     ])]
 [JsonSerializable(typeof(DescribePresentationArguments))]
 [JsonSerializable(typeof(DescribeSlideArguments))]
@@ -382,6 +389,8 @@ internal sealed partial class ToolJsonContext : JsonSerializerContext
     internal sealed class DocumentFormatConverter() : JsonStringEnumConverter<DocumentFormat>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
 
     internal sealed class DensityConverter() : JsonStringEnumConverter<ContentDensity>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
+
+    internal sealed class DataTableConverter() : JsonStringEnumConverter<HiddenDataTableMode>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
 
     internal sealed class ReportFormatConverter() : JsonStringEnumConverter<ReportFormat>(JsonNamingPolicy.CamelCase, allowIntegerValues: false);
 }

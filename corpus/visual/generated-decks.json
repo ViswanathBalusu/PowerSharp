@@ -11,6 +11,7 @@
     { "name": "3d-shapes", "task": "T24.06.08", "test": "Scene/ThreeDVisualTests", "pages": 4, "minimumSsim": 0.85, "reference": null },
     { "name": "effect-dag", "task": "T24.24.03", "test": "Scene/EffectDagVisualTests", "pages": 2, "minimumSsim": 0.95, "reference": null },
     { "name": "sketch-lines", "task": "T24.23.03", "test": "Scene/SketchLineVisualTests", "pages": 1, "minimumSsim": 0.85, "reference": null },
+    { "name": "image-effects", "task": "T14.26.05", "test": "Imaging/ImageEffectVisualTests", "pages": 2, "minimumSsim": 0.97, "reference": null },
     { "name": "notes-pages", "task": "T07.23.03", "test": "DocumentModel/NotesHandoutVisualTests", "pages": 3, "minimumSsim": 0.97, "reference": null },
     { "name": "handout-One", "task": "T07.23.03", "test": "DocumentModel/NotesHandoutVisualTests", "pages": 1, "minimumSsim": 0.97, "reference": null },
     { "name": "handout-Two", "task": "T07.23.03", "test": "DocumentModel/NotesHandoutVisualTests", "pages": 1, "minimumSsim": 0.97, "reference": null },

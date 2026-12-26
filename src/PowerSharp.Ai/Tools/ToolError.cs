@@ -11,6 +11,12 @@ namespace PowerSharp.Ai;
 internal sealed record ToolError(string Code, string Message)
 {
     internal const string ApprovalRefused = "PSA3901";
+
+    /// <summary>Gets whether a code says that a person did not approve the call: the general one, or that of the operations on protection or on macros (FR-SEC-303, FR-VBA-202).</summary>
+    internal static bool IsApprovalRefusal(string? code)
+    {
+        return code is ApprovalRefused or "PSA3203" or "PSA3303";
+    }
     internal const string DeckNotOpen = "PSA4010";
     internal const string LimitExceeded = "PSA0501";
 

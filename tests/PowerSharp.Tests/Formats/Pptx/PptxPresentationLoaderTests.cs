@@ -757,19 +757,17 @@ public sealed class PptxPresentationLoaderTests
 
     [TestMethod]
     [TestCategory(TestCategories.Unit)]
-    public void Load_OptionsThatNothingReads_AreReportedInOneWarning()
+    public void Load_EveryOption_HasAnEffectAndIsNotReported()
     {
         var sink = new RecordingDiagnosticsSink();
 
-        using Presentation presentation = Load(
+        using var presentation = Presentation.Load(
             MinimalPptx.Build(MinimalPptxVariant.Transitional),
             new LoadOptions { DefaultTextLanguage = "de-DE", Charts = new ChartWorkbookOptions { Calculation = CalculationMode.Manual }, Fonts = new Primitives.Fonts.FontOptions { UseBuiltInFallbacks = false }, DropEmbeddedBinaries = true, DeferSlideParsing = true, MaxDegreeOfParallelism = 4, Diagnostics = new DiagnosticsOptions { Sink = sink } });
 
-        Diagnostic warning = sink.Diagnostics.Single();
-        Assert.AreEqual("PS3401", warning.Code.ToString());
-        Assert.AreEqual(DiagnosticSeverity.Warning, warning.Severity);
+        Assert.IsEmpty(sink.Diagnostics);
         Assert.AreEqual(CalculationMode.Manual, presentation.ChartOptions.Calculation);
-        Assert.AreEqual("These load options have no effect yet: Fonts.", warning.Message);
+        Assert.IsFalse(presentation.LoadedFonts.UseBuiltInFallbacks);
     }
 
     [TestMethod]

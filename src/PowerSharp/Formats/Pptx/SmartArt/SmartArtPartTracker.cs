@@ -100,7 +100,7 @@ internal sealed class SmartArtPartTracker(
     /// <summary>The diagrams of one page.</summary>
     internal sealed class Page(SmartArtPartTracker owner, RelationshipCollection page, ClonedParts parts)
     {
-        private static readonly string s_drawingType = PptxPartTable.Get(PartKind.DiagramDrawing).RelationshipTypes[0];
+        private static string DrawingType => PptxPartTable.Get(PartKind.DiagramDrawing).RelationshipTypes[0];
 
         private readonly OperationScope _scope = owner.Scope;
 
@@ -156,7 +156,7 @@ internal sealed class SmartArtPartTracker(
             }
 
             string? drawingId = loaded.DrawingId is { } readId ? Map(readId) : null;
-            PartName? drawingPart = drawingId is not null && page.GetById(drawingId) is { } relationship && relationship.Type == s_drawingType && relationship.ResolvedTarget is { } found && parts.Contains(found)
+            PartName? drawingPart = drawingId is not null && page.GetById(drawingId) is { } relationship && relationship.Type == DrawingType && relationship.ResolvedTarget is { } found && parts.Contains(found)
                 ? found
                 : null;
             if (replaced || (owner.IsForced && definitions is not null))
@@ -352,7 +352,7 @@ internal sealed class SmartArtPartTracker(
         // The page has no other diagram with this drawing: a frame that shares it has a copy (SR-SMA-006).
         private void RemoveDrawing(string? drawingId, PartName? drawingPart)
         {
-            foreach (string id in page.Where(relationship => relationship.Type == s_drawingType && (relationship.Id == drawingId || (drawingPart is not null && relationship.ResolvedTarget == drawingPart)))
+            foreach (string id in page.Where(relationship => relationship.Type == DrawingType && (relationship.Id == drawingId || (drawingPart is not null && relationship.ResolvedTarget == drawingPart)))
                 .Select(static relationship => relationship.Id).ToArray())
             {
                 _ = page.Remove(id);

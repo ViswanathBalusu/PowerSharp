@@ -88,7 +88,9 @@ internal sealed class ChartRenderInputBuilder
             Categories = extra == default ? labels : [.. Enumerable.Repeat(string.Empty, extra.Before), .. labels, .. Enumerable.Repeat(string.Empty, extra.After)],
             ExtraCategories = extra,
             CategoryLevels = extended.Categories is not null ? [] : extra.Before == 0 ? GetLevels(categories, count) : [.. GetLevels(categories, count).Select(level => level.Select(item => item with { Start = item.Start + extra.Before }).ToImmutableArray())],
-            CategoryNumbers = categories is { IsNumeric: true } ? ReadNumbers(categories, count) : default,
+
+            // Only the places on a date axis come from them.
+            CategoryNumbers = categories is { IsNumeric: true } && _chart.PlotArea.Axes.Any(static axis => axis.Kind == AxisKind.Date) ? ReadNumbers(categories, count) : default,
             Date1904 = _chart.Date1904,
             Title = BuildTitle(),
             Legend = _chart.Legend is { } legend ? BuildLegend(legend) : null,

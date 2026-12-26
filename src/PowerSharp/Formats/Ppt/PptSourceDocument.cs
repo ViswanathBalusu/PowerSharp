@@ -16,6 +16,7 @@ internal sealed record PptSourceDocument(IReadOnlyList<PptPreservedPart> Parts, 
 {
     private const string XmlSignatures = "_xmlsignatures";
     private const string Signatures = "_signatures";
+    private const int MaxNameLength = 31;
 
     /// <summary>
     /// Gets the loaded file as a whole when it was signed, which an unchanged save writes again (FR-SEC-172); <see langword="null"/> for a file without signatures and for one of
@@ -71,6 +72,12 @@ internal sealed record PptSourceDocument(IReadOnlyList<PptPreservedPart> Parts, 
 
     private static void Copy(CfbEntry source, CfbStorage target, Stack<(CfbStorage Source, CfbStorage Target)> pending, BlobStore blobs)
     {
+        // A damaged directory can have names that no compound file can be written with, so there is no place to keep the entry in.
+        if (source.Name.Length is 0 or > MaxNameLength || source.Name.AsSpan().ContainsAny("/\\:!\0"))
+        {
+            return;
+        }
+
         CfbEntry copy;
         if (source is CfbStorage storage)
         {

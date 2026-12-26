@@ -38,7 +38,7 @@ var options = new OdpSaveOptions
 presentation.Save(output, DocumentFormat.Odp, new SaveOptions { Odp = options });
 ```
 
-- `Version` is ODF 1.2, 1.3 or 1.4 (default).
+- `Version` is ODF 1.2, 1.3 (default) or 1.4.
 - `Extensions` chooses the extension namespaces that are written: those of LibreOffice, and the round-trip markers of PowerSharp.
 - `Flat` writes one XML file, `Template` a template.
 - `WriteObjectReplacements`, `WriteSvgRasterFallback`, `EmbedFonts` and `TableStyles` decide what goes beside the content for other programs.
@@ -72,7 +72,7 @@ Console.WriteLine(report.ToJson());
 
 ## Agents
 
-The operation `previewConversion` takes the formats `odp`, `otp` and `fodp` and an `odpSaveOptions` object; the tool `save_presentation` takes the same object. Passwords are never operation parameters.
+The operation `previewConversion` takes the formats `odp`, `otp` and `fodp` and an `odpSaveOptions` object; the tool `save_presentation` takes the same object. Passwords are never operation parameters. [OpenDocument formats for agents](../ai/formats-odf.md) describes both for an agent.
 
 ## Loss table of a save
 

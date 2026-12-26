@@ -66,7 +66,7 @@ internal static class ImageDrawer
 
         ImageInterpolation mode = Samplers.Resolve(command.Interpolation, context.InterpolationOverride);
         var source = SpanSource.FromShader(Shader(context, materialized, mapping, device, command.SourceRect, mode, opacity));
-        source = context.Layers.ApplyDirectOpacity(in source);
+        source = context.Layers.ApplyDirectOpacity(in source, context.Simd.Kernels);
         ReadOnlySpan<FlatSubpath> contour = [new FlatSubpath(0, 4, true)];
         ReadOnlySpan<Vector2> corners = [new(mapping.Left, mapping.Top), new(mapping.Right, mapping.Top), new(mapping.Right, mapping.Bottom), new(mapping.Left, mapping.Bottom)];
         context.Fills.FillOutline(context, Opcode.DrawImage, corners, contour, device, box, FillRule.NonZero, in source);

@@ -28,6 +28,8 @@ public sealed class GuideCodeTests
     [DataRow("operation-log.md", "PowerSharp.Samples.OperationLog")]
     [DataRow("rehearsal.md", "PowerSharp.Samples.Rehearsal")]
     [DataRow("render-cache.md", "PowerSharp.Samples.DistributedRenderCache")]
+    [DataRow("import-pdf.md", "Import/PdfToDeck")]
+    [DataRow("import-html.md", "Import/HtmlToSlides")]
     public void Code_IsThatOfTheSample(string guide, string samples)
     {
         string text = File.ReadAllText(Path.Combine(s_root, "docs", "guides", guide));

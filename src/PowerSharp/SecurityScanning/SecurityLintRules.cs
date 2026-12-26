@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Lint;
 using PowerSharp.AgentInterface.Operations;
@@ -16,14 +17,14 @@ namespace PowerSharp.SecurityScanning;
 internal static class SecurityLintRules
 {
     /// <summary>Gets the rules in the order of their codes.</summary>
-    internal static ILintRule[] All { get; } =
+    internal static ILintRule[] All => LazyInitializer.EnsureInitialized(ref field, static () =>
     [
         new Rule("PSL4030", SecurityCheck.Macros),
         new Rule("PSL4031", SecurityCheck.EmbeddedObjects),
         new Rule("PSL4032", SecurityCheck.ExternalLinks),
         new Rule("PSL4033", SecurityCheck.Hyperlinks),
         new Rule("PSL4034", SecurityCheck.Hyperlinks),
-    ];
+    ]);
 
     private sealed class Rule(string code, SecurityCheck check) : ILintRule
     {

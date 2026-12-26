@@ -1,6 +1,6 @@
 //! The blur of the content (T26.09.04): the standard deviation is half the radius.
 
-use ps_image::blur::{blur_plane, half_width, narrow, widen};
+use ps_image::blur::{half_width, narrow, widen};
 use ps_raster::bands::LIGHT;
 use ps_raster::{PixelBox, Plane, RasterError};
 
@@ -54,14 +54,6 @@ pub(crate) fn apply<'a>(
         return Ok(None);
     }
     let source = wide(content, steps)?;
-    let blurred = blur_plane(
-        &source,
-        output,
-        (sigma, sigma),
-        steps.budget,
-        steps.crew,
-        steps.cancel,
-    )?;
-    drop(source);
+    let blurred = steps.blurred(source, output, sigma)?;
     narrowed(&blurred, steps).map(Some)
 }

@@ -1,8 +1,11 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
+using System.Globalization;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Views;
+using PowerSharp.Conformance.Pptx;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Testing;
@@ -23,7 +26,7 @@ namespace PowerSharp.Conformance.Compat;
 [TestClass]
 [TestCategory(TestCategories.RoundTrip)]
 [Requirement("NFR-NFR-246")]
-public sealed class StrictInputTests
+public sealed partial class StrictInputTests
 {
     // The clock stands still: the view shows the current time in date fields, and both forms must show the same.
     private static readonly LoadOptions s_load = new() { Format = DocumentFormat.Pptx, TimeProvider = new TestClock() };
@@ -108,6 +111,16 @@ public sealed class StrictInputTests
         }
     }
 
+    // The Strict types of these transforms (ST_PositiveFixedPercentage, ST_FixedPercentage) hold two decimals at most, the Transitional ones three.
+    private static string RoundFixedPercentages(string view)
+    {
+        return FixedPercentage().Replace(view, static match =>
+            match.Groups["name"].Value + "(" + Math.Round(decimal.Parse(match.Groups["value"].Value, CultureInfo.InvariantCulture), 2, MidpointRounding.AwayFromZero).ToString("0.##", CultureInfo.InvariantCulture) + "%)");
+    }
+
+    [GeneratedRegex(@"\b(?<name>tint|shade|alpha|alphaOff)\((?<value>-?\d+\.\d{3})%\)", RegexOptions.CultureInvariant)]
+    private static partial Regex FixedPercentage();
+
     // The version and the entity tag identify the loaded document, not its content.
     private static string Describe(byte[] package, OoxmlConformance conformance, string deck)
     {
@@ -116,8 +129,10 @@ public sealed class StrictInputTests
         JsonObject view = JsonNode.Parse(presentation.Describe(new DescribeOptions { Detail = DetailLevel.Full }).ToJson())!.AsObject();
         _ = view.Remove("version");
         _ = view.Remove("etag");
+        ConformanceClassMembers.CheckAndRemove(view, conformance, deck);
         RemoveKeptSizes(view);
-        return view.ToJsonString();
+        string text = view.ToJsonString();
+        return conformance == OoxmlConformance.Transitional ? RoundFixedPercentages(text) : text;
     }
 
     private static string FirstDifference(string expected, string actual)

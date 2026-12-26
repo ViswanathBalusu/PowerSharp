@@ -94,7 +94,7 @@
       <Message {item} {view} {order} names={chat.names} />
     {/each}
     {#if isWaiting}
-      <InteractionPanel {workspace} state={deck} {view} isSending={chat.isStreaming} onanswer={(answers) => chat.resume(answers)} />
+      <InteractionPanel {workspace} state={deck} {view} texts={chat.questionTexts} isSending={chat.isStreaming} onanswer={(answers) => chat.resume(answers)} />
     {/if}
     <div class="end" bind:this={end}></div>
   </div>

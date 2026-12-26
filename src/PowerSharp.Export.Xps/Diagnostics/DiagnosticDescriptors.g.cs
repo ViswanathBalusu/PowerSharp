@@ -5,6 +5,7 @@
 #nullable enable
 
 using System;
+using System.Threading;
 using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Export.Xps.Diagnostics;
@@ -13,101 +14,107 @@ namespace PowerSharp.Export.Xps.Diagnostics;
 internal static partial class DiagnosticDescriptors
 {
     /// <summary>PS2801 error: The selection produces no pages.</summary>
-    public static readonly DiagnosticDescriptor SelectionProducesNoPages2 = new(
+    public static DiagnosticDescriptor SelectionProducesNoPages2 => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2801"),
         "SelectionProducesNoPages2",
         DiagnosticSeverity.Error,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("The selection produces no pages."),
-        "ps2801");
+        "ps2801"));
 
     /// <summary>PS2802 info: Raster-island resolution reduced to the pixel limit.</summary>
-    public static readonly DiagnosticDescriptor RasterIslandResolutionReducedToPixel2 = new(
+    public static DiagnosticDescriptor RasterIslandResolutionReducedToPixel2 => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2802"),
         "RasterIslandResolutionReducedToPixel2",
         DiagnosticSeverity.Info,
         DiagnosticCategory.Limits,
         CompositeFormatTemplate.Parse("Raster-island resolution reduced to the pixel limit."),
-        "ps2802");
+        "ps2802"));
 
     /// <summary>PS2803 error: Font may not be embedded and Restricted = Error.</summary>
-    public static readonly DiagnosticDescriptor FontMayNotBeEmbedded2 = new(
+    public static DiagnosticDescriptor FontMayNotBeEmbedded2 => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2803"),
         "FontMayNotBeEmbedded2",
         DiagnosticSeverity.Error,
         DiagnosticCategory.Compatibility,
         CompositeFormatTemplate.Parse("Font may not be embedded and Restricted = Error."),
-        "ps2803");
+        "ps2803"));
 
     /// <summary>PS2804 warning: Link with a forbidden scheme dropped.</summary>
-    public static readonly DiagnosticDescriptor LinkWithForbiddenSchemeDropped2 = new(
+    public static DiagnosticDescriptor LinkWithForbiddenSchemeDropped2 => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2804"),
         "LinkWithForbiddenSchemeDropped2",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Link with a forbidden scheme dropped."),
-        "ps2804");
+        "ps2804"));
 
     /// <summary>PS2805 info: Link to an end-show action or an unexported slide dropped.</summary>
-    public static readonly DiagnosticDescriptor LinkToEndShowAction = new(
+    public static DiagnosticDescriptor LinkToEndShowAction => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2805"),
         "LinkToEndShowAction",
         DiagnosticSeverity.Info,
         DiagnosticCategory.DataLoss,
         CompositeFormatTemplate.Parse("Link to an end-show action or an unexported slide dropped."),
-        "ps2805");
+        "ps2805"));
 
     /// <summary>PS2806 warning: Path extension does not match the explicit variant.</summary>
-    public static readonly DiagnosticDescriptor PathExtensionDoesNotMatchExplicit = new(
+    public static DiagnosticDescriptor PathExtensionDoesNotMatchExplicit => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2806"),
         "PathExtensionDoesNotMatchExplicit",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Path extension does not match the explicit variant."),
-        "ps2806");
+        "ps2806"));
 
     /// <summary>PS2807 info: Radial gradient with focal radius or outside focal point rasterized.</summary>
-    public static readonly DiagnosticDescriptor RadialGradientWithFocalRadius = new(
+    public static DiagnosticDescriptor RadialGradientWithFocalRadius => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2807"),
         "RadialGradientWithFocalRadius",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Radial gradient with focal radius or outside focal point rasterized."),
-        "ps2807");
+        "ps2807"));
 
     /// <summary>PS2808 info: Luminosity mask rasterized.</summary>
-    public static readonly DiagnosticDescriptor LuminosityMaskRasterized = new(
+    public static DiagnosticDescriptor LuminosityMaskRasterized => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2808"),
         "LuminosityMaskRasterized",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MajorFormattingLoss,
         CompositeFormatTemplate.Parse("Luminosity mask rasterized."),
-        "ps2808");
+        "ps2808"));
 
     /// <summary>PS2809 info: Media not embedded; poster frames drawn.</summary>
-    public static readonly DiagnosticDescriptor MediaNotEmbedded2 = new(
+    public static DiagnosticDescriptor MediaNotEmbedded2 => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2809"),
         "MediaNotEmbedded2",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Media not embedded; poster frames drawn."),
-        "ps2809");
+        "ps2809"));
 
     /// <summary>PS2810 warning: Subsetting failed; font embedded in full.</summary>
-    public static readonly DiagnosticDescriptor SubsettingFailed2 = new(
+    public static DiagnosticDescriptor SubsettingFailed2 => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2810"),
         "SubsettingFailed2",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Subsetting failed; font embedded in full."),
-        "ps2810");
+        "ps2810"));
 
     /// <summary>PS2811 info: The XPS option {option} is not written by this version.</summary>
-    public static readonly DiagnosticDescriptor XpsFeatureNotWritten = new(
+    public static DiagnosticDescriptor XpsFeatureNotWritten => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2811"),
         "XpsFeatureNotWritten",
         DiagnosticSeverity.Info,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("The XPS option {option} is not written by this version."),
-        "ps2811");
+        "ps2811"));
+
+    // The first of several threads wins, so that a descriptor stays one object.
+    private static DiagnosticDescriptor Publish(ref DiagnosticDescriptor? location, DiagnosticDescriptor created)
+    {
+        return Interlocked.CompareExchange(ref location, created, null) ?? created;
+    }
 }

@@ -12,7 +12,7 @@ namespace PowerSharp.Rendering.Text;
 /// Estimates how much text a placeholder holds by laying out sample text in it, with its fonts, size, insets and spacing (FR-AIX-120). Pass it to
 /// <see cref="TemplateViewBuilder.DescribeTemplate"/>.
 /// </summary>
-/// <param name="options">The fonts, or <see langword="null"/> for those of the system.</param>
+/// <param name="options">The fonts, or <see langword="null"/> for those that the presentation was loaded with (<see cref="LoadOptions.Fonts"/>).</param>
 /// <example><code>TemplateView view = presentation.DescribeTemplate(new LayoutCapacityEstimator());</code></example>
 public sealed class LayoutCapacityEstimator(MeasureOptions? options = null) : IPlaceholderCapacityEstimator
 {

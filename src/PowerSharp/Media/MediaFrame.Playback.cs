@@ -14,6 +14,7 @@ public abstract partial class MediaFrame
     /// <exception cref="ArgumentNullException">The value is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException">The value is not valid, or a sound is to fill the screen.</exception>
     /// <exception cref="InvalidOperationException">The presentation has no timing service, or the frame is in no presentation.</exception>
+    /// <remarks>Maps to <c>p:cMediaNode</c> (ECMA-376 Part 1, PresentationML).</remarks>
     public MediaPlayback Playback
     {
         get => Presentation?.MediaTimingService is { } service ? service.GetPlayback(this) : MediaPlayback.Default;

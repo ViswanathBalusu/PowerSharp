@@ -14,25 +14,36 @@ namespace PowerSharp.AgentInterface;
 /// </remarks>
 internal sealed class RefScopeSet
 {
-    private readonly ElementRef[] _targets;
+    // The scopes that are named as a whole, such as the slides of a batch: there can be thousands, and every element is looked up.
+    private readonly HashSet<RefScope> _whole = [];
+
+    // The elements inside a scope.
+    private readonly List<ElementRef> _elements = [];
 
     // The IDs of the slides of the sections that the set names; null when it names none.
     private readonly HashSet<uint>? _sectionSlides;
+
+    private readonly bool _isDeck;
 
     /// <summary>Creates a set.</summary>
     /// <param name="presentation">The presentation the refs address.</param>
     /// <param name="targets">The refs, none of them <see langword="null"/>.</param>
     internal RefScopeSet(Presentation presentation, IReadOnlyList<ElementRef> targets)
     {
-        _targets = new ElementRef[targets.Count];
-        for (int i = 0; i < _targets.Length; i++)
+        foreach (ElementRef target in targets)
         {
-            ElementRef item = targets[i];
-            _targets[i] = item.WithRange(null);
-            if (item.Scope.Kind == RefScopeKind.Section && item.Steps.Count == 0)
+            if (target.Steps.Count > 0)
+            {
+                _elements.Add(target.WithRange(null));
+                continue;
+            }
+
+            _ = _whole.Add(target.Scope);
+            _isDeck |= target.Scope.Kind == RefScopeKind.Deck;
+            if (target.Scope.Kind == RefScopeKind.Section)
             {
                 _sectionSlides ??= [];
-                AddSectionSlides(presentation, item.Scope.Id, _sectionSlides);
+                AddSectionSlides(presentation, target.Scope.Id, _sectionSlides);
             }
         }
     }
@@ -42,7 +53,12 @@ internal sealed class RefScopeSet
     /// <returns><see langword="true"/> when a ref of the set addresses the element or an ancestor of it.</returns>
     internal bool Contains(ElementRef reference)
     {
-        foreach (ElementRef target in _targets)
+        if (IsInWholeScope(reference.Scope))
+        {
+            return true;
+        }
+
+        foreach (ElementRef target in _elements)
         {
             if (IsWithin(reference, target))
             {
@@ -58,7 +74,12 @@ internal sealed class RefScopeSet
     /// <returns><see langword="true"/> when a ref of the set addresses the element, an ancestor of it or something below it.</returns>
     internal bool Touches(ElementRef reference)
     {
-        foreach (ElementRef target in _targets)
+        if (IsInWholeScope(reference.Scope) || (reference.Steps.Count == 0 && HoldsWholeScope(reference.Scope)))
+        {
+            return true;
+        }
+
+        foreach (ElementRef target in _elements)
         {
             if (IsWithin(reference, target) || IsWithin(target, reference))
             {
@@ -67,6 +88,22 @@ internal sealed class RefScopeSet
         }
 
         return InScopedSection(reference);
+    }
+
+    // Whether a scope that is named as a whole covers all of another one: the deck covers everything, and a slide its notes.
+    private bool IsInWholeScope(RefScope scope)
+    {
+        return _isDeck || _whole.Contains(scope) || (scope.Kind == RefScopeKind.Notes && _whole.Contains(RefScope.Slide(scope.Id)));
+    }
+
+    private bool HoldsWholeScope(RefScope scope)
+    {
+        return scope.Kind switch
+        {
+            RefScopeKind.Deck => _whole.Count > 0,
+            RefScopeKind.Slide => _whole.Contains(RefScope.Notes(scope.Id)),
+            _ => false,
+        };
     }
 
     // Whether outer addresses inner or one of its ancestors: the deck holds everything, a slide holds its notes, and otherwise the

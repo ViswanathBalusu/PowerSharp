@@ -245,6 +245,12 @@ public sealed class DryRunSaveTests
         ["setLanguage"] = """{ "op": "setLanguage", "target": "@Text", "language": "de-DE" }""",
         ["tagLanguages"] = """{ "op": "setText", "target": "@Text", "text": "Der Umsatz ist in diesem Jahr gestiegen, und die Kosten sind nicht gewachsen." }, { "op": "tagLanguages", "target": "@Text" }""",
         ["applyTypography"] = """{ "op": "setText", "target": "@Text", "text": "Revenue 'grew' in 2025..." }, { "op": "applyTypography", "target": "@Text" }""",
+        ["insertMath"] = """{ "op": "insertMath", "target": "@Text", "latex": "E=mc^2" }""",
+        ["setMath"] = """{ "op": "insertMath", "target": "@Text", "latex": "E=mc^2", "as": "eq" }, { "op": "setMath", "target": "$eq", "latex": "a+b" }""",
+        ["deleteMath"] = """{ "op": "insertMath", "target": "@Text", "latex": "E=mc^2", "as": "eq" }, { "op": "deleteMath", "target": "$eq" }""",
+        ["setMathFormat"] = """{ "op": "insertMath", "target": "@Text", "latex": "E=mc^2", "as": "eq" }, { "op": "setMathFormat", "target": "$eq", "size": 30 }""",
+        ["convertLatexText"] = """{ "op": "setText", "target": "@Text", "text": "Energy $E=mc^2$ of mass" }, { "op": "convertLatexText", "target": "@Text" }""",
+        ["convertMathToText"] = """{ "op": "insertMath", "target": "@Text", "latex": "E=mc^2", "as": "eq" }, { "op": "convertMathToText", "target": "$eq" }""",
         ["setLocks"] = """{ "op": "setLocks", "target": "@A", "locks": { "move": true } }""",
         ["setMediaBookmarks"] = """{ "op": "setMediaBookmarks", "target": "@Sound", "bookmarks": [ { "name": "Start", "time": 100 } ] }""",
         ["setMediaPlayback"] = """{ "op": "setMediaPlayback", "target": "@Sound", "loop": true }""",
@@ -296,12 +302,32 @@ public sealed class DryRunSaveTests
         ["removeUnusedMedia"] = """{ "op": "deleteElement", "targets": [ "@Photo" ] }, { "op": "removeUnusedMedia" }""",
         ["fitText"] = """{ "op": "fitText", "target": "@Text" }""",
         ["splitCell"] = """{ "op": "splitCell", "target": "@Table/cell:r0c0", "columns": 2 }""",
+        ["setPassword"] = """{ "op": "setPassword", "secretRef": "deck" }""",
+        ["removePassword"] = """{ "op": "setPassword", "secretRef": "deck" }, { "op": "removePassword" }""",
+        ["setWriteProtection"] = """{ "op": "setWriteProtection", "secretRef": "deck" }""",
+        ["removeWriteProtection"] = """{ "op": "setWriteProtection", "secretRef": "deck" }, { "op": "removeWriteProtection" }""",
+        ["setReadOnlyRecommended"] = """{ "op": "setReadOnlyRecommended", "value": true }""",
+        ["setMarkedAsFinal"] = """{ "op": "setMarkedAsFinal", "value": true }""",
+        ["setSensitivityLabel"] = """{ "op": "setSensitivityLabel", "labelId": "11111111-2222-3333-4444-555555555555", "siteId": "66666666-7777-8888-9999-aaaaaaaaaaaa" }""",
+        ["removeSensitivityLabel"] = """{ "op": "setSensitivityLabel", "labelId": "11111111-2222-3333-4444-555555555555", "siteId": "66666666-7777-8888-9999-aaaaaaaaaaaa" }, { "op": "setSensitivityLabel", "labelId": "22222222-2222-3333-4444-555555555555", "siteId": "77777777-7777-8888-9999-aaaaaaaaaaaa" }, { "op": "removeSensitivityLabel", "labelId": "11111111-2222-3333-4444-555555555555" }""",
+        ["signPresentation"] = """{ "op": "signPresentation", "certificateRef": "rsa" }""",
+        ["removeSignatures"] = """{ "op": "signPresentation", "certificateRef": "rsa" }, { "op": "removeSignatures", "all": true }""",
+        ["verifySignatures"] = """{ "op": "verifySignatures" }""",
+        ["describeMacros"] = """{ "op": "describeMacros" }""",
+        ["analyzeMacros"] = """{ "op": "analyzeMacros" }""",
+        ["getMacroSource"] = """{ "op": "getMacroSource", "module": "Helpers" }""",
+        ["setMacroSource"] = """{ "op": "setMacroSource", "module": "Helpers", "source": "Sub Tidy()\nEnd Sub\n" }""",
+        ["removeModule"] = """{ "op": "removeModule", "module": "Helpers" }""",
+        ["removeVbaProject"] = """{ "op": "removeVbaProject" }, { "op": "removeModule", "module": "Helpers" }""",
+        ["setMacroReference"] = """{ "op": "setMacroReference", "name": "stdole", "libId": "*\\G{00020430-0000-0000-C000-000000000046}#2.0#0#stdole2.tlb#OLE Automation" }, { "op": "removeModule", "module": "Helpers" }""",
+        ["removeMacroReference"] = """{ "op": "removeMacroReference", "name": "stdole" }""",
         ["splitParagraph"] = """{ "op": "splitParagraph", "target": "@Text/text/para:0@3..3" }""",
     };
 
     // No layout of the library with a definition has a shape for a picture yet, so this operation can only be refused. The font operations need the rendering
-    // package or an embedded font; FontOperationMatrixTests covers them there.
-    internal static readonly HashSet<string> Refused = new(StringComparer.Ordinal) { "setSmartArtNodePicture", "compressImages", "refreshSvgFallbacks", "importSlides", "embedFont", "removeEmbeddedFont", "compressEmbeddedFonts", "fitText" };
+    // package or an embedded font; FontOperationMatrixTests covers them there. The deck has no macros and the host no secret and no certificate, since what they write is new in each save;
+    // MacroOperationsTests, PasswordOperationsTests and SignatureOperationsTests cover those.
+    internal static readonly HashSet<string> Refused = new(StringComparer.Ordinal) { "setSmartArtNodePicture", "compressImages", "refreshSvgFallbacks", "importSlides", "embedFont", "removeEmbeddedFont", "compressEmbeddedFonts", "fitText", "setPassword", "removePassword", "setWriteProtection", "removeWriteProtection", "signPresentation", "removeSignatures", "getMacroSource", "setMacroSource", "removeModule", "removeVbaProject", "setMacroReference", "removeMacroReference" };
 
     private static readonly Lazy<byte[]> s_package = new(Package);
 

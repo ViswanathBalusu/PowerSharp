@@ -212,6 +212,20 @@ public sealed class PartNameAllocatorTests
         Assert.AreEqual("/ppt/commentAuthors.xml", allocator.Allocate(PartKind.CommentAuthors).Value);
     }
 
+    /// <summary>In a damaged file a part that nothing knows can have the name.</summary>
+    [TestMethod]
+    [Requirement("NFR-NFR-153")]
+    public void AllocateFixedOrNumbered_ATakenName_GivesTheNextNumber()
+    {
+        var allocator = new PartNameAllocator();
+        allocator.Reserve(N("/ppt/viewProps.xml"));
+        allocator.Reserve(N("/ppt/viewProps2.xml"));
+
+        Assert.AreEqual("/ppt/viewProps3.xml", allocator.AllocateFixedOrNumbered(PartKind.ViewProperties).Value);
+        Assert.AreEqual("/ppt/presProps.xml", allocator.AllocateFixedOrNumbered(PartKind.PresentationProperties).Value);
+        Assert.ThrowsExactly<ArgumentException>(() => allocator.AllocateFixedOrNumbered(PartKind.Slide));
+    }
+
     [TestMethod]
     public void Allocate_AKindWhoseNameIsNotGenerated_IsRefused()
     {

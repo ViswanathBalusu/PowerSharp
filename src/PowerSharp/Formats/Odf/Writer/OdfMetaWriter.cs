@@ -8,6 +8,7 @@ using System.Reflection;
 using System.Security;
 using System.Text;
 using System.Xml;
+using PowerSharp.Formats.Odf.Media;
 using PowerSharp.Formats.Odf.Values;
 using PowerSharp.Formats.Odf.Xml;
 using PowerSharp.Primitives.Operations;
@@ -24,7 +25,8 @@ namespace PowerSharp.Formats.Odf.Writer;
 /// <c>;</c> and <c>,</c>, trimmed, and written as one <c>meta:keyword</c> each (empty parts are dropped); the creator is <c>meta:initial-creator</c> and the
 /// user who last modified the presentation <c>dc:creator</c>; the dates are <c>meta:creation-date</c>, <c>dc:date</c> and <c>meta:print-date</c>, in
 /// <c>xsd:dateTime</c> with the offset the model value has (<c>Z</c> for UTC) and as many fraction digits as the value needs; the template name is
-/// <c>meta:template</c> with <c>xlink:href</c> and <c>xlink:title</c> both holding it; the revision is <c>meta:editing-cycles</c> (only when it is a
+/// <c>meta:template</c> with <c>xlink:href</c> and <c>xlink:title</c> both holding it, but the address of the file that the presentation was read from (<see cref="OdfTemplateLink"/>), which can
+/// be empty, stays while the name is the same; the revision is <c>meta:editing-cycles</c> (only when it is a
 /// non-negative integer) and the total editing time <c>meta:editing-duration</c> (<c>PT&lt;n&gt;S</c>, never negative); the language is <c>dc:language</c>;
 /// <c>meta:generator</c> is <c>PowerSharp/&lt;version&gt;</c> (<see cref="Generator"/>). Keywords, dates and the like are written in the order of the
 /// schema of ODF Part 3 section 3.1, which is also the order of the sentence above, so that equal properties give equal bytes.
@@ -68,8 +70,9 @@ internal static class OdfMetaWriter
     /// <param name="profile">The target profile: it decides which preserved elements are written and receives the omissions.</param>
     /// <param name="scope">The operation scope: limits and diagnostics.</param>
     /// <param name="generator">The <c>meta:generator</c>, or <see langword="null"/> for <see cref="Generator"/>.</param>
-    /// <exception cref="ArgumentNullException">An argument other than <paramref name="generator"/> is <see langword="null"/>.</exception>
-    public static void Write(XmlWriter xml, DocumentProperties properties, OdfTargetProfile profile, OperationScope scope, string? generator = null)
+    /// <param name="source">The template that the file of the presentation names, or <see langword="null"/>. Its address counts while the properties have its name.</param>
+    /// <exception cref="ArgumentNullException">An argument other than <paramref name="generator"/> and <paramref name="source"/> is <see langword="null"/>.</exception>
+    public static void Write(XmlWriter xml, DocumentProperties properties, OdfTargetProfile profile, OperationScope scope, string? generator = null, OdfTemplateLink? source = null)
     {
         ArgumentNullException.ThrowIfNull(xml);
         ArgumentNullException.ThrowIfNull(properties);
@@ -89,7 +92,7 @@ internal static class OdfMetaWriter
         Date(xml, OdfNamespace.Meta, "creation-date", core.Created);
         Date(xml, OdfNamespace.Dc, "date", core.Modified);
         Date(xml, OdfNamespace.Meta, "print-date", core.LastPrinted);
-        WriteTemplate(xml, extended.Template);
+        WriteTemplate(xml, extended.Template, source, profile.IsFlat);
         Text(xml, OdfNamespace.Dc, "language", core.Language);
         WriteRevision(xml, core.Revision, profile);
         if (extended.TotalEditingTime is { } editing)
@@ -246,7 +249,7 @@ internal static class OdfMetaWriter
         }
     }
 
-    private static void WriteTemplate(XmlWriter xml, string? template)
+    private static void WriteTemplate(XmlWriter xml, string? template, OdfTemplateLink? source, bool isFlat)
     {
         if (template is null)
         {
@@ -254,10 +257,13 @@ internal static class OdfMetaWriter
         }
 
         string safe = XmlSafe(template);
+        string address = source?.Name != template ? safe
+            : source.Target is { } target ? XmlSafe(OdfDocumentContent.GetReference(target, isFlat))
+            : source.Address;
         MasterPageWriter.Start(xml, OdfNamespace.Meta, "template");
         MasterPageWriter.Attribute(xml, OdfNamespace.Xlink, "type", "simple");
         MasterPageWriter.Attribute(xml, OdfNamespace.Xlink, "actuate", "onRequest");
-        MasterPageWriter.Attribute(xml, OdfNamespace.Xlink, "href", safe);
+        MasterPageWriter.Attribute(xml, OdfNamespace.Xlink, "href", address);
         MasterPageWriter.Attribute(xml, OdfNamespace.Xlink, "title", safe);
         xml.WriteEndElement();
     }

@@ -73,7 +73,7 @@ jobs:
       fail-fast: false
       matrix:
         rid: [win-x86, win-arm64, osx-x64]
-        part: [conformance, core, export, rendering, tools]
+        part: [conformance, core, export, fuzz, rendering, tools]
         include:
           - rid: win-x86
             os: windows-latest
@@ -224,7 +224,7 @@ jobs:
       fail-fast: false
       matrix:
         rid: [linux-musl-x64, linux-musl-arm64]
-        part: [conformance, core, export, rendering, tools]
+        part: [conformance, core, export, fuzz, rendering, tools]
         include:
           - rid: linux-musl-x64
             os: ubuntu-latest
@@ -839,7 +839,7 @@ jobs:
         run: |
           export POWERSHARP_VERAPDF="$PWD/artifacts/verapdf/verapdf"
           export POWERSHARP_VERAPDF_REPORTS="$PWD/artifacts/verapdf/reports"
-          bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Conformance -c Release --filter "FullyQualifiedName~PowerSharp.Conformance.Pdf.VeraPdfTests|FullyQualifiedName~PowerSharp.Conformance.Pdf.PdfUaTests|FullyQualifiedName~PowerSharp.Conformance.Pdf.PadesValidationTests"
+          bash eng/ci/annotate.sh dotnet test --project tests/PowerSharp.Conformance -c Release --filter "FullyQualifiedName~PowerSharp.Conformance.Pdf.VeraPdfTests|FullyQualifiedName~PowerSharp.Conformance.Pdf.PdfUaTests|FullyQualifiedName~PowerSharp.Conformance.Pdf.PadesValidationTests|FullyQualifiedName~ConversionMatrixTests.PdfOfEveryInput_PassesVeraPdf"
       - name: Upload the veraPDF reports
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -1171,7 +1171,7 @@ jobs:
       - name: Open the outputs in PowerPoint
         run: |
           $env:POWERSHARP_REFERENCE_RENDER = "$PWD\tools\reference-render\bin\Release\net10.0\powersharp-reference-render.dll"
-          dotnet test --project tests/PowerSharp.Conformance -c Release --results-directory artifacts/powerpoint --report-trx --filter "FullyQualifiedName~PowerSharp.Conformance.RoundTrip.PowerPointOpenCheckTests"
+          dotnet test --project tests/PowerSharp.Conformance -c Release --results-directory artifacts/powerpoint --report-trx --filter "FullyQualifiedName~PowerSharp.Conformance.RoundTrip.PowerPointOpenCheckTests|FullyQualifiedName~MergeAcceptanceTests.EveryMerge_OpensInPowerPoint"
       # The dashboard does not wait for this job, because the runner can be off; the summary of the run has the result.
       - name: Write the summary
         if: ${{ !cancelled() }}
@@ -1193,6 +1193,40 @@ jobs:
             artifacts/powerpoint/**/*.sarif
             artifacts/powerpoint/**/*.trx
           if-no-files-found: warn
+
+  # The long forms of the reliability suites (T35.10.03 to T35.10.05, spec 35 NFR-NFR-152, 153, 155): reads by eight threads for ten minutes, cancellations on the
+  # deck of size class L, and 1,500 damaged decks for each seed. The short forms run in every leg with the other tests; these would not fit into the time of a leg.
+  reliability:
+    name: reliability (${{ matrix.suite }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: robustness
+            project: PowerSharp.Conformance
+            tests: PowerSharp.Conformance.Robustness
+          - suite: reliability
+            project: PowerSharp.Integration.Tests
+            tests: PowerSharp.Integration.Tests.Reliability
+    env:
+      POWERSHARP_RELIABILITY: "1"
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the .NET SDK
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - name: Run the long forms
+        env:
+          PROJECT: ${{ matrix.project }}
+          TESTS: ${{ matrix.tests }}
+        run: bash eng/ci/annotate.sh dotnet test --project "tests/$PROJECT" -c Release --filter "FullyQualifiedName~$TESTS"
 
   # The benchmarks at the sizes of their budgets (T17.28.01, spec 17 TR-CHR-033). The tests of shapes and of formatting (T09.24.01, T10.24.02) fail when a budget is exceeded, the others only write their times. The artifacts of the nights are the trend.
   # The sizes and allocations of the SVG, EMF, PDF and XPS exports are the same on every runner, so they fail the night when they grow by more than 10% since the night before (T29.17.01, TR-SVG-013, T27.25.01, T28.13.01).
@@ -1701,7 +1735,7 @@ jobs:
   # (ScheduledFailureWorkflowTests).
   report-failures:
     name: report failures
-    needs: [test, test-musl, test-arm, fuzz-pptx-reader, fuzz-imaging, verapdf, libreoffice, svg-browsers, web-browsers, player-performance, export-viewers, powerpoint, benchmarks, harness-benchmarks, startup-benchmarks, clean-build, performance, trend-store, dashboard]
+    needs: [test, test-musl, test-arm, fuzz-pptx-reader, fuzz-imaging, verapdf, libreoffice, svg-browsers, web-browsers, player-performance, export-viewers, powerpoint, reliability, benchmarks, harness-benchmarks, startup-benchmarks, clean-build, performance, trend-store, dashboard]
     if: ${{ !cancelled() && github.event_name == 'schedule' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15

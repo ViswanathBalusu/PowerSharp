@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading;
 
 namespace PowerSharp.AgentInterface.Operations.Importing;
 
@@ -14,7 +15,7 @@ internal sealed class ImportOperationModule : IOperationModule
     {
     }
 
-    internal static ImportOperationModule Instance { get; } = new();
+    internal static ImportOperationModule Instance => LazyInitializer.EnsureInitialized(ref field, static () => new ImportOperationModule());
 
     public string Name => "PowerSharp.Importing";
 

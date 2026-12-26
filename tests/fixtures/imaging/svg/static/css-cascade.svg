@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+<style><![CDATA[ rect{fill:#c33} .b{fill:#36c;stroke:#000;stroke-width:2} #c{fill:#383} g > rect.d{fill:#a60} rect[width="17"]{stroke:#f0f;stroke-width:3} * {stroke-linejoin:round} ]]></style>
+  <rect x="5" y="5" width="25" height="25" fill="#000"/><rect class="b" x="38" y="5" width="25" height="25"/><rect id="c" class="b" x="70" y="5" width="25" height="25"/>
+  <g color="#088"><rect class="d" x="5" y="38" width="25" height="25"/><rect style="fill:currentColor" x="38" y="38" width="25" height="25"/><rect x="72" y="38" width="17" height="25"/></g>
+  <rect x="5" y="72" width="90" height="22" style="fill:rgb(20%,60%,80%);stroke:hsl(300,50%,40%);stroke-width:4"/>
+</svg>

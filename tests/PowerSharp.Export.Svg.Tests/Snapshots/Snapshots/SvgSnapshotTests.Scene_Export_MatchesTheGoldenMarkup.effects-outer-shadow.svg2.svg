@@ -30,7 +30,7 @@
 <feMergeNode in="SourceGraphic" />
 </feMerge>
 </filter>
-<image id="im1" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:4A2AC5EF4C9D83BAE81A403FC5AF54868F74E8D8F58500CFF38B12C8598A18BC" />
+<image id="im1" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:ADAB35A1DB1A1131925144C422ACF2565511D0A9E47EC09647FC21CB713542D5" />
 <image id="im2" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:CBC0E75369454454B52438D1896E28DD2C0EDE4488405A20D9857394865FF2B2" />
 </defs>
 <g aria-hidden="true">

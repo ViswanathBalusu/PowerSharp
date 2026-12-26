@@ -17,15 +17,15 @@ internal sealed class TextReadTool : Tool<TargetArguments>
         "target": { "type": "string", "description": "Ref of a shape, a table cell or a text, such as slide:256/shape:4." }
         """;
 
-    private static readonly ToolDefinition s_layout = new(
+    private static readonly Lazy<ToolDefinition> s_layout = new(static () => new ToolDefinition(
         "explain_text_layout",
         "Explain text layout",
         "Tells how a text is laid out: its lines, what does not fit, the autofit and the fonts used. Use it when text overflows. Example: {\"target\":\"slide:256/shape:4\"}",
         ToolSchemas.Input(ToolSchemas.DeckProperty + "," + TargetProperty, "\"target\""),
         ToolSchemas.Output("\"ref\": { \"type\": \"string\", \"description\": \"Ref of the text.\" }", string.Empty),
-        ToolAnnotations.Reads);
+        ToolAnnotations.Reads));
 
-    private static readonly ToolDefinition s_measure = new(
+    private static readonly Lazy<ToolDefinition> s_measure = new(static () => new ToolDefinition(
         "measure_text",
         "Measure text",
         "Measures where a text is on the slide, in points, and whether it fits its shape. Example: {\"target\":\"slide:256/shape:4\"}",
@@ -39,9 +39,9 @@ internal sealed class TextReadTool : Tool<TargetArguments>
             "paragraphs": { "type": "array", "items": { "type": "object" }, "description": "The paragraphs with their lines, runs and bounds." }
             """,
             "\"ref\",\"fits\""),
-        ToolAnnotations.Reads);
+        ToolAnnotations.Reads));
 
-    private static readonly ToolDefinition s_formatting = new(
+    private static readonly Lazy<ToolDefinition> s_formatting = new(static () => new ToolDefinition(
         "explain_formatting",
         "Explain formatting",
         "Tells for each formatting value of a run, a paragraph or a text where it comes from: the run, the shape, the layout, the master or the theme. Example: {\"target\":\"slide:256/shape:4/text/para:0/run:0\"}",
@@ -54,7 +54,7 @@ internal sealed class TextReadTool : Tool<TargetArguments>
             "properties": { "type": "array", "items": { "type": "object" }, "description": "The effective values with their sources." }
             """,
             "\"ref\",\"properties\""),
-        ToolAnnotations.Reads);
+        ToolAnnotations.Reads));
 
     private readonly Func<Presentation, string, int, CancellationToken, string> _read;
     private readonly TrimmableList[] _lists;
@@ -69,7 +69,7 @@ internal sealed class TextReadTool : Tool<TargetArguments>
     internal static TextReadTool Layout(ToolsetOptions options)
     {
         return new TextReadTool(
-            s_layout,
+            s_layout.Value,
             options,
             static (presentation, target, maxTokens, cancellationToken) => TextLayoutReads.ExplainTextLayout(presentation, target, null, maxTokens, cancellationToken));
     }
@@ -77,7 +77,7 @@ internal sealed class TextReadTool : Tool<TargetArguments>
     internal static TextReadTool Measure(ToolsetOptions options)
     {
         return new TextReadTool(
-            s_measure,
+            s_measure.Value,
             options,
             static (presentation, target, _, cancellationToken) => TextLayoutReads.MeasureText(presentation, target, null, cancellationToken),
             TrimmableList.Plain("paragraphs"));
@@ -86,7 +86,7 @@ internal sealed class TextReadTool : Tool<TargetArguments>
     internal static TextReadTool Formatting(ToolsetOptions options)
     {
         return new TextReadTool(
-            s_formatting,
+            s_formatting.Value,
             options,
             static (presentation, target, _, _) => presentation.ExplainFormatting(ResolveRef(presentation, target, "/target").Ref),
             TrimmableList.Plain("properties"));

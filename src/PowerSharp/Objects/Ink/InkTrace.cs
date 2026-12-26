@@ -40,6 +40,7 @@ public sealed record InkTrace(string? Id, InkBrush Brush, IReadOnlyList<InkPoint
     private readonly TimeSpan? _duration = RequireDuration(Duration, nameof(Duration));
 
     /// <summary>Gets the brush the trace is drawn with; never <see langword="null"/>.</summary>
+    /// <remarks>Maps to <c>inkml:trace@brushRef</c> (W3C InkML).</remarks>
     public InkBrush Brush
     {
         get => _brush;
@@ -47,6 +48,7 @@ public sealed record InkTrace(string? Id, InkBrush Brush, IReadOnlyList<InkPoint
     }
 
     /// <summary>Gets the points of the trace in order; at least one, read-only.</summary>
+    /// <remarks>Maps to <c>inkml:trace</c> (W3C InkML).</remarks>
     public IReadOnlyList<InkPoint> Points
     {
         get => _points;
@@ -54,6 +56,7 @@ public sealed record InkTrace(string? Id, InkBrush Brush, IReadOnlyList<InkPoint
     }
 
     /// <summary>Gets the duration of the trace, or <see langword="null"/> when it is not timed; not negative.</summary>
+    /// <remarks>Maps to <c>inkml:trace@duration</c> (W3C InkML).</remarks>
     public TimeSpan? Duration
     {
         get => _duration;

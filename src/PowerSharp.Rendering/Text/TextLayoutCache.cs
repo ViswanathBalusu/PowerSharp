@@ -22,10 +22,13 @@ internal sealed class TextLayoutCache
 {
     internal const int DefaultMaxEntries = 4096;
 
+    private const int MaxLineFormats = 64;
+
     private readonly Lock _gate = new();
     private readonly int _maxEntries;
     private readonly Dictionary<Key, LinkedListNode<(Key Key, TextLayout Layout)>> _table = [];
     private readonly LinkedList<(Key Key, TextLayout Layout)> _order = new();
+    private readonly Dictionary<Key, LineLayouts> _lines = [];
     private readonly TextCacheMetrics _metrics = new(TextCacheMetrics.Layouts);
 
     internal TextLayoutCache(int maxEntries = DefaultMaxEntries)
@@ -83,10 +86,51 @@ internal sealed class TextLayoutCache
         return layout;
     }
 
+    /// <summary>Gets the layouts of texts on one line that differ only in their characters.</summary>
+    /// <param name="input">An input with one paragraph of one text.</param>
+    /// <param name="fonts">The provider of the fonts.</param>
+    /// <param name="options">The options.</param>
+    /// <returns>The layouts, or <see langword="null"/> when texts with this formatting need <see cref="GetOrLayout"/>.</returns>
+    internal LineLayouts? GetLines(TextLayoutInput input, IFontProvider fonts, TextLayoutOptions options)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        ArgumentNullException.ThrowIfNull(fonts);
+        ArgumentNullException.ThrowIfNull(options);
+        if (LineLayouter.Create(input, fonts, options) is not { } layouter)
+        {
+            return null;
+        }
+
+        // The characters are no part of what the texts have in common.
+        LayoutParagraph line = input.Paragraphs[0];
+        var key = new Key(input with { Paragraphs = [line with { Inlines = [new LayoutInline.Text("0", line.Inlines[0].Style, 0, 1)] }] }, fonts, fonts.Version, options);
+        lock (_gate)
+        {
+            if (_lines.TryGetValue(key, out LineLayouts? known))
+            {
+                return known;
+            }
+
+            var lines = new LineLayouts(layouter, _maxEntries, _metrics);
+            if (_maxEntries > 0)
+            {
+                if (_lines.Count >= MaxLineFormats)
+                {
+                    _lines.Clear();
+                }
+
+                _lines.Add(key, lines);
+            }
+
+            return lines;
+        }
+    }
+
     internal void Clear()
     {
         lock (_gate)
         {
+            _lines.Clear();
             _table.Clear();
             _order.Clear();
         }

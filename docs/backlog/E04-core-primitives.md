@@ -682,7 +682,7 @@
 
 #### T04.10.01 — Length, angle and ratio literal parsers
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T04.01.08
 - Spec: FR-CORE-322..324, FR-CORE-341
@@ -692,7 +692,7 @@
 
 #### T04.10.02 — Color literal parser
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T04.10.01, T04.03.03
 - Spec: FR-CORE-325, TR-CORE-014
@@ -702,7 +702,7 @@
 
 #### T04.10.03 — Canonical literal output
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T04.10.02
 - Spec: FR-CORE-214, FR-CORE-328
@@ -712,7 +712,7 @@
 
 #### T04.10.04 — Literal error reporting
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T04.10.02, S38.03
 - Spec: FR-CORE-326
@@ -722,7 +722,7 @@
 
 #### T04.10.05 — JSON converters and primitives schema
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T04.10.03, S38.10
 - Spec: IR-CORE-005, FR-CORE-320, FR-CORE-321
@@ -732,7 +732,7 @@
 
 #### T04.10.06 — DeckView value rendering
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T04.10.03, T38.02.05, T38.02.08
 - Spec: FR-CORE-327, FR-CORE-329
@@ -849,7 +849,7 @@
 
 #### T04.13.02 — Fuzz targets for color resolution and literals
 
-- Status: todo
+- Status: in-progress (color-resolution needs 650,000 more inputs)
 - Estimate: S
 - Depends on: T04.10.02, T36.06.02
 - Spec: TR-CORE-008, FR-CORE-342
@@ -859,7 +859,7 @@
 
 #### T04.13.03 — Linear-time guards
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T04.05.08, T04.10.02
 - Spec: FR-CORE-340

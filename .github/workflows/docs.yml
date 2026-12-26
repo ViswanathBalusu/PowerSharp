@@ -51,6 +51,9 @@ jobs:
       # T35.16.05, NFR-NFR-264: one page per diagnostic, operation error and lint code from the code registry.
       - name: Code catalog pages
         run: bash eng/ci/annotate.sh dotnet run --project tools/DocChecks -c Release -- code-pages
+      # T35.11.02, FR-NFR-111, TR-NFR-009: every mitigation of the threat model links to a requirement and a test that exist.
+      - name: Links of the threat model
+        run: bash eng/ci/annotate.sh dotnet run --project tools/DocChecks -c Release -- threat-model
       # T35.16.03, NFR-NFR-262: the C# blocks of docs/guides and of src/*/README.md are written into a project, and the project is compiled.
       - name: Guide snippets
         run: |

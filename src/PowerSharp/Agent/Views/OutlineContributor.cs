@@ -115,15 +115,19 @@ internal static class OutlineContributor
             }
 
             SlideSize size = node.SlideSize;
+            DeckViewValue width = ValueRendering.LengthOf(size.Width);
+            DeckViewValue height = ValueRendering.LengthOf(size.Height);
+            string preset = PresetToken(size.Preset);
+            string orientation = size.Orientation == SlideOrientation.Portrait ? "portrait" : "landscape";
             _ = builder.Set(
                 s_slideSize,
                 DeckViewValue.FromObject(new DeckViewObject(
                 [
-                    new("widthEmu", DeckViewValue.FromInteger(size.Width.Emu)),
-                    new("heightEmu", DeckViewValue.FromInteger(size.Height.Emu)),
-                    new("preset", DeckViewValue.FromToken(PresetToken(size.Preset))),
-                    new("orientation", DeckViewValue.FromToken(size.Orientation == SlideOrientation.Portrait ? "portrait" : "landscape")),
-                ])));
+                    new("widthEmu", width),
+                    new("heightEmu", height),
+                    new("preset", DeckViewValue.FromToken(preset)),
+                    new("orientation", DeckViewValue.FromToken(orientation)),
+                ])).WithPromptText(width.PromptText + " x " + height.PromptText + " " + preset + " " + orientation));
             _ = builder.Set(s_slideCount, DeckViewValue.FromInteger(node.Slides.Count));
             _ = builder.Set(s_firstSlideNumber, DeckViewValue.FromInteger(node.FirstSlideNumber));
 

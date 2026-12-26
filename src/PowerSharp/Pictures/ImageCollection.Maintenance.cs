@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using PowerSharp.Charts;
 using PowerSharp.Formatting;
 using PowerSharp.Objects;
 using PowerSharp.Primitives.Diagnostics;
@@ -16,7 +17,7 @@ public sealed partial class ImageCollection
 {
     /// <summary>
     /// Makes everything that uses <paramref name="oldImage"/> use <paramref name="newImage"/> instead, as one change of the presentation (FR-IMG-049, spec 14 section 6.2.3): the
-    /// picture frames, the shape, table and background picture fills, the picture bullets of paragraphs, fields and list levels, and the relationships of preserved content.
+    /// picture frames, the shape, table, chart and background picture fills, the picture bullets of paragraphs, fields and list levels, and the relationships of preserved content.
     /// Crops, fill modes, image effects and every other property are kept.
     /// </summary>
     /// <remarks>
@@ -95,18 +96,11 @@ public sealed partial class ImageCollection
                         table.Background = table.Background is { } fill ? ImageHandles.Replace(fill, old, replacement) : null;
                         table.Effects = ImageHandles.Replace(table.Effects, old, replacement);
                         break;
+                    case ImageUsageKind.ShapeFill when usage.Node is ChartFrame chart:
+                        ChartImages.ReplaceAll(chart, old, replacement);
+                        break;
                     case ImageUsageKind.ShapeFill:
-                        var shape = (Shape)usage.Node;
-                        if (ImageUsageTracker.GetFormatFill(shape) is { } formatFill)
-                        {
-                            SetFormatFill(shape, ImageHandles.Replace(formatFill, old, replacement));
-                        }
-
-                        if (ImageUsageTracker.GetFormatEffects(shape) is { } formatEffects)
-                        {
-                            SetFormatEffects(shape, ImageHandles.Replace(formatEffects, old, replacement));
-                        }
-
+                        ReplaceInFormat((Shape)usage.Node, old, replacement);
                         break;
                     case ImageUsageKind.Background:
                         SlideBackground background = ((SlideBase)usage.Node).Background;
@@ -191,6 +185,23 @@ public sealed partial class ImageCollection
             }
 
             return removed;
+        }
+    }
+
+    /// <summary>Replaces an image in the fill and the effects of the formatting of a shape.</summary>
+    /// <param name="shape">The shape.</param>
+    /// <param name="old">A handle of the image to replace.</param>
+    /// <param name="replacement">The handle to use instead.</param>
+    internal static void ReplaceInFormat(Shape shape, ImageReference old, ImageReference replacement)
+    {
+        if (ImageUsageTracker.GetFormatFill(shape) is { } fill)
+        {
+            SetFormatFill(shape, ImageHandles.Replace(fill, old, replacement));
+        }
+
+        if (ImageUsageTracker.GetFormatEffects(shape) is { } effects)
+        {
+            SetFormatEffects(shape, ImageHandles.Replace(effects, old, replacement));
         }
     }
 

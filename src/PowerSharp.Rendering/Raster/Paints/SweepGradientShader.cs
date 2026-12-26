@@ -39,7 +39,7 @@ internal sealed class SweepGradientShader : ISpanShader
         _mapper = mapper;
         _table = table;
         _extend = paint.Extend;
-        _vector = kernels == SimdKernelSet.Vector128;
+        _vector = kernels != SimdKernelSet.Scalar;
         _centerX = paint.Center.X;
         _centerY = paint.Center.Y;
         _start = paint.StartAngle;

@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading;
 
 namespace PowerSharp.AgentInterface.Operations.Formatting;
 
@@ -14,7 +15,7 @@ internal sealed class FormattingOperationModule : IOperationModule
     {
     }
 
-    internal static FormattingOperationModule Instance { get; } = new();
+    internal static FormattingOperationModule Instance => LazyInitializer.EnsureInitialized(ref field, static () => new FormattingOperationModule());
 
     public string Name => "PowerSharp.Formatting";
 

@@ -438,28 +438,40 @@ internal sealed class OdfPackageWriter
     private static void CheckPath(string path, bool directory)
     {
         ArgumentNullException.ThrowIfNull(path);
+        if (FindPathError(path, directory) is { } error)
+        {
+            throw new ArgumentException(error, nameof(path));
+        }
+    }
+
+    /// <summary>Says why a path cannot be one of a package; a damaged document can have such paths.</summary>
+    /// <param name="path">The path.</param>
+    /// <param name="directory">Whether it is the path of a directory, which ends with a slash.</param>
+    /// <returns>The reason, or <see langword="null"/> when the path is valid.</returns>
+    internal static string? FindPathError(string path, bool directory)
+    {
         string what = directory ? "directory" : "file";
         if (path.Length == 0 || path[0] == '/' || path.Contains('\\', StringComparison.Ordinal))
         {
-            throw new ArgumentException("The " + what + " path must be relative, with / as separator.", nameof(path));
+            return "The " + what + " path must be relative, with / as separator.";
         }
 
         if (directory != path.EndsWith('/'))
         {
-            throw new ArgumentException(directory ? "A directory path ends with a slash." : "A file path does not end with a slash.", nameof(path));
+            return directory ? "A directory path ends with a slash." : "A file path does not end with a slash.";
         }
 
         string trimmed = directory ? path[..^1] : path;
         if (trimmed.Length == 0)
         {
-            throw new ArgumentException("The directory path has no name.", nameof(path));
+            return "The directory path has no name.";
         }
 
         foreach (char c in trimmed)
         {
             if (c is < ' ' or '\u007F')
             {
-                throw new ArgumentException("The " + what + " path has a control character.", nameof(path));
+                return "The " + what + " path has a control character.";
             }
         }
 
@@ -467,9 +479,11 @@ internal sealed class OdfPackageWriter
         {
             if (segment.Length == 0 || segment is "." or "..")
             {
-                throw new ArgumentException("The " + what + " path has an empty, '.' or '..' segment.", nameof(path));
+                return "The " + what + " path has an empty, '.' or '..' segment.";
             }
         }
+
+        return null;
     }
 
     private sealed record PartSource(Action<XmlWriter> WriteChildren, IReadOnlyCollection<OdfNamespace>? AlsoDeclare);

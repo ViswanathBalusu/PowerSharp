@@ -6,6 +6,7 @@ using System.Linq;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.RichText;
 using PowerSharp.Shapes;
+using PowerSharp.SmartArt;
 
 namespace PowerSharp;
 
@@ -81,5 +82,9 @@ public sealed partial class SlideLayout
         using var batch = ChangeBatch.Begin(this);
         _ = source.Layouts.DetachItem(this);
         target.Layouts.AttachLast(this);
+        if (ThemeOverride?.Fonts is null)
+        {
+            SmartArtThemeFonts.OnReplaced(this, source.ThemeOrNull?.Fonts, target.ThemeOrNull?.Fonts);
+        }
     }
 }

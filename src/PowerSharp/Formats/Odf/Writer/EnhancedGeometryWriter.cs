@@ -81,8 +81,10 @@ internal static class EnhancedGeometryWriter
         EnhancedGeometryLoss loss = EnhancedGeometryLoss.None;
         if (geometry is PresetGeometry preset)
         {
-            compilation = new Compilation(GuideProgram.ForPreset(preset.Preset), GeometryBody.ForPreset(preset.Preset), preset.Adjustments, width, height, isPreset: true);
-            type = "ooxml-" + PresetShapeTokens.ToToken(preset.Preset);
+            // Nobody knows what an unknown preset looks like; it is drawn as a rectangle, and so it is written.
+            PresetShape shape = preset.Preset == PresetShape.Unknown ? PresetShape.Rectangle : preset.Preset;
+            compilation = new Compilation(GuideProgram.ForPreset(shape), GeometryBody.ForPreset(shape), preset.Adjustments, width, height, isPreset: true);
+            type = "ooxml-" + PresetShapeTokens.ToToken(shape);
         }
         else
         {

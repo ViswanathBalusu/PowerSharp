@@ -50,6 +50,10 @@ internal sealed class ChartReadContext
     private readonly ChartShapePropertiesReader _formats;
     private readonly ListStyleElementReader _listStyles;
     private long _pointsLeft;
+
+    // The element that was read last has no value, so the model has nothing of it.
+    private bool _hasNoValue;
+
     private int _seriesCount;
 
     /// <summary>Initializes the context of one part.</summary>
@@ -142,12 +146,22 @@ internal sealed class ChartReadContext
             }
 
             bool isOnce = !s_repeatable.Contains(name) && !(name == "idx" && parent == "subtotals");
-            if ((isOnce && once.Contains(name)) || !readChild(name))
+            if (isOnce && once.Contains(name))
             {
                 return ChildResult.Unread;
             }
 
-            if (isOnce)
+            _hasNoValue = false;
+            bool isRead = readChild(name);
+            bool isTaken = !_hasNoValue;
+            _hasNoValue = false;
+            if (!isRead)
+            {
+                return ChildResult.Unread;
+            }
+
+            // An element without a value that can be read is not written again. One behind it takes its place now, because it would when the written file is read.
+            if (isOnce && isTaken)
             {
                 once.Add(name);
             }
@@ -264,6 +278,7 @@ internal sealed class ChartReadContext
         }
 
         ReadLeaf(owner);
+        _hasNoValue = value is null;
         return value;
     }
 
@@ -294,7 +309,14 @@ internal sealed class ChartReadContext
         }
 
         ReadLeaf(owner);
+        _hasNoValue = value is null;
         return value;
+    }
+
+    /// <summary>Tells that the element that was just read has no value, so that one of the same name behind it is read in its place.</summary>
+    public void SkipValue()
+    {
+        _hasNoValue = true;
     }
 
     /// <summary>Reads a leaf with a number that cannot be negative.</summary>

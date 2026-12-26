@@ -28,7 +28,7 @@ internal static class TableLayoutRules
     private const long Tolerance = Length.EmuPerPoint / 2;
 
     /// <summary>Makes the rules.</summary>
-    /// <param name="fonts">The fonts, or <see langword="null"/> for those of the system.</param>
+    /// <param name="fonts">The fonts, or <see langword="null"/> for those that the presentation was loaded with (<see cref="LoadOptions.Fonts"/>).</param>
     internal static ILintRule[] Create(IFontProvider? fonts = null)
     {
         return [new OffSlideRule(fonts), new ClippedTextRule(fonts), new NarrowColumnRule()];

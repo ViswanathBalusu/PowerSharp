@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using PowerSharp.Defaults;
+using PowerSharp.SmartArt;
 
 namespace PowerSharp;
 
@@ -102,6 +103,7 @@ public sealed class LayoutCollection : ModelCollection<SlideLayout>
 
         SlideLayout copy = PageCloner.Clone(source);
         AttachAt(index, copy);
+        SmartArtThemeFonts.OnCopied(source, copy);
         return copy;
     }
 

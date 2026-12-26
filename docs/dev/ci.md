@@ -28,6 +28,12 @@ One runner needs too long for all test projects, so the `test` jobs run them in 
 dotnet run tools/Build/Build.cs -- test --part core
 ```
 
+A leg builds only its part and what that refers to; the jobs `build` and `layering` build the whole solution. A test that starts another program of the repository therefore needs a `ProjectReference` to it, with `ReferenceOutputAssembly="false"` when it does not use its types. Without one the program is not there.
+
+No part should need more than about 20 minutes on Windows, the slowest system. The artifact `test-summary-<rid>-<part>` lists the slowest tests. Split a part that has grown: add the filter, its name in `BuildPlan.TestParts` and in the `part` list of `ci.yml` and `nightly.yml`; tests compare all of them.
+
+GitHub has few arm64 Macs, and it cancels a job that gets none within about 50 minutes. So a push starts only three jobs on them: two of `test`, which run three parts one after the other, and one of `aot-smoke`, which does all its parts. They run everything that the legs of the other systems run. Give a new part to one of them in the `include` list of `ci.yml`.
+
 ## Why a run failed
 
 Logs and artifacts need a sign-in on GitHub; annotations do not. So the failed tests of a leg are annotations (`powersharp-eng summarize-trx --annotate`), and the steps run their command through `eng/ci/annotate.sh`, which repeats the error lines of a failed command as an annotation. Read them with:
@@ -45,7 +51,7 @@ The steps of the fuzzing jobs do not do this, because a finding is private until
 
 ## NativeAOT programs
 
-`aot-smoke` has three parts on each Tier 1 RID, because a hosted Mac needs more than 45 minutes for all of them:
+`aot-smoke` has three parts on each Tier 1 RID. Each has a job of its own, except on the Mac, where one job does all three:
 
 | Part | What | Reproduce with |
 |---|---|---|

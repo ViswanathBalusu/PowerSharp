@@ -150,11 +150,11 @@ internal sealed class StrokeRasterizer : IDisposable
                 return;
             }
 
-            source = ThinStrokePolicy.Scale(in source, alphaFactor);
+            source = ThinStrokePolicy.Scale(in source, alphaFactor, context.Simd.Kernels);
             outlineStyle = ThinStyle(style, thinWidth);
         }
 
-        source = context.Layers.ApplyDirectOpacity(in source);
+        source = context.Layers.ApplyDirectOpacity(in source, context.Simd.Kernels);
         if (source.IsTransparent
             || !HandlerGuards.TryGetStrokeBox(context, command, out HandlerGuards.PixelBox box))
         {

@@ -3,10 +3,10 @@
 <title id="title">effects-reflection</title>
 <defs>
 <image id="im1" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:BC26CA66ED88CE923A873FEF15E64AF8EBC6892F493E16463AC0474C8838693E" />
-<image id="im2" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:82D09A8845B48A5A9FFD18B17C94CFFE713DF936CF67DF44BE6C051CE68ED5FC" />
+<image id="im2" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:0B68351D6EE5AC50358E064A09527FC1292556C0C4BC2D14083465E018F2D80D" />
 <image id="im3" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:80DD58C034211E67F497A490C6D822BCBF5AD3D3AE74C76264408DDE13A4DE37" />
 <image id="im4" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:4C3EC138024248429246A43877BBC5F6A042F0A73BBAF037101F416D1DF1D09C" />
-<image id="im5" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:2F9A99BAA32CF16CA078E0CB99E2E835A24EC9599F675EC99333FC3F51912181" />
+<image id="im5" x="0" y="0" width="1" height="1" preserveAspectRatio="none" href="data:image/png;base64,sha256:71942C29306F5B0EABE198221A4ADE7C12B9B26958D3044E4D158E46EC50ACA7" />
 </defs>
 <g aria-hidden="true">
 <rect width="780" height="200" fill="#ffffff" />

@@ -25,15 +25,15 @@ internal static class AgUiJson
     // The arguments of a tool are in a question as the model wrote them, and can nest deeper than the default allows.
     private const int MaxDepth = 1_024;
 
-    private static readonly JsonSerializerOptions s_options = CreateOptions();
+    private static readonly Lazy<JsonSerializerOptions> s_options = new(CreateOptions);
 
-    private static JsonTypeInfo<AgUiEvent> Event { get; } = (JsonTypeInfo<AgUiEvent>)s_options.GetTypeInfo(typeof(AgUiEvent));
+    private static JsonTypeInfo<AgUiEvent> Event => (JsonTypeInfo<AgUiEvent>)s_options.Value.GetTypeInfo(typeof(AgUiEvent));
 
-    private static JsonTypeInfo<ClientState> Client { get; } = (JsonTypeInfo<ClientState>)s_options.GetTypeInfo(typeof(ClientState));
+    private static JsonTypeInfo<ClientState> Client => (JsonTypeInfo<ClientState>)s_options.Value.GetTypeInfo(typeof(ClientState));
 
-    private static JsonTypeInfo<ProblemDocument> Problem { get; } = (JsonTypeInfo<ProblemDocument>)s_options.GetTypeInfo(typeof(ProblemDocument));
+    private static JsonTypeInfo<ProblemDocument> Problem => (JsonTypeInfo<ProblemDocument>)s_options.Value.GetTypeInfo(typeof(ProblemDocument));
 
-    private static JsonTypeInfo<CapabilitiesDocument> Capabilities { get; } = (JsonTypeInfo<CapabilitiesDocument>)s_options.GetTypeInfo(typeof(CapabilitiesDocument));
+    private static JsonTypeInfo<CapabilitiesDocument> Capabilities => (JsonTypeInfo<CapabilitiesDocument>)s_options.Value.GetTypeInfo(typeof(CapabilitiesDocument));
 
     internal static byte[] Write(AgUiEvent item)
     {

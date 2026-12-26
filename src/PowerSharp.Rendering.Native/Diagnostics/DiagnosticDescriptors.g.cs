@@ -5,6 +5,7 @@
 #nullable enable
 
 using System;
+using System.Threading;
 using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Rendering.Native.Diagnostics;
@@ -13,47 +14,53 @@ namespace PowerSharp.Rendering.Native.Diagnostics;
 internal static partial class DiagnosticDescriptors
 {
     /// <summary>PS2601 info: Native library not found or failed to load (probed paths listed); managed backend used.</summary>
-    public static readonly DiagnosticDescriptor NativeLibraryUnavailable = new(
+    public static DiagnosticDescriptor NativeLibraryUnavailable => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2601"),
         "NativeLibraryUnavailable",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Native library not found or failed to load (probed paths listed); managed backend used."),
-        "ps2601");
+        "ps2601"));
 
     /// <summary>PS2602 warning: Native ABI or display-list version mismatch; native disabled.</summary>
-    public static readonly DiagnosticDescriptor NativeVersionMismatch = new(
+    public static DiagnosticDescriptor NativeVersionMismatch => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2602"),
         "NativeVersionMismatch",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.SourceCorruption,
         CompositeFormatTemplate.Parse("Native ABI or display-list version mismatch; native disabled."),
-        "ps2602");
+        "ps2602"));
 
     /// <summary>PS2603 warning: Native context creation failed; managed backend used.</summary>
-    public static readonly DiagnosticDescriptor NativeContextFailed = new(
+    public static DiagnosticDescriptor NativeContextFailed => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2603"),
         "NativeContextFailed",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Native context creation failed; managed backend used."),
-        "ps2603");
+        "ps2603"));
 
     /// <summary>PS2604 warning: Native render failed for a page (status and message); page rendered by the managed backend.</summary>
-    public static readonly DiagnosticDescriptor NativeRenderFallback = new(
+    public static DiagnosticDescriptor NativeRenderFallback => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2604"),
         "NativeRenderFallback",
         DiagnosticSeverity.Warning,
         DiagnosticCategory.MinorFormattingLoss,
         CompositeFormatTemplate.Parse("Native render failed for a page (status and message); page rendered by the managed backend."),
-        "ps2604");
+        "ps2604"));
 
     /// <summary>PS2605 info: Native core not enabled for this RID or CPU by the gate; managed backend used.</summary>
-    public static readonly DiagnosticDescriptor NativeNotEnabledByGate = new(
+    public static DiagnosticDescriptor NativeNotEnabledByGate => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS2605"),
         "NativeNotEnabledByGate",
         DiagnosticSeverity.Info,
         DiagnosticCategory.UnexpectedContent,
         CompositeFormatTemplate.Parse("Native core not enabled for this RID or CPU by the gate; managed backend used."),
-        "ps2605");
+        "ps2605"));
+
+    // The first of several threads wins, so that a descriptor stays one object.
+    private static DiagnosticDescriptor Publish(ref DiagnosticDescriptor? location, DiagnosticDescriptor created)
+    {
+        return Interlocked.CompareExchange(ref location, created, null) ?? created;
+    }
 }

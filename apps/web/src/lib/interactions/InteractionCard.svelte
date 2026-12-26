@@ -13,6 +13,7 @@
   import ExpiryTimer from './ExpiryTimer.svelte';
   import InputForm from './InputForm.svelte';
   import OutlineReview from './OutlineReview.svelte';
+  import { withoutHeading } from './a2uiActions';
   import { validate } from './schema';
   import { fieldsOf } from './schemaForm';
 
@@ -21,6 +22,7 @@
     summary,
     state: deck,
     view,
+    surfaceText,
     isAnswered,
     isSending,
     onanswer,
@@ -30,6 +32,8 @@
     summary: InteractionSummary;
     state: AgentUiState;
     view: DeckView;
+    /** The plain text of the question's surface, when it has come. */
+    surfaceText: string;
     isAnswered: boolean;
     isSending: boolean;
     onanswer: (answer: ResumeEntry) => void;
@@ -90,7 +94,7 @@
     {:else if payload.type === 'choice'}
       <Choice options={payload.options} {disabled} onrespond={respond} />
     {:else if payload.type !== 'input'}
-      <A2uiFallback responseSchema={interaction.responseSchema} {disabled} onrespond={respond} />
+      <A2uiFallback text={withoutHeading(surfaceText, interaction.title, interaction.message ?? null)} responseSchema={interaction.responseSchema} {disabled} onrespond={respond} />
     {:else}
       {@const fields = fieldsOf(interaction.responseSchema)}
       {#if fields !== null}

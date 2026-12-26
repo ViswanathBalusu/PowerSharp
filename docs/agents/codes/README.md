@@ -56,53 +56,53 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS0552](../../reference/codes.md#ps0552) | error | A non-seekable source could not be spooled: temporary files are not allowed and the in-memory limit is {maxInMemoryBytes} bytes. | Allow temporary files in `BlobStoreOptions`, raise `MaxInMemoryBytes`, or pass a seekable stream. |
 | [PS0553](../../reference/codes.md#ps0553) | error | The source {source} changed while the presentation depended on it. | Do not modify, move or truncate the source file or stream until the presentation is disposed, or load with `SourceAccess.CopyToTemp`. |
 | [PS0560](../../reference/codes.md#ps0560) | info | The behaviour {behaviour} is obsolete. | Reserved for runtime notices about obsolete behaviour; follow the migration note that the message names. |
-| [PS0602](../../reference/codes.md#ps0602) | info | A ZIP item name was decoded as code page 437. | _not written yet_ |
-| [PS0603](../../reference/codes.md#ps0603) | warning | A ZIP entry uses a method other than stored, Deflate or Deflate64. | _not written yet_ |
-| [PS0604](../../reference/codes.md#ps0604) | warning | A ZIP entry is encrypted. | _not written yet_ |
-| [PS0605](../../reference/codes.md#ps0605) | error | Spanned or split archive. | _not written yet_ |
-| [PS0606](../../reference/codes.md#ps0606) | warning | An entry's CRC-32 differs from the central directory. | _not written yet_ |
-| [PS0607](../../reference/codes.md#ps0607) | warning | An entry's decompressed size differs from the declared size. | _not written yet_ |
-| [PS0610](../../reference/codes.md#ps0610) | error | End records, central directory or entry ranges are inconsistent. | _not written yet_ |
-| [PS0611](../../reference/codes.md#ps0611) | warning | Entries share or overlap data ranges and were made unreadable. | _not written yet_ |
-| [PS0612](../../reference/codes.md#ps0612) | warning | Several items map to one part name; the first is used. | _not written yet_ |
-| [PS0613](../../reference/codes.md#ps0613) | warning | An item name is not a valid part name and was ignored. | _not written yet_ |
-| [PS0615](../../reference/codes.md#ps0615) | warning | The entry list was rebuilt from local headers. | _not written yet_ |
-| [PS0616](../../reference/codes.md#ps0616) | warning | The final entry is truncated and was dropped. | _not written yet_ |
-| [PS0617](../../reference/codes.md#ps0617) | warning | Local and central headers disagree. | _not written yet_ |
-| [PS0620](../../reference/codes.md#ps0620) | error | Zip64 is needed but Zip64Mode.Never was requested. | _not written yet_ |
-| [PS0621](../../reference/codes.md#ps0621) | warning | A part name is also the folder of other parts. | _not written yet_ |
-| [PS0623](../../reference/codes.md#ps0623) | warning | A part has no content type; one was inferred. | _not written yet_ |
-| [PS0624](../../reference/codes.md#ps0624) | info | A duplicate Default or Override was ignored. | _not written yet_ |
-| [PS0625](../../reference/codes.md#ps0625) | info | An Override names a part that does not exist. | _not written yet_ |
-| [PS0626](../../reference/codes.md#ps0626) | error | [Content_Types].xml is missing or unreadable (warning when recovered). | _not written yet_ |
-| [PS0627](../../reference/codes.md#ps0627) | info | Default@Extension with a dot or uppercase letters. | _not written yet_ |
-| [PS0630](../../reference/codes.md#ps0630) | warning | A duplicate relationship ID was ignored. | _not written yet_ |
-| [PS0631](../../reference/codes.md#ps0631) | warning | TargetMode is neither Internal nor External. | _not written yet_ |
-| [PS0632](../../reference/codes.md#ps0632) | warning | An internal target does not resolve to a valid part name. | _not written yet_ |
-| [PS0633](../../reference/codes.md#ps0633) | info | An internal target part does not exist; the relationship is kept. | _not written yet_ |
-| [PS0634](../../reference/codes.md#ps0634) | info | A relationship type matched a known type only case-insensitively. | _not written yet_ |
-| [PS0635](../../reference/codes.md#ps0635) | info | A relationships part has its own relationships part, which was ignored. | _not written yet_ |
-| [PS0636](../../reference/codes.md#ps0636) | warning | A relationships part has the wrong root element or namespace. | _not written yet_ |
-| [PS0637](../../reference/codes.md#ps0637) | warning | Interleaved pieces are incomplete or inconsistent. | _not written yet_ |
-| [PS0640](../../reference/codes.md#ps0640) | warning | Markup compatibility or a DTD in the core properties part. | _not written yet_ |
-| [PS0650](../../reference/codes.md#ps0650) | warning | An MCE attribute names an undeclared prefix. | _not written yet_ |
-| [PS0651](../../reference/codes.md#ps0651) | error | mc:MustUnderstand names a namespace PowerSharp does not understand. | _not written yet_ |
-| [PS0652](../../reference/codes.md#ps0652) | warning | Malformed mc:AlternateContent. | _not written yet_ |
-| [PS0653](../../reference/codes.md#ps0653) | warning | Content in an unknown, non-ignorable namespace was preserved. | _not written yet_ |
-| [PS0654](../../reference/codes.md#ps0654) | info | A branch of mc:AlternateContent was dropped after an edit. | _not written yet_ |
-| [PS0660](../../reference/codes.md#ps0660) | warning | Content not allowed in Strict was omitted. | _not written yet_ |
-| [PS0670](../../reference/codes.md#ps0670) | info | A CFB header field deviates without preventing reading. | _not written yet_ |
-| [PS0671](../../reference/codes.md#ps0671) | error | A CFB sector chain loops or leaves the file. | _not written yet_ |
-| [PS0672](../../reference/codes.md#ps0672) | info | A CFB directory entry is not reachable from the root. | _not written yet_ |
-| [PS0673](../../reference/codes.md#ps0673) | warning | Two entries in one storage share a name. | _not written yet_ |
-| [PS0674](../../reference/codes.md#ps0674) | warning | A CFB stream's chain is shorter than its size. | _not written yet_ |
-| [PS0675](../../reference/codes.md#ps0675) | info | The file ends inside a sector. | _not written yet_ |
-| [PS0676](../../reference/codes.md#ps0676) | info | The writer switched to version 4 because of size. | _not written yet_ |
-| [PS0680](../../reference/codes.md#ps0680) | warning | The file-name extension contradicts the detected format. | _not written yet_ |
-| [PS0681](../../reference/codes.md#ps0681) | info | A part's declared content type {declared} contradicts its signature {signature}. | _not written yet_ |
-| [PS0690](../../reference/codes.md#ps0690) | warning | An OOXML part uses an encoding other than UTF-8 or UTF-16. | _not written yet_ |
-| [PS0691](../../reference/codes.md#ps0691) | warning | A part declares XML 1.1. | _not written yet_ |
-| [PS0692](../../reference/codes.md#ps0692) | warning | {count} forbidden XML characters were replaced with U+FFFD. | _not written yet_ |
+| [PS0602](../../reference/codes.md#ps0602) | info | A ZIP item name was decoded as code page 437. | Nothing to do. If a file name in the archive looks wrong, make the archive again with a tool that writes UTF-8 names. |
+| [PS0603](../../reference/codes.md#ps0603) | warning | A ZIP entry uses a method other than stored, Deflate or Deflate64. | The part is not read. Pack the file again with Deflate, or open and save it in the program that wrote it. |
+| [PS0604](../../reference/codes.md#ps0604) | warning | A ZIP entry is encrypted. | The part is not read. Remove the encryption of the ZIP archive; a presentation is encrypted as a whole with `setPassword`, not by its entries. |
+| [PS0605](../../reference/codes.md#ps0605) | error | Spanned or split archive. | Join the parts of the archive into one file and load that. |
+| [PS0606](../../reference/codes.md#ps0606) | warning | An entry's CRC-32 differs from the central directory. | The entry is damaged. Compare the slides with the source, and copy the file again if it was damaged on the way. |
+| [PS0607](../../reference/codes.md#ps0607) | warning | An entry's decompressed size differs from the declared size. | The entry is damaged or was changed. Compare the slides with the source, and copy the file again if it was damaged on the way. |
+| [PS0610](../../reference/codes.md#ps0610) | error | End records, central directory or entry ranges are inconsistent. | The archive is damaged and could not be repaired. Copy the file again. |
+| [PS0611](../../reference/codes.md#ps0611) | warning | Entries share or overlap data ranges and were made unreadable. | Treat the file as hostile: ordinary programs never write such entries. Ask the sender for a new file. |
+| [PS0612](../../reference/codes.md#ps0612) | warning | Several items map to one part name; the first is used. | Nothing to do for this deck: the next save writes it correctly. Compare the content of the part that the message names with the source, because only the first item was used. |
+| [PS0613](../../reference/codes.md#ps0613) | warning | An item name is not a valid part name and was ignored. | The item is ignored and a save leaves it out. Nothing to do unless content is missing. |
+| [PS0615](../../reference/codes.md#ps0615) | warning | The entry list was rebuilt from local headers. | Check the deck, because the directory of the archive was lost and the last parts can be missing. Ask for the original file if content is missing. |
+| [PS0616](../../reference/codes.md#ps0616) | warning | The final entry is truncated and was dropped. | The file was cut off. Copy it again; what came through can be saved as a new file. |
+| [PS0617](../../reference/codes.md#ps0617) | warning | Local and central headers disagree. | Nothing to do for this deck: the next save writes it correctly. Check the parts that the message names if the file comes from an unknown source. |
+| [PS0620](../../reference/codes.md#ps0620) | error | Zip64 is needed but Zip64Mode.Never was requested. | Leave out `zip64`, or set it to `ifNecessary`. |
+| [PS0621](../../reference/codes.md#ps0621) | warning | A part name is also the folder of other parts. | Nothing to do unless another program refuses the file; then save it anew. |
+| [PS0623](../../reference/codes.md#ps0623) | warning | A part has no content type; one was inferred. | Nothing to do for this deck: the next save writes it correctly. Correct the program that wrote the file. |
+| [PS0624](../../reference/codes.md#ps0624) | info | A duplicate Default or Override was ignored. | Nothing to do for this deck: the next save writes it correctly. |
+| [PS0625](../../reference/codes.md#ps0625) | info | An Override names a part that does not exist. | Nothing to do for this deck: the next save writes it correctly. |
+| [PS0626](../../reference/codes.md#ps0626) | error | [Content_Types].xml is missing or unreadable (warning when recovered). | Compare the slides with the source when the deck was read, because the types of the parts were inferred. Otherwise copy the file again. |
+| [PS0627](../../reference/codes.md#ps0627) | info | Default@Extension with a dot or uppercase letters. | Nothing to do for this deck: the next save writes it correctly. |
+| [PS0630](../../reference/codes.md#ps0630) | warning | A duplicate relationship ID was ignored. | Nothing to do for this deck: the next save writes it correctly. Check the pictures and links of the part that the message names, because only the first relationship with the ID was used. |
+| [PS0631](../../reference/codes.md#ps0631) | warning | TargetMode is neither Internal nor External. | The relationship was read as internal. Check the link that the message names. |
+| [PS0632](../../reference/codes.md#ps0632) | warning | An internal target does not resolve to a valid part name. | The part behind the relationship was not found. Check the slide or the picture that the message names, and insert it again if it is missing. |
+| [PS0633](../../reference/codes.md#ps0633) | info | An internal target part does not exist; the relationship is kept. | Nothing to do if the content is complete; otherwise insert the missing part again. |
+| [PS0634](../../reference/codes.md#ps0634) | info | A relationship type matched a known type only case-insensitively. | Nothing to do for this deck: the next save writes it correctly. |
+| [PS0635](../../reference/codes.md#ps0635) | info | A relationships part has its own relationships part, which was ignored. | Nothing to do; the part has no meaning and a save leaves it out. |
+| [PS0636](../../reference/codes.md#ps0636) | warning | A relationships part has the wrong root element or namespace. | The relationships of the part were not read. Compare its content with the source. |
+| [PS0637](../../reference/codes.md#ps0637) | warning | Interleaved pieces are incomplete or inconsistent. | Copy the file again, because a part of it is missing. |
+| [PS0640](../../reference/codes.md#ps0640) | warning | Markup compatibility or a DTD in the core properties part. | Nothing to do; check title and author with `setProperties` if they are missing. |
+| [PS0650](../../reference/codes.md#ps0650) | warning | An MCE attribute names an undeclared prefix. | The attribute was ignored. Nothing to do unless content is missing; then correct the program that wrote the file. |
+| [PS0651](../../reference/codes.md#ps0651) | error | mc:MustUnderstand names a namespace PowerSharp does not understand. | Open the file in the program that wrote it and save it without the extension that the message names. |
+| [PS0652](../../reference/codes.md#ps0652) | warning | Malformed mc:AlternateContent. | The alternate content was read as far as possible. Check the element that the message names. |
+| [PS0653](../../reference/codes.md#ps0653) | warning | Content in an unknown, non-ignorable namespace was preserved. | Nothing to do; the content is kept and written again. |
+| [PS0654](../../reference/codes.md#ps0654) | info | A branch of mc:AlternateContent was dropped after an edit. | Nothing to do if the edited element looks right. The branch that was dropped described the element as it was before the edit. |
+| [PS0660](../../reference/codes.md#ps0660) | warning | Content not allowed in Strict was omitted. | Save with the conformance `transitional` to keep the content. |
+| [PS0670](../../reference/codes.md#ps0670) | info | A CFB header field deviates without preventing reading. | Nothing to do for this deck: the next save writes it correctly. |
+| [PS0671](../../reference/codes.md#ps0671) | error | A CFB sector chain loops or leaves the file. | The compound file is damaged. Copy the file again. |
+| [PS0672](../../reference/codes.md#ps0672) | info | A CFB directory entry is not reachable from the root. | Nothing to do; the entry was deleted earlier. |
+| [PS0673](../../reference/codes.md#ps0673) | warning | Two entries in one storage share a name. | Check the objects of the file, because only one of the entries was used. |
+| [PS0674](../../reference/codes.md#ps0674) | warning | A CFB stream's chain is shorter than its size. | The stream was cut off. Copy the file again and compare the content. |
+| [PS0675](../../reference/codes.md#ps0675) | info | The file ends inside a sector. | Nothing to do unless content is missing; then copy the file again. |
+| [PS0676](../../reference/codes.md#ps0676) | info | The writer switched to version 4 because of size. | Nothing to do. The programs that read version 3 also read version 4, except very old ones. |
+| [PS0680](../../reference/codes.md#ps0680) | warning | The file-name extension contradicts the detected format. | Rename the file to the extension of its format. |
+| [PS0681](../../reference/codes.md#ps0681) | info | A part's declared content type {declared} contradicts its signature {signature}. | Nothing to do; the picture or the media file was read by its signature. |
+| [PS0690](../../reference/codes.md#ps0690) | warning | An OOXML part uses an encoding other than UTF-8 or UTF-16. | Nothing to do for this deck: the next save writes it correctly. Correct the program that wrote the file. |
+| [PS0691](../../reference/codes.md#ps0691) | warning | A part declares XML 1.1. | Nothing to do for this deck: the next save writes it correctly. |
+| [PS0692](../../reference/codes.md#ps0692) | warning | {count} forbidden XML characters were replaced with U+FFFD. | Check the text that the message names and type the lost characters again. |
 | [PS0701](../../reference/codes.md#ps0701) | warning | A slide ID is duplicated or outside 256..2147483647; later duplicates get new IDs. | _not written yet_ |
 | [PS0702](../../reference/codes.md#ps0702) | warning | Master or layout IDs collide or are below 2147483648. | _not written yet_ |
 | [PS0703](../../reference/codes.md#ps0703) | warning | A hyperlink lost its target slide or custom show and was reset to None. | _not written yet_ |
@@ -314,75 +314,75 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS2017](../../reference/codes.md#ps2017) | warning | Accel + decel above 100% on read; both scaled down proportionally. | Set `Accelerate` and `Decelerate` so that their sum is not above 100%. |
 | [PS2018](../../reference/codes.md#ps2018) | info | 3D-model or ink effect, or Morph between 3D models, rendered as a 2D approximation or static state. | Nothing to do for the file, which keeps the effect. To show the turning in a picture or video, put a video of the model on the slide. |
 | [PS2019](../../reference/codes.md#ps2019) | info | {count} animation effects were removed, because what they animated is gone. | Nothing to do. To keep the effects, give them another target with `Retarget` before the shape is removed. |
-| [PS2101](../../reference/codes.md#ps2101) | warning | Part without content type. | _not written yet_ |
-| [PS2102](../../reference/codes.md#ps2102) | warning | Content type does not match relationship type. | _not written yet_ |
-| [PS2103](../../reference/codes.md#ps2103) | warning | Malformed XML in a non-main part. | _not written yet_ |
-| [PS2104](../../reference/codes.md#ps2104) | warning | Internal relationship target missing. | _not written yet_ |
-| [PS2105](../../reference/codes.md#ps2105) | warning | Part names equal ignoring case. | _not written yet_ |
-| [PS2106](../../reference/codes.md#ps2106) | warning | Duplicate relationship ID. | _not written yet_ |
-| [PS2107](../../reference/codes.md#ps2107) | warning | Relationship target malformed or outside the package. | _not written yet_ |
-| [PS2108](../../reference/codes.md#ps2108) | warning | Unexpected root element. | _not written yet_ |
-| [PS2109](../../reference/codes.md#ps2109) | warning | ID list entry repeats a target. | _not written yet_ |
-| [PS2110](../../reference/codes.md#ps2110) | warning | Non-ignorable content in a non-understood namespace. | _not written yet_ |
-| [PS2111](../../reference/codes.md#ps2111) | info | Alternate content without an understood choice or fallback. | _not written yet_ |
-| [PS2112](../../reference/codes.md#ps2112) | warning | Alternate content fallback dropped. | _not written yet_ |
-| [PS2113](../../reference/codes.md#ps2113) | info | Unreachable part. | _not written yet_ |
-| [PS2114](../../reference/codes.md#ps2114) | info | Presentation-properties, view-properties or table-styles part missing. | _not written yet_ |
-| [PS2115](../../reference/codes.md#ps2115) | warning | Macro content dropped. | _not written yet_ |
-| [PS2116](../../reference/codes.md#ps2116) | warning | Strict incompatible content. | _not written yet_ |
-| [PS2117](../../reference/codes.md#ps2117) | info | Thumbnail stale. | _not written yet_ |
-| [PS2118](../../reference/codes.md#ps2118) | info | Extension and main content type disagree. | _not written yet_ |
-| [PS2119](../../reference/codes.md#ps2119) | warning | Slide related but not listed in p:sldIdLst. | _not written yet_ |
-| [PS2120](../../reference/codes.md#ps2120) | warning | Layout related from a slide but not listed by its master. | _not written yet_ |
-| [PS2121](../../reference/codes.md#ps2121) | warning | Master without layouts. | _not written yet_ |
-| [PS2122](../../reference/codes.md#ps2122) | warning | Thumbnail rejected. | _not written yet_ |
+| [PS2101](../../reference/codes.md#ps2101) | warning | Part without content type. | Nothing to do for this deck: the next save writes it correctly. Correct the program that wrote the file. |
+| [PS2102](../../reference/codes.md#ps2102) | warning | Content type does not match relationship type. | The relationship was believed. Check the content that the message names. |
+| [PS2103](../../reference/codes.md#ps2103) | warning | Malformed XML in a non-main part. | The part was not read and is kept as it is. Compare the slides with the source, or save the deck in the program that wrote it. |
+| [PS2104](../../reference/codes.md#ps2104) | warning | Internal relationship target missing. | Insert the missing picture, media file or slide again; the message names the place. |
+| [PS2105](../../reference/codes.md#ps2105) | warning | Part names equal ignoring case. | Nothing to do for this deck: the next save writes it correctly. Compare the content of the part that the message names, because only one of the two was used. |
+| [PS2106](../../reference/codes.md#ps2106) | warning | Duplicate relationship ID. | Nothing to do for this deck: the next save writes it correctly. Check the pictures and links of the part that the message names. |
+| [PS2107](../../reference/codes.md#ps2107) | warning | Relationship target malformed or outside the package. | The relationship was ignored. Check the link or the picture that the message names; a target outside of the package can be an attack. |
+| [PS2108](../../reference/codes.md#ps2108) | warning | Unexpected root element. | The part was not read. Compare the slides with the source. |
+| [PS2109](../../reference/codes.md#ps2109) | warning | ID list entry repeats a target. | Nothing to do for this deck: the next save writes it correctly. The slide or master is there once. |
+| [PS2110](../../reference/codes.md#ps2110) | warning | Non-ignorable content in a non-understood namespace. | Nothing to do for the content that the deck shows; the unknown content is kept. |
+| [PS2111](../../reference/codes.md#ps2111) | info | Alternate content without an understood choice or fallback. | Nothing is shown for the element. Open the deck in the program that wrote it and save it with a fallback, or replace the element. |
+| [PS2112](../../reference/codes.md#ps2112) | warning | Alternate content fallback dropped. | Nothing to do; the newer choice was read, and older programs that need the fallback do not show the element after a save. |
+| [PS2113](../../reference/codes.md#ps2113) | info | Unreachable part. | Nothing to do; no part of the deck uses it and a save leaves it out. |
+| [PS2114](../../reference/codes.md#ps2114) | info | Presentation-properties, view-properties or table-styles part missing. | Nothing to do; the defaults are used. |
+| [PS2115](../../reference/codes.md#ps2115) | warning | Macro content dropped. | Save as `pptm`, `ppsm` or `potm` to keep the macros. |
+| [PS2116](../../reference/codes.md#ps2116) | warning | Strict incompatible content. | Save with the conformance `transitional` to keep the content. |
+| [PS2117](../../reference/codes.md#ps2117) | info | Thumbnail stale. | Nothing to do, or save with a renderer so that the thumbnail is made anew. |
+| [PS2118](../../reference/codes.md#ps2118) | info | Extension and main content type disagree. | Rename the file to the extension of its format. |
+| [PS2119](../../reference/codes.md#ps2119) | warning | Slide related but not listed in p:sldIdLst. | The slide is not part of the show. Add it again with `importSlides` from the source if it is missing. |
+| [PS2120](../../reference/codes.md#ps2120) | warning | Layout related from a slide but not listed by its master. | Nothing to do for this deck: the next save writes it correctly. The layout belongs to its master now. |
+| [PS2121](../../reference/codes.md#ps2121) | warning | Master without layouts. | Add a layout to the master, or assign its slides to another one. |
+| [PS2122](../../reference/codes.md#ps2122) | warning | Thumbnail rejected. | Give a PNG or JPEG image within the limits of the message. |
 | [PS2123](../../reference/codes.md#ps2123) | warning | Duplicate element that the schema allows once; only the first is kept. | Remove the repeated element from the part, or save the file again with the program that wrote it. |
-| [PS2201](../../reference/codes.md#ps2201) | warning | Current User missing or invalid; user edit recovered by scanning. | _not written yet_ |
-| [PS2202](../../reference/codes.md#ps2202) | warning | User-edit chain cycle or overflow; directory built from the edits read. | _not written yet_ |
-| [PS2203](../../reference/codes.md#ps2203) | warning | Invalid persist directory entry or persist object kind mismatch; reference dropped. | _not written yet_ |
-| [PS2204](../../reference/codes.md#ps2204) | warning | Record length exceeds its parent or structure; record clamped or skipped. | _not written yet_ |
-| [PS2205](../../reference/codes.md#ps2205) | info | Unknown or misplaced record preserved. | _not written yet_ |
-| [PS2206](../../reference/codes.md#ps2206) | info | Unexpected record version, instance or duplicate property accepted. | _not written yet_ |
-| [PS2207](../../reference/codes.md#ps2207) | warning | Text style runs do not cover the text; runs repaired. | _not written yet_ |
-| [PS2208](../../reference/codes.md#ps2208) | warning | Broken slide, master or notes reference; default used or ID renumbered. | _not written yet_ |
-| [PS2209](../../reference/codes.md#ps2209) | warning | Missing or unreadable blip; empty picture placeholder. | _not written yet_ |
-| [PS2210](../../reference/codes.md#ps2210) | warning | Blip or storage decompression failed or size mismatch. | _not written yet_ |
-| [PS2211](../../reference/codes.md#ps2211) | info | Round-trip record or metroBlob checksum mismatch; binary data used. | _not written yet_ |
-| [PS2212](../../reference/codes.md#ps2212) | warning | Round-trip record content invalid; ignored. | _not written yet_ |
-| [PS2213](../../reference/codes.md#ps2213) | info | Layout, theme or derived master synthesized. | _not written yet_ |
-| [PS2215](../../reference/codes.md#ps2215) | warning | Extended timing invalid; legacy animation used. | _not written yet_ |
-| [PS2218](../../reference/codes.md#ps2218) | error | PowerPoint 95 (or older) file not supported. | _not written yet_ |
-| [PS2219](../../reference/codes.md#ps2219) | info | PICT picture kept without decoding. | _not written yet_ |
-| [PS2220](../../reference/codes.md#ps2220) | info | Incremental saves flattened into one user edit. | _not written yet_ |
-| [PS2221](../../reference/codes.md#ps2221) | warning | Scheme color index out of range. | _not written yet_ |
-| [PS2223](../../reference/codes.md#ps2223) | warning | Outline text reference or hyperlink location unresolved. | _not written yet_ |
-| [PS2224](../../reference/codes.md#ps2224) | warning | Invalid property in a property set skipped. | _not written yet_ |
-| [PS2225](../../reference/codes.md#ps2225) | warning | Table group could not be converted to a table. | _not written yet_ |
+| [PS2201](../../reference/codes.md#ps2201) | warning | Current User missing or invalid; user edit recovered by scanning. | Nothing to do if the deck is complete; the last edit was found by a scan. The next save repairs the file. |
+| [PS2202](../../reference/codes.md#ps2202) | warning | User-edit chain cycle or overflow; directory built from the edits read. | Check the last changes of the deck, because an older state of the file can have been read. The next save repairs the file. |
+| [PS2203](../../reference/codes.md#ps2203) | warning | Invalid persist directory entry or persist object kind mismatch; reference dropped. | Compare the slides with the source; the object that the message names was not found. |
+| [PS2204](../../reference/codes.md#ps2204) | warning | Record length exceeds its parent or structure; record clamped or skipped. | Check the slide that the message names; what followed in the damaged record was not read. |
+| [PS2205](../../reference/codes.md#ps2205) | info | Unknown or misplaced record preserved. | Nothing to do for a deck that stays a PPT. The record is not in a file of another format. |
+| [PS2206](../../reference/codes.md#ps2206) | info | Unexpected record version, instance or duplicate property accepted. | Nothing to do. |
+| [PS2207](../../reference/codes.md#ps2207) | warning | Text style runs do not cover the text; runs repaired. | Check the formatting at the end of the text that the message names. |
+| [PS2208](../../reference/codes.md#ps2208) | warning | Broken slide, master or notes reference; default used or ID renumbered. | Check the layout or the notes of the slide that the message names and assign them again if they are wrong. |
+| [PS2209](../../reference/codes.md#ps2209) | warning | Missing or unreadable blip; empty picture placeholder. | Insert the picture again; the message names the place. |
+| [PS2210](../../reference/codes.md#ps2210) | warning | Blip or storage decompression failed or size mismatch. | Insert the picture or the object again; the message names the place. |
+| [PS2211](../../reference/codes.md#ps2211) | info | Round-trip record or metroBlob checksum mismatch; binary data used. | Check the shape or the theme that the message names. An old program changed the deck, so the newer description was not used. |
+| [PS2212](../../reference/codes.md#ps2212) | warning | Round-trip record content invalid; ignored. | Check the shape or the theme that the message names; the plain data of the old format was used. |
+| [PS2213](../../reference/codes.md#ps2213) | info | Layout, theme or derived master synthesized. | Nothing to do. Old files have no layouts and themes, so they were made from the masters. |
+| [PS2215](../../reference/codes.md#ps2215) | warning | Extended timing invalid; legacy animation used. | Check the animations of the slide that the message names in a slide show. |
+| [PS2218](../../reference/codes.md#ps2218) | error | PowerPoint 95 (or older) file not supported. | Open the file in a program that reads PowerPoint 95 files, save it as PPT or PPTX and load that. |
+| [PS2219](../../reference/codes.md#ps2219) | info | PICT picture kept without decoding. | Convert the picture to PNG in another program and replace it with `replaceImage` if it has to be drawn. |
+| [PS2220](../../reference/codes.md#ps2220) | info | Incremental saves flattened into one user edit. | Nothing to do. Earlier states of the file are not in it any more. |
+| [PS2221](../../reference/codes.md#ps2221) | warning | Scheme color index out of range. | Set the color of the element that the message names again. |
+| [PS2223](../../reference/codes.md#ps2223) | warning | Outline text reference or hyperlink location unresolved. | Set the link that the message names again. |
+| [PS2224](../../reference/codes.md#ps2224) | warning | Invalid property in a property set skipped. | Check the document properties and set the missing one again. |
+| [PS2225](../../reference/codes.md#ps2225) | warning | Table group could not be converted to a table. | Make the table again with `addTable`; its shapes are kept as a group. |
 | [PS2226](../../reference/codes.md#ps2226) | warning | {count} characters that text cannot hold were replaced with U+FFFD. | The text holds unpaired UTF-16 surrogates, which are not characters. Correct the text in the program that wrote the file, or accept the replacement characters. |
-| [PS2240](../../reference/codes.md#ps2240) | info | Value clamped to the binary range (levels, sizes). | _not written yet_ |
-| [PS2241](../../reference/codes.md#ps2241) | warning | Shape effect dropped or approximated. | _not written yet_ |
-| [PS2242](../../reference/codes.md#ps2242) | warning | Fill approximated. | _not written yet_ |
-| [PS2243](../../reference/codes.md#ps2243) | warning | Line approximated. | _not written yet_ |
-| [PS2244](../../reference/codes.md#ps2244) | warning | SmartArt written as shapes or picture. | _not written yet_ |
-| [PS2245](../../reference/codes.md#ps2245) | warning | Chart written as picture. | _not written yet_ |
-| [PS2246](../../reference/codes.md#ps2246) | warning | Media linked or reduced to poster frame. | _not written yet_ |
-| [PS2247](../../reference/codes.md#ps2247) | warning | Transition approximated. | _not written yet_ |
-| [PS2248](../../reference/codes.md#ps2248) | warning | Animation approximated. | _not written yet_ |
-| [PS2249](../../reference/codes.md#ps2249) | info | Table style flattened into direct formatting. | _not written yet_ |
-| [PS2250](../../reference/codes.md#ps2250) | warning | Text property dropped or approximated. | _not written yet_ |
-| [PS2251](../../reference/codes.md#ps2251) | info | Preset written as custom geometry. | _not written yet_ |
-| [PS2253](../../reference/codes.md#ps2253) | warning | Threaded comments flattened. | _not written yet_ |
-| [PS2254](../../reference/codes.md#ps2254) | warning | Sections dropped. | _not written yet_ |
-| [PS2255](../../reference/codes.md#ps2255) | info | Image converted to PNG. | _not written yet_ |
-| [PS2256](../../reference/codes.md#ps2256) | warning | Placeholder type mapped to nearest. | _not written yet_ |
-| [PS2257](../../reference/codes.md#ps2257) | warning | Hyperlink option dropped. | _not written yet_ |
-| [PS2258](../../reference/codes.md#ps2258) | warning | Embedded font dropped. | _not written yet_ |
-| [PS2259](../../reference/codes.md#ps2259) | warning | Custom XML part dropped. | _not written yet_ |
-| [PS2260](../../reference/codes.md#ps2260) | warning | Math written as picture. | _not written yet_ |
-| [PS2261](../../reference/codes.md#ps2261) | warning | Ink written as picture. | _not written yet_ |
-| [PS2262](../../reference/codes.md#ps2262) | warning | Zoom object written as picture. | _not written yet_ |
-| [PS2263](../../reference/codes.md#ps2263) | warning | 3D model or other graphic frame written as picture. | _not written yet_ |
-| [PS2264](../../reference/codes.md#ps2264) | info | Round-trip records disabled; theme features reduced to scheme colors and fonts. | _not written yet_ |
+| [PS2240](../../reference/codes.md#ps2240) | info | Value clamped to the binary range (levels, sizes). | Reduce the paragraph level or the size to the range of the format, or keep the PPTX. |
+| [PS2241](../../reference/codes.md#ps2241) | warning | Shape effect dropped or approximated. | Keep the PPTX, or use an effect that the format has: a plain shadow. |
+| [PS2242](../../reference/codes.md#ps2242) | warning | Fill approximated. | Keep the PPTX, or choose a solid fill or a plain gradient. |
+| [PS2243](../../reference/codes.md#ps2243) | warning | Line approximated. | Keep the PPTX, or choose a solid line of one color. |
+| [PS2244](../../reference/codes.md#ps2244) | warning | SmartArt written as shapes or picture. | Keep the PPTX if the diagram has to stay editable. |
+| [PS2245](../../reference/codes.md#ps2245) | warning | Chart written as picture. | Keep the PPTX if the chart has to stay editable. |
+| [PS2246](../../reference/codes.md#ps2246) | warning | Media linked or reduced to poster frame. | Keep the PPTX, or keep the media files beside the presentation. |
+| [PS2247](../../reference/codes.md#ps2247) | warning | Transition approximated. | Keep the PPTX, or choose a transition of PowerPoint 2003, such as a fade. |
+| [PS2248](../../reference/codes.md#ps2248) | warning | Animation approximated. | Keep the PPTX, or choose effects of PowerPoint 2003. |
+| [PS2249](../../reference/codes.md#ps2249) | info | Table style flattened into direct formatting. | Nothing to do. The table looks the same, but its style cannot be changed any more. |
+| [PS2250](../../reference/codes.md#ps2250) | warning | Text property dropped or approximated. | Keep the PPTX, or remove the property from the text that the message names. |
+| [PS2251](../../reference/codes.md#ps2251) | info | Preset written as custom geometry. | Nothing to do. The shape looks the same, but it has no yellow handles in the old format. |
+| [PS2253](../../reference/codes.md#ps2253) | warning | Threaded comments flattened. | Keep the PPTX if the replies have to stay with their comments. |
+| [PS2254](../../reference/codes.md#ps2254) | warning | Sections dropped. | Keep the PPTX if the sections are needed. |
+| [PS2255](../../reference/codes.md#ps2255) | info | Image converted to PNG. | Nothing to do. |
+| [PS2256](../../reference/codes.md#ps2256) | warning | Placeholder type mapped to nearest. | Check the placeholder that the message names after the conversion. |
+| [PS2257](../../reference/codes.md#ps2257) | warning | Hyperlink option dropped. | Keep the PPTX, or remove the option from the link. |
+| [PS2258](../../reference/codes.md#ps2258) | warning | Embedded font dropped. | Keep the PPTX, or install the font on the computers that show the deck. |
+| [PS2259](../../reference/codes.md#ps2259) | warning | Custom XML part dropped. | Keep the PPTX if a program reads the data. |
+| [PS2260](../../reference/codes.md#ps2260) | warning | Math written as picture. | Keep the PPTX if the equation has to stay editable. |
+| [PS2261](../../reference/codes.md#ps2261) | warning | Ink written as picture. | Keep the PPTX if the ink has to stay editable. |
+| [PS2262](../../reference/codes.md#ps2262) | warning | Zoom object written as picture. | Keep the PPTX, or replace the zoom by a link to the slide. |
+| [PS2263](../../reference/codes.md#ps2263) | warning | 3D model or other graphic frame written as picture. | Keep the PPTX if the model has to stay a model. |
+| [PS2264](../../reference/codes.md#ps2264) | info | Round-trip records disabled; theme features reduced to scheme colors and fonts. | Leave the round-trip records on, unless the file has to be free of them. |
 | [PS2301](../../reference/codes.md#ps2301) | warning | Mimetype entry misplaced, compressed or missing. | Nothing to do for this deck: the format was found from the manifest and the content, and the next save writes the entry first and uncompressed. Correct the program that wrote the file. |
 | [PS2302](../../reference/codes.md#ps2302) | warning | Manifest missing; reconstructed. | Compare the slides and pictures with the source, because the media types were taken from the file names. The next save writes a complete manifest. |
 | [PS2303](../../reference/codes.md#ps2303) | warning | Manifest and ZIP entries disagree. | Look for missing pictures or media; a file that the package does not have cannot be recovered. The next save writes a manifest that agrees with the entries. |
@@ -599,27 +599,27 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PS3155](../../reference/codes.md#ps3155) | warning | Text rotation not representable. | The rotation of the text in a cell cannot be represented in the table cell, so it was approximated. Check the result and set the text direction of the table cell after the import. |
 | [PS3156](../../reference/codes.md#ps3156) | warning | Border style approximated. | The style of a cell border has no equivalent table border, so the closest supported style was used. Check the table and adjust its borders after the import. |
 | [PS3157](../../reference/codes.md#ps3157) | warning | Whole-row or whole-column reference clipped to the used range. | A reference to whole rows or whole columns was clipped to the used range of the sheet. Give an explicit range to import exactly the cells that you need. |
-| [PS3201](../../reference/codes.md#ps3201) | info | Weak legacy encryption read or written (standard encryption, RC4 CryptoAPI). | _not written yet_ |
-| [PS3202](../../reference/codes.md#ps3202) | error | Encrypted package integrity check failed. | _not written yet_ |
-| [PS3203](../../reference/codes.md#ps3203) | warning | Signatures removed or kept invalid because signed content changed or the format changed. | _not written yet_ |
-| [PS3204](../../reference/codes.md#ps3204) | warning | Signature uses an unsupported algorithm. | _not written yet_ |
-| [PS3205](../../reference/codes.md#ps3205) | info | Signature uses SHA-1 (verify-only). | _not written yet_ |
-| [PS3206](../../reference/codes.md#ps3206) | error | IRM-protected document not supported. | _not written yet_ |
-| [PS3207](../../reference/codes.md#ps3207) | error | Unsupported encryption scheme or algorithm. | _not written yet_ |
-| [PS3208](../../reference/codes.md#ps3208) | error | Invalid encryption parameters or structure. | _not written yet_ |
-| [PS3209](../../reference/codes.md#ps3209) | warning | Encrypted package has no integrity information. | _not written yet_ |
-| [PS3210](../../reference/codes.md#ps3210) | info | Unknown key encryptor ignored. | _not written yet_ |
-| [PS3211](../../reference/codes.md#ps3211) | warning | Write-protection hash algorithm not supported; protection preserved unverified. | _not written yet_ |
-| [PS3212](../../reference/codes.md#ps3212) | warning | Malformed sensitivity label preserved and ignored. | _not written yet_ |
-| [PS3301](../../reference/codes.md#ps3301) | error | VBA compression stream corrupt. | _not written yet_ |
-| [PS3302](../../reference/codes.md#ps3302) | warning | Project code page unavailable; system ANSI used. | _not written yet_ |
-| [PS3303](../../reference/codes.md#ps3303) | error | Dir record overruns the stream. | _not written yet_ |
-| [PS3304](../../reference/codes.md#ps3304) | warning | Module name and VB_Name differ; repaired. | _not written yet_ |
-| [PS3305](../../reference/codes.md#ps3305) | error | Source contains characters the project code page cannot encode. | _not written yet_ |
-| [PS3306](../../reference/codes.md#ps3306) | warning | VBA project and macro hyperlinks removed for a macro-free format. | _not written yet_ |
-| [PS3307](../../reference/codes.md#ps3307) | info | VBA signature uses SHA-1 or MD5 (weak). | _not written yet_ |
-| [PS3308](../../reference/codes.md#ps3308) | warning | VBA signatures dropped because the project changed. | _not written yet_ |
-| [PS3309](../../reference/codes.md#ps3309) | warning | Macro hyperlink targets an unknown procedure. | _not written yet_ |
+| [PS3201](../../reference/codes.md#ps3201) | info | Weak legacy encryption read or written (standard encryption, RC4 CryptoAPI). | Save an OOXML format with agile encryption: `setPassword` with `kind` agile. The binary PowerPoint formats have only RC4. |
+| [PS3202](../../reference/codes.md#ps3202) | error | Encrypted package integrity check failed. | Do not trust the file: it was changed or damaged after it was encrypted. Ask for a new copy. |
+| [PS3203](../../reference/codes.md#ps3203) | warning | Signatures removed or kept invalid because signed content changed or the format changed. | Sign the deck again after the last edit with `signPresentation`, or save an unchanged deck. |
+| [PS3204](../../reference/codes.md#ps3204) | warning | Signature uses an unsupported algorithm. | Ask the signer for a signature with RSA or ECDSA and SHA-256 or better. |
+| [PS3205](../../reference/codes.md#ps3205) | info | Signature uses SHA-1 (verify-only). | Ask the signer for a signature with SHA-256 or better. |
+| [PS3206](../../reference/codes.md#ps3206) | error | IRM-protected document not supported. | Open the file in a program that has the rights, save it without protection and load that. |
+| [PS3207](../../reference/codes.md#ps3207) | error | Unsupported encryption scheme or algorithm. | Open the file in the program that encrypted it and save it with agile encryption. |
+| [PS3208](../../reference/codes.md#ps3208) | error | Invalid encryption parameters or structure. | The file is damaged. Copy it again or ask for a new one. |
+| [PS3209](../../reference/codes.md#ps3209) | warning | Encrypted package has no integrity information. | Nothing to do to read it. Set the password again with agile encryption, which finds changes of the file. |
+| [PS3210](../../reference/codes.md#ps3210) | info | Unknown key encryptor ignored. | Nothing to do; the password opened the file. |
+| [PS3211](../../reference/codes.md#ps3211) | warning | Write-protection hash algorithm not supported; protection preserved unverified. | Set the protection again with `setWriteProtection` if its password is known. |
+| [PS3212](../../reference/codes.md#ps3212) | warning | Malformed sensitivity label preserved and ignored. | Set the label again with `setSensitivityLabel` and the GUIDs of the administrator. |
+| [PS3301](../../reference/codes.md#ps3301) | error | VBA compression stream corrupt. | The macros are damaged. Take them from the source, or remove them with `removeVbaProject`. |
+| [PS3302](../../reference/codes.md#ps3302) | warning | Project code page unavailable; system ANSI used. | Check texts with accents in the macros, because another code page was used to read them. |
+| [PS3303](../../reference/codes.md#ps3303) | error | Dir record overruns the stream. | The macros are damaged. Take them from the source, or remove them with `removeVbaProject`. |
+| [PS3304](../../reference/codes.md#ps3304) | warning | Module name and VB_Name differ; repaired. | Nothing to do; the name of the module was used. |
+| [PS3305](../../reference/codes.md#ps3305) | error | Source contains characters the project code page cannot encode. | Replace the characters that the message names, or write them with `ChrW`. |
+| [PS3306](../../reference/codes.md#ps3306) | warning | VBA project and macro hyperlinks removed for a macro-free format. | Save as `pptm`, `ppsm` or `potm` to keep the macros. |
+| [PS3307](../../reference/codes.md#ps3307) | info | VBA signature uses SHA-1 or MD5 (weak). | Sign the project again with a program that signs with SHA-256. |
+| [PS3308](../../reference/codes.md#ps3308) | warning | VBA signatures dropped because the project changed. | Sign the project again after the last change of the macros. |
+| [PS3309](../../reference/codes.md#ps3309) | warning | Macro hyperlink targets an unknown procedure. | Correct the name of the macro in the link, or remove the link. |
 | [PS3401](../../reference/codes.md#ps3401) | info | Options for a format other than the target were supplied. | _not written yet_ |
 | [PS3402](../../reference/codes.md#ps3402) | info | An image was skipped by the compressor (reason in the message). | _not written yet_ |
 | [PS3403](../../reference/codes.md#ps3403) | info | An embedded font could not be subset (permissions or format). | _not written yet_ |
@@ -655,10 +655,10 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSA0505](../../reference/codes.md#psa0505) | operation error | An external resource is too large. | Use a smaller file, or ask the host to raise the resource byte limit. |
 | [PSA0506](../../reference/codes.md#psa0506) | operation error | An external resource has an unacceptable media type. | Use a file in one of the media types that the error lists. |
 | [PSA0507](../../reference/codes.md#psa0507) | operation error | The operation exceeded its time budget. | Split the batch into smaller batches, or ask the host for a longer time budget. |
-| [PSA0601](../../reference/codes.md#psa0601) | operation error | Compression level outside 0 to 9. | "6 is the default; 0 stores without compression" |
-| [PSA0602](../../reference/codes.md#psa0602) | operation error | zip64: never but the deck needs Zip64. | "Use ifNecessary" |
-| [PSA0603](../../reference/codes.md#psa0603) | operation error | Strict requested but the deck has Transitional-only content that would be dropped. | Lists the content kinds |
-| [PSA0604](../../reference/codes.md#psa0604) | operation error | Unknown package option or value. | nearest valid name |
+| [PSA0601](../../reference/codes.md#psa0601) | operation error | Compression level outside 0 to 9. | Give a level from 0 to 9: 6 is the default and 0 stores without compression. |
+| [PSA0602](../../reference/codes.md#psa0602) | operation error | zip64: never but the deck needs Zip64. | Set `zip64` to `ifNecessary`, which uses Zip64 only when the deck needs it. |
+| [PSA0603](../../reference/codes.md#psa0603) | operation error | Strict requested but the deck has Transitional-only content that would be dropped. | Save with the conformance `transitional`, or remove the content that the error lists. |
+| [PSA0604](../../reference/codes.md#psa0604) | operation error | Unknown package option or value. | Use one of the names or values that the error lists. |
 | [PSA0701](../../reference/codes.md#psa0701) | operation error | A custom property name breaks the naming rules of FR-DOM-183. | _not written yet_ |
 | [PSA0702](../../reference/codes.md#psa0702) | operation error | A custom property value cannot be converted to the declared type. | _not written yet_ |
 | [PSA0703](../../reference/codes.md#psa0703) | operation error | Statistics and the application version are read-only. | _not written yet_ |
@@ -834,13 +834,13 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSA1816](../../reference/codes.md#psa1816) | operation error | Outline text has inconsistent indentation. | found gives the line number; indent each level by one unit |
 | [PSA1817](../../reference/codes.md#psa1817) | operation error | The shape has no non-empty paragraphs to convert. | Add text first with setText |
 | [PSA1818](../../reference/codes.md#psa1818) | operation error | The layout does not show every node (warning). | Choose a layout that shows them with setSmartArtLayout, or promote or delete the hidden nodes |
-| [PSA1901](../../reference/codes.md#psa1901) | operation error | LaTeX syntax error. | Position, the token found and what was expected |
-| [PSA1902](../../reference/codes.md#psa1902) | operation error | Unsupported LaTeX command or macro definition. | Up to three similar supported commands |
-| [PSA1903](../../reference/codes.md#psa1903) | operation error | Invalid MathML. | Parser message and position |
-| [PSA1904](../../reference/codes.md#psa1904) | operation error | OMML does not validate. | The first schema error |
-| [PSA1905](../../reference/codes.md#psa1905) | operation error | Target is not a math item. | The refs of math items in the target paragraph |
-| [PSA1906](../../reference/codes.md#psa1906) | operation error | Equation exceeds MathMaxNestingDepth or MathMaxNodesPerItem. | The limit |
-| [PSA1907](../../reference/codes.md#psa1907) | operation error | The target cannot contain math (for example chart or SmartArt text). | Text bodies that can |
+| [PSA1901](../../reference/codes.md#psa1901) | operation error | LaTeX syntax error. | Correct the formula at the offset of the message: expected says what belongs there and found what stands there. In JSON every backslash of LaTeX is written twice. |
+| [PSA1902](../../reference/codes.md#psa1902) | operation error | Unsupported LaTeX command or macro definition. | Use one of the similar commands in expected. Macro definitions such as \newcommand are not read: write their expansion, and put plain words in \text{...}. |
+| [PSA1903](../../reference/codes.md#psa1903) | operation error | Invalid MathML. | Correct the MathML at the position in the message, or give the formula as latex. The root is a math element with presentation markup; content markup is not read. |
+| [PSA1904](../../reference/codes.md#psa1904) | operation error | OMML does not validate. | Correct the first schema error, which the message names with its line and column; expected lists the elements allowed there. Or give the formula as latex, which needs no XML. |
+| [PSA1905](../../reference/codes.md#psa1905) | operation error | Target is not a math item. | Use one of the math: refs in expected; they are the equations of the target paragraph or text. When there is none, read the deck for math entries or add one with insertMath. |
+| [PSA1906](../../reference/codes.md#psa1906) | operation error | Equation exceeds MathMaxNestingDepth or MathMaxNodesPerItem. | Split the equation into several: the hint names the limits on nesting, on the number of nodes and on the length of the LaTeX. |
+| [PSA1907](../../reference/codes.md#psa1907) | operation error | The target cannot contain math (for example chart or SmartArt text). | Insert the equation into the text of a shape, a text box, a table cell or the notes. Text of charts and SmartArt graphics takes the formula only as plain characters. |
 | [PSA2001](../../reference/codes.md#psa2001) | operation error | Unknown effect preset name, alias or (class, preset ID). | Use a name from `expected` or from `docs/animation/preset-coverage.md`, or give the class and the number of the preset. |
 | [PSA2002](../../reference/codes.md#psa2002) | operation error | Subtype or direction not valid for the preset (expected list in expected). | Use a direction from `expected`, or leave it out to get the usual one of the effect. |
 | [PSA2003](../../reference/codes.md#psa2003) | operation error | Target cannot take the effect or build (no text for a text build, not a chart for a chart build, not SmartArt for a SmartArt build, slide target for a shape-only effect). | Leave the build out, or choose a target that has what the build goes through: text, a chart or a SmartArt graphic. |
@@ -858,13 +858,13 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSA2015](../../reference/codes.md#psa2015) | operation error | Invalid move destination. | Use the ref of another effect of the same slide as the destination, or a position from 0 to the number of effects. |
 | [PSA2016](../../reference/codes.md#psa2016) | operation error | Source slide has no transition to apply. | Set a transition on the source slide first, or name another slide as the source. |
 | [PSA2017](../../reference/codes.md#psa2017) | operation error | Unknown animation intent (valid intents in expected). | Use an intent from `expected`, or name the effect itself. |
-| [PSA2101](../../reference/codes.md#psa2101) | operation error | The deck has macro content, macros is set to fail and the target format has no macros. | _not written yet_ |
-| [PSA2102](../../reference/codes.md#psa2102) | operation error | The option is not valid for the target format. | _not written yet_ |
-| [PSA2103](../../reference/codes.md#psa2103) | operation error | The preserved content kind is unknown. | _not written yet_ |
+| [PSA2101](../../reference/codes.md#psa2101) | operation error | The deck has macro content, macros is set to fail and the target format has no macros. | Save as `pptm`, `ppsm` or `potm`, or let the save drop the macros. |
+| [PSA2102](../../reference/codes.md#psa2102) | operation error | The option is not valid for the target format. | Leave the option out, or save in a format that has it. |
+| [PSA2103](../../reference/codes.md#psa2103) | operation error | The preserved content kind is unknown. | Use extension, element, attribute, alternateContent or part. |
 | [PSA2104](../../reference/codes.md#psa2104) | operation error | Preserved content was removed. | Nothing to do; the warning lists what removePreservedContent removed. Run the request as a dry run to see it first. |
-| [PSA2201](../../reference/codes.md#psa2201) | operation error | The conversion preview format is unknown. | _not written yet_ |
-| [PSA2202](../../reference/codes.md#psa2202) | operation error | A PPT save option is invalid. | _not written yet_ |
-| [PSA2203](../../reference/codes.md#psa2203) | operation error | The save would lose content and the loss policy is fail; nothing was written. | The result carries the conversion report. |
+| [PSA2201](../../reference/codes.md#psa2201) | operation error | The conversion preview format is unknown. | Use one of the formats that the operation previews: ppt, pps, pot, odp, otp or fodp. |
+| [PSA2202](../../reference/codes.md#psa2202) | operation error | A PPT save option is invalid. | Use one of the names or values that the error lists. |
+| [PSA2203](../../reference/codes.md#psa2203) | operation error | The save would lose content and the loss policy is fail; nothing was written. | Read the conversion report of the result, remove what it lists, or choose `approximateAndReport`. |
 | [PSA2301](../../reference/codes.md#psa2301) | operation error | Invalid odpSaveOptions value (JSON Pointer, expected and found values). | Send one of the values that `expected` lists at the place that the JSON Pointer names. The schema `odp-save-options` has every member with its values. |
 | [PSA2302](../../reference/codes.md#psa2302) | operation error | lossPolicy fail and the conversion would lose content (report attached, nothing written). | Read the report of the error, change the elements it names, or send the lossPolicy approximateAndReport when the losses are acceptable. |
 | [PSA2401](../../reference/codes.md#psa2401) | operation error | A measuring request needs PowerSharp.Rendering, which is not available. | Reference the package PowerSharp.Rendering: call its presentation.Describe(options, measure: true) for a view with measured fields, and set ApplyOptions.Layout to RenderingLayoutServices.Default for operations that measure. Without the package, ask for the view without measure. |
@@ -908,18 +908,18 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSA3112](../../reference/codes.md#psa3112) | operation error | Text boxes cannot be merged. | Merge text boxes of one slide and one group only |
 | [PSA3113](../../reference/codes.md#psa3113) | operation error | Mode unavailable in this host. | Use editable mode |
 | [PSA3114](../../reference/codes.md#psa3114) | operation error | Target not refreshable. | Re-import with recordProvenance: true |
-| [PSA3201](../../reference/codes.md#psa3201) | operation error | The secret reference is unknown to the host. | _not written yet_ |
-| [PSA3202](../../reference/codes.md#psa3202) | operation error | The certificate reference is unknown or has no private key. | _not written yet_ |
-| [PSA3203](../../reference/codes.md#psa3203) | operation error | The destructive operation needs approval, which was not given or was denied. | Ask the host application to approve it. |
-| [PSA3204](../../reference/codes.md#psa3204) | operation error | A label or site identifier is not a GUID. | _not written yet_ |
-| [PSA3205](../../reference/codes.md#psa3205) | operation error | The option is not valid for the current format. | _not written yet_ |
+| [PSA3201](../../reference/codes.md#psa3201) | operation error | The secret reference is unknown to the host. | Use the name of a secret that the host registered. Never put the secret itself in an operation. |
+| [PSA3202](../../reference/codes.md#psa3202) | operation error | The certificate reference is unknown or has no private key. | Use the name of a certificate whose private key the host holds. |
+| [PSA3203](../../reference/codes.md#psa3203) | operation error | The destructive operation needs approval, which was not given or was denied. | Ask the person or the host application to approve the operation, and send the batch again. |
+| [PSA3204](../../reference/codes.md#psa3204) | operation error | A label or site identifier is not a GUID. | Use the GUIDs that the administrator of the labels gives. |
+| [PSA3205](../../reference/codes.md#psa3205) | operation error | The option is not valid for the current format. | Leave the option out, or save the deck in a format that has it. |
 | [PSA3206](../../reference/codes.md#psa3206) | operation error | The settings are weak (standard or RC4 kinds, or a spin count below 100,000) and allowWeak is not true. | Choose agile encryption or set `allowWeak`. |
-| [PSA3207](../../reference/codes.md#psa3207) | operation error | The baselineT signature level needs a host timestamp client. | _not written yet_ |
-| [PSA3301](../../reference/codes.md#psa3301) | operation error | The macro module does not exist. | _not written yet_ |
-| [PSA3302](../../reference/codes.md#psa3302) | operation error | The macro module name is invalid. | _not written yet_ |
-| [PSA3303](../../reference/codes.md#psa3303) | operation error | Changing macro code needs approval, which was not given or was denied. | Ask the host application to approve it. |
-| [PSA3304](../../reference/codes.md#psa3304) | operation error | A document module cannot be removed. | _not written yet_ |
-| [PSA3305](../../reference/codes.md#psa3305) | operation error | The macro source cannot be encoded in the code page of the project. | _not written yet_ |
+| [PSA3207](../../reference/codes.md#psa3207) | operation error | The baselineT signature level needs a host timestamp client. | Use `baselineB`, or let the host configure a time stamp service. |
+| [PSA3301](../../reference/codes.md#psa3301) | operation error | The macro module does not exist. | Take the name from `describeMacros`, or give `kind` to add a module. |
+| [PSA3302](../../reference/codes.md#psa3302) | operation error | The macro module name is invalid. | Use 1 to 31 letters, digits and underscores, with a letter first, and no word that VBA reserves. |
+| [PSA3303](../../reference/codes.md#psa3303) | operation error | Changing macro code needs approval, which was not given or was denied. | Ask the person or the host application to approve the change of the macros, and send the batch again. |
+| [PSA3304](../../reference/codes.md#psa3304) | operation error | A document module cannot be removed. | Replace its source with `setMacroSource`, or remove all macros with `removeVbaProject`. |
+| [PSA3305](../../reference/codes.md#psa3305) | operation error | The macro source cannot be encoded in the code page of the project. | Write the character that the error names with `ChrW`. |
 | [PSA3401](../../reference/codes.md#psa3401) | operation error | A scope ref is not a slide. | No operation raises this code any more. Give refs of slides, layouts, masters, notes or shapes as the scope of the operation. |
 | [PSA3701](../../reference/codes.md#psa3701) | operation error | Requested format or feature is out of scope. | Lists the register's alternatives, for example html5, gif or pdf instead of swf |
 | [PSA3702](../../reference/codes.md#psa3702) | operation error | Map-chart change needs geodata PowerSharp cannot obtain. | Supply region geometry through the chart APIs of 16 or keep the cached data |
@@ -971,9 +971,9 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSL0501](../../reference/codes.md#psl0501) | warning | A linked picture, media file, OLE object or workbook cannot be resolved by the configured resolver (only with CheckExternalLinks). | Fix or restore the linked target, embed the resource, or remove the link. |
 | [PSL0502](../../reference/codes.md#psl0502) | info | The deck depends on external resources (count and kinds), which limits portability. | Embed the linked resources when the deck has to work on another machine. |
 | [PSL0503](../../reference/codes.md#psl0503) | warning | A linked resource uses a UNC path, a file: URI outside the document folder, or a scheme other than http, https or file. | Embed the resource, or replace the link with an http, https or relative one. |
-| [PSL0601](../../reference/codes.md#psl0601) | info | Parts not reachable from the package relationships (orphans). | chapter 40 sanitization removes them |
-| [PSL0602](../../reference/codes.md#psl0602) | info | The package needed structural repairs at load (PS06xx warnings); saving will normalize it. | _not written yet_ |
-| [PSL0603](../../reference/codes.md#psl0603) | info | The deck is digitally signed and has unsaved changes, so saving invalidates the signature. | _not written yet_ |
+| [PSL0601](../../reference/codes.md#psl0601) | info | Parts not reachable from the package relationships (orphans). | Nothing to do: a save leaves the parts out. `sanitizeDocument` lists and removes what else is hidden. |
+| [PSL0602](../../reference/codes.md#psl0602) | info | The package needed structural repairs at load (PS06xx warnings); saving will normalize it. | Check the deck and save it; the saved file is in order. |
+| [PSL0603](../../reference/codes.md#psl0603) | info | The deck is digitally signed and has unsaved changes, so saving invalidates the signature. | Sign again with `signPresentation` after the last edit, or remove the signatures with `removeSignatures`. |
 | [PSL0701](../../reference/codes.md#psl0701) | info | Layouts with no dependent slides and Preserve false. | removeUnusedLayouts |
 | [PSL0702](../../reference/codes.md#psl0702) | info | Masters with no dependent slides and Preserve false. | removeUnusedMasters |
 | [PSL0703](../../reference/codes.md#psl0703) | info | Empty sections. | deleteSection per section |
@@ -1111,24 +1111,24 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSL2012](../../reference/codes.md#psl2012) | info | Effect duration below 100 ms or above 10 s (excluding repeats). | Use setAnimationTiming with about 500 ms, which people can follow and need not wait for. |
 | [PSL2013](../../reference/codes.md#psl2013) | info | Slide with timed auto-advance and indefinite repetitions (untilEndOfSlide) that never end, or looping sounds without stop (WCAG 2.2 §2.2.2). | Use setAnimationTiming with a finite repeat, or let the presenter advance the slide. |
 | [PSL2014](../../reference/codes.md#psl2014) | info | Enhancement: entrance order of a slide's text shapes differs from their reading order (WCAG 2.2 §1.3.2). | Use moveAnimation to bring the effects into the reading order, or change the reading order if that is what is wrong. |
-| [PSL2101](../../reference/codes.md#psl2101) | warning | The deck has a VBA project and its target format is not macro-enabled. | Save request with format = pptm |
-| [PSL2102](../../reference/codes.md#psl2102) | info | Preserved content that a non-PPTX export will drop (counts by kind). | _not written yet_ |
-| [PSL2103](../../reference/codes.md#psl2103) | warning | Repairs were applied on load (codes and parts). | _not written yet_ |
-| [PSL2104](../../reference/codes.md#psl2104) | warning | Strict target with content Strict cannot express. | Save request with conformance = transitional |
-| [PSL2105](../../reference/codes.md#psl2105) | info | External relationships (linked files, web targets) listed with their targets. | chapter 40 inspector for sanitization |
-| [PSL2201](../../reference/codes.md#psl2201) | warning | An element would be lost or approximated with severity Major or DataLoss when saved as PPT (one finding per loss feature and element). | Keep PPTX, or accept; hint names the replacement written |
-| [PSL2202](../../reference/codes.md#psl2202) | info | Paragraph levels deeper than 5 (threshold configurable). | Reduce the level; hint gives the count |
-| [PSL2203](../../reference/codes.md#psl2203) | warning | Embedded video or non-WAV audio would become a poster frame. | Configure media links on the host, or keep PPTX |
+| [PSL2101](../../reference/codes.md#psl2101) | warning | The deck has a VBA project and its target format is not macro-enabled. | Save with the save request of the message, which has the format with macros. |
+| [PSL2102](../../reference/codes.md#psl2102) | info | Preserved content that a non-PPTX export will drop (counts by kind). | Keep a PPTX beside the export, or accept that the content is not in it. |
+| [PSL2103](../../reference/codes.md#psl2103) | warning | Repairs were applied on load (codes and parts). | Compare the parts that the message names with the source, and save the deck, which writes them correctly. |
+| [PSL2104](../../reference/codes.md#psl2104) | warning | Strict target with content Strict cannot express. | Save with the save request of the message, which has the conformance `transitional`. |
+| [PSL2105](../../reference/codes.md#psl2105) | info | External relationships (linked files, web targets) listed with their targets. | Check that the targets may be seen by those who get the deck. `sanitizeDocument` with `externalLinks` removes them. |
+| [PSL2201](../../reference/codes.md#psl2201) | warning | An element would be lost or approximated with severity Major or DataLoss when saved as PPT (one finding per loss feature and element). | Keep the PPTX, or accept the loss. The message has the feature and what is written in its place. |
+| [PSL2202](../../reference/codes.md#psl2202) | info | Paragraph levels deeper than 5 (threshold configurable). | Reduce the level of the paragraphs with `setParagraphFormat`; the format has five. |
+| [PSL2203](../../reference/codes.md#psl2203) | warning | Embedded video or non-WAV audio would become a poster frame. | Keep the PPTX, or let the host write the media files beside the presentation. |
 | [PSL2301](../../reference/codes.md#psl2301) | warning | An element would be lost or approximated with severity Major or DataLoss when saved as ODF. | Keep PPTX or accept; hint names the replacement |
 | [PSL2302](../../reference/codes.md#psl2302) | info | Colors and fonts use theme references that ODF output fixes to values. | None needed; informs agents that later theme edits will not propagate |
 | [PSL2303](../../reference/codes.md#psl2303) | warning | Chart type without an ODF chart class (written as a picture). | Change the chart type with setChartType, or accept |
-| [PSL2401](../../reference/codes.md#psl2401) | warning | Element at least 90% covered by opaque elements above it. | setZOrder to bring it to front |
-| [PSL2402](../../reference/codes.md#psl2402) | info | Visible slide that draws nothing but its background and master graphics. | _not written yet_ |
-| [PSL2403](../../reference/codes.md#psl2403) | warning | Hyperlink to a missing or hidden slide. | setSlideHidden false on the target, or setHyperlink null |
-| [PSL2404](../../reference/codes.md#psl2404) | info | Notes text overflows the notes page body placeholder. | setAutofit normal on the notes body |
-| [PSL2405](../../reference/codes.md#psl2405) | info | Shapes that differ only in hue: overlapping or adjacent fills with grayscale difference below 3% and hue difference above 30° (meaning lost in grayscale print, WCAG 1.4.1). | _not written yet_ |
-| [PSL2406](../../reference/codes.md#psl2406) | info | Element invisible in black-and-white output (bwMode hidden or white on white) while visible in colour. | setBlackWhiteMode automatic |
-| [PSL2407](../../reference/codes.md#psl2407) | info | Slide with more than 50,000 display-list commands or raster islands over 25% of its area (slow fixed-layout export). | _not written yet_ |
+| [PSL2401](../../reference/codes.md#psl2401) | warning | Element at least 90% covered by opaque elements above it. | Apply the suggested setZOrder, which brings the element to the front. Without a suggestion something else would be hidden instead: move one of the two with setBounds, or remove the hidden one with deleteShape. |
+| [PSL2402](../../reference/codes.md#psl2402) | info | Visible slide that draws nothing but its background and master graphics. | Give the slide content, for example with setText on its placeholders, or remove it with deleteSlide. A slide that is meant to be empty, such as a pause, can stay as it is. |
+| [PSL2403](../../reference/codes.md#psl2403) | warning | Hyperlink to a missing or hidden slide. | Apply the suggested operation: setSlideHidden with hidden false shows the target again, and setHyperlink with link null removes a link whose slide is gone. When the target is meant to stay hidden, remove the link. |
+| [PSL2404](../../reference/codes.md#psl2404) | info | Notes text overflows the notes page body placeholder. | Apply the suggested setAutofit with mode normal, which shrinks the notes until they fit. When they are too long for that, shorten them or let the export continue them on further pages. |
+| [PSL2405](../../reference/codes.md#psl2405) | info | Shapes that differ only in hue: overlapping or adjacent fills with grayscale difference below 3% and hue difference above 30° (meaning lost in grayscale print, WCAG 1.4.1). | Make one of the two fills lighter or darker with setFill, or tell the shapes apart with a pattern, an outline or a label, so that the difference does not depend on the hue. |
+| [PSL2406](../../reference/codes.md#psl2406) | info | Element invisible in black-and-white output (bwMode hidden or white on white) while visible in colour. | Apply the suggested setBlackWhiteMode: automatic draws the element with black lines and text, and gray keeps the gray of its fill where automatic would leave it white. |
+| [PSL2407](../../reference/codes.md#psl2407) | info | Slide with more than 50,000 display-list commands or raster islands over 25% of its area (slow fixed-layout export). | Split the content over several slides, replace very detailed drawings by a picture, and remove soft edges, blurs and 3D effects of large shapes. The slide can also stay as it is; its export takes longer. |
 | [PSL2701](../../reference/codes.md#psl2701) | warning | A font used in the deck may not be embedded (fsType restricted or bitmap-only); its text will be drawn as outlines or pixels. | Apply the suggested formatText, which uses the font of the theme. Without a suggestion the theme font cannot be embedded either: choose a font that can. |
 | [PSL2702](../../reference/codes.md#psl2702) | info | PDF/A-1 target: transparent content will be flattened into images. | Export with the compliance pdfa-2b, which keeps transparency, or give the shapes opaque colors with setFill. |
 | [PSL2703](../../reference/codes.md#psl2703) | warning | Hyperlink targets a slide that is hidden or not selected, so the link will be dropped. | Apply the suggested operation: setSlideHidden shows the target, and setHyperlink without a target removes the link. Selecting the target too also clears it. |
@@ -1154,17 +1154,17 @@ Every `PS` diagnostic, `PSA` operation error and `PSL` lint rule of the code reg
 | [PSL3104](../../reference/codes.md#psl3104) | info | Imported page picture without a text layer (not searchable). | Re-import with mode: "pictureWithText" (with an OCR-capable host) |
 | [PSL3105](../../reference/codes.md#psl3105) | info | Chart imported without an embedded workbook (data not editable). | refreshImported with embedWorkbook: "full" or re-import |
 | [PSL3106](../../reference/codes.md#psl3106) | info | Imported text uses a font that was substituted on import. | formatText with a theme font |
-| [PSL3201](../../reference/codes.md#psl3201) | warning | Encryption is weak (RC4 CryptoAPI, standard encryption, SHA-1, or spin count below 100,000). | setPassword with agile SHA-512 settings (suggested op, needs the existing secretRef) |
-| [PSL3202](../../reference/codes.md#psl3202) | warning | A signature is invalid, or pending changes will invalidate it at save. | Re-sign with signPresentation after edits, or removeSignatures |
-| [PSL3203](../../reference/codes.md#psl3203) | error | No sensitivity label although LintOptions.Security.RequiredLabelSiteId is set. | setSensitivityLabel with the configured default label |
-| [PSL3204](../../reference/codes.md#psl3204) | info | Labels exist only as legacy MSIP_Label_* properties. | Saving writes LabelInfo automatically; no operation needed |
-| [PSL3205](../../reference/codes.md#psl3205) | warning | An OLE object carries Executable, Script, Shortcut or MacroEnabledDocument flags. | deleteElement on the object (suggested, destructive) |
-| [PSL3206](../../reference/codes.md#psl3206) | info | Write protection uses SHA-1 or the legacy form. | setWriteProtection with SHA-512 |
-| [PSL3301](../../reference/codes.md#psl3301) | warning | The deck contains macros with auto-execution entry points. | Review; removeVbaProject (destructive) if unwanted |
-| [PSL3302](../../reference/codes.md#psl3302) | warning | A macro combines an auto-exec entry point with a flagged capability (shell, download, dynamic code). | Review the finding; the report names module and line |
-| [PSL3303](../../reference/codes.md#psl3303) | info | The deck has macros but no VBA signature. | Sign with PowerPoint, or accept |
-| [PSL3304](../../reference/codes.md#psl3304) | warning | A macro hyperlink targets an unknown procedure (PS3309). | Fix the target or remove the hyperlink |
-| [PSL3305](../../reference/codes.md#psl3305) | info | Saving to the current target format would drop macros. | Save as a macro-enabled format to keep them |
+| [PSL3201](../../reference/codes.md#psl3201) | warning | Encryption is weak (RC4 CryptoAPI, standard encryption, SHA-1, or spin count below 100,000). | Set the password again with `setPassword`, agile encryption and the defaults; the host has to know the secret. |
+| [PSL3202](../../reference/codes.md#psl3202) | warning | A signature is invalid, or pending changes will invalidate it at save. | Apply the suggested `removeSignatures`, and sign again with `signPresentation` after the last edit. |
+| [PSL3203](../../reference/codes.md#psl3203) | error | No sensitivity label although LintOptions.Security.RequiredLabelSiteId is set. | Apply the suggested `setSensitivityLabel`, or set the label that fits the content. |
+| [PSL3204](../../reference/codes.md#psl3204) | info | Labels exist only as legacy MSIP_Label_* properties. | Nothing to do: a save writes the current form. |
+| [PSL3205](../../reference/codes.md#psl3205) | warning | An OLE object carries Executable, Script, Shortcut or MacroEnabledDocument flags. | Do not open the object. Apply the suggested `deleteElement` unless its sender confirms it. |
+| [PSL3206](../../reference/codes.md#psl3206) | info | Write protection uses SHA-1 or the legacy form. | Set the protection again with `setWriteProtection`; the host has to know the secret. |
+| [PSL3301](../../reference/codes.md#psl3301) | warning | The deck contains macros with auto-execution entry points. | Read the macros with `getMacroSource` without running them. Apply the suggested `removeVbaProject` if nobody needs them. The finding is a heuristic, not a verdict. |
+| [PSL3302](../../reference/codes.md#psl3302) | warning | A macro combines an auto-exec entry point with a flagged capability (shell, download, dynamic code). | Review the places that the message names with `getMacroSource`; `analyzeMacros` has the whole report. The finding is a heuristic, not a verdict. |
+| [PSL3303](../../reference/codes.md#psl3303) | info | The deck has macros but no VBA signature. | Sign the project with PowerPoint, or accept that programs warn of the macros. |
+| [PSL3304](../../reference/codes.md#psl3304) | warning | A macro hyperlink targets an unknown procedure (PS3309). | Correct the name of the macro in the link, or remove the link. |
+| [PSL3305](../../reference/codes.md#psl3305) | info | Saving to the current target format would drop macros. | Save as `pptm`, `ppsm`, `potm` or a binary PowerPoint format to keep the macros. |
 | [PSL3401](../../reference/codes.md#psl3401) | info | Raster images whose pixel size exceeds twice what their largest use needs at the configured DPI (default 220) and that are at least 256 KB. | compressImages |
 | [PSL3402](../../reference/codes.md#psl3402) | info | Embedded fonts not subset while the deck uses fewer than half of their characters. | compressEmbeddedFonts |
 | [PSL3403](../../reference/codes.md#psl3403) | info | Estimated deck size above the threshold (default 100 MB). | compressPresentation |

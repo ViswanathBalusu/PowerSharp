@@ -250,7 +250,7 @@ internal sealed class FrameReader
                 _raster = found;
             }
         }
-        else if (OdfDocumentContent.GetExternalTarget(href) is { } link && _raster is null && _link is null)
+        else if (OdfDocumentContent.GetExternalTarget(_page.Part.Document.Content, href) is { } link && _raster is null && _link is null)
         {
             // An image outside the document is a linked picture; nothing is fetched.
             _link = link;

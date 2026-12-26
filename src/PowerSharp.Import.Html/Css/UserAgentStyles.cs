@@ -167,6 +167,23 @@ internal static class PresentationalHints
 {
     private static readonly string[] s_legacySizes = ["medium", "x-small", "small", "medium", "large", "x-large", "xx-large", "xxx-large"];
 
+    /// <summary>Tells whether an element has an attribute that can stand for a declaration.</summary>
+    /// <param name="element">An element node.</param>
+    /// <returns><see langword="true"/> when it has one, whatever its value and the element are.</returns>
+    public static bool HasAny(HtmlNode element)
+    {
+        IReadOnlyList<HtmlAttribute> attributes = element.Attributes;
+        for (int i = 0; i < attributes.Count; i++)
+        {
+            if (attributes[i].Name is "hidden" or "dir" or "bgcolor" or "text" or "color" or "face" or "size" or "align" or "valign" or "nowrap")
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>Adds the declarations that the attributes of an element stand for.</summary>
     /// <param name="element">An element node.</param>
     /// <param name="output">The list that receives the declarations.</param>

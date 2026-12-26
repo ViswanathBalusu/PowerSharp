@@ -2,7 +2,6 @@
   "solution": {
     "path": "..\\..\\PowerSharp.slnx",
     "projects": [
-      "fuzz\\PowerSharp.Fuzz.Tests\\PowerSharp.Fuzz.Tests.csproj",
       "tests\\PowerSharp.Analyzers.Tests\\PowerSharp.Analyzers.Tests.csproj",
       "tests\\PowerSharp.Architecture.Tests\\PowerSharp.Architecture.Tests.csproj",
       "tests\\PowerSharp.Eng.Tests\\PowerSharp.Eng.Tests.csproj",
@@ -16,7 +15,8 @@
       "tools\\OutOfScope.Tests\\OutOfScope.Tests.csproj",
       "tools\\PowerSharp.Bench.Tests\\PowerSharp.Bench.Tests.csproj",
       "tools\\PowerSharp.CorpusGen.Tests\\PowerSharp.CorpusGen.Tests.csproj",
-      "tools\\PowerSharp.SchemaGen.Tests\\PowerSharp.SchemaGen.Tests.csproj"
+      "tools\\PowerSharp.SchemaGen.Tests\\PowerSharp.SchemaGen.Tests.csproj",
+      "tools\\PowerSharp.Soak.Tests\\PowerSharp.Soak.Tests.csproj"
     ]
   }
 }

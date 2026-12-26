@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setSensitivityLabel/1.0/setSensitivityLabel.schema.json",
+  "title": "setSensitivityLabel",
+  "description": "The Security operation setSensitivityLabel: destructive, idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setSensitivityLabel",
+      "labelId": "2096f6a2-d2f7-48be-b329-b73aaa526e5d",
+      "siteId": "cb46c030-1825-4e81-a295-151c039dbf02",
+      "contentMarkings": [
+        "footer"
+      ]
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setSensitivityLabel",
+      "description": "The operation name."
+    },
+    "labelId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A GUID that the administrator of the labels gives."
+    },
+    "siteId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A GUID that the administrator of the labels gives."
+    },
+    "method": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "standard",
+        "privileged",
+        null
+      ],
+      "description": "standard when absent; privileged when a person chose the label."
+    },
+    "contentMarkings": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "description": "Any of header, footer, watermark and encryption. Metadata only: nothing is drawn or encrypted."
+    },
+    "enabled": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "labelId",
+    "siteId"
+  ]
+}

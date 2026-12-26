@@ -12,6 +12,7 @@ public sealed partial class OleObjectFrame
     /// <param name="preview">Whether the preview is kept, and then stale, or replaced by an icon, which also shows the object as an icon.</param>
     /// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
     /// <exception cref="InvalidOperationException">The frame is not part of a presentation.</exception>
+    /// <remarks>Maps to <c>p:oleObj/p:embed</c> (ECMA-376 Part 1, PresentationML); a <c>Package</c> object is written as [MS-OLEDS] and [MS-CFB] say.</remarks>
     public void ReplaceData(OleEmbeddingRequest request, OlePreviewPolicy preview = OlePreviewPolicy.Keep)
     {
         ArgumentNullException.ThrowIfNull(request);

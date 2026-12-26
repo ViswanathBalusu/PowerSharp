@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading;
 
 namespace PowerSharp.AgentInterface.Operations.Pictures;
 
@@ -13,7 +14,7 @@ internal sealed class PictureOperationModule : IOperationModule
     {
     }
 
-    internal static PictureOperationModule Instance { get; } = new();
+    internal static PictureOperationModule Instance => LazyInitializer.EnsureInitialized(ref field, static () => new PictureOperationModule());
 
     public string Name => "PowerSharp.Pictures";
 

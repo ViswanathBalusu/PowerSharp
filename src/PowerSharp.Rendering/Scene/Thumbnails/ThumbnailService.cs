@@ -13,7 +13,7 @@ using PowerSharp.Text.Fonts;
 namespace PowerSharp.Rendering.Scene;
 
 /// <summary>Renders the thumbnail that a PPTX save stores (FR-SCN-385, SR-SCN-017).</summary>
-/// <param name="fonts">The fonts, or <see langword="null"/> for those of the system.</param>
+/// <param name="fonts">The fonts, or <see langword="null"/> for those that the presentation was loaded with (<see cref="LoadOptions.Fonts"/>).</param>
 internal sealed class ThumbnailService(IFontProvider? fonts = null) : IThumbnailService
 {
     private static readonly Rgba32 s_white = new(255, 255, 255, 255);

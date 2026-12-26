@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-lint/macros-and-programs",
+  "goal": "Remove an attached program and the macros that run by themselves.",
+  "start": { "deck": "active-content" },
+  "steps": [
+    { "do": "fix", "note": "An attached program", "rule": "PSL3205" },
+    { "do": "fix", "note": "A macro that runs when the deck is opened", "rule": "PSL3301" }
+  ]
+}

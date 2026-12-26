@@ -15,6 +15,7 @@ using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Geometry;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Rendering.Raster;
+using PowerSharp.Rendering.Raster.Compositing;
 using PowerSharp.Rendering.Raster.Effects;
 using PowerSharp.Rendering.Raster.Execution;
 using PowerSharp.Rendering.Raster.Layers;
@@ -25,9 +26,9 @@ using Path = PowerSharp.Graphics.Paths.Path;
 namespace PowerSharp.Rendering.Tests.Raster.Effects;
 
 /// <summary>
-/// The Gaussian blur, its three-box approximation and the radius limit (T25.05.06, FR-RAS-231, FR-RAS-238, FR-RAS-239, RR-RAS-010).
-/// Expected values come from a float64 Gaussian computed here with <see cref="Math.Exp"/>, from the box sizes of the W3C Filter Effects
-/// formula worked out by hand, and from the parity tolerance of spec 03 section 7.
+/// The Gaussian blur, its reduced samples and the radius limit (T25.05.06, T25.14.05, FR-RAS-231, FR-RAS-238, FR-RAS-239, RR-RAS-010).
+/// Expected values come from a float64 Gaussian computed here with <see cref="Math.Exp"/> and from the definition of the passes, sample by
+/// sample.
 /// </summary>
 [TestClass]
 [TestCategory(TestCategories.Unit)]
@@ -39,16 +40,17 @@ public sealed class GaussianBlurTests
 {
     private static readonly int[] s_identity = [65_536];
     private static readonly int[] s_identityOfOne = [0, 65_536, 0];
+    private static readonly int[] s_redAndAlpha = [0, 3];
 
     private sealed class Harness : IDisposable
     {
-        internal Harness(int width = 100, int height = 100, RasterLimits? limits = null)
+        internal Harness(int width = 100, int height = 100, RasterLimits? limits = null, int? simd = null, long? memory = null)
         {
             Sink = new CollectingDiagnosticsSink();
-            Budget = new ResourceBudget(ResourceLimits.Server, new DiagnosticsReporter(Sink), System.Threading.CancellationToken.None);
+            Budget = new ResourceBudget(memory is { } bytes ? ResourceLimits.Server with { MemoryBudgetBytes = bytes } : ResourceLimits.Server, new DiagnosticsReporter(Sink), System.Threading.CancellationToken.None);
             Pool = new SurfacePool(Budget);
             Target = Pool.Rent(width, height);
-            Context = new RenderContext(Pool, Target, Budget, limits ?? RasterLimits.Default);
+            Context = new RenderContext(Pool, Target, Budget, limits ?? RasterLimits.Default, simd: RasterSimd.Select(simd));
         }
 
         internal CollectingDiagnosticsSink Sink { get; }
@@ -74,6 +76,84 @@ public sealed class GaussianBlurTests
             Budget.Dispose();
         }
     }
+
+    /// <summary>The samples of a blur, each worked out from those that it is made of.</summary>
+    private sealed class Definition(BlurPlan plan, Func<int, int, ushort> source)
+    {
+        private readonly Dictionary<(int Stage, int Level, int X, int Y), uint> _known = [];
+
+        internal ushort Of(int x, int y)
+        {
+            return (ushort)Column(0, x, y);
+        }
+
+        private uint Known(int stage, int level, int x, int y, Func<uint> value)
+        {
+            if (!_known.TryGetValue((stage, level, x, y), out uint known))
+            {
+                known = value();
+                _known.Add((stage, level, x, y), known);
+            }
+
+            return known;
+        }
+
+        private static uint Halved(Func<int, uint> sample, int i)
+        {
+            return (sample((2 * i) - 2) + (4 * sample((2 * i) - 1)) + (6 * sample(2 * i)) + (4 * sample((2 * i) + 1)) + sample((2 * i) + 2) + 8) / 16;
+        }
+
+        private static uint Doubled(Func<int, uint> sample, int i)
+        {
+            int half = (int)Math.Floor(i / 2.0);
+            return i == 2 * half ? (sample(half - 1) + (6 * sample(half)) + sample(half + 1) + 4) / 8 : (sample(half) + sample(half + 1) + 1) / 2;
+        }
+
+        private uint Weighted(Func<int, uint> sample, int i)
+        {
+            ulong sum = 32_768;
+            for (int t = 0; t < plan.Kernel.Length; t++)
+            {
+                sum += (ulong)plan.Kernel[t] * sample(i + t - plan.Reach);
+            }
+
+            return (uint)(sum / 65_536);
+        }
+
+        // The rows and the columns reduced, the kernel over both, and the columns and the rows enlarged.
+        private uint ReducedRow(int level, int x, int y)
+        {
+            return level == 0 ? source(x, y) : Known(0, level, x, y, () => Halved(i => ReducedRow(level - 1, i, y), x));
+        }
+
+        private uint Reduced(int level, int x, int y)
+        {
+            return level == 0 ? ReducedRow(plan.Levels, x, y) : Known(1, level, x, y, () => Halved(i => Reduced(level - 1, x, i), y));
+        }
+
+        private uint Across(int x, int y)
+        {
+            return Known(2, 0, x, y, () => Weighted(i => Reduced(plan.Levels, i, y), x));
+        }
+
+        private uint Down(int x, int y)
+        {
+            return Known(3, 0, x, y, () => Weighted(i => Across(x, i), y));
+        }
+
+        private uint Row(int level, int x, int y)
+        {
+            return level == plan.Levels ? Down(x, y) : Known(4, level, x, y, () => Doubled(i => Row(level + 1, x, i), y));
+        }
+
+        private uint Column(int level, int x, int y)
+        {
+            return level == plan.Levels ? Row(0, x, y) : Known(5, level, x, y, () => Doubled(i => Column(level + 1, i, y), x));
+        }
+    }
+
+    /// <summary>Gets or sets the context.</summary>
+    public TestContext TestContext { get; set; } = null!;
 
     // ------------------------------------------------------------------ helpers
 
@@ -214,153 +294,223 @@ public sealed class GaussianBlurTests
         }
     }
 
+    // ------------------------------------------------------------------ reduced samples
+
     [TestMethod]
-    public void TheBoxImpulseResponse_IsSymmetricForAnOddBoxSize()
+    [DataRow(0.5, 0)]
+    [DataRow(8.0, 0)]
+    [DataRow(8.01, 1)]
+    [DataRow(16.0, 1)]
+    [DataRow(16.01, 2)]
+    [DataRow(32.0, 2)]
+    [DataRow(312.5, 6)]
+    [DataRow(65_536.0, 13)]
+    public void ThePlan_KeepsTheVariance_AndTheKernelBelowEight(double sigma, int levels)
     {
-        const int Size = 101;
-        const int Centre = 50;
-        const double Sigma = 10.0;
-        Assert.AreEqual(19, BoxBlurApproximation.BoxSize(Sigma), "floor(10 x 1.87997 + 0.5) = 19.");
+        var plan = BlurPlan.Create(sigma);
+
+        Assert.AreEqual(levels, plan.Levels);
+        if (levels == 0)
+        {
+            CollectionAssert.AreEqual(GaussianBlur.Kernel(sigma), plan.Kernel);
+            Assert.AreEqual(GaussianBlur.HalfWidth(sigma), plan.Support);
+            return;
+        }
+
+        // The filter (1, 4, 6, 4, 1) / 16 has the variance 1, in samples of its level, once on the way down and once on the way up.
+        double filters = 0.0;
+        for (int level = 0; level < levels; level++)
+        {
+            filters += 2.0 * Math.Pow(4.0, level);
+        }
+
+        double reduced = Math.Sqrt(((sigma * sigma) - filters) / Math.Pow(4.0, levels));
+        Assert.IsTrue(reduced is > 3.9 and <= 8.0, $"{reduced}");
+        CollectionAssert.AreEqual(GaussianBlur.Kernel(reduced), plan.Kernel);
+        Assert.IsGreaterThanOrEqualTo(GaussianBlur.HalfWidth(sigma), plan.Support);
+        Assert.IsLessThanOrEqualTo((4.15 * sigma) + 1.0, plan.Support);
+    }
+
+    [TestMethod]
+    [Timeout(TestTimeouts.Slow)] // It compares every kernel with its definition, seconds in software and on a busy machine.
+    [DataRow(3.0, 0, 0)]
+    [DataRow(8.01, 0, 0)]
+    [DataRow(12.0, -7, 5)]
+    [DataRow(17.0, 3, -9)]
+    [DataRow(40.0, -1, -2)]
+    [DataRow(140.0, 5, 6)]
+    public void TheBlur_IsItsDefinition_WithEveryKernel(double sigma, int left, int top)
+    {
+        // Random samples in a rectangle that begins at any pixel, and a result that lies partly outside of it.
+        var random = new Random(2514);
+        var bounds = new LayerRect(left, top, left + 23, top + 14);
+        var output = new LayerRect(left - 13, top + 3, left + 18, top + 25);
+        foreach (ushort outside in new ushort[] { 0, 65_535, 1_234 })
+        {
+            using var harness = new Harness();
+            using Surface16 source = harness.Pool.Rent16(bounds.Width, bounds.Height);
+            for (int y = 0; y < bounds.Height; y++)
+            {
+                foreach (ref ushort sample in source.GetRow(y))
+                {
+                    sample = (ushort)random.Next(65_536);
+                }
+            }
+
+            // Rows that repeat take a shorter way.
+            source.GetRow(5).CopyTo(source.GetRow(6));
+            source.GetRow(5).CopyTo(source.GetRow(7));
+            Definition[] definitions = [.. s_redAndAlpha.Select(channel => new Definition(
+                BlurPlan.Create(sigma),
+                (x, y) => x < bounds.Left || x >= bounds.Right || y < bounds.Top || y >= bounds.Bottom
+                    ? outside
+                    : source.GetRow(y - bounds.Top)[((x - bounds.Left) * 4) + channel]))];
+            foreach (int width in new[] { 0, 128, 256, 512 })
+            {
+                using var forced = new Harness(simd: width);
+                using Surface16 result = forced.Pool.Rent16(output.Width, output.Height);
+                GaussianBlur.Blur16(forced.Context, source, bounds, result, output, sigma, outside);
+                for (int y = output.Top; y < output.Bottom; y++)
+                {
+                    for (int x = output.Left; x < output.Right; x++)
+                    {
+                        for (int i = 0; i < definitions.Length; i++)
+                        {
+                            Assert.AreEqual(definitions[i].Of(x, y), result.GetRow(y - output.Top)[((x - output.Left) * 4) + (3 * i)], $"({x}, {y}), channel {3 * i}, width {width}, outside {outside}.");
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    [TestMethod]
+    public void NarrowingAndWideningVectors_AreTheScalarOnes_ForEverySample()
+    {
+        ushort[] samples = [.. Enumerable.Range(0, 65_536).Select(static v => (ushort)v)];
+        byte[] narrow = new byte[samples.Length];
+        BlurKernels.Narrow(SimdKernelSet.Vector128, narrow, samples);
+        CollectionAssert.AreEqual(Array.ConvertAll(samples, Surface16.Narrow), narrow);
+
+        byte[] bytes = [.. Enumerable.Range(0, 256 + 7).Select(static v => (byte)v)];
+        ushort[] wide = new ushort[bytes.Length];
+        BlurKernels.Widen(SimdKernelSet.Vector128, wide, bytes);
+        CollectionAssert.AreEqual(Array.ConvertAll(bytes, Surface16.Widen), wide);
+    }
+
+    [TestMethod]
+    [Requirement("RR-DLS-002")]
+    public void AWideBlur_IsTheKernelInDoublePrecision_AtEverySigma()
+    {
+        // Bars, single pixels and an edge on a line, blurred along it. Two roundings to 16 bits per level and the two ends of the kernels are all that differs.
+        double largest = 0.0;
+        for (double sigma = 8.01; sigma < 330.0; sigma *= 1.09)
+        {
+            int size = (int)(12.0 * sigma);
+            using var harness = new Harness();
+            using Surface16 source = harness.Pool.Rent16(size, 1);
+            double[] line = new double[size];
+            void Bar(double from, double to)
+            {
+                for (int x = (int)(from * size); x < (int)(to * size); x++)
+                {
+                    line[x] = 1.0;
+                    source.GetRow(0)[4 * x] = 65_535;
+                }
+            }
+
+            Bar(0.1, 0.12);
+            Bar(0.3, 0.38);
+            Bar(0.5, 0.501);
+            Bar(0.7, 1.0);
+            using Surface16 result = harness.Pool.Rent16(size, 1);
+            var bounds = new LayerRect(3, 0, 3 + size, 1);
+
+            // One row is blurred down the columns too, where it is a bar of one pixel: the share of its middle is taken out again.
+            GaussianBlur.Blur16(harness.Context, Tall(harness, source, (int)(5.0 * sigma)), new LayerRect(3, -(int)(5.0 * sigma), 3 + size, (int)(5.0 * sigma) + 1), result, bounds, sigma);
+            double[] kernel = ReferenceKernel(sigma);
+            int n = kernel.Length / 2;
+            for (int x = 0; x < size; x += 3)
+            {
+                double expected = 0.0;
+                for (int i = Math.Max(-n, -x); i <= Math.Min(n, size - 1 - x); i++)
+                {
+                    expected += kernel[i + n] * line[x + i];
+                }
+
+                largest = Math.Max(largest, Math.Abs((expected * 255.0) - (result.GetRow(0)[4 * x] / 257.0)));
+            }
+        }
+
+        TestContext.WriteLine($"The largest difference is {largest:F3} / 255.");
+        Assert.IsLessThan(0.6, largest);
+
+        static Surface16 Tall(Harness harness, Surface16 row, int reach)
+        {
+            Surface16 plane = harness.Pool.Rent16(row.Width, (2 * reach) + 1);
+            for (int y = 0; y < plane.Height; y++)
+            {
+                row.GetRow(0).CopyTo(plane.GetRow(y));
+            }
+
+            return plane;
+        }
+    }
+
+    [TestMethod]
+    public void AnImageMovedByAPixel_HasTheSameBlurMovedByAPixel_WithinAStep()
+    {
         using var harness = new Harness();
-        using Surface surface = Square(harness.Pool, Size, Centre - 2, Centre - 2, Centre + 3, Centre + 3);
-
-        BoxBlurApproximation.Blur(harness.Context, surface, Rect(surface), surface, Rect(surface), Sigma);
-
-        for (int y = 0; y < Size; y++)
+        foreach (double sigma in new[] { 8.5, 21.0, 70.0 })
         {
-            for (int x = 0; x < Size; x++)
+            using Surface source = Square(harness.Pool, 60, 20, 11, 41, 50);
+            using Surface here = harness.Pool.Rent(160, 160);
+            using Surface there = harness.Pool.Rent(160, 160);
+            GaussianBlur.Blur(harness.Context, source, new LayerRect(50, 50, 110, 110), here, Rect(here), sigma);
+            GaussianBlur.Blur(harness.Context, source, new LayerRect(51, 53, 111, 113), there, Rect(there, 1, 3), sigma);
+
+            byte[] a = Bytes(here);
+            byte[] b = Bytes(there);
+            int moved = 0;
+            for (int i = 0; i < a.Length; i++)
             {
-                byte alpha = surface.GetRow(y)[(4 * x) + 3];
-                Assert.AreEqual(alpha, surface.GetRow(y)[(4 * (Size - 1 - x)) + 3]);
-                Assert.AreEqual(alpha, surface.GetRow(Size - 1 - y)[(4 * x) + 3]);
-                Assert.IsLessThanOrEqualTo(alpha, surface.GetRow(y)[4 * x], "Premultiplied.");
+                Assert.IsLessThanOrEqualTo(1, Math.Abs(a[i] - b[i]));
+                moved += a[i] == b[i] ? 0 : 1;
             }
-        }
 
-        // Three boxes of 19 reach 27 pixels; the 5-pixel square reaches 27 + 2 from the centre and nothing beyond.
-        Assert.AreNotEqual(0, surface.GetRow(Centre)[(4 * (Centre + 20)) + 3]);
-        for (int x = Centre + 30; x < Size; x++)
-        {
-            Assert.AreEqual(0, surface.GetRow(Centre)[(4 * x) + 3]);
-        }
-    }
-
-    // ------------------------------------------------------------------ the box approximation
-
-    [TestMethod]
-    public void BoxSizes_FollowTheFilterEffectsFormula()
-    {
-        double factor = 3.0 * Math.Sqrt(2.0 * Math.PI) / 4.0;
-        Assert.AreEqual(BoxBlurApproximation.BoxSizeFactor, factor, 1e-15, "The constant is 3 sqrt(2 pi) / 4.");
-
-        // sigma 8.01: 15.058 + 0.5 -> 15, odd: three boxes of 15 centred on the pixel.
-        Assert.AreEqual(15, BoxBlurApproximation.BoxSize(8.01));
-        CollectionAssert.AreEqual(new[] { (7, 7), (7, 7), (7, 7) }, BoxBlurApproximation.Boxes(15));
-
-        // sigma 8.3: 15.604 + 0.5 -> 16, even: d reaching 8 left and 7 right, d reaching 7 left and 8 right, d + 1 centred.
-        Assert.AreEqual(16, BoxBlurApproximation.BoxSize(8.3));
-        CollectionAssert.AreEqual(new[] { (8, 7), (7, 8), (8, 8) }, BoxBlurApproximation.Boxes(16));
-    }
-
-    [TestMethod]
-    public void OneBox_IsTheRoundedMeanOfItsWindow_WithZerosOutside()
-    {
-        ushort[] input = [.. new ushort[] { 100, 200, 300, 400, 500 }.SelectMany(static v => new ushort[] { v, 0, 0, v })];
-        ushort[] output = new ushort[input.Length];
-
-        BoxBlurApproximation.Box(input, output, 2, 1);
-
-        // Window of pixel p is [p - 2, p + 1], 4 values: (0 + 0 + 100 + 200) / 4 = 75, (100 + 200 + 300) / 4 = 150, ...
-        int[] expected = [75, 150, 250, 350, 300];
-        for (int p = 0; p < 5; p++)
-        {
-            Assert.AreEqual(expected[p], output[4 * p], $"Pixel {p}.");
-            Assert.AreEqual(expected[p], output[(4 * p) + 3]);
-            Assert.AreEqual(0, output[(4 * p) + 1]);
+            Assert.IsLessThan(0.02, moved / (double)a.Length, $"Sigma {sigma}: {moved} of {a.Length} samples.");
         }
     }
 
     [TestMethod]
-    [DataRow(8.01)]
-    [DataRow(8.3)]
-    [DataRow(12.0)]
-    [DataRow(20.0)]
-    public void TheBoxPath_StaysWithin16StepsOfTheExactKernel_AsTheParityToleranceRequires(double sigma)
+    public void ABlurOfAWideSigma_TakesAQuarterOfThePixelsAsIntermediates()
     {
-        // A 60-pixel square, a thin bar and a single pixel on a 200-pixel surface: straight edges, corners and an impulse.
-        const int Size = 200;
-        using var harness = new Harness();
-        using Surface exact = Square(harness.Pool, Size, 70, 70, 130, 130);
-        using Surface box = Square(harness.Pool, Size, 70, 70, 130, 130);
-        foreach (Surface surface in new[] { exact, box })
-        {
-            for (int y = 20; y < 180; y++)
-            {
-                surface.GetRow(y)[(4 * 30) + 3] = 255;
-                surface.GetRow(y)[4 * 30] = 255;
-            }
+        // The buffers of the pool have a power of two of bytes: 64 KiB for the page, 1 MiB for the surface. A plane of a quarter of the pixels at
+        // 16 bits takes 512 KiB, and there are two at a time, beside some lines; one of all pixels would take 2 MiB.
+        const int Size = 480;
+        const long Surfaces = (64 << 10) + (1 << 20);
+        using var harness = new Harness(memory: Surfaces + (2 * (512 << 10)) + (128 << 10));
+        using Surface surface = Square(harness.Pool, Size, 100, 100, 400, 400);
+        GaussianBlur.Blur(harness.Context, surface, Rect(surface), surface, Rect(surface), 8.5);
 
-            surface.GetRow(170)[(4 * 170) + 3] = 255;
-        }
-
-        GaussianBlur.BlurExact(harness.Context, exact, Rect(exact), exact, Rect(exact), sigma);
-        BoxBlurApproximation.Blur(harness.Context, box, Rect(box), box, Rect(box), sigma);
-
-        byte[] a = Bytes(exact);
-        byte[] b = Bytes(box);
-        int pixels = Size * Size;
-        int within = 0;
-        int largest = 0;
-        for (int p = 0; p < pixels; p++)
-        {
-            int worst = 0;
-            for (int c = 0; c < 4; c++)
-            {
-                worst = Math.Max(worst, Math.Abs(a[(4 * p) + c] - b[(4 * p) + c]));
-            }
-
-            largest = Math.Max(largest, worst);
-            if (worst <= 2)
-            {
-                within++;
-            }
-        }
-
-        double share = within / (double)pixels;
-        Assert.IsLessThanOrEqualTo(16, largest, $"No pixel differs by more than 16/255 (sigma {sigma}).");
-
-        // Spec 03 section 7 also asks for 99.9% of the pixels of a page within 2/255. On this scene, which is all blurred edges, the
-        // boxes of the Filter Effects formula give 95.0% (sigma 8.01, d = 15, an effective sigma of 7.48) to 99.8% (sigma 8.3), with at
-        // most 5/255: spec 25 open question 8 decides whether that is acceptable. The floor below guards the measured behaviour.
-        Assert.IsGreaterThanOrEqualTo(0.94, share, $"Share of the pixels within 2/255 (sigma {sigma}): {share:P3}, largest {largest}.");
-        Assert.IsLessThanOrEqualTo(6, largest, $"Measured at most 5/255 (sigma {sigma}).");
+        Assert.AreEqual(2, harness.Pool.OutstandingCount);
+        Assert.AreNotEqual(0, surface.GetRow(90)[(4 * 90) + 3]);
     }
 
     [TestMethod]
-    public void SigmaEight_UsesTheExactKernel_AndAboveItTheBoxPath()
+    public void SigmaEight_UsesTheExactKernel_AndAboveItReducedSamples()
     {
-        Assert.IsFalse(GaussianBlur.UsesBoxApproximation(8.0));
-        Assert.IsTrue(GaussianBlur.UsesBoxApproximation(8.01));
-
-        // A blur effect of radius 16 pt at 1 px/pt is sigma 8 and gives the exact result; radius 16.02 is sigma 8.01 and gives the boxes.
-        foreach ((float radius, bool box) in new[] { (16f, false), (16.02f, true) })
+        // A blur effect of radius 16 pt at 1 px/pt is sigma 8 and gives the exact result; radius 16.02 is sigma 8.01 and is within a step of it.
+        foreach ((float radius, int difference) in new[] { (16f, 0), (16.02f, 1) })
         {
             using var harness = new Harness();
             using Surface viaEffect = Square(harness.Pool, 80, 20, 20, 60, 60);
             using Surface direct = Square(harness.Pool, 80, 20, 20, 60, 60);
             LayerContent result = GaussianBlur.Apply(harness.Context, new BlurEffect(radius, growBounds: false), new LayerContent(viaEffect, Rect(viaEffect)), Rect(viaEffect));
-            double sigma = radius / 2.0;
-            if (box)
-            {
-                BoxBlurApproximation.Blur(harness.Context, direct, Rect(direct), direct, Rect(direct), sigma);
-            }
-            else
-            {
-                GaussianBlur.BlurExact(harness.Context, direct, Rect(direct), direct, Rect(direct), sigma);
-            }
+            GaussianBlur.BlurExact(harness.Context, direct, Rect(direct), direct, Rect(direct), radius / 2.0);
 
             Assert.AreSame(viaEffect, result.Surface, "Without grow the content is blurred in place.");
-            CollectionAssert.AreEqual(Bytes(direct), Bytes(viaEffect), $"Radius {radius}.");
+            Assert.AreEqual(difference, Bytes(direct).Zip(Bytes(viaEffect), static (a, b) => Math.Abs(a - b)).Max(), $"Radius {radius}.");
         }
     }
 

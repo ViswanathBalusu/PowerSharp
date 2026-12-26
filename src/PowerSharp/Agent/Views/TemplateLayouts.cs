@@ -58,6 +58,7 @@ internal static class TemplateLayouts
             Role = placeholder.Type,
             Index = placeholder.EffectiveIndex,
             Bounds = bounds,
+            Prompt = placeholder.HasCustomPrompt && (shape as ITextBodyOwner)?.TextBody?.GetPlainText() is { Length: > 0 } prompt ? prompt : null,
             FontSizePoints = size?.ToPoints(),
             CapacityCharacters = fits?.Characters,
             CapacityLines = fits?.Lines,

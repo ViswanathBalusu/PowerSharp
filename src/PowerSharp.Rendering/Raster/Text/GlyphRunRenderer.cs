@@ -291,7 +291,7 @@ internal sealed class GlyphRunRenderer : IDisposable
             return false;
         }
 
-        source = context.Layers.ApplyDirectOpacity(in source);
+        source = context.Layers.ApplyDirectOpacity(in source, context.Simd.Kernels);
         return !source.IsTransparent;
     }
 

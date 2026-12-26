@@ -3,6 +3,7 @@
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using PowerSharp.Rendering.Vision;
 
 namespace PowerSharp.Rendering.Export.Requests;
 
@@ -31,6 +32,9 @@ public sealed record ExportRequest
 
     /// <summary>Gets a value indicating whether each slide has a thin frame.</summary>
     public bool? SlideFrame { get; init; }
+
+    /// <summary>Gets what charts have beyond what PowerPoint draws. Every format that draws charts has it; the data table is for tagged PDF.</summary>
+    public VisionChartOptions? Charts { get; init; }
 
     /// <summary>Gets where the file goes. Only a dry run can be without it.</summary>
     public ExportOutputRequest? Output { get; init; }

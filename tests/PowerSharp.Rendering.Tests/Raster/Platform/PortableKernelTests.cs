@@ -81,7 +81,7 @@ public sealed class PortableKernelTests
     {
         var simd = RasterSimd.Select(width);
 
-        string expected = (simd.Width == 0 ? "scalar" : "vector128") + (width is null ? " (automatic)" : FormattableString.Invariant($" (forced {width})"));
+        string expected = (simd.Width == 0 ? "scalar" : FormattableString.Invariant($"vector{simd.Width}")) + (width is null ? " (automatic)" : FormattableString.Invariant($" (forced {width})"));
         Assert.AreEqual(expected, simd.Describe());
     }
 

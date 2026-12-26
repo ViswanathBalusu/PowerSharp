@@ -22,7 +22,8 @@ internal static class ChangeSummaryWriter
         [ChangeKind.SlidesDeleted] = "deleteSlide",
         [ChangeKind.SlidesMoved] = "moveSlide moveSlidesToSection addSection renameSection deleteSection moveSection",
         [ChangeKind.SlidesHidden] = "setSlideHidden",
-        [ChangeKind.Text] = "mergeTextBoxes setText insertText deleteText replaceText insertParagraph deleteParagraph moveParagraph mergeParagraphs splitParagraph insertField importXliff bindTemplate pseudoLocalize",
+        [ChangeKind.Text] = "mergeTextBoxes setText insertText deleteText replaceText insertParagraph deleteParagraph moveParagraph mergeParagraphs splitParagraph insertField importXliff bindTemplate pseudoLocalize"
+            + " insertMath setMath deleteMath convertLatexText convertMathToText",
         [ChangeKind.Notes] = "setNotes deleteNotes",
         [ChangeKind.AltText] = "setAltText setDecorative fixAltText",
         [ChangeKind.Arrangement] = "setBounds alignShapes distributeShapes setRotation setFlip setZOrder group ungroup scalePicture rerouteConnector fixReadingOrder mirrorForRtl",
@@ -35,7 +36,7 @@ internal static class ChangeSummaryWriter
             + " setDataLabels setDataTable setErrorBars setPointFormat setPointValue setSeriesFormat setSeriesType addSeries deleteSeries moveSeries switchRowColumn refreshChartData"
             + " applyChartSummary removeTrendline setWorkbookCells embedWorkbook linkExternalWorkbook",
         [ChangeKind.Formatting] = "formatText highlightText copyFormat setFill setLine setEffects set3D setView3D setGeometry setCustomGeometry setShapeStyle setParagraphFormat setBullets"
-            + " fixContrast setTextBodyFormat setTextStyle setAutofit fitText setBackground resetSlide setImageEffects cropImage replaceFont applyTypography setBlackWhiteMode setBackgroundGraphicsVisible",
+            + " fixContrast setTextBodyFormat setTextStyle setAutofit fitText setBackground resetSlide setImageEffects cropImage replaceFont applyTypography setMathFormat setBlackWhiteMode setBackgroundGraphicsVisible",
         [ChangeKind.Design] = "applyLayout applyTheme applyDesign applyColorVariant applyBrandKit addLayout renameLayout deleteLayout deleteMaster removeUnusedLayouts removeUnusedMasters"
             + " renameTheme setThemeColors setThemeFonts setThemeFormatStyle setThemeOverride clearThemeOverride setColorMap convertColorsToTheme",
         [ChangeKind.Animation] = "setAnimation animateIntent moveAnimation removeAnimation clearAnimations setAnimationTiming setEffectBehaviors setMotionPath setTextBuild"

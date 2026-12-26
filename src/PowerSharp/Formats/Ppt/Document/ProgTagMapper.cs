@@ -92,6 +92,11 @@ internal static class ProgTagMapper
         {
             if (tag.Kind == ProgrammableTagKind.String)
             {
+                if (RoundTrip.AccessibilityTags.TryRead(node, tag.Name, tag.StringValue))
+                {
+                    continue;
+                }
+
                 _ = tags().AddLoaded(tag.Name, tag.StringValue, reporter);
             }
             else if (!IsExtension(tag.Name) && tag.Name != Writer.DowngradedOoxmlTagWriter.TagName)

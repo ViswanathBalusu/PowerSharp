@@ -7,8 +7,8 @@ namespace PowerSharp.Rendering.Raster.Compositing;
 
 /// <summary>
 /// The pixel kernels of the span compositor (spec 25 section 6.4, FR-RAS-046, RR-RAS-003, RR-RAS-012): a solid fill, source-over of one
-/// constant colour and source-over of a row of colours, each in a scalar and in a <see cref="System.Runtime.Intrinsics.Vector128"/> form
-/// that give the same bytes for every input. This part holds the scalar kernels, which are also what the vector kernels use for the
+/// constant colour, source-over of a row of colours, and the products of values with a coverage and with a mask, each in a scalar form and in
+/// forms for vectors of 128, 256 and 512 bits that give the same bytes for every input. This part holds the scalar kernels, which are also what the vector kernels use for the
 /// pixels that do not fill a whole vector.
 /// </summary>
 /// <remarks>
@@ -88,6 +88,34 @@ internal static partial class SpanKernels
             destination[i + 1] = Saturate(green + Div255.Divide(destination[i + 1] * inverse));
             destination[i + 2] = Saturate(blue + Div255.Divide(destination[i + 2] * inverse));
             destination[i + 3] = Saturate(alpha + Div255.Divide(destination[i + 3] * inverse));
+        }
+    }
+
+    /// <summary>Multiplies values by a coverage: v = div255(v × coverage).</summary>
+    /// <param name="values">The values, which receive the products.</param>
+    /// <param name="coverage">The 8-bit coverage.</param>
+    internal static void MultiplyScalar(Span<byte> values, byte coverage)
+    {
+        for (int i = 0; i < values.Length; i++)
+        {
+            values[i] = Div255.Multiply(values[i], coverage);
+        }
+    }
+
+    /// <summary>Multiplies every channel of pixels by the value that a mask has for the pixel: d = div255(d × mask).</summary>
+    /// <param name="destination">The pixels, 4 bytes each.</param>
+    /// <param name="mask">The mask, one byte per pixel; at least as many as <paramref name="destination"/> has pixels (the shorter length counts).</param>
+    internal static void MultiplyMaskScalar(Span<byte> destination, ReadOnlySpan<byte> mask)
+    {
+        int count = Math.Min(destination.Length / 4, mask.Length);
+        for (int i = 0; i < count; i++)
+        {
+            Span<byte> pixel = destination.Slice(i * 4, 4);
+            byte value = mask[i];
+            pixel[0] = Div255.Multiply(pixel[0], value);
+            pixel[1] = Div255.Multiply(pixel[1], value);
+            pixel[2] = Div255.Multiply(pixel[2], value);
+            pixel[3] = Div255.Multiply(pixel[3], value);
         }
     }
 

@@ -200,7 +200,7 @@ The out-of-scope register and its runtime behaviour (APIs, operations, tools), v
 
 #### T37.04.03 — Architecture check for vendor clients
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T01.02.01
 - Spec: FR-CMP-009
@@ -376,7 +376,7 @@ The out-of-scope register and its runtime behaviour (APIs, operations, tools), v
 
 #### T37.07.03 — Reference and meta-package checks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T01.02.01
 - Spec: FR-CMP-043

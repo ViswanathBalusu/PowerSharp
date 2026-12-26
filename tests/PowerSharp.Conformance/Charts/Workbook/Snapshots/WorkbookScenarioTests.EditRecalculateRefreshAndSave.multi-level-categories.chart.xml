@@ -111,6 +111,8 @@
         </c:scaling>
         <c:delete val="0"/>
         <c:axPos val="b"/>
+        <c:majorTickMark val="none"/>
+        <c:minorTickMark val="none"/>
         <c:spPr>
           <a:noFill/>
           <a:ln w="9525">
@@ -146,6 +148,8 @@
           </c:spPr>
         </c:majorGridlines>
         <c:numFmt formatCode="General" sourceLinked="1"/>
+        <c:majorTickMark val="none"/>
+        <c:minorTickMark val="none"/>
         <c:spPr>
           <a:noFill/>
           <a:ln w="9525">

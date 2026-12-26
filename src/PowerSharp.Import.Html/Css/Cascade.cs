@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using PowerSharp.Formats;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
@@ -104,6 +105,7 @@ internal sealed class Cascade
     internal const long MaxSelectorWork = 1L << 27;
 
     private const int MaxInlineCacheEntries = 4_096;
+    private const int MaxKnownStyles = 16_384;
 
     private static readonly DiagnosticCode s_ps3131 = DiagnosticCode.Parse("PS3131", CultureInfo.InvariantCulture);
     private static readonly ImportLimit s_workLimit = new(new LimitId("HtmlImportLimits.CssSelectorWork"), MaxSelectorWork, LimitAction.Clamp, s_ps3131);
@@ -113,10 +115,12 @@ internal sealed class Cascade
     private readonly DeclarationExpander _expander;
     private readonly RuleIndex _userAgent;
     private readonly RuleIndex? _author;
+    private readonly ElementPaths _paths;
     private readonly SelectorMatcher _matcher = new();
     private readonly CascadeOptions _options;
     private readonly BoxStyle _scratchBox = BoxStyle.Initial.Clone();
     private readonly Dictionary<string, StyleDeclaration[]> _inline = new(StringComparer.Ordinal);
+    private readonly Dictionary<StyleKey, KnownStyle> _known = [];
     private readonly List<SelectorEntry> _candidates = [];
     private readonly List<StyleDeclaration> _hints = [];
     private readonly List<int> _touched = [];
@@ -126,13 +130,14 @@ internal sealed class Cascade
     private long _work;
     private bool _workLimited;
 
-    private Cascade(LimitGuard guard, DeclarationParser declarations, DeclarationExpander expander, RuleIndex userAgent, RuleIndex? author, CascadeOptions options)
+    private Cascade(LimitGuard guard, DeclarationParser declarations, DeclarationExpander expander, RuleIndex userAgent, RuleIndex? author, ElementPaths paths, CascadeOptions options)
     {
         _guard = guard;
         _declarations = declarations;
         _expander = expander;
         _userAgent = userAgent;
         _author = author;
+        _paths = paths;
         _options = options;
         InitialStyle = new ComputedStyle(new InheritedStyle { FontSizePoints = options.BaseFontSizePoints }, BoxStyle.Initial);
     }
@@ -192,7 +197,8 @@ internal sealed class Cascade
             }
         }
 
-        return new Cascade(guard, parser, expander, uaIndex, authorIndex, options) { AuthorRuleCount = authorRules };
+        var paths = new ElementPaths(authorIndex?.UsesIds == true, authorIndex?.UsesClasses == true);
+        return new Cascade(guard, parser, expander, uaIndex, authorIndex, paths, options) { AuthorRuleCount = authorRules };
     }
 
     /// <summary>Gets a cascade with the same style sheets and diagnostics for text with another base font size. Nothing is read again.</summary>
@@ -207,7 +213,7 @@ internal sealed class Cascade
             ViewportHeightPoints = _options.ViewportHeightPoints,
             ApplyStyleElements = _options.ApplyStyleElements,
         };
-        return new Cascade(_guard, _declarations, _expander, _userAgent, _author, options) { AuthorRuleCount = AuthorRuleCount };
+        return new Cascade(_guard, _declarations, _expander, _userAgent, _author, _paths, options) { AuthorRuleCount = AuthorRuleCount };
     }
 
     /// <summary>Computes the style of one element.</summary>
@@ -227,6 +233,33 @@ internal sealed class Cascade
         }
 
         _guard.Tick();
+        string? inline = element.GetAttribute("style");
+        if (string.IsNullOrWhiteSpace(inline))
+        {
+            inline = null;
+        }
+
+        // Documents repeat the same structure. An element with the same path, style attribute and parent style as an earlier one has the same style.
+        int path = PresentationalHints.HasAny(element) ? ElementPaths.Unknown : _paths.Of(element);
+        var key = new StyleKey(path, parentStyle, inline);
+        if (path != ElementPaths.Unknown && _known.TryGetValue(key, out KnownStyle known))
+        {
+            AddWork(known.Work);
+            return known.Style;
+        }
+
+        long before = _work;
+        ComputedStyle style = Compute(element, parentStyle, inline);
+        if (path != ElementPaths.Unknown && _known.Count < MaxKnownStyles && !(_workLimited && _work != before))
+        {
+            _known.Add(key, new KnownStyle(style, _work - before));
+        }
+
+        return style;
+    }
+
+    private ComputedStyle Compute(HtmlNode element, ComputedStyle parentStyle, string? inline)
+    {
         ResetCandidates();
         _matcher.Reset(element);
         Collect(_userAgent, element, counted: false);
@@ -243,8 +276,7 @@ internal sealed class Cascade
             Collect(_author, element, counted: true);
         }
 
-        string? inline = element.GetAttribute("style");
-        if (!string.IsNullOrWhiteSpace(inline))
+        if (inline is not null)
         {
             foreach (StyleDeclaration declaration in GetInline(inline))
             {
@@ -390,12 +422,21 @@ internal sealed class Cascade
 
         if (counted)
         {
-            _work += work;
-            if (_work > MaxSelectorWork && !_workLimited)
-            {
-                _workLimited = true;
-                _ = _guard.Check(s_workLimit, _work);
-            }
+            AddWork(work);
+        }
+    }
+
+    // Elements whose style is known count too, so that a limit is reached at the same element as without them.
+    private void AddWork(long work)
+    {
+        _work += work;
+        if (_work > MaxSelectorWork && !_workLimited)
+        {
+            _workLimited = true;
+
+            // The styles so far have the rules that no longer apply.
+            _known.Clear();
+            _ = _guard.Check(s_workLimit, _work);
         }
     }
 
@@ -555,6 +596,31 @@ internal sealed class Cascade
                 StyleValues.CopyBox(property, BoxStyle.Initial, target);
                 target.SetOrigin(property, origin);
                 break;
+        }
+    }
+
+    private readonly record struct KnownStyle(ComputedStyle Style, long Work);
+
+    // The parent style is compared by reference: styles are shared, not equal.
+    private readonly struct StyleKey(int path, ComputedStyle parent, string? inline) : IEquatable<StyleKey>
+    {
+        private readonly int _path = path;
+        private readonly ComputedStyle _parent = parent;
+        private readonly string? _inline = inline;
+
+        public bool Equals(StyleKey other)
+        {
+            return _path == other._path && ReferenceEquals(_parent, other._parent) && string.Equals(_inline, other._inline, StringComparison.Ordinal);
+        }
+
+        public override bool Equals(object? obj)
+        {
+            return obj is StyleKey other && Equals(other);
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(_path, RuntimeHelpers.GetHashCode(_parent), _inline?.GetHashCode(StringComparison.Ordinal) ?? 0);
         }
     }
 }

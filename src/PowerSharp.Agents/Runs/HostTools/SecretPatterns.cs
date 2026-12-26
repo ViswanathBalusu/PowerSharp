@@ -13,7 +13,7 @@ namespace PowerSharp.Agents;
 /// Finds questions for passwords, keys, tokens and payment data (FR-AGT-139). It is a net against a model that was talked into such a question, not a proof: the front end shows
 /// that the question is from the agent, too. Common words of presentations, such as "key message", pass.
 /// </summary>
-internal static partial class SecretPatterns
+internal static class SecretPatterns
 {
     private static readonly FrozenSet<string> s_formats = FrozenSet.Create(StringComparer.Ordinal, "email", "uri", "date", "time", "date-time");
 
@@ -30,6 +30,13 @@ internal static partial class SecretPatterns
         "verificationcode", "recoverycode", "creditcard", "debitcard", "cardnumber", "cardno", "bankaccount", "accountnumber", "routingnumber", "sortcode", "pincode", "pinnumber",
         "onetimecode",
     ];
+
+    // Not a generated expression: without backtracking there is no code to generate, and the generated type would build the automaton in its initializer.
+    // The time of a match grows with the length of the text only. The limit is far above it, and a question that reached it would fail and not be shown.
+    private static readonly Lazy<Regex> s_demand = new(static () => new Regex(
+        @"\b(?:your|enter|type|provide|give|send|paste|share|need|tell)\b(?: \w+){0,5} (?:passwords?|passwd|passphrase|passcode|passwort|kennwort|pin|secrets?|credentials?|(?:api|access|private|secret|encryption|ssh|license|recovery) ?keys?|(?:access|api|auth|bearer|session|security)? ?tokens?|(?:security|verification|recovery|one time) codes?|(?:credit|debit) ?cards?|card (?:number|details)|bank account|account number|cvv|cvc|iban|otp|ssn)\b",
+        RegexOptions.CultureInvariant | RegexOptions.NonBacktracking,
+        TimeSpan.FromSeconds(5)));
 
     internal static bool IsAllowedFormat(string format)
     {
@@ -60,7 +67,7 @@ internal static partial class SecretPatterns
     /// <summary>Tells whether a sentence asks the person for a secret. A sentence that is about such a thing, as a slide can be, does not.</summary>
     internal static bool IsDemand(string text)
     {
-        return Demand().IsMatch(string.Join(' ', Words(text)));
+        return s_demand.Value.IsMatch(string.Join(' ', Words(text)));
     }
 
     // Lowercase words of letters and digits. camelCase is more than one word.
@@ -88,9 +95,4 @@ internal static partial class SecretPatterns
 
         return words.ToString().Split(' ', StringSplitOptions.RemoveEmptyEntries);
     }
-
-    [GeneratedRegex(
-        @"\b(?:your|enter|type|provide|give|send|paste|share|need|tell)\b(?: \w+){0,5} (?:passwords?|passwd|passphrase|passcode|passwort|kennwort|pin|secrets?|credentials?|(?:api|access|private|secret|encryption|ssh|license|recovery) ?keys?|(?:access|api|auth|bearer|session|security)? ?tokens?|(?:security|verification|recovery|one time) codes?|(?:credit|debit) ?cards?|card (?:number|details)|bank account|account number|cvv|cvc|iban|otp|ssn)\b",
-        RegexOptions.CultureInvariant | RegexOptions.NonBacktracking)]
-    private static partial Regex Demand();
 }

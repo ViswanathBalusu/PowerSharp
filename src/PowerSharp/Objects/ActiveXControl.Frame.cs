@@ -12,6 +12,7 @@ public sealed partial class ActiveXControl
     /// Gets or sets the position and size. It is read from the fallback picture, or from the VML shape of the control when there is no picture, and a save puts a new one into both (FR-MED-133,
     /// SR-MED-043).
     /// </summary>
+    /// <remarks>Maps to <c>p:control/p:pic</c> (ECMA-376 Part 1, PresentationML).</remarks>
     public ShapeFrame Frame
     {
         get => _frame;

@@ -1430,7 +1430,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.18.09 — New charts without tick marks
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T16.18.03
 - Spec: FR-CHM-230, FR-CHM-231
@@ -2415,7 +2415,7 @@ Verification tasks that the chapter cites for provisional facts: T16.16.01 (Powe
 
 #### T16.29.05 — Fuzz targets
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: none
 - Spec: TR-CHM-018

@@ -92,7 +92,7 @@ internal sealed class FillRenderer : IDisposable
             return;
         }
 
-        source = context.Layers.ApplyDirectOpacity(in source);
+        source = context.Layers.ApplyDirectOpacity(in source, context.Simd.Kernels);
         if (source.IsTransparent)
         {
             return;

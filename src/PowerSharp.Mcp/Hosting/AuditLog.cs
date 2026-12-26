@@ -83,7 +83,7 @@ internal sealed class AuditLog : IDisposable
             }
 
             writer.WriteEndArray();
-            writer.WriteString("outcome", result is null ? "cancelled" : !result.IsError ? "applied" : code == ToolError.ApprovalRefused ? "denied" : "failed");
+            writer.WriteString("outcome", result is null ? "cancelled" : !result.IsError ? "applied" : ToolError.IsApprovalRefusal(code) ? "denied" : "failed");
             if (code is not null)
             {
                 writer.WriteString("code", code);

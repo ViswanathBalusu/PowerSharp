@@ -206,7 +206,7 @@ internal static class LayerCompositor
             return;
         }
 
-        bool vector = context.Simd.Kernels == SimdKernelSet.Vector128;
+        SimdKernelSet kernels = context.Simd.Kernels;
         ClipMask? mask = clip.Mask;
         Surface source = content.Surface;
         Span<byte> scaled = stackalloc byte[SegmentPixels * Surface.BytesPerPixel];
@@ -239,24 +239,23 @@ internal static class LayerCompositor
                 segment = sourceRow.Slice((x - region.Left) * Surface.BytesPerPixel, (end - x) * Surface.BytesPerPixel);
                 if (opacity != 255)
                 {
-                    // Over zero pixels, source-over gives the source scaled by the coverage: div255(s × opacity) on every channel.
                     int length = segment.Length;
-                    scaled[..length].Clear();
-                    SourceOverRow(vector, scaled[..length], segment, opacity);
+                    segment.CopyTo(scaled);
+                    SpanKernels.Multiply(kernels, scaled[..length], opacity);
                     segment = scaled[..length];
                 }
 
-                CompositeSegment(vector, parentRow[((x - region.Left) * Surface.BytesPerPixel)..], segment, x, end, maskRow, mask?.Left ?? 0);
+                CompositeSegment(kernels, parentRow[((x - region.Left) * Surface.BytesPerPixel)..], segment, x, end, maskRow, mask?.Left ?? 0);
             }
         }
     }
 
     // Composites the pixels [x, end) of a row, of which parentRow holds the parent from x on: where the mask has a value, in runs of equal coverage.
-    private static void CompositeSegment(bool vector, Span<byte> parentRow, ReadOnlySpan<byte> segment, int x, int end, ReadOnlySpan<byte> maskRow, int maskLeft)
+    private static void CompositeSegment(SimdKernelSet kernels, Span<byte> parentRow, ReadOnlySpan<byte> segment, int x, int end, ReadOnlySpan<byte> maskRow, int maskLeft)
     {
         if (maskRow.IsEmpty)
         {
-            SourceOverRow(vector, parentRow[..segment.Length], segment, 255);
+            SpanKernels.SourceOverRow(kernels, parentRow[..segment.Length], segment, 255);
             return;
         }
 
@@ -275,26 +274,14 @@ internal static class LayerCompositor
 
             if (coverage != 0)
             {
-                SourceOverRow(
-                    vector,
+                SpanKernels.SourceOverRow(
+                    kernels,
                     parentRow.Slice((position - x) * Surface.BytesPerPixel, length * Surface.BytesPerPixel),
                     segment.Slice((position - x) * Surface.BytesPerPixel, length * Surface.BytesPerPixel),
                     coverage);
             }
 
             position += length;
-        }
-    }
-
-    private static void SourceOverRow(bool vector, Span<byte> destination, ReadOnlySpan<byte> source, byte coverage)
-    {
-        if (vector)
-        {
-            SpanKernels.SourceOverRowVector128(destination, source, coverage);
-        }
-        else
-        {
-            SpanKernels.SourceOverRowScalar(destination, source, coverage);
         }
     }
 }

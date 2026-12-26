@@ -68,7 +68,8 @@
           },
           "fontSizePt": 54,
           "capacityCharacters": 56,
-          "capacityLines": 2
+          "capacityLines": 2,
+          "prompt": "Add a title"
         },
         {
           "type": "subTitle",
@@ -81,7 +82,8 @@
           },
           "fontSizePt": 24,
           "capacityCharacters": 126,
-          "capacityLines": 2
+          "capacityLines": 2,
+          "prompt": "Add a subtitle"
         },
         {
           "type": "dt",
@@ -141,7 +143,8 @@
           },
           "fontSizePt": 44,
           "capacityCharacters": 39,
-          "capacityLines": 1
+          "capacityLines": 1,
+          "prompt": "Add a title"
         },
         {
           "type": "obj",
@@ -154,7 +157,8 @@
           },
           "fontSizePt": 28,
           "capacityCharacters": 600,
-          "capacityLines": 10
+          "capacityLines": 10,
+          "prompt": "Add content"
         },
         {
           "type": "dt",
@@ -214,7 +218,8 @@
           },
           "fontSizePt": 48,
           "capacityCharacters": 46,
-          "capacityLines": 2
+          "capacityLines": 2,
+          "prompt": "Add a title"
         },
         {
           "type": "body",
@@ -227,7 +232,8 @@
           },
           "fontSizePt": 20,
           "capacityCharacters": 171,
-          "capacityLines": 3
+          "capacityLines": 3,
+          "prompt": "Add text"
         },
         {
           "type": "dt",
@@ -287,7 +293,8 @@
           },
           "fontSizePt": 44,
           "capacityCharacters": 39,
-          "capacityLines": 1
+          "capacityLines": 1,
+          "prompt": "Add a title"
         },
         {
           "type": "obj",
@@ -300,7 +307,8 @@
           },
           "fontSizePt": 28,
           "capacityCharacters": 280,
-          "capacityLines": 10
+          "capacityLines": 10,
+          "prompt": "Add content"
         },
         {
           "type": "obj",
@@ -313,7 +321,8 @@
           },
           "fontSizePt": 28,
           "capacityCharacters": 280,
-          "capacityLines": 10
+          "capacityLines": 10,
+          "prompt": "Add content"
         },
         {
           "type": "dt",
@@ -373,7 +382,8 @@
           },
           "fontSizePt": 44,
           "capacityCharacters": 39,
-          "capacityLines": 1
+          "capacityLines": 1,
+          "prompt": "Add a title"
         },
         {
           "type": "body",
@@ -386,7 +396,8 @@
           },
           "fontSizePt": 22,
           "capacityCharacters": 38,
-          "capacityLines": 1
+          "capacityLines": 1,
+          "prompt": "Add text"
         },
         {
           "type": "obj",
@@ -399,7 +410,8 @@
           },
           "fontSizePt": 28,
           "capacityCharacters": 224,
-          "capacityLines": 8
+          "capacityLines": 8,
+          "prompt": "Add content"
         },
         {
           "type": "body",
@@ -412,7 +424,8 @@
           },
           "fontSizePt": 22,
           "capacityCharacters": 38,
-          "capacityLines": 1
+          "capacityLines": 1,
+          "prompt": "Add text"
         },
         {
           "type": "obj",
@@ -425,7 +438,8 @@
           },
           "fontSizePt": 28,
           "capacityCharacters": 224,
-          "capacityLines": 8
+          "capacityLines": 8,
+          "prompt": "Add content"
         },
         {
           "type": "dt",
@@ -485,7 +499,8 @@
           },
           "fontSizePt": 44,
           "capacityCharacters": 39,
-          "capacityLines": 1
+          "capacityLines": 1,
+          "prompt": "Add a title"
         },
         {
           "type": "dt",
@@ -592,7 +607,8 @@
           },
           "fontSizePt": 28,
           "capacityCharacters": 57,
-          "capacityLines": 3
+          "capacityLines": 3,
+          "prompt": "Add a title"
         },
         {
           "type": "obj",
@@ -605,7 +621,8 @@
           },
           "fontSizePt": 28,
           "capacityCharacters": 468,
-          "capacityLines": 12
+          "capacityLines": 12,
+          "prompt": "Add content"
         },
         {
           "type": "body",
@@ -618,7 +635,8 @@
           },
           "fontSizePt": 16,
           "capacityCharacters": 476,
-          "capacityLines": 14
+          "capacityLines": 14,
+          "prompt": "Add text"
         },
         {
           "type": "dt",
@@ -678,7 +696,8 @@
           },
           "fontSizePt": 28,
           "capacityCharacters": 57,
-          "capacityLines": 3
+          "capacityLines": 3,
+          "prompt": "Add a title"
         },
         {
           "type": "pic",
@@ -688,7 +707,8 @@
             "y": 609600,
             "cx": 7239000,
             "cy": 5410200
-          }
+          },
+          "prompt": "Add a picture"
         },
         {
           "type": "body",
@@ -701,7 +721,8 @@
           },
           "fontSizePt": 16,
           "capacityCharacters": 476,
-          "capacityLines": 14
+          "capacityLines": 14,
+          "prompt": "Add text"
         },
         {
           "type": "dt",
@@ -761,7 +782,8 @@
           },
           "fontSizePt": 44,
           "capacityCharacters": 39,
-          "capacityLines": 1
+          "capacityLines": 1,
+          "prompt": "Add a title"
         },
         {
           "type": "body",
@@ -774,7 +796,8 @@
           },
           "fontSizePt": 28,
           "capacityCharacters": 575,
-          "capacityLines": 25
+          "capacityLines": 25,
+          "prompt": "Add text"
         },
         {
           "type": "dt",
@@ -834,7 +857,8 @@
           },
           "fontSizePt": 44,
           "capacityCharacters": 57,
-          "capacityLines": 3
+          "capacityLines": 3,
+          "prompt": "Add a title"
         },
         {
           "type": "body",
@@ -847,7 +871,8 @@
           },
           "fontSizePt": 28,
           "capacityCharacters": 532,
-          "capacityLines": 19
+          "capacityLines": 19,
+          "prompt": "Add text"
         },
         {
           "type": "dt",

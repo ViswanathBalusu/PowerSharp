@@ -86,7 +86,7 @@ internal class BarFamilyRenderer : ChartFamilyRenderer
         for (int i = 0; i < series.Length; i++)
         {
             double start = geometry.StartOf(i);
-            ImmutableArray<PlottedBar>.Builder bars = ImmutableArray.CreateBuilder<PlottedBar>();
+            ImmutableArray<PlottedBar>.Builder bars = ImmutableArray.CreateBuilder<PlottedBar>(ends[i].Length);
             for (int point = 0; point < ends[i].Length; point++)
             {
                 (double from, double to) = ends[i][point];
@@ -100,7 +100,7 @@ internal class BarFamilyRenderer : ChartFamilyRenderer
                 bars.Add(new PlottedBar(point, axes.ToRect(near, axes.CategoryAt(point, start + geometry.Width), axes.StartAt(from), end), to < from));
             }
 
-            result.Add(new PlottedBars(series[i], bars.ToImmutable(), options.SeriesLines is null ? null : BarDecorations.GetSeriesLines(axes, ends[i], start, geometry.Width)) { IsHorizontal = axes.IsSwapped, UnitLength = axes.UnitLength });
+            result.Add(new PlottedBars(series[i], bars.DrainToImmutable(), options.SeriesLines is null ? null : BarDecorations.GetSeriesLines(axes, ends[i], start, geometry.Width)) { IsHorizontal = axes.IsSwapped, UnitLength = axes.UnitLength });
         }
 
         return result.ToImmutable();

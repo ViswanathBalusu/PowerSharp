@@ -34,6 +34,7 @@ namespace PowerSharp.Objects
         /// <returns>The control.</returns>
         /// <exception cref="ArgumentOutOfRangeException">The size is empty.</exception>
         /// <exception cref="InvalidOperationException">The slide is in no presentation.</exception>
+        /// <remarks>Maps to <c>p:control</c> (ECMA-376 Part 1, PresentationML) and <c>ax:ocx</c> ([MS-OFFMACRO]).</remarks>
         public ActiveXControl AddWindowsMediaPlayer(Rect2D bounds, Uri url)
         {
             ArgumentNullException.ThrowIfNull(url);
@@ -62,6 +63,7 @@ namespace PowerSharp.Objects
         /// <summary>Removes a control. A save leaves out its element, its parts and its VML shape (FR-MED-135).</summary>
         /// <param name="control">The control.</param>
         /// <returns><see langword="false"/> when the control is not of this slide.</returns>
+        /// <remarks>Maps to <c>p:control</c> (ECMA-376 Part 1, PresentationML).</remarks>
         public bool Remove(ActiveXControl control)
         {
             ArgumentNullException.ThrowIfNull(control);
@@ -91,6 +93,7 @@ namespace PowerSharp
         private ActiveXControlCollection? _controls;
 
         /// <summary>Gets the ActiveX controls of the slide (FR-MED-130).</summary>
+        /// <remarks>Maps to <c>p:controls</c> (ECMA-376 Part 1, PresentationML).</remarks>
         public ActiveXControlCollection Controls
         {
             get

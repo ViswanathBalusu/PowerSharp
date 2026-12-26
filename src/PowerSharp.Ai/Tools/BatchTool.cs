@@ -37,14 +37,8 @@ internal abstract class BatchTool(ToolDefinition definition, ToolsetOptions opti
         DeckHandle deck, ApplyRequest request, JsonElement arguments, CancellationToken cancellationToken, FeatureBatch? proposal = null)
     {
         OperationRegistry registry = Session.Options.Operations;
-        string[] destructive =
-        [
-            .. request.Operations
-                .Select(registry.GetDescriptor)
-                .Where(static descriptor => descriptor.IsDestructive)
-                .Select(static descriptor => descriptor.Name)
-                .Distinct(StringComparer.Ordinal),
-        ];
+        OperationDescriptor[] asking = [.. request.Operations.Select(registry.GetDescriptor).Where(static descriptor => descriptor.IsDestructive)];
+        string[] destructive = [.. asking.Select(static descriptor => descriptor.Name).Distinct(StringComparer.Ordinal)];
         bool changes = request.Operations.Any(operation => !registry.GetDescriptor(operation).IsReadOnly);
         bool asks = Approval is not null
             && !request.Options.DryRun
@@ -75,7 +69,8 @@ internal abstract class BatchTool(ToolDefinition definition, ToolsetOptions opti
                     Batch = request,
                     Written = proposal?.Written,
                 },
-                cancellationToken).ConfigureAwait(false);
+                cancellationToken,
+                asking.Select(static descriptor => descriptor.ApprovalDenied).FirstOrDefault(static code => code is not null) ?? ToolError.ApprovalRefused).ConfigureAwait(false);
             request = new ApplyRequest(request.Operations, request.Options with { IfMatchVersion = decision.DeckVersion ?? dryRun.VersionBefore });
         }
 

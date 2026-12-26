@@ -5,6 +5,7 @@
 #nullable enable
 
 using System;
+using System.Threading;
 using PowerSharp.Primitives.Diagnostics;
 
 namespace PowerSharp.Diagnostics;
@@ -13,20 +14,26 @@ namespace PowerSharp.Diagnostics;
 internal static partial class DiagnosticDescriptors
 {
     /// <summary>PS0101 error: A presentation was mutated from two threads at the same time.</summary>
-    public static readonly DiagnosticDescriptor ConcurrentMutation = new(
+    public static DiagnosticDescriptor ConcurrentMutation => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS0101"),
         "ConcurrentMutation",
         DiagnosticSeverity.Error,
         DiagnosticCategory.KnownIssue,
         CompositeFormatTemplate.Parse("A presentation was mutated from two threads at the same time."),
-        "ps0101");
+        "ps0101"));
 
     /// <summary>PS3801 info: A value &lt;b&gt; &amp; &#x2026; was seen.</summary>
-    public static readonly DiagnosticDescriptor ChapterMismatch = new(
+    public static DiagnosticDescriptor ChapterMismatch => field ?? Publish(ref field, new DiagnosticDescriptor(
         DiagnosticCode.Parse("PS3801"),
         "ChapterMismatch",
         DiagnosticSeverity.Info,
         DiagnosticCategory.Compatibility,
         CompositeFormatTemplate.Parse("A value <b> & \u2026 was seen."),
-        "ps3801");
+        "ps3801"));
+
+    // The first of several threads wins, so that a descriptor stays one object.
+    private static DiagnosticDescriptor Publish(ref DiagnosticDescriptor? location, DiagnosticDescriptor created)
+    {
+        return Interlocked.CompareExchange(ref location, created, null) ?? created;
+    }
 }

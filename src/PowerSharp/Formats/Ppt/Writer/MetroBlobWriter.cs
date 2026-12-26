@@ -59,7 +59,7 @@ internal static class MetroBlobWriter
         ArgumentNullException.ThrowIfNull(properties);
         ArgumentNullException.ThrowIfNull(shape);
         ArgumentNullException.ThrowIfNull(context);
-        if (!context.Plan.WritesRoundTripRecords || shape is not (AutoShape or Connector or PictureFrame or Table) || shape is MediaFrame or CameraFeedFrame || shape.Tree is not { } tree)
+        if (!CanWrite(shape, context) || shape.Tree is not { } tree)
         {
             return;
         }
@@ -90,14 +90,27 @@ internal static class MetroBlobWriter
         }
     }
 
+    /// <summary>Gets whether a shape is of a kind that this property is written for.</summary>
+    /// <param name="shape">The shape.</param>
+    /// <param name="context">The save.</param>
+    /// <returns><see langword="false"/> for a group, a graphic frame that is no table, a medium, and a text that a picture of its own frame stands for.</returns>
+    internal static bool CanWrite(Shape shape, PptWriteContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        return context.Plan.WritesRoundTripRecords
+            && shape is (AutoShape or Connector or PictureFrame or Table)
+            && shape is not (MediaFrame or CameraFeedFrame)
+            && context.Forms.Get(shape)?.Picture?.Area is null;
+    }
+
     /// <summary>Gets whether the binary shape loses something of a shape.</summary>
     /// <param name="shape">The shape.</param>
     /// <param name="context">The save.</param>
-    /// <returns><see langword="true"/> for a table, whose style has no binary form, and for a shape with a loss of text, format or effects.</returns>
+    /// <returns><see langword="true"/> for a table, whose style has no binary form, for a decorative shape or a title of the alternative text, which have none, and for a shape with a loss of text, format or effects.</returns>
     internal static bool IsNeeded(Shape shape, PptWriteContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
-        if (shape is Table || context.Forms.Get(shape) is not null)
+        if (shape is Table || shape.IsDecorative || !string.IsNullOrEmpty(shape.AltTextTitle) || context.Forms.Get(shape) is not null)
         {
             return true;
         }

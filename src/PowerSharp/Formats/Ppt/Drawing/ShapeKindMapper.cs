@@ -158,7 +158,7 @@ internal sealed class ShapeKindMapper(DrawingGroup group)
                 _ = Format(context, shape, picture.Format);
                 break;
             case GroupShape when ShapeMetadataMapper.IsLegacyDiagram(source.Properties):
-                group.Sources.Report?.LegacyDiagram(TargetOf(shape));
+                group.Sources.Report?.Later(shape, static (report, target) => report.LegacyDiagram(target));
                 break;
             default:
                 break;
@@ -214,11 +214,6 @@ internal sealed class ShapeKindMapper(DrawingGroup group)
     private static bool HasLink(OfficeArtProperties properties)
     {
         return LinkedPictureMapper.GetTarget(properties.GetString(PropertyIds.PictureName), properties.GetUInt32(PropertyIds.PictureFlags, 0)) is not null;
-    }
-
-    private static ElementRef? TargetOf(Shape shape)
-    {
-        return ElementRef.TryOf(shape, out ElementRef? reference) ? reference : null;
     }
 
     private static PictureFill MapPicture(RecordReader reader, ShapeFormatContext context, PptClientData contents)
@@ -292,7 +287,7 @@ internal sealed class ShapeKindMapper(DrawingGroup group)
         EffectList? effects = ShadowMapper.Map(context, out PptLegacyShadowType? shadow);
         if (shadow is { } type)
         {
-            group.Sources.Report?.LegacyShadow(type, TargetOf(shape));
+            group.Sources.Report?.Later(shape, (report, target) => report.LegacyShadow(type, target));
         }
 
         WordArtMapper.Apply(context, shape.EnsureTextBody(), fill.Fill, LineMapper.Map(context), effects, width, height);
@@ -319,14 +314,14 @@ internal sealed class ShapeKindMapper(DrawingGroup group)
 
         if (shadow is { } type)
         {
-            group.Sources.Report?.LegacyShadow(type, TargetOf(shape));
+            group.Sources.Report?.Later(shape, (report, target) => report.LegacyShadow(type, target));
         }
 
         if (Legacy3DMapper.Map(context) is { } scene)
         {
             format.Scene3D = scene.Scene;
             format.Shape3D = scene.Shape;
-            group.Sources.Report?.LegacyThreeD(TargetOf(shape));
+            group.Sources.Report?.Later(shape, static (report, target) => report.LegacyThreeD(target));
         }
 
         return fill.UsesBackground;

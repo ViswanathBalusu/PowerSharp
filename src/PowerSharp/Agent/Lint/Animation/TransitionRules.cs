@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using System.Threading;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.Animations;
 using PowerSharp.RichText;
@@ -15,7 +16,7 @@ namespace PowerSharp.AgentInterface.Lint.Animations;
 /// <summary>PSL2003 (consistent transitions) and PSL2004 (auto-advance faster than the slide reads), spec 20 section 12.4.</summary>
 internal static class TransitionRules
 {
-    internal static ILintRule[] All { get; } = [new Consistency(), new ReadingTime()];
+    internal static ILintRule[] All => LazyInitializer.EnsureInitialized(ref field, static () => [new Consistency(), new ReadingTime()]);
 
     private sealed class Consistency : ILintRule
     {

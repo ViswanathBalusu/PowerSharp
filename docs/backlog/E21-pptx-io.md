@@ -966,7 +966,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.15.01 — DeckView package fields
 
-- Status: todo
+- Status: done
 - Estimate: S
 - Depends on: T38.02.05, T38.02.08, T21.03.08, T21.01.08
 - Spec: FR-PPTX-300
@@ -996,7 +996,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.15.04 — Lint rules
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: S38.04, T21.05.03, T21.07.03
 - Spec: FR-PPTX-303
@@ -1006,7 +1006,7 @@ The reader and writer frameworks, preservation (unknown content, extension lists
 
 #### T21.15.05 — Catalog entries
 
-- Status: todo
+- Status: done
 - Estimate: XS
 - Depends on: T21.15.04
 - Spec: FR-PPTX-303

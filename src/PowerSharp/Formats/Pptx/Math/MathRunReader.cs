@@ -66,7 +66,7 @@ internal static class MathRunReader
     {
         ArgumentNullException.ThrowIfNull(state);
         var run = MathRun.CreateFromFile(string.Empty, drawingProperties: null);
-        StringBuilder? text = null;
+        RunText text = default;
         bool hasText = false;
         bool hasMathProperties = false;
         bool hasDrawingProperties = false;
@@ -131,9 +131,9 @@ internal static class MathRunReader
             }
         });
 
-        if (text is { Length: > 0 })
+        if (text.ToString() is { Length: > 0 } read)
         {
-            run.Text = text.ToString();
+            run.Text = read;
         }
 
         return run;
@@ -186,7 +186,7 @@ internal static class MathRunReader
     }
 
     // Appends the content of the m:t or w:t element that the reader is on, with its white space; repairs what run text cannot hold (see the remarks of the class).
-    private static void AppendText(MathReadState state, ref StringBuilder? text)
+    private static void AppendText(MathReadState state, ref RunText text)
     {
         PptxPartReader reader = state.Reader;
         if (reader.IsEmptyElement)
@@ -206,8 +206,7 @@ internal static class MathRunReader
             switch (reader.NodeType)
             {
                 case XmlNodeType.Text or XmlNodeType.Whitespace or XmlNodeType.SignificantWhitespace or XmlNodeType.CDATA:
-                    text ??= new StringBuilder();
-                    repaired |= AppendRunText(text, reader.Value);
+                    repaired |= AppendRunText(ref text, reader.Value);
                     break;
                 case XmlNodeType.Element:
                     // Text holds no element: it is skipped.
@@ -226,8 +225,16 @@ internal static class MathRunReader
     }
 
     // Appends a piece of m:t text, replacing breaks by a space and what XML 1.0 does not allow by U+FFFD. Returns whether anything was replaced.
-    private static bool AppendRunText(StringBuilder text, string value)
+    private static bool AppendRunText(ref RunText target, string value)
     {
+        if (!value.AsSpan().ContainsAnyExceptInRange(' ', '\u2027'))
+        {
+            // Nearly all text of an equation.
+            target.Append(value);
+            return false;
+        }
+
+        var text = new StringBuilder(value.Length);
         bool repaired = false;
         int start = 0;
         for (int i = 0; i < value.Length; i++)
@@ -268,7 +275,32 @@ internal static class MathRunReader
         }
 
         text.Append(value, start, value.Length - start);
+        target.Append(text.ToString());
         return repaired;
+    }
+
+    // The text of a run, which nearly always is one piece.
+    private struct RunText
+    {
+        private string? _first;
+        private StringBuilder? _all;
+
+        public void Append(string value)
+        {
+            if (_first is null)
+            {
+                _first = value;
+                return;
+            }
+
+            _all ??= new StringBuilder(_first);
+            _ = _all.Append(value);
+        }
+
+        public override readonly string? ToString()
+        {
+            return _all?.ToString() ?? _first;
+        }
     }
 }
 

@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.AgentInterface.Operations.SmartArt;
 using PowerSharp.RichText;
@@ -16,7 +17,7 @@ namespace PowerSharp.AgentInterface.Lint.SmartArt;
 /// </summary>
 internal static class SmartArtContentRules
 {
-    internal static ILintRule[] All { get; } = [new AssistantRule(), new WordingRule(), new DrawingRule(), new OverrideRule(), new BranchRule()];
+    internal static ILintRule[] All => LazyInitializer.EnsureInitialized(ref field, static () => [new AssistantRule(), new WordingRule(), new DrawingRule(), new OverrideRule(), new BranchRule()]);
 
     private sealed class AssistantRule : ILintRule
     {

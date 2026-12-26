@@ -73,6 +73,24 @@ public sealed record ApplyOptions(
     public PowerSharp.Formats.LayoutServices Layout { get; init; } = PowerSharp.Formats.LayoutServices.None;
 
     /// <summary>
+    /// Gets what finds the passwords that operations such as <c>setPassword</c> name with a <c>secretRef</c> (FR-SEC-302), or <see langword="null"/>, which fails those operations with
+    /// <c>PSA3201</c>. Like <see cref="Actor"/>, it is not a member of the JSON request envelope: an operation never has the password itself.
+    /// </summary>
+    public PowerSharp.Security.ISecretProvider? Secrets { get; init; }
+
+    /// <summary>
+    /// Gets what finds the certificates that <c>signPresentation</c> names with a <c>certificateRef</c> (FR-SEC-302), or <see langword="null"/>, which fails that operation with <c>PSA3202</c>.
+    /// </summary>
+    public PowerSharp.Security.ICertificateProvider? Certificates { get; init; }
+
+    /// <summary>
+    /// Gets what stamps the time on a signature of the level <c>baselineT</c>, or <see langword="null"/>, which fails such a request with <c>PSA3207</c>. The library makes no network call by itself.
+    /// </summary>
+    public PowerSharp.Security.ITimestampClient? Timestamps { get; init; }
+
+    internal HostSecurityServices Host => new(Secrets, Certificates, Timestamps);
+
+    /// <summary>
     /// Gets what is called in the transaction of a batch that is about to be committed, with the results of its operations, or <see langword="null"/>. What it changes is part of the batch,
     /// and of its undo, and an exception takes the batch back and goes through to the caller. It is not called for a dry run, nor for a batch that is rejected or changes nothing.
     /// </summary>

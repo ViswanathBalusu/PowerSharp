@@ -17,6 +17,7 @@ using PowerSharp.RichText;
 using PowerSharp.Security;
 using PowerSharp.Shapes;
 using PowerSharp.Shapes.Geometry;
+using PowerSharp.SmartArt;
 using PowerSharp.Testing;
 using CorpusApi = PowerSharp.Testing.Corpus.Corpus;
 using CorpusFile = PowerSharp.Testing.Corpus.CorpusFile;
@@ -47,6 +48,10 @@ public sealed class PdfUaTests
         ["14 headings"] = ("rich", null),
         ["15 tables"] = ("table", null),
         ["16 lists"] = ("rich", null),
+
+        // T18.32.03: a SmartArt diagram as nested lists with its description as the caption (FR-SMA-272), and as the figure that it is by default.
+        ["16 lists of a diagram"] = ("diagram-list", null),
+        ["13 graphics of a diagram"] = ("diagram", null),
         ["17 mathematical expressions"] = ("equation", null),
         ["18 headers and footers"] = ("handout", null),
         ["19 notes"] = ("notes", null),
@@ -189,6 +194,7 @@ public sealed class PdfUaTests
             "notes" => options with { Layout = new NotesPageLayout() },
             "handout" => options with { Layout = new HandoutPageLayout { PrintSlideNumbers = true } },
             "attachment" => options with { Attachments = new PdfAttachmentOptions { EmbedOleData = true, FileAttachmentAnnotations = true } },
+            "diagram-list" => options with { Rendering = options.Rendering with { SmartArtTagging = SmartArtTagging.StructuredList } },
             "encrypted" => options with { Encryption = new PdfEncryptionOptions { OwnerPassword = SecretValue.FromChars("conformance-owner") } },
             _ => options,
         };
@@ -219,6 +225,12 @@ public sealed class PdfUaTests
                 break;
             case "undescribed":
                 _ = slide.Shapes.Shapes.AddAutoShape(PresetShape.Rectangle, Box(300, 300, 50, 50));
+                break;
+            case "diagram" or "diagram-list":
+                slide.Shapes.Shapes.AddSmartArt(Box(20, 300, 600, 200), SmartArtLayout.BasicBlockList, new SmartArtCreateOptions
+                {
+                    Nodes = [new("Plan", [new("Ask the people", [new("All of them")]), new("Write it down")]), new("Build"), new("Ship")],
+                }).AltText = "The three steps of the project";
                 break;
             case "table":
                 Tables.Table table = slide.Shapes.Shapes.AddTable(2, 2, Box(20, 300, 300, 80));

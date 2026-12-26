@@ -1111,7 +1111,7 @@ The provider-neutral agent interface of chapter 38: element refs, `DeckView` and
 
 #### T38.14.04 — A batch of 50 operations within its budget
 
-- Status: todo
+- Status: done
 - Estimate: M
 - Depends on: T38.14.02
 - Spec: NFR-AIX-002

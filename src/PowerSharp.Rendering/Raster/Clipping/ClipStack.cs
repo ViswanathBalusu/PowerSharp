@@ -442,14 +442,14 @@ internal sealed class ClipStack : IDisposable
                 RowSweeper.SweepRow(cells, y, node.Rule, scratch.Spans);
             }
 
-            WriteRow(mask, outer, y, scratch.Spans.Spans);
+            WriteRow(context.Simd.Kernels, mask, outer, y, scratch.Spans.Spans);
         }
 
         return true;
     }
 
     // Writes the spans of one row into the mask, multiplied by the coverage of the mask of the clip around it.
-    private static void WriteRow(ClipMask mask, ClipMask? outer, int y, ReadOnlySpan<CoverageSpan> spans)
+    private static void WriteRow(SimdKernelSet kernels, ClipMask mask, ClipMask? outer, int y, ReadOnlySpan<CoverageSpan> spans)
     {
         Span<byte> row = mask.GetRow(y);
         ReadOnlySpan<byte> outerRow = default;
@@ -478,9 +478,16 @@ internal sealed class ClipStack : IDisposable
             }
 
             // The outer mask covers at least the pixels of this one.
-            for (int x = Math.Max(start, outer.Left); x < Math.Min(end, outer.Right); x++)
+            start = Math.Max(start, outer.Left);
+            end = Math.Min(end, outer.Right);
+            if (end > start)
             {
-                row[x - mask.Left] = Div255.Multiply(span.Coverage, outerRow[x - outer.Left]);
+                Span<byte> values = row[(start - mask.Left)..(end - mask.Left)];
+                outerRow[(start - outer.Left)..(end - outer.Left)].CopyTo(values);
+                if (span.Coverage != 255)
+                {
+                    SpanKernels.Multiply(kernels, values, span.Coverage);
+                }
             }
         }
     }

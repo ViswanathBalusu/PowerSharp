@@ -96,7 +96,18 @@ internal static class SoftMaskRenderer
             rendered.Fill(red, green, blue, alpha);
         }
 
-        executor.ExecuteSubList(context, mask.SubList.Index, rendered, inside ? null : (content.Bounds.Left - whole.Left, content.Bounds.Top - whole.Top));
+        LayerRect corner = inside ? whole : content.Bounds;
+        (int X, int Y) origin = context.GridOrigin;
+        context.GridOrigin = unchecked((origin.X + corner.Left, origin.Y + corner.Top));
+        try
+        {
+            executor.ExecuteSubList(context, mask.SubList.Index, rendered, inside ? null : (corner.Left - whole.Left, corner.Top - whole.Top));
+        }
+        finally
+        {
+            context.GridOrigin = origin;
+        }
+
         Multiply(context, layer, rendered, mask);
     }
 
@@ -126,6 +137,8 @@ internal static class SoftMaskRenderer
 
         bool luminosity = mask.Kind == SoftMaskKind.Luminosity;
         ReadOnlySpan<byte> table = mask.TransferTable;
+        SimdKernelSet kernels = context.Simd.Kernels;
+        Span<byte> values = stackalloc byte[256];
         for (int y = 0; y < window.Height; y++)
         {
             if (y % SpanCompositor.CancellationCheckRows == 0)
@@ -135,23 +148,17 @@ internal static class SoftMaskRenderer
 
             Span<byte> row = layer.GetPixels(window.Left, window.Top + y, window.Width);
             ReadOnlySpan<byte> maskRow = rendered.GetPixels(maskWindow.Left, maskWindow.Top + y, window.Width);
-            for (int i = 0; i < row.Length; i += Surface.BytesPerPixel)
+            for (int x = 0; x < window.Width; x += values.Length)
             {
-                byte value = luminosity ? Luminance(maskRow[i], maskRow[i + 1], maskRow[i + 2]) : maskRow[i + 3];
-                if (!table.IsEmpty)
+                int count = Math.Min(values.Length, window.Width - x);
+                for (int i = 0; i < count; i++)
                 {
-                    value = table[value];
+                    int p = (x + i) * Surface.BytesPerPixel;
+                    byte value = luminosity ? Luminance(maskRow[p], maskRow[p + 1], maskRow[p + 2]) : maskRow[p + 3];
+                    values[i] = table.IsEmpty ? value : table[value];
                 }
 
-                if (value == 255)
-                {
-                    continue;
-                }
-
-                row[i] = Div255.Multiply(row[i], value);
-                row[i + 1] = Div255.Multiply(row[i + 1], value);
-                row[i + 2] = Div255.Multiply(row[i + 2], value);
-                row[i + 3] = Div255.Multiply(row[i + 3], value);
+                SpanKernels.MultiplyMask(kernels, row.Slice(x * Surface.BytesPerPixel, count * Surface.BytesPerPixel), values[..count]);
             }
         }
     }

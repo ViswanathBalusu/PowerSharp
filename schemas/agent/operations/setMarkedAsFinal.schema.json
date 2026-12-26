@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.powersharp.dev/agent/operations/setMarkedAsFinal/1.0/setMarkedAsFinal.schema.json",
+  "title": "setMarkedAsFinal",
+  "description": "The Security operation setMarkedAsFinal: idempotent.",
+  "type": "object",
+  "additionalProperties": false,
+  "examples": [
+    {
+      "op": "setMarkedAsFinal",
+      "value": true
+    }
+  ],
+  "properties": {
+    "op": {
+      "type": "string",
+      "const": "setMarkedAsFinal",
+      "description": "The operation name."
+    },
+    "value": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "as": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "value"
+  ]
+}

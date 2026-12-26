@@ -227,23 +227,22 @@ internal static class EffectPipeline
                 };
             }
 
-            // A row of the content is read before the row of the result is written, and nothing else reads the content now, so a result of the same size takes its place.
+            // A row of a tile of the content is read before that of the result is written, and nothing else reads the content now, so a result of the same size takes its place.
             result = surfaceBounds == bounds ? current.Surface : context.Surfaces.Rent(surfaceBounds.Width, surfaceBounds.Height);
-            using RentedBuffer<ushort> buffer = context.Budget.Buffers.Rent<ushort>(checked(surfaceBounds.Width * Surface16.SamplesPerPixel));
-            Span<ushort> row = buffer.Span;
-            for (int y = 0; y < surfaceBounds.Height; y++)
+            using RentedBuffer<ushort> buffer = context.Budget.Buffers.Rent<ushort>(checked(Math.Min(surfaceBounds.Width, context.EffectTileSize) * Surface16.SamplesPerPixel));
+            foreach (LayerRect tile in EffectTiler.Cut(surfaceBounds, context.EffectTileSize))
             {
-                GaussianBlur.CheckCancellation(context, y);
-                row.Clear();
-                foreach (EffectLayer? output in layers)
+                Span<ushort> row = buffer.Span[..(tile.Width * Surface16.SamplesPerPixel)];
+                for (int y = tile.Top; y < tile.Bottom; y++)
                 {
-                    output?.CompositeRow(surfaceBounds.Top + y, row, surfaceBounds.Left);
-                }
+                    GaussianBlur.CheckCancellation(context, y - tile.Top);
+                    row.Clear();
+                    foreach (EffectLayer? output in layers)
+                    {
+                        output?.CompositeRow(y, row, tile.Left);
+                    }
 
-                Span<byte> to = result.GetRow(y);
-                for (int i = 0; i < row.Length; i++)
-                {
-                    to[i] = Surface16.Narrow(row[i]);
+                    BlurKernels.Narrow(context.Simd.Kernels, result.GetRow(y - surfaceBounds.Top).Slice((tile.Left - surfaceBounds.Left) * Surface.BytesPerPixel, row.Length), row);
                 }
             }
 

@@ -2,8 +2,10 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using PowerSharp.Formats.Pptx;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Security.Signatures;
 
 namespace PowerSharp.AgentInterface;
 
@@ -325,7 +327,7 @@ internal sealed class DeckTransaction : IChangeJournal, IDisposable
             }
             finally
             {
-                stamp.EndBatch(presentation, changed: true);
+                stamp.EndBatch(presentation, changed: true, onlySignatures: records.All(static record => record.Scope is SignatureEdits));
             }
         }
         finally
@@ -568,7 +570,7 @@ internal sealed class DeckTransaction : IChangeJournal, IDisposable
             }
             finally
             {
-                _stamp.EndBatch(Presentation, changed: true);
+                _stamp.EndBatch(Presentation, changed: true, onlySignatures: _records.Skip(position).All(static record => record.Scope is SignatureEdits));
             }
 
             // Last, so that an ID that undoing a change handed out (a collection hook) is given back too.

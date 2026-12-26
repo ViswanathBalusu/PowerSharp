@@ -7,6 +7,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using System.Threading;
 using PowerSharp.AgentInterface.History;
 using PowerSharp.AgentInterface.Operations.Fonts;
 using PowerSharp.Primitives.Diagnostics;
@@ -35,7 +36,7 @@ internal sealed class OperationLogOperationModule : IOperationModule
     {
     }
 
-    internal static OperationLogOperationModule Instance { get; } = new();
+    internal static OperationLogOperationModule Instance => LazyInitializer.EnsureInitialized(ref field, static () => new OperationLogOperationModule());
 
     public string Name => "PowerSharp.OperationLog";
 

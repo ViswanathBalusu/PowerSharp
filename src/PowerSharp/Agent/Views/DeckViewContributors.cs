@@ -1,6 +1,7 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 
@@ -24,7 +25,31 @@ namespace PowerSharp.AgentInterface.Views;
 /// </remarks>
 public sealed class DeckViewContributors
 {
+    private static readonly Lazy<DeckViewContributors> s_default = new(static () => new DeckViewContributors(
+    [
+        .. OutlineContributor.All,
+        .. ContentContributor.All,
+        .. ContentContributor.Areas,
+        .. LayoutContributor.All,
+        new ShapeLayoutDescriber(),
+        .. StyleContributor.All,
+        .. FullContributor.All,
+        new ShapeFullDescriber(),
+        .. AnimationViewBuilder.All,
+        .. DocumentModelViewBuilder.All,
+        .. OdfDeckViewContributor.All,
+        new PptDeckViewContributor(),
+        new PackageViewContributor(),
+        .. SecurityDeckViewContributor.All,
+        new VbaDeckViewContributor(),
+        .. DeckViewThemes.All,
+        .. PowerSharp.Formats.ImportDeckViewContributor.All,
+    ]));
+
     private readonly Registration[] _registrations;
+
+    // The contributors of each type of node that was described so far. There are few types, and an edit describes each changed element for itself.
+    private readonly ConcurrentDictionary<Type, Registration[]> _applicable = new();
 
     // Every declared field, by reference, with its owner and its rank in the field order of a node.
     private readonly Dictionary<DeckViewField, (Registration Owner, int Ordinal)> _fields = new(ReferenceEqualityComparer.Instance);
@@ -96,8 +121,7 @@ public sealed class DeckViewContributors
     /// area contributors of the models in the core assembly (tables, charts, SmartArt, pictures) as those models are added, then the Layout
     /// and Style fields; the Full level adds its own as they are implemented.
     /// </summary>
-    public static DeckViewContributors Default { get; } =
-        new([.. OutlineContributor.All, .. ContentContributor.All, .. ContentContributor.Areas, .. LayoutContributor.All, new ShapeLayoutDescriber(), .. StyleContributor.All, .. FullContributor.All, new ShapeFullDescriber(), .. AnimationViewBuilder.All, .. DocumentModelViewBuilder.All, .. OdfDeckViewContributor.All, .. PowerSharp.Formats.ImportDeckViewContributor.All]);
+    public static DeckViewContributors Default => s_default.Value;
 
     /// <summary>Gets the registered contributors in registration order.</summary>
     public IReadOnlyList<IDeckViewContributor> Contributors { get; }
@@ -312,7 +336,7 @@ public sealed class DeckViewContributors
         internal Draft? Parent { get; }
 
         /// <summary>Gets the fields written so far.</summary>
-        internal List<DraftEntry> Entries { get; } = [];
+        internal List<DraftEntry> Entries { get; } = new(8);
 
         /// <summary>Gets or sets the finished node.</summary>
         internal DeckViewNode? Built { get; set; }
@@ -499,7 +523,7 @@ public sealed class DeckViewContributors
             return draft;
         }
 
-        // The contributors that describe nodes of a type at this level, in registration order; names checked once per type.
+        // The contributors that describe nodes of a type at this level, in registration order.
         private Registration[] For(Type type)
         {
             if (_byType.TryGetValue(type, out Registration[]? cached))
@@ -507,8 +531,16 @@ public sealed class DeckViewContributors
                 return cached;
             }
 
+            Registration[] result = Array.FindAll(Owner._applicable.GetOrAdd(type, static (key, owner) => ApplicableTo(key, owner), Owner), registration => registration.MinLevel <= Detail);
+            _byType.Add(type, result);
+            return result;
+        }
+
+        // The contributors that describe nodes of a type at any level; names checked once per type.
+        private static Registration[] ApplicableTo(Type type, DeckViewContributors owner)
+        {
             var applicable = new List<Registration>();
-            foreach (Registration registration in Owner._registrations)
+            foreach (Registration registration in owner._registrations)
             {
                 if (!registration.NodeType.IsAssignableFrom(type))
                 {
@@ -531,10 +563,7 @@ public sealed class DeckViewContributors
                 applicable.Add(registration);
             }
 
-            applicable.RemoveAll(registration => registration.MinLevel > Detail);
-            Registration[] result = applicable.ToArray();
-            _byType.Add(type, result);
-            return result;
+            return [.. applicable];
         }
     }
 }

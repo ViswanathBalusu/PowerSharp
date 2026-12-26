@@ -277,7 +277,14 @@ internal sealed class ParagraphShaper
             : default;
     }
 
-    private ShapingRequest CreateRequest(LayoutItem item, FontFace face, float emSize)
+    /// <summary>Shapes a whole text, from the cache of the provider when it can.</summary>
+    internal ShapedText Shape(string text, in ShapingRequest request)
+    {
+        return Shape(text, 0, text.Length, 0, text.Length, request);
+    }
+
+    /// <summary>Gets what is asked of the shaper for the text of an item, without the coordinates of a synthetic style.</summary>
+    internal ShapingRequest CreateRequest(LayoutItem item, FontFace face, float emSize)
     {
         LayoutRunStyle style = item.Style;
         var script = ScriptTag.FromScript(item.Script);

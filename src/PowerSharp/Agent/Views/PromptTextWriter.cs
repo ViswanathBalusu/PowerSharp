@@ -111,6 +111,12 @@ internal static class PromptTextWriter
     // Values nest only as deep as the contributors build them.
     private static void WriteValue(StringBuilder builder, DeckViewValue value)
     {
+        if (value.PromptText is { } compact)
+        {
+            UntrustedText.AppendEscaped(builder, compact);
+            return;
+        }
+
         switch (value.Kind)
         {
             case DeckViewValueKind.Boolean:

@@ -369,12 +369,28 @@ internal sealed class OdfMediaWriter
     /// <exception cref="ArgumentNullException">An argument other than <paramref name="replacement"/> is <see langword="null"/>.</exception>
     public void WriteChart(XmlWriter writer, IReadOnlyList<OdfObjectFile> files, IBlobSource? replacement)
     {
+        WriteDocument(writer, ChartMediaType, files, replacement, "chart.replacement", "omitted: there is no picture of the chart");
+    }
+
+    /// <summary>Writes an embedded OpenDocument file and its replacement image, as children of the frame that the caller has started (FR-ODP-255).</summary>
+    /// <param name="writer">The writer, inside the <c>draw:frame</c>.</param>
+    /// <param name="document">The document.</param>
+    /// <param name="replacement">The picture of the document, or <see langword="null"/>.</param>
+    /// <exception cref="ArgumentNullException">An argument other than <paramref name="replacement"/> is <see langword="null"/>.</exception>
+    public void WriteEmbedded(XmlWriter writer, OdfEmbeddedDocument document, IBlobSource? replacement)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        WriteDocument(writer, document.MediaType, document.Files, replacement, "object.replacement", "omitted: there is no picture of the object");
+    }
+
+    private void WriteDocument(XmlWriter writer, string mediaType, IReadOnlyList<OdfObjectFile> files, IBlobSource? replacement, string feature, string loss)
+    {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(files);
         _scope.Cancellation.ThrowIfCancellationRequested();
         int number = ++_objects;
         string path = FlatOdfResourceNames.ObjectPath(number);
-        AddObjectDirectory?.Invoke(path + "/", ChartMediaType);
+        AddObjectDirectory?.Invoke(path + "/", mediaType);
         foreach (OdfObjectFile file in files)
         {
             if (file.Content is { } content)
@@ -397,7 +413,7 @@ internal sealed class OdfMediaWriter
 
         if (replacement is null)
         {
-            Losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, ConversionLossKind.Dropped, LossSeverity.Minor, "chart.replacement", "omitted: there is no picture of the chart");
+            Losses.Report(DiagnosticDescriptors.TextPictureOrFieldFeatureApproximated, ConversionLossKind.Dropped, LossSeverity.Minor, feature, loss);
             return;
         }
 

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "fix-lint/imported-page",
+  "goal": "Make the text of an imported PDF page easy to edit: one text box instead of its lines, in the font of the deck.",
+  "start": { "empty": {} },
+  "steps": [
+    {
+      "do": "apply",
+      "note": "Three lines of a page, with the tags of the import",
+      "ops": [
+        { "op": "addSlide", "layout": { "type": "blank" }, "as": "s" },
+        { "op": "setTags", "target": "$s", "set": { "PowerSharp.Import.Kind": "pdf", "PowerSharp.Import.Source": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef", "PowerSharp.Import.Page": "1", "PowerSharp.Import.ImporterVersion": "1.0.0", "PowerSharp.Import.SubstitutedFonts": "Arimo" } },
+        { "op": "addShape", "parent": "$s", "kind": "textBox", "bounds": { "x": "1in", "y": "1in", "width": "4in", "height": "0.4in" }, "text": "Sales grew by a tenth", "as": "a" },
+        { "op": "addShape", "parent": "$s", "kind": "textBox", "bounds": { "x": "1in", "y": "1.35in", "width": "4in", "height": "0.4in" }, "text": "in all regions, and", "as": "b" },
+        { "op": "addShape", "parent": "$s", "kind": "textBox", "bounds": { "x": "1in", "y": "1.7in", "width": "4in", "height": "0.4in" }, "text": "costs did not.", "as": "c" },
+        { "op": "formatText", "targets": [ "$a/text", "$b/text", "$c/text" ], "format": { "font": "Arimo", "size": 18 } }
+      ]
+    },
+    { "do": "fix", "rule": "PSL3103" },
+    { "do": "fix", "rule": "PSL3106" }
+  ]
+}

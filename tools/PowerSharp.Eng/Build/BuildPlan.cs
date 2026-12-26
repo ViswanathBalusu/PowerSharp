@@ -109,7 +109,7 @@ public sealed class BuildPlan
     /// <summary>Directory whose <c>vswhere.exe</c> the NativeAOT linker of a Windows host needs on <c>PATH</c>.</summary>
     public const string VswhereDirectory = @"C:\Program Files (x86)\Microsoft Visual Studio\Installer";
 
-    private static readonly string[] s_testParts = ["conformance", "core", "export", "rendering", "tools"];
+    private static readonly string[] s_testParts = ["conformance", "core", "export", "fuzz", "rendering", "tools"];
 
     private static readonly string[] s_allSteps =
     [
@@ -264,6 +264,8 @@ public sealed class BuildPlan
         // On CI the test step is the retry wrapper powersharp-flaky (T36.12.01, FR-TST-460, FR-TST-463): it runs the same
         // `dotnet test` arguments (flaky adds the `test` word) into artifacts/test-results/attempt1, retries the failed tests once into attempt2, writes
         // outcomes.json and flaky.md, and fails only for a test that failed on both attempts. Locally the plain command runs.
+        // A part builds only its test projects and what they refer to: the other half of the solution took minutes of every leg. The jobs `build` and
+        // `layering` build all of it.
         string testSolution = options.Part is null ? Solution : TestPartsFolder + "/" + options.Part + ".slnf";
         List<string> test = ["test", "--solution", testSolution, "-c", configuration, "--no-build"];
         if (options.Ci)
@@ -279,6 +281,7 @@ public sealed class BuildPlan
         }
 
         string projects = options.Part is null ? "every test project" : "the test projects of the part " + options.Part;
+        string buildTitle = "build " + (options.Part is null ? "the solution" : projects) + " with warnings as errors";
         string testTitle = "run " + projects + " (TRX report, crash and hang dumps" + (options.CollectCoverage ? ", coverage" : string.Empty) + ")";
         if (options.Ci)
         {
@@ -309,7 +312,7 @@ public sealed class BuildPlan
             Step(options, "lint-workflows", "check the GitHub workflows for permissions and pinned actions (powersharp-eng lint-workflows)", "dotnet", EngineRun(configuration, "lint-workflows", ".github/workflows")),
             Step(options, "spec-validate", "validate the specification (powersharp-spec spec validate)", "dotnet", SpecRun(configuration, "spec", "validate")),
             Step(options, "backlog-validate", "validate the backlog (powersharp-spec backlog validate)", "dotnet", SpecRun(configuration, "backlog", "validate")),
-            Step(options, "build", "build the solution with warnings as errors", "dotnet", ["build", Solution, "-c", configuration, "--no-restore", "-bl:artifacts/logs/build.binlog"]),
+            Step(options, "build", buildTitle, "dotnet", ["build", testSolution, "-c", configuration, "--no-restore", "-bl:artifacts/logs/build.binlog"]),
             Step(options, "test", testTitle, "dotnet", test),
             Step(options, "layering", "run the architecture tests", "dotnet", ["test", "--project", "tests/PowerSharp.Architecture.Tests", "-c", configuration, "--no-build"]),
             Step(options, "audit-deps", "audit the runtime dependency closure (powersharp-eng audit-deps)", "dotnet", EngineRun(configuration, "audit-deps")),

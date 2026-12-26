@@ -4,9 +4,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading;
-using System.Threading.Tasks;
 using PowerSharp.Conversion.Diagnostics;
 using PowerSharp.Primitives.Diagnostics;
+using PowerSharp.Primitives.Threading;
 
 namespace PowerSharp.Conversion;
 
@@ -77,18 +77,18 @@ public static partial class Converter
 
         var items = new BatchItemResult[outputs.Length];
         var sinks = new CollectingDiagnosticsSink[outputs.Length];
-        _ = Parallel.For(0, outputs.Length, new ParallelOptions { MaxDegreeOfParallelism = options.MaxDegreeOfParallelism, CancellationToken = ct }, i =>
+        ParallelismPolicy.ForEach(outputs, options.MaxDegreeOfParallelism, (output, i) =>
         {
             sinks[i] = new CollectingDiagnosticsSink();
 
             // The inputs are what runs at the same time, and not the slides of each of them as well.
             ConvertOptions own = options with { MaxDegreeOfParallelism = 1, Diagnostics = options.Diagnostics is null ? null : sinks[i] };
-            items[i] = ConvertItem(inputPaths[i], outputs[i], taken[i], own, ct);
+            items[i] = ConvertItem(inputPaths[i], output, taken[i], own, ct);
             if (!items[i].Succeeded)
             {
                 new DiagnosticsReporter(sinks[i]).Report(DiagnosticDescriptors.BatchItemFailed, new DiagnosticLocation(PartName: Path.GetFileName(inputPaths[i])));
             }
-        });
+        }, ct);
         if (options.Diagnostics is { } sink)
         {
             // In the order of the inputs, and one at a time.

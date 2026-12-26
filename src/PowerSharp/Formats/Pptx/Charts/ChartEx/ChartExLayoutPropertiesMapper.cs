@@ -127,6 +127,7 @@ internal static class ChartExLayoutPropertiesMapper
     {
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(settings);
+        settings.ColorParts = settings.ColorParts with { HasColors = true };
         content.ReadInto(owner, name =>
         {
             if (name is not ("minColor" or "midColor" or "maxColor"))
@@ -135,6 +136,11 @@ internal static class ChartExLayoutPropertiesMapper
             }
 
             ColorSpec? color = DrawingColorReader.ReadChoice(content.Reader, new PptxValueReader(content.Context, content.Reader));
+            if (color is null)
+            {
+                content.SkipValue();
+            }
+
             settings.ColorParts = name switch
             {
                 "minColor" => settings.ColorParts with { Min = color },
@@ -153,6 +159,7 @@ internal static class ChartExLayoutPropertiesMapper
     {
         ArgumentNullException.ThrowIfNull(content);
         ArgumentNullException.ThrowIfNull(settings);
+        settings.ColorParts = settings.ColorParts with { HasPositions = true };
         content.ReadInto(
             owner,
             name =>
@@ -163,6 +170,11 @@ internal static class ChartExLayoutPropertiesMapper
                 }
 
                 ColorScalePosition? position = ReadPosition(content, owner);
+                if (position is null)
+                {
+                    content.SkipValue();
+                }
+
                 settings.ColorParts = name switch
                 {
                     "min" => settings.ColorParts with { MinPosition = position },
@@ -180,7 +192,7 @@ internal static class ChartExLayoutPropertiesMapper
     public static void AddColors(ChartChildren children, ValueColorParts parts)
     {
         ArgumentNullException.ThrowIfNull(children);
-        if (parts.Min is not null || parts.Mid is not null || parts.Max is not null)
+        if (parts.HasColors || parts.Min is not null || parts.Mid is not null || parts.Max is not null)
         {
             children.Inline("valueColors", s_colors, own =>
             {
@@ -191,7 +203,7 @@ internal static class ChartExLayoutPropertiesMapper
         }
 
         bool isPlain = parts is { Min: not null, Max: not null, MidPosition: null, MinPosition: { Kind: ColorScalePositionKind.ExtremeValue }, MaxPosition: { Kind: ColorScalePositionKind.ExtremeValue } };
-        if ((parts.MinPosition is not null || parts.MidPosition is not null || parts.MaxPosition is not null) && (!isPlain || children.WasRead("valueColorPositions")))
+        if ((parts.HasPositions || parts.MinPosition is not null || parts.MidPosition is not null || parts.MaxPosition is not null) && (!isPlain || children.WasRead("valueColorPositions")))
         {
             KeptChartContent? kept = children.FindKept("valueColorPositions");
             bool hasMiddle = parts.MidPosition is not null;

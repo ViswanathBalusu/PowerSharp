@@ -11,6 +11,18 @@ public sealed class SmokeOutputTests
 {
     private static readonly Regex s_passLine = new(@"^SMOKE [A-Za-z0-9._-]+ PASS \d+$", RegexOptions.CultureInvariant);
 
+    // The host of the one run of the whole scenario, and whether the scenario passed.
+    private static readonly RecordingHost s_default = new();
+    private static bool s_defaultPassed;
+
+    /// <summary>Runs the scenario of the smoke app before the tests: it uses most of the library, and compiling that is most of its time, which is not that of a test.</summary>
+    [ClassInitialize]
+    public static void RunDefaultScenario(TestContext context)
+    {
+        s_defaultPassed = SmokeScenario.CreateDefault().Run(s_default);
+        context.CancellationToken.ThrowIfCancellationRequested();
+    }
+
     [TestMethod]
     public void Run_PassingSteps_PrintsOnePassLinePerStepAndDonePass()
     {
@@ -93,11 +105,9 @@ public sealed class SmokeOutputTests
     [TestMethod]
     public void DefaultScenario_RunsInProcess_AndEveryLineMatchesTheFormat()
     {
-        RecordingHost host = new();
+        RecordingHost host = s_default;
 
-        bool passed = SmokeScenario.CreateDefault().Run(host);
-
-        Assert.IsTrue(passed, string.Join(Environment.NewLine, host.Lines));
+        Assert.IsTrue(s_defaultPassed, string.Join(Environment.NewLine, host.Lines));
         Assert.AreEqual("SMOKE DONE PASS", host.Lines[^1]);
         Assert.IsTrue(s_passLine.IsMatch(host.Lines[0]), host.Lines[0]);
         Assert.StartsWith("SMOKE assemblies PASS ", host.Lines[0]);

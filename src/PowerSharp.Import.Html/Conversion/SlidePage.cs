@@ -22,26 +22,30 @@ internal sealed class SlidePage
     private readonly LimitGuard _guard;
     private readonly AutoShape? _title;
     private readonly bool _isTextBox;
+    private readonly PageLook _look;
     private AutoShape? _body;
     private TextRoom? _room;
     private NumberStarts _starts = new();
     private double _used;
     private double? _bottom;
+    private double? _measured;
 
     /// <summary>Initializes the page of a slide.</summary>
     /// <param name="slide">The slide.</param>
     /// <param name="textFit">Measures text, or <see langword="null"/> to estimate.</param>
     /// <param name="guard">Has the cancellation signals.</param>
-    internal SlidePage(Slide slide, ITextFitService? textFit, LimitGuard guard)
+    /// <param name="look">What is known of the slide: that of the other new slides of its layout, or a new one.</param>
+    internal SlidePage(Slide slide, ITextFitService? textFit, LimitGuard guard, PageLook look)
     {
         Slide = slide;
         _textFit = textFit;
         _guard = guard;
+        _look = look;
         _title = slide.Shapes.Shapes.OfType<AutoShape>().FirstOrDefault(static shape => shape.Placeholder?.Type is PlaceholderType.Title or PlaceholderType.CenteredTitle);
         _body = FindBody(slide);
         _isTextBox = _body is null;
         IsEmpty = (_title is null || IsVacant(_title)) && (_body is null || IsVacant(_body));
-        Area = GetArea();
+        Area = look.Area ??= GetArea();
     }
 
     /// <summary>Gets the slide.</summary>
@@ -87,12 +91,11 @@ internal sealed class SlidePage
     }
 
     /// <summary>Fills the title placeholder.</summary>
-    /// <param name="make">Makes the paragraph for a title that is bold or italic without properties of its own.</param>
-    internal void SetTitle(Func<EffectiveRunProperties, Paragraph> make)
+    /// <param name="paragraph">Its paragraph.</param>
+    internal void SetTitle(Paragraph paragraph)
     {
         TextBody body = _title!.EnsureTextBody();
-        EffectiveRunProperties effective = body.Paragraphs[0].GetEffective().DefaultRun;
-        _ = body.InsertParagraph(0, make(effective));
+        _ = body.InsertParagraph(0, paragraph);
         for (int i = body.Paragraphs.Count - 1; i > 0; i--)
         {
             body.RemoveParagraphAt(i);
@@ -101,12 +104,20 @@ internal sealed class SlidePage
         IsEmpty = false;
     }
 
-    /// <summary>Gets the properties of text without formatting in the content area.</summary>
-    /// <returns>The properties.</returns>
-    internal EffectiveRunProperties GetTextProperties()
+    /// <summary>Gets what makes the paragraph of the title.</summary>
+    /// <param name="conversion">The document.</param>
+    /// <returns>The mapper, for a title that is bold or italic without properties of its own.</returns>
+    internal StyleMapper GetTitleMapper(HtmlConversion conversion)
     {
-        TextBody body = Body();
-        return body.Paragraphs[^1].GetEffective().DefaultRun;
+        return _look.Title ??= MapperFor(conversion, _title!.EnsureTextBody().Paragraphs[0]);
+    }
+
+    /// <summary>Gets what makes the paragraphs of the content area. It is asked for before there are any.</summary>
+    /// <param name="conversion">The document.</param>
+    /// <returns>The mapper, for the look of text without formatting there.</returns>
+    internal StyleMapper GetTextMapper(HtmlConversion conversion)
+    {
+        return _look.Text ??= MapperFor(conversion, Body().Paragraphs[^1]);
     }
 
     /// <summary>Adds a paragraph.</summary>
@@ -116,6 +127,7 @@ internal sealed class SlidePage
     /// <returns><see langword="true"/> when it was added.</returns>
     internal bool TryAdd(HtmlTextBlock block, StyleMapper mapper, bool mustFit)
     {
+        _measured = null;
         TextBody body = Body();
         bool isFirst = HtmlImportRun.IsVacant(body);
         Paragraph paragraph = mapper.Map(block, startAt: _starts.StartOf(block.Marker));
@@ -175,6 +187,7 @@ internal sealed class SlidePage
         body.RemoveParagraphAt(1);
         _starts = new NumberStarts();
         _used = 0;
+        _measured = null;
         return true;
     }
 
@@ -252,6 +265,12 @@ internal sealed class SlidePage
             : new Autofit.Normal();
     }
 
+    private static StyleMapper MapperFor(HtmlConversion conversion, Paragraph paragraph)
+    {
+        EffectiveRunProperties effective = paragraph.GetEffective().DefaultRun;
+        return new StyleMapper(conversion, effective.Bold, effective.Italic);
+    }
+
     private static bool IsVacant(AutoShape shape)
     {
         return shape.TextBody is not { } body || HtmlImportRun.IsVacant(body);
@@ -275,6 +294,11 @@ internal sealed class SlidePage
             return _textFit.Measure(_body, _guard.CancellationToken).RequiredHeight.ToPoints();
         }
 
+        if (_measured is { } known)
+        {
+            return known;
+        }
+
         _ = Body();
         double height = _room!.InsetHeight;
         bool isFirst = true;
@@ -284,6 +308,7 @@ internal sealed class SlidePage
             isFirst = false;
         }
 
+        _measured = height;
         return height;
     }
 
@@ -298,7 +323,7 @@ internal sealed class SlidePage
         TextBody body = _body.EnsureTextBody();
         if (_room is null)
         {
-            _room = new TextRoom(_body, body);
+            _room = _look.Room ??= new TextRoom(_body, body);
             if (!HtmlImportRun.IsVacant(body))
             {
                 bool isFirst = true;

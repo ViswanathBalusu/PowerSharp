@@ -1,11 +1,13 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Linq;
 using PowerSharp.Diagnostics;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Primitives.Limits;
 using PowerSharp.Primitives.Operations;
 using PowerSharp.Security.Protection;
+using PowerSharp.Security.Signatures;
 
 namespace PowerSharp.Security;
 
@@ -37,17 +39,22 @@ namespace PowerSharp.Security;
 /// </remarks>
 public sealed class SecuritySettings : ModelNode
 {
-    private EncryptionInfo? _encryption;
-    private EncryptionSettings? _settings;
-    private SecretValue? _password;
+    private readonly SignatureEdits _signatureEdits = new();
+
+    // What an open transaction saw or a rollback can bring back; disposed with the presentation.
+    private Action _held = static () => { };
+
+    // One value, so that a rollback restores the password together with its settings.
+    private Protection _protection = Protection.None;
     private bool _encryptDocumentProperties = true;
-    private bool _wasEncryptedToOpenPgp;
     private ModifyVerifier? _writeProtection;
 
     /// <summary>Initializes settings of a document that is not encrypted. The presentation creates them.</summary>
     internal SecuritySettings()
     {
         SensitivityLabels = new SensitivityLabelCollection(this);
+        _ = Adopt(_signatureEdits);
+        Signatures = new SignatureCollection(_signatureEdits);
     }
 
     /// <summary>
@@ -55,10 +62,10 @@ public sealed class SecuritySettings : ModelNode
     /// <see cref="SetPassword"/> set. <see langword="null"/> when the presentation is not encrypted, and when it was opened with an OpenPGP key and has no password. The value
     /// describes the scheme only and carries no salt, key or password.
     /// </summary>
-    public EncryptionInfo? Encryption => _encryption;
+    public EncryptionInfo? Encryption => _protection.Encryption;
 
     /// <summary>Gets a value indicating whether the next save encrypts the presentation, which needs a password.</summary>
-    public bool HasPassword => _password is not null;
+    public bool HasPassword => _protection.Password is not null;
 
     /// <summary>
     /// Gets the sensitivity labels of the presentation (spec 32 section 3.3, FR-SEC-184). The collection exists for the whole life of the
@@ -67,7 +74,7 @@ public sealed class SecuritySettings : ModelNode
     public SensitivityLabelCollection SensitivityLabels { get; }
 
     /// <summary>Gets the digital signatures: those of the loaded document and the requests of the next save (spec 32 section 3.3).</summary>
-    public SignatureCollection Signatures { get; } = new();
+    public SignatureCollection Signatures { get; }
 
     /// <summary>
     /// Lists the OLE objects of the presentation with the risks that a static look finds (FR-SEC-213). It reads at most 64 KiB of each object that was not
@@ -107,19 +114,19 @@ public sealed class SecuritySettings : ModelNode
     /// Gets the settings that the next save encrypts with, or <see langword="null"/> when the presentation is not encrypted. The writers read
     /// them together with <see cref="Password"/> and draw all random values anew.
     /// </summary>
-    internal EncryptionSettings? CurrentSettings => _settings;
+    internal EncryptionSettings? CurrentSettings => _protection.Settings;
 
     /// <summary>
     /// Gets a value indicating whether the presentation comes from a document that was encrypted to OpenPGP recipients, and <see cref="RemovePassword"/> was not called since. The
     /// guard of every save then refuses to write a plain document. For whom it was encrypted is not recorded.
     /// </summary>
-    internal bool WasEncryptedToOpenPgp => _wasEncryptedToOpenPgp;
+    internal bool WasEncryptedToOpenPgp => _protection.WasEncryptedToOpenPgp;
 
     /// <summary>
     /// Gets the password that the next save encrypts with, or <see langword="null"/> when the presentation is not encrypted. The value is
     /// owned by these settings; a writer reads it and never disposes it.
     /// </summary>
-    internal SecretValue? Password => _password;
+    internal SecretValue? Password => _protection.Password;
 
     /// <summary>
     /// Makes the next save encrypt the presentation with a password (FR-SEC-050, FR-SEC-077). A password that was set before is replaced.
@@ -144,16 +151,14 @@ public sealed class SecuritySettings : ModelNode
         settings?.Validate();
 
         var copy = SecretValue.FromChars(password.AsSpan());
-        SecretValue? previous = _password;
-        _password = copy;
-        if (settings is not null || _settings is null)
+        Protection next = _protection with { Password = copy };
+        if (settings is not null || _protection.Settings is null)
         {
-            _settings = settings ?? new EncryptionSettings();
-            _encryption = _settings.ToInfo();
+            settings ??= new EncryptionSettings();
+            next = next with { Settings = settings, Encryption = settings.ToInfo() };
         }
 
-        previous?.Dispose();
-        OnChanged(ChangeKind.Property);
+        Change(next);
     }
 
     /// <summary>
@@ -162,14 +167,10 @@ public sealed class SecuritySettings : ModelNode
     /// </summary>
     public void RemovePassword()
     {
-        if (_password is null && _encryption is null && !_wasEncryptedToOpenPgp)
+        if (_protection != Protection.None)
         {
-            return;
+            Change(Protection.None);
         }
-
-        Clear();
-        _wasEncryptedToOpenPgp = false;
-        OnChanged(ChangeKind.Property);
     }
 
     /// <summary>
@@ -192,6 +193,7 @@ public sealed class SecuritySettings : ModelNode
 
         using OperationScope scope = NewScope();
         ModifyVerifier verifier = WriteProtectionWriter.Create(password, settings ?? new WriteProtectionSettings(), RandomSource.System, scope);
+        ModelProperty.WillSet(this, ref _writeProtection);
         _writeProtection = verifier;
         OnChanged(ChangeKind.Property);
     }
@@ -206,6 +208,7 @@ public sealed class SecuritySettings : ModelNode
             return;
         }
 
+        ModelProperty.WillSet(this, ref _writeProtection);
         _writeProtection = null;
         OnChanged(ChangeKind.Property);
     }
@@ -264,10 +267,8 @@ public sealed class SecuritySettings : ModelNode
 
         var settings = EncryptionSettings.FromInfo(encryption);
         var copy = SecretValue.FromChars(password.AsSpan());
-        SecretValue? previous = _password;
-        _password = copy;
-        _settings = settings;
-        _encryption = encryption;
+        SecretValue? previous = _protection.Password;
+        _protection = _protection with { Password = copy, Settings = settings, Encryption = encryption };
         _encryptDocumentProperties = encryptDocumentProperties;
         previous?.Dispose();
     }
@@ -277,7 +278,7 @@ public sealed class SecuritySettings : ModelNode
     /// </summary>
     internal void RecordOpenPgp()
     {
-        _wasEncryptedToOpenPgp = true;
+        _protection = _protection with { WasEncryptedToOpenPgp = true };
     }
 
     /// <summary>
@@ -292,21 +293,37 @@ public sealed class SecuritySettings : ModelNode
             return;
         }
 
-        SecretValue? password = original._password is { } value ? SecretValue.FromChars(value.AsSpan()) : null;
+        SecretValue? password = original.Password is { } value ? SecretValue.FromChars(value.AsSpan()) : null;
         Release();
-        _password = password;
-        _settings = original._settings;
-        _encryption = original._encryption;
+        _protection = original._protection with { Password = password };
         _encryptDocumentProperties = original._encryptDocumentProperties;
-        _wasEncryptedToOpenPgp = original._wasEncryptedToOpenPgp;
     }
 
     /// <summary>Clears the password; the presentation calls it when it is disposed. The encryption stays reported.</summary>
     internal void Release()
     {
-        SecretValue? password = _password;
-        _password = null;
+        SecretValue? password = _protection.Password;
+        _protection = _protection with { Password = null };
         password?.Dispose();
+        Action held = _held;
+        _held = static () => { };
+        held();
+    }
+
+    /// <summary>Keeps an object, such as the certificate of a queued signature, until the presentation is disposed.</summary>
+    /// <param name="item">The object, which the settings dispose.</param>
+    internal void Hold(IDisposable item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        if (!IsHeld(item))
+        {
+            _held += item.Dispose;
+        }
+    }
+
+    private bool IsHeld(IDisposable item)
+    {
+        return _held.GetInvocationList().Any(held => ReferenceEquals(held.Target, item));
     }
 
     /// <inheritdoc/>
@@ -328,10 +345,36 @@ public sealed class SecuritySettings : ModelNode
         return new OperationScope(ResourceLimits.Server, new DiagnosticsReporter(DiagnosticsSinks.Null));
     }
 
-    private void Clear()
+    // A password that a transaction replaces is needed again when it is undone, so it lives as long as the presentation. Any other one is cleared at once.
+    private void Change(Protection next)
     {
-        Release();
-        _settings = null;
-        _encryption = null;
+        SecretValue? previous = _protection.Password;
+        if (ModelJournal.Find(this, out _) is not null)
+        {
+            Keep(previous);
+            Keep(next.Password);
+        }
+
+        ModelProperty.WillSet(this, ref _protection);
+        _protection = next;
+        if (previous is not null && !IsHeld(previous))
+        {
+            previous.Dispose();
+        }
+
+        OnChanged(ChangeKind.Property);
+
+        void Keep(SecretValue? password)
+        {
+            if (password is not null)
+            {
+                Hold(password);
+            }
+        }
+    }
+
+    private sealed record Protection(SecretValue? Password, EncryptionSettings? Settings, EncryptionInfo? Encryption, bool WasEncryptedToOpenPgp)
+    {
+        public static Protection None { get; } = new(null, null, null, false);
     }
 }

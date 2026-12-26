@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100" viewBox="0 0 100 100">
+<defs>
+    <linearGradient id="a"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#e22"/><stop offset="1" stop-color="#003"/></linearGradient>
+    <linearGradient id="b" xlink:href="#a" x1="0" y1="0" x2="1" y2="1"/>
+    <linearGradient id="c" gradientUnits="userSpaceOnUse" x1="10" y1="0" x2="25" y2="0" spreadMethod="reflect"><stop offset="0" stop-color="#fd0"/><stop offset="1" stop-color="#06a"/></linearGradient>
+    <linearGradient id="d" xlink:href="#c" spreadMethod="repeat" gradientTransform="rotate(30)"/>
+  </defs>
+  <rect x="5" y="5" width="90" height="18" fill="url(#a)"/><rect x="5" y="28" width="90" height="18" fill="url(#b)"/>
+  <rect x="5" y="51" width="90" height="18" fill="url(#c)"/><rect x="5" y="74" width="90" height="18" fill="url(#d)"/>
+</svg>

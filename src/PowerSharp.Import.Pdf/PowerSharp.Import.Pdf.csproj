@@ -17,6 +17,8 @@
     <InternalsVisibleTo Include="PowerSharp.Fuzz" />
     <!-- The interoperability suite of the PDF encryption opens the exported files with this parser (TR-PDF-022). -->
     <InternalsVisibleTo Include="PowerSharp.Export.Pdf.Tests" />
+    <!-- The generator of the schemas reads what the schema of the operation says beyond its types (T31.28.01). -->
+    <InternalsVisibleTo Include="PowerSharp.SchemaGen" />
   </ItemGroup>
 
   <!--

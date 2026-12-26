@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.InteropServices;
 using System.Text.Json.Serialization;
 
 namespace PowerSharp.AgentInterface.Views;
@@ -90,6 +91,9 @@ public sealed class DeckViewValue
     /// <see cref="DeckViewNodeBuilder.AddChild(DeckViewField, object)"/> only, so the builder rejects such values in other fields.
     /// </summary>
     internal bool ContainsNode { get; private init; }
+
+    /// <summary>Gets the compact text of the value in <c>ToPromptText()</c>, or <see langword="null"/> when the value is written as it is.</summary>
+    internal string? PromptText { get; private init; }
 
     /// <summary>Returns a Boolean value.</summary>
     /// <param name="value">The Boolean.</param>
@@ -214,6 +218,14 @@ public sealed class DeckViewValue
             : new DeckViewValue(DeckViewValueKind.Object, 0, 0, value, value.ContainsDocumentText) { ContainsNode = value.ContainsNode };
     }
 
+    /// <summary>Returns the same value with the compact text that <c>ToPromptText()</c> writes for it (FR-CORE-327); JSON is not affected.</summary>
+    /// <param name="text">The text.</param>
+    /// <returns>The value.</returns>
+    internal DeckViewValue WithPromptText(string text)
+    {
+        return new DeckViewValue(Kind, _integer, _number, _payload, ContainsDocumentText) { ContainsNode = ContainsNode, PromptText = text };
+    }
+
     /// <summary>Returns a child node value; only the describe pipeline makes nodes.</summary>
     /// <param name="node">The node.</param>
     /// <returns>The value.</returns>
@@ -313,6 +325,57 @@ public sealed class DeckViewValue
         return c is '\u061C' or '\u200E' or '\u200F' or (>= '\u202A' and <= '\u202E') or (>= '\u2066' and <= '\u2069');
     }
 
+    /// <summary>
+    /// Returns whether two values without nodes are built alike, so that they have the same JSON. The JSON of two values that are not can still be the same, for
+    /// example of a text and a token.
+    /// </summary>
+    /// <param name="left">One value.</param>
+    /// <param name="right">The other one.</param>
+    /// <returns><see langword="true"/> when kind and content are the same.</returns>
+    internal static bool IsSame(DeckViewValue left, DeckViewValue right)
+    {
+        if (ReferenceEquals(left, right))
+        {
+            return true;
+        }
+
+        if (left.Kind != right.Kind || left._integer != right._integer || !left._number.Equals(right._number))
+        {
+            return false;
+        }
+
+        switch (left.Kind)
+        {
+            case DeckViewValueKind.Token or DeckViewValueKind.Text:
+                return string.Equals((string)left._payload!, (string)right._payload!, StringComparison.Ordinal);
+            case DeckViewValueKind.Ref:
+                return ((ElementRef)left._payload!).Equals((ElementRef)right._payload!);
+            case DeckViewValueKind.Array:
+                IReadOnlyList<DeckViewValue> items = left.AsArray();
+                IReadOnlyList<DeckViewValue> others = right.AsArray();
+                if (items.Count != others.Count)
+                {
+                    return false;
+                }
+
+                for (int i = 0; i < items.Count; i++)
+                {
+                    if (!IsSame(items[i], others[i]))
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            case DeckViewValueKind.Object:
+                return left.AsObject().IsSame(right.AsObject());
+            case DeckViewValueKind.Node:
+                return false;
+            default:
+                return true;
+        }
+    }
+
     private void Expect(DeckViewValueKind kind)
     {
         if (Kind != kind)
@@ -374,8 +437,6 @@ public sealed class DeckViewObject
             ContainsDocumentText |= value.ContainsDocumentText;
             ContainsNode |= value.ContainsNode;
         }
-
-        Members = new ReadOnlyCollection<KeyValuePair<string, DeckViewValue>>(_members);
     }
 
     /// <summary>Creates an object with members in the order of the sequence.</summary>
@@ -388,7 +449,7 @@ public sealed class DeckViewObject
     }
 
     /// <summary>Gets the members in writing order.</summary>
-    public IReadOnlyList<KeyValuePair<string, DeckViewValue>> Members { get; }
+    public IReadOnlyList<KeyValuePair<string, DeckViewValue>> Members => field ??= new ReadOnlyCollection<KeyValuePair<string, DeckViewValue>>(_members);
 
     /// <summary>Gets a value indicating whether a member value holds document text.</summary>
     public bool ContainsDocumentText { get; }
@@ -430,9 +491,30 @@ public sealed class DeckViewObject
         return DeckViewJsonContext.Write(DeckViewValue.FromObject(this));
     }
 
+    // The same names in the same order, with values that are the same.
+    internal bool IsSame(DeckViewObject other)
+    {
+        if (_members.Length != other._members.Length)
+        {
+            return false;
+        }
+
+        for (int i = 0; i < _members.Length; i++)
+        {
+            if (!string.Equals(_members[i].Key, other._members[i].Key, StringComparison.Ordinal) || !DeckViewValue.IsSame(_members[i].Value, other._members[i].Value))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     private static ReadOnlySpan<KeyValuePair<string, DeckViewValue>> ToSpan(IEnumerable<KeyValuePair<string, DeckViewValue>> members)
     {
         ArgumentNullException.ThrowIfNull(members);
-        return System.Linq.Enumerable.ToArray(members);
+
+        // The constructor makes the one copy that the object keeps.
+        return members is List<KeyValuePair<string, DeckViewValue>> list ? CollectionsMarshal.AsSpan(list) : System.Linq.Enumerable.ToArray(members);
     }
 }

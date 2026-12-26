@@ -157,7 +157,7 @@ public enum OdfCipher { Aes256Cbc, Aes256Gcm }
 | FR-ODP-020 | The reader MUST accept a flat document (root `office:document` with `office:mimetype` of the presentation or template type) containing `office:meta`, `office:settings`, `office:font-face-decls`, `office:styles`, `office:automatic-styles`, `office:master-styles` and `office:body`. | P0 | M5 | U |
 | FR-ODP-021 | `office:binary-data` (base64) inside `draw:image`, `draw:fill-image`, `text:list-level-style-image` and `draw:object-ole` MUST be decoded into blobs in a streaming way, without materializing the whole base64 text. | P0 | M5 | U, B |
 | FR-ODP-022 | Inline subdocuments (`draw:object` containing `office:document`) MUST be read like package subdocuments. | P1 | M5 | U |
-| FR-ODP-023 | The flat writer MUST produce one XML document with inline base64 binary data (76-character lines), inline subdocuments, and the same content as the package writer. | P1 | M5 | U, C |
+| FR-ODP-023 | The flat writer MUST produce one XML document with inline base64 binary data (76-character lines), inline subdocuments, and the same content as the package writer. A relative address in a package starts at the package, so a file beside it is `../name`; in a flat document it starts at the folder of the document. In a subdocument, automatic styles that styles.xml and content.xml have alike are written once, and a differing one of styles.xml gets another name. | P1 | M5 | U, C |
 | FR-ODP-024 | OTP templates MUST load like ODP and be marked as templates in the model; saving as OTP MUST write the template media type in `mimetype` and the manifest root entry. | P1 | M5 | U |
 
 ### 4.3 XML processing, versions and preservation
@@ -627,7 +627,7 @@ A direction of the model is where the slide moves to: `fromLeft` is `right`. The
 | `meta:initial-creator` | creator |
 | `dc:creator` | last modified by |
 | `meta:creation-date`, `dc:date`, `meta:print-date` | created, modified, last printed |
-| `meta:template` (`xlink:href`, `xlink:title`) | template |
+| `meta:template` (`xlink:href`, `xlink:title`) | template; `xlink:href` is kept as read, also when it is empty, while the name is the same |
 | `meta:editing-cycles`, `meta:editing-duration` | revision, total editing time |
 | `dc:language` | language |
 | `meta:generator` | application (read); `PowerSharp/<version>` (write) |

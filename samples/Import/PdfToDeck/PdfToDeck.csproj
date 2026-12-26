@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Sample for NFR-NFR-261 (T31.30.06). Kind sample (Directory.Build.props). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>PdfToDeckSample</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\src\PowerSharp.Import.Pdf\PowerSharp.Import.Pdf.csproj" />
+    <None Update="report.pdf" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The hash of the content of a deck, the same on every system. -->
+    <Compile Include="..\DeckHash.cs" Link="DeckHash.cs" />
+  </ItemGroup>
+
+</Project>

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading;
 using PowerSharp.Shapes;
 
 namespace PowerSharp.AgentInterface.Operations.Shapes;
@@ -16,7 +17,7 @@ internal sealed class ShapeOperationModule : IOperationModule
     {
     }
 
-    internal static ShapeOperationModule Instance { get; } = new();
+    internal static ShapeOperationModule Instance => LazyInitializer.EnsureInitialized(ref field, static () => new ShapeOperationModule());
 
     public string Name => "PowerSharp.Shapes";
 

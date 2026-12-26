@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using PowerSharp.AgentInterface.Lint.Pictures;
 using PowerSharp.AgentInterface.Operations.Compression;
 using PowerSharp.AgentInterface.Operations.Pictures;
@@ -15,7 +16,7 @@ namespace PowerSharp.AgentInterface.Lint.Rules;
 /// <summary>The rules about what a compression would save (spec 34 section 12.3, FR-LOW-201). PSL3402, which reads the embedded fonts, is in the rendering package.</summary>
 internal static class CompressionRules
 {
-    internal static ILintRule[] All { get; } = [new ImageLargerThanItsUsesRule(), new LargeDeckRule()];
+    internal static ILintRule[] All => LazyInitializer.EnsureInitialized(ref field, static () => [new ImageLargerThanItsUsesRule(), new LargeDeckRule()]);
 
     /// <summary>
     /// PSL3401: an image with more than twice the pixels that its largest use needs. PSL1403 looks at each picture on its slide; this rule looks at the image with all its uses, so what it

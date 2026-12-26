@@ -8,6 +8,7 @@ using PowerSharp.Primitives.Geometry;
 namespace PowerSharp.Objects;
 
 /// <summary>One section of a summary zoom (FR-MED-162).</summary>
+/// <remarks>Maps to <c>psuz:summaryZmObj</c> ([MS-PPTX]).</remarks>
 public sealed partial class SummaryZoomItem : ModelNode, IPreviewImageOwner
 {
     private Section _target;
@@ -29,6 +30,7 @@ public sealed partial class SummaryZoomItem : ModelNode, IPreviewImageOwner
 
     /// <summary>Gets or sets the section.</summary>
     /// <exception cref="ArgumentException">The section is of another presentation.</exception>
+    /// <remarks>Maps to <c>psuz:summaryZmObj@sectionId</c> ([MS-PPTX]).</remarks>
     public Section Target
     {
         get => _target;
@@ -49,6 +51,7 @@ public sealed partial class SummaryZoomItem : ModelNode, IPreviewImageOwner
     public bool IsStale => ZoomTargetTracker.IsMissing(_target);
 
     /// <summary>Gets or sets the title.</summary>
+    /// <remarks>Maps to <c>psuz:summaryZmObj@title</c> ([MS-PPTX]).</remarks>
     public string? Title
     {
         get => _title;
@@ -56,6 +59,7 @@ public sealed partial class SummaryZoomItem : ModelNode, IPreviewImageOwner
     }
 
     /// <summary>Gets or sets the description.</summary>
+    /// <remarks>Maps to <c>psuz:summaryZmObj@descr</c> ([MS-PPTX]).</remarks>
     public string? Description
     {
         get => _description;
@@ -63,6 +67,7 @@ public sealed partial class SummaryZoomItem : ModelNode, IPreviewImageOwner
     }
 
     /// <summary>Gets or sets what the item shows.</summary>
+    /// <remarks>Maps to <c>zmPr@imageType</c> of the zoom object ([MS-PPTX]).</remarks>
     public ZoomImageKind ImageKind
     {
         get => _imageKind;
@@ -74,6 +79,7 @@ public sealed partial class SummaryZoomItem : ModelNode, IPreviewImageOwner
     }
 
     /// <summary>Gets or sets whether the show returns to the summary after the section.</summary>
+    /// <remarks>Maps to <c>zmPr@returnToParent</c> of the zoom object ([MS-PPTX]).</remarks>
     public bool ReturnToParent
     {
         get => _returnToParent;
@@ -81,6 +87,7 @@ public sealed partial class SummaryZoomItem : ModelNode, IPreviewImageOwner
     }
 
     /// <summary>Gets or sets whether the item shows the background of its target.</summary>
+    /// <remarks>Maps to <c>zmPr@showBg</c> of the zoom object ([MS-PPTX]).</remarks>
     public bool ShowBackground
     {
         get => _showBackground;
@@ -89,6 +96,7 @@ public sealed partial class SummaryZoomItem : ModelNode, IPreviewImageOwner
 
     /// <summary>Gets or sets the duration of the zoom transition.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The duration is negative.</exception>
+    /// <remarks>Maps to <c>zmPr@transitionDur</c> of the zoom object ([MS-PPTX]).</remarks>
     public TimeSpan TransitionDuration
     {
         get => _transitionDuration;
@@ -100,6 +108,7 @@ public sealed partial class SummaryZoomItem : ModelNode, IPreviewImageOwner
     }
 
     /// <summary>Gets or sets the stored picture.</summary>
+    /// <remarks>Maps to <c>zmPr/p166:blipFill</c> of the zoom object ([MS-PPTX]).</remarks>
     public PictureFill? Image
     {
         get => _image;
@@ -107,6 +116,7 @@ public sealed partial class SummaryZoomItem : ModelNode, IPreviewImageOwner
     }
 
     /// <summary>Gets or sets the place of the item inside the summary frame.</summary>
+    /// <remarks>Maps to <c>psuz:summaryZmObj</c> ([MS-PPTX]).</remarks>
     public Rect2D Bounds
     {
         get => _bounds;
@@ -114,6 +124,7 @@ public sealed partial class SummaryZoomItem : ModelNode, IPreviewImageOwner
     }
 
     /// <summary>Gets the outline and effects of the item (FR-MED-169).</summary>
+    /// <remarks>Maps to <c>zmPr/p166:spPr</c> of the zoom object ([MS-PPTX]).</remarks>
     public ShapeFormat FrameFormat => ShapeFormat.GetOrCreate(this, ref _format);
 
     internal ShapeFormat? FormatOrNull => System.Threading.Volatile.Read(ref _format);

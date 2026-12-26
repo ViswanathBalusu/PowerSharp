@@ -5,6 +5,7 @@ using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Threading;
 using PowerSharp.Accessibility;
 using PowerSharp.AgentInterface.Lint.SmartArt;
 using PowerSharp.AgentInterface.Operations;
@@ -78,7 +79,7 @@ internal static class AccessibilityRules
         "website");
 
     /// <summary>Gets the rules of this file.</summary>
-    internal static ILintRule[] All { get; } = [new AltTextRule(), new TableHeaderRule(), new LinkTextRule(), new LanguageRule()];
+    internal static ILintRule[] All => LazyInitializer.EnsureInitialized(ref field, static () => [new AltTextRule(), new TableHeaderRule(), new LinkTextRule(), new LanguageRule()]);
 
     /// <summary>Tells whether the text of a link does not say where it goes.</summary>
     internal static bool IsEmptyLinkText(string text)

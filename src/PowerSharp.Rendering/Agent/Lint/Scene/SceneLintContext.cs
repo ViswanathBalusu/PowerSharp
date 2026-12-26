@@ -63,7 +63,7 @@ internal sealed class SceneLintContext(RenderOptions? options, IFontProvider? fo
             ObjectDisposedException.ThrowIf(_isDisposed, this);
             Presentation presentation = slide.HomePresentation;
             SlideStamp stamp = SlideSceneMemo.For(presentation).StampOf(slide);
-            IFontProvider? shared = SlideSceneMemo.Allows(Options) ? CachingRenderer.SharedFonts(Options, fonts) : null;
+            IFontProvider? shared = SlideSceneMemo.Allows(Options) ? CachingRenderer.SharedFonts(presentation, Options, fonts) : null;
             if (_slides.TryGetValue(slide, out SceneLintSlide? kept) && kept.IsValid(presentation.Version, stamp, shared?.Version))
             {
                 return kept;
@@ -96,6 +96,16 @@ internal sealed class SceneLintContext(RenderOptions? options, IFontProvider? fo
         {
             SceneLintSlide scene = GetSlide(slide, cancellationToken);
             return scene.Complexity ??= SceneComplexity.Of(GetPage(slide, cancellationToken).DisplayList);
+        }
+    }
+
+    /// <summary>Gets the refs of the elements that draw something on a slide, those of its layout and its master included.</summary>
+    internal IReadOnlySet<string> GetDrawn(Slide slide, CancellationToken cancellationToken)
+    {
+        lock (_gate)
+        {
+            SceneLintSlide scene = GetSlide(slide, cancellationToken);
+            return scene.Drawn ??= DrawnElements.Of(GetPage(slide, cancellationToken).DisplayList);
         }
     }
 
@@ -228,6 +238,9 @@ internal sealed class SceneLintSlide
 
     /// <summary>Gets or sets the estimate of <see cref="SceneLintContext.GetComplexity"/>.</summary>
     internal SceneComplexity? Complexity { get; set; }
+
+    /// <summary>Gets or sets the result of <see cref="SceneLintContext.GetDrawn"/>.</summary>
+    internal IReadOnlySet<string>? Drawn { get; set; }
 
     // The metrics hold for their version, and with a font version for as long as the stamp of the slide and the fonts stay the same.
     internal bool IsValid(long version, SlideStamp stamp, long? fontVersion)

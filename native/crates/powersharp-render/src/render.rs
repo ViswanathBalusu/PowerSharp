@@ -43,6 +43,8 @@ const MAX_COMMANDS: u64 = 2 * prefetch::MAX_WORK;
 #[derive(Debug, Clone, Copy)]
 struct Selection {
     device: Matrix,
+    /// The pixel of the page that pixel (0, 0) of the target is.
+    grid: [i32; 2],
     extent: Extent,
     /// The flags of `render_page`.
     page_flags: u32,
@@ -83,6 +85,12 @@ fn check_matrix(what: &str, matrix: &Matrix) -> Result<(), Error> {
             "{what}: device_transform has an entry that is not finite"
         )))
     }
+}
+
+/// The first pixel of an island: its transform moves the page by whole pixels (FR-RAS-260).
+fn island_grid(device: &Matrix) -> [i32; 2] {
+    let [.., x, y] = *device;
+    [x, y].map(|offset| (-offset).round() as i32)
 }
 
 /// What `layer_command_index` selects.
@@ -135,6 +143,7 @@ pub(crate) unsafe fn render_page(
         }
         Ok(Selection {
             device: params.device_transform,
+            grid: [0; 2],
             extent: Extent::Page,
             page_flags: params.flags,
             interpolation: interpolation(params.interpolation_override),
@@ -165,6 +174,7 @@ pub(crate) unsafe fn render_island(
         let extent = island_extent(what, list, &params)?;
         Ok(Selection {
             device: params.device_transform,
+            grid: island_grid(&params.device_transform),
             extent,
             // As the managed island renderer.
             page_flags: PS_RENDER_ANTIALIAS,
@@ -235,6 +245,7 @@ unsafe fn render(
     let mut surface = unsafe { surface::surface_mut(what, &desc) }?;
     let Selection {
         device,
+        grid,
         extent,
         page_flags,
         interpolation,
@@ -281,6 +292,7 @@ unsafe fn render(
         images: &image,
         interpolation,
         transform: ps_geom::matrix::Matrix(device),
+        grid,
         antialias: page_flags & PS_RENDER_ANTIALIAS != 0,
         skip_background: page_flags & PS_RENDER_TRANSPARENT_BACKGROUND != 0,
         island: match extent {

@@ -128,21 +128,21 @@ function is its `# Safety` section: what the caller has to guarantee. Review a n
 | [crates/powersharp-render/src/kernels.rs](crates/powersharp-render/src/kernels.rs#L106):106 | block | part of this function's contract. |
 | [crates/powersharp-render/src/kernels.rs](crates/powersharp-render/src/kernels.rs#L109):109 | block | as above, for the description. |
 | [crates/powersharp-render/src/kernels.rs](crates/powersharp-render/src/kernels.rs#L122):122 | block | the description passed the checks, and the memory contract is part of this function's contract. |
-| [crates/powersharp-render/src/render.rs](crates/powersharp-render/src/render.rs#L122):122 | function | The handles of `arguments` must satisfy [`handles::kind_of`], and stay live during the call. `params`, `callbacks`, `target` and `result` must be null or valid for the reads of [`read_sized`], [`Callbacks::read`] and [`surface::read_surface_desc`], and `result` for a write too; the pixels of the target must satisfy [`surface::surface_mut`]. |
-| [crates/powersharp-render/src/render.rs](crates/powersharp-render/src/render.rs#L129):129 | block | part of this function's contract; the struct consists of numbers. |
-| [crates/powersharp-render/src/render.rs](crates/powersharp-render/src/render.rs#L144):144 | block | the contract of `render` is part of this function's contract. |
-| [crates/powersharp-render/src/render.rs](crates/powersharp-render/src/render.rs#L157):157 | function | As for [`render_page`]. |
-| [crates/powersharp-render/src/render.rs](crates/powersharp-render/src/render.rs#L164):164 | block | part of this function's contract; the struct consists of numbers. |
-| [crates/powersharp-render/src/render.rs](crates/powersharp-render/src/render.rs#L175):175 | block | the contract of `render` is part of this function's contract. |
-| [crates/powersharp-render/src/render.rs](crates/powersharp-render/src/render.rs#L216):216 | function | As for [`render_page`], without `params`. |
-| [crates/powersharp-render/src/render.rs](crates/powersharp-render/src/render.rs#L223):223 | block | the contract of `acquire` is part of this function's contract. |
-| [crates/powersharp-render/src/render.rs](crates/powersharp-render/src/render.rs#L226):226 | block | as above, for `list_ref`. |
-| [crates/powersharp-render/src/render.rs](crates/powersharp-render/src/render.rs#L229):229 | block | the target is null or readable (this function's contract). |
-| [crates/powersharp-render/src/render.rs](crates/powersharp-render/src/render.rs#L235):235 | block | the description passed the checks above; the memory contract is part of this function's contract. The view ends with this function: no pointer into the caller's memory survives it (FR-NAT-025). |
-| [crates/powersharp-render/src/render.rs](crates/powersharp-render/src/render.rs#L244):244 | block | part of this function's contract; the copy does not outlive the call. |
-| [crates/powersharp-render/src/render.rs](crates/powersharp-render/src/render.rs#L248):248 | block | part of this function's contract. |
-| [crates/powersharp-render/src/render.rs](crates/powersharp-render/src/render.rs#L250):250 | block | the struct is not null, aligned and as large as this version of it. |
-| [crates/powersharp-render/src/render.rs](crates/powersharp-render/src/render.rs#L321):321 | block | as above. |
+| [crates/powersharp-render/src/render.rs](crates/powersharp-render/src/render.rs#L130):130 | function | The handles of `arguments` must satisfy [`handles::kind_of`], and stay live during the call. `params`, `callbacks`, `target` and `result` must be null or valid for the reads of [`read_sized`], [`Callbacks::read`] and [`surface::read_surface_desc`], and `result` for a write too; the pixels of the target must satisfy [`surface::surface_mut`]. |
+| [crates/powersharp-render/src/render.rs](crates/powersharp-render/src/render.rs#L137):137 | block | part of this function's contract; the struct consists of numbers. |
+| [crates/powersharp-render/src/render.rs](crates/powersharp-render/src/render.rs#L153):153 | block | the contract of `render` is part of this function's contract. |
+| [crates/powersharp-render/src/render.rs](crates/powersharp-render/src/render.rs#L166):166 | function | As for [`render_page`]. |
+| [crates/powersharp-render/src/render.rs](crates/powersharp-render/src/render.rs#L173):173 | block | part of this function's contract; the struct consists of numbers. |
+| [crates/powersharp-render/src/render.rs](crates/powersharp-render/src/render.rs#L185):185 | block | the contract of `render` is part of this function's contract. |
+| [crates/powersharp-render/src/render.rs](crates/powersharp-render/src/render.rs#L226):226 | function | As for [`render_page`], without `params`. |
+| [crates/powersharp-render/src/render.rs](crates/powersharp-render/src/render.rs#L233):233 | block | the contract of `acquire` is part of this function's contract. |
+| [crates/powersharp-render/src/render.rs](crates/powersharp-render/src/render.rs#L236):236 | block | as above, for `list_ref`. |
+| [crates/powersharp-render/src/render.rs](crates/powersharp-render/src/render.rs#L239):239 | block | the target is null or readable (this function's contract). |
+| [crates/powersharp-render/src/render.rs](crates/powersharp-render/src/render.rs#L245):245 | block | the description passed the checks above; the memory contract is part of this function's contract. The view ends with this function: no pointer into the caller's memory survives it (FR-NAT-025). |
+| [crates/powersharp-render/src/render.rs](crates/powersharp-render/src/render.rs#L255):255 | block | part of this function's contract; the copy does not outlive the call. |
+| [crates/powersharp-render/src/render.rs](crates/powersharp-render/src/render.rs#L259):259 | block | part of this function's contract. |
+| [crates/powersharp-render/src/render.rs](crates/powersharp-render/src/render.rs#L261):261 | block | the struct is not null, aligned and as large as this version of it. |
+| [crates/powersharp-render/src/render.rs](crates/powersharp-render/src/render.rs#L333):333 | block | as above. |
 | [crates/powersharp-render/src/surface.rs](crates/powersharp-render/src/surface.rs#L104):104 | function | Unless the surface has no pixels, `desc.pixels` must be valid for reads and writes of the extent that [`describe_surface`] reports, for `'a` (the duration of the call), and nothing else may access those bytes meanwhile. |
 | [crates/powersharp-render/src/surface.rs](crates/powersharp-render/src/surface.rs#L107):107 | block | the validation above passed; the memory contract is part of this function's contract. |
 | [crates/powersharp-render/src/surface.rs](crates/powersharp-render/src/surface.rs#L121):121 | function | Unless the image has no pixels, `desc.pixels` must be valid for reads of the extent that [`describe_image`] reports, for `'a` (until the image is released), and nothing may write to those bytes meanwhile. |
@@ -178,8 +178,8 @@ function is its `# Safety` section: what the caller has to guarantee. Review a n
 |---|---|---|
 | [crates/ps-simd/src/aarch64/blend.rs](crates/ps-simd/src/aarch64/blend.rs#L99):99 | block | NEON is there: the only caller is `blend`, which has the feature. |
 | [crates/ps-simd/src/aarch64/mod.rs](crates/ps-simd/src/aarch64/mod.rs#L25):25 | block | the function needs NEON. The table with this wrapper is private to the crate, and `Kernels::of` gives it only after `detect::features` found NEON on this CPU. |
-| [crates/ps-simd/src/aarch64/mod.rs](crates/ps-simd/src/aarch64/mod.rs#L65):65 | block | the reference is valid for reads of the whole array, which is as long as the register, and the instruction needs the alignment of an item only. |
-| [crates/ps-simd/src/aarch64/mod.rs](crates/ps-simd/src/aarch64/mod.rs#L72):72 | block | as for the load; the reference is valid for writes and exclusive. |
+| [crates/ps-simd/src/aarch64/mod.rs](crates/ps-simd/src/aarch64/mod.rs#L69):69 | block | the reference is valid for reads of the whole array, which is as long as the register, and the instruction needs the alignment of an item only. |
+| [crates/ps-simd/src/aarch64/mod.rs](crates/ps-simd/src/aarch64/mod.rs#L76):76 | block | as for the load; the reference is valid for writes and exclusive. |
 | [crates/ps-simd/src/x86/mod.rs](crates/ps-simd/src/x86/mod.rs#L19):19 | block | the reference is valid for reads of the whole array, which is as long as what the instruction reads, and the instruction needs no alignment. |
 | [crates/ps-simd/src/x86/mod.rs](crates/ps-simd/src/x86/mod.rs#L26):26 | block | as for the load; the reference is valid for writes and exclusive. |
 | [crates/ps-simd/src/x86/mod.rs](crates/ps-simd/src/x86/mod.rs#L37):37 | block | the function needs the instruction set of this module. The table with this wrapper is private to the crate, and `Kernels::of` gives it only after `detect::features` found that instruction set on this CPU. |

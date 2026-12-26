@@ -44,11 +44,11 @@ internal static class AgentUiStateJson
     internal static JavaScriptEncoder Encoder { get; } = CreateEncoder();
 
     // After the encoder, which it uses.
-    private static JsonTypeInfo<AgentUiState> State { get; } = CreateOutput();
+    private static Lazy<JsonTypeInfo<AgentUiState>> State { get; } = new(CreateOutput);
 
     internal static byte[] ToUtf8Json(AgentUiState state)
     {
-        return JsonSerializer.SerializeToUtf8Bytes(state, State);
+        return JsonSerializer.SerializeToUtf8Bytes(state, State.Value);
     }
 
     internal static string ToJson(AgentUiState state)

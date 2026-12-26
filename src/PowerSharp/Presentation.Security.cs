@@ -1,6 +1,8 @@
 // Copyright (c) PowerSharp contributors. Licensed under the MIT license.
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using PowerSharp.Diagnostics;
 using PowerSharp.Formats;
@@ -8,6 +10,7 @@ using PowerSharp.Formats.Pptx;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Security;
 using PowerSharp.Security.Signatures;
+using PowerSharp.Vba;
 using PowerSharp.Vba.Signatures;
 
 namespace PowerSharp;
@@ -27,6 +30,13 @@ public sealed partial class Presentation
 
     /// <summary>Gets the security settings if they were created, without creating them.</summary>
     internal SecuritySettings? ExistingSecurity => Volatile.Read(ref _security);
+
+    /// <summary>Verifies the signatures of the loaded VBA project without opening the project that the presentation holds.</summary>
+    /// <returns>The results, one for each signature in the order of <see cref="VbaProject.Signatures"/>.</returns>
+    internal IReadOnlyList<DigitalSignature> VerifyVbaSignatures()
+    {
+        return _vbaProjectReader is { } reader ? [.. VbaSignatureVerifier.Verify(reader, null).Select(VbaSignatureAdapter.ToSignature)] : [];
+    }
 
     private SecuritySettings NewSecurity()
     {

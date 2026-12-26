@@ -24,7 +24,7 @@ Out of scope: display-list types and binary encoding ([03](03-display-list.md));
 | Porter and Duff, "Compositing Digital Images" (1984) | source-over |
 | ISO 32000-2:2020 §8.7.4.5 | axial (type 2) and radial (type 3) shading semantics and extend |
 | ISO 32000-2:2020 §11.4, §11.6.5 | transparency groups, soft masks |
-| W3C Filter Effects Module Level 1 | Gaussian blur and its three-box approximation |
+| W3C Filter Effects Module Level 1 | Gaussian blur |
 | Felzenszwalb and Huttenlocher, "Distance Transforms of Sampled Functions" (2012) | exact Euclidean distance transform |
 | ITU-R BT.601, ITU-R BT.709 | luma weights for grayscale output and luminosity masks |
 | TIFF Revision 6.0; W3C PNG Specification (Third Edition); ITU-T T.81; GIF89a; RFC 9649 | output formats (encoders in chapter 14) |
@@ -262,7 +262,7 @@ public sealed record RasterBackendRegistry                    // immutable value
 | ID | Requirement | Pri | MS | Verify |
 |---|---|---|---|---|
 | FR-RAS-230 | Effect stacks MUST compose in the order of 03 §4.5: soft edge, blur, inner shadow, fill overlay on the content, then reflection, outer shadow and glow beneath the content. | P0 | M2 | U, V |
-| FR-RAS-231 | Gaussian blur MUST use σ = radius ÷ 2 with a kernel to 3σ in 16-bit fixed point, separably; for σ above 8 device pixels it MAY use the three-box approximation of the Filter Effects specification within the 03 §7 parity tolerance. | P0 | M2 | U |
+| FR-RAS-231 | Gaussian blur MUST use σ = radius ÷ 2 with a kernel to 3σ in 16-bit fixed point, separably; for σ above 8 device pixels it MUST reduce both axes by (1, 4, 6, 4, 1) ÷ 16 until σ is at most 8, blur with the kernel of the σ that is left (σ′² = σ² ÷ 4ᵏ − 2(1 − 4⁻ᵏ) ÷ 3) and interpolate back with the cubic B-spline, in integers, within the 03 §7 parity tolerance of the exact kernel. Samples are counted from the first pixel of the page. Both cores give the same bytes. | P0 | M2 | U |
 | FR-RAS-232 | Soft edges MUST erode the area of the content (alpha above 0) by 0.885 of the radius with the exact distance transform, feather it with a Gaussian of σ = radius ÷ 3 and multiply the content by it (section 6.7; measured in PowerPoint 16.0 build 20625, T24.02.08). | P0 | M2 | V |
 | FR-RAS-233 | Glow MUST dilate the alpha by 0.46 times the radius, blur it with σ = radius ÷ 6, colourize it with the glow colour and composite it under the content. | P0 | M2 | V |
 | FR-RAS-234 | Outer shadows MUST blur the content alpha, scale and skew it about the alignment point of the content bounds, offset it by distance and direction, colourize it and composite it under the content. | P0 | M2 | V |
@@ -271,7 +271,7 @@ public sealed record RasterBackendRegistry                    // immutable value
 | FR-RAS-237 | Fill overlays MUST blend the paint over the content with the given blend mode inside the content alpha. | P0 | M2 | V |
 | FR-RAS-238 | `Blur` without grow MUST clip the result to the original content bounds; with grow it MUST extend them by the kernel extent 3σ = 1.5 × radius. | P0 | M2 | U |
 | FR-RAS-239 | Effect radii above `MaxEffectRadiusPoints` MUST be clamped with `PS2502`. | P1 | M2 | U |
-| FR-RAS-240 | Effects MUST be processed in 256 × 256 tiles with borders for cache locality, giving the same result as untiled processing. | P2 | M7 | U, B |
+| FR-RAS-240 | Kernel passes, transforms and morphology MUST be processed in 256 × 256 tiles with borders for cache locality, giving the same result as untiled processing; a pass that computes its border again (morphology) takes tiles of four times the border when that is more than 256; passes that read only their own pixel or a few rows go row by row. | P2 | M7 | U, B |
 
 ### 4.11 Raster islands
 
@@ -524,7 +524,7 @@ Rendering does not change a deck, so this chapter adds no operations, `DeckView`
 5. JPEG subsampling rule (4:4:4 at quality 90 and above). Owner decides. Tracked as D-060.
 6. Default PNG compression level for servers (`Optimal` versus `Fastest`). Owner decides with benchmark data. Tracked as D-061.
 7. Raster-island default DPI (300) and pixel cap. Lead decides with E27.
-8. Three-box blur approximation above σ = 8 pixels and its parity impact. E25 and E26 decide together Measured by T25.05.06 on an edge-heavy scene: the largest difference from the exact kernel is 5/255, within the 16/255 rule, but only 95.0% (σ just above 8) to 99.8% (σ = 8.3) of pixels are within 2/255, short of the 99.9% of [03 §7](03-display-list.md). Either raise the switch point (`GaussianBlur.BoxApproximationThreshold`) or relax the 2/255 share for the box path. Measured by T25.14.05 against the exact double-precision kernel over a slanted shape with a hole at 96 dpi: with the exact kernel every effect has an SSIM of at least 0.999 at every measured σ from 6 to 30. The boxes give 0.982 to 0.998 for the alpha of blur, outer shadow and glow with σ from 8 to 30, worst at σ = 8.24, and only 52% to 100% of pixels within 2/255. They therefore miss TR-RAS-005 and the tolerance that FR-RAS-231 sets for their use. Both cores have to change together: a higher switch point with vector code, and a better approximation above it.
+8. Approximation of blurs above σ = 8 pixels and its parity impact. Resolved by T25.14.05: reduced samples replace the three boxes; the largest error is 0.52/255 for each axis.
 9. Luminosity soft masks with BT.709 coefficients versus the PDF blending-space luminosity. E25 and E27 decide.
 10. Lossless WebP by default. Owner decides. Tracked as D-062.
 11. Soft-edge extent: a soft edge needs about 1.25r of content beyond a clipped edge to fade correctly. The glow is resolved (T24.03.07): the measured formula (dilation by 0.46r, then a Gaussian with sigma = r/6 reaching 3 sigma) reaches 0.96r, so `EffectBounds` ([03 §4.5](03-display-list.md), FR-DLS-044) grows it by r. Still open for the soft edge: let the layer allocator (T25.05.08) keep 1.25r beyond the clip. E25 decides.

@@ -10,13 +10,14 @@ using PowerSharp.AgentInterface;
 using PowerSharp.AgentInterface.Operations;
 using PowerSharp.Primitives.Diagnostics;
 using PowerSharp.Rendering;
+using PowerSharp.Rendering.Charts;
 using PowerSharp.Rendering.Export;
 using PowerSharp.Rendering.Vision;
 
 namespace PowerSharp.Ai;
 
 /// <summary><c>render_slide</c>: an image of a slide with numbered marks, and the map from marks to refs (FR-AIS-012).</summary>
-internal sealed class RenderSlideTool(ToolsetOptions options) : Tool<RenderSlideArguments>(s_definition, options, ToolJsonContext.Default.RenderSlideArguments)
+internal sealed class RenderSlideTool(ToolsetOptions options) : Tool<RenderSlideArguments>(s_definition.Value, options, ToolJsonContext.Default.RenderSlideArguments)
 {
     internal const string ImageProperties = """
         "version": { "type": "integer", "description": "The version of the deck that the image shows." },
@@ -31,7 +32,20 @@ internal sealed class RenderSlideTool(ToolsetOptions options) : Tool<RenderSlide
         "format": { "type": "string", "enum": ["png", "jpeg"], "default": "png", "description": "The image format." }
         """;
 
-    private static readonly ToolDefinition s_definition = new(
+    internal const string ChartsProperty = """
+        "charts": {
+          "type": "object",
+          "description": "What charts have beyond what PowerPoint draws. The deck does not change.",
+          "properties": {
+            "colorVisionSafe": { "type": "boolean", "default": false, "description": "Tells series apart by pattern, dash and symbol too." },
+            "resolveLabelCollisions": { "type": "boolean", "default": false, "description": "Moves data labels that cover each other." },
+            "dataTable": { "type": "string", "enum": ["off", "auto", "always"], "default": "auto", "description": "The data as a table for screen readers, in tagged PDF only." }
+          },
+          "additionalProperties": false
+        }
+        """;
+
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         "render_slide",
         "Render slide",
         "Draws a slide as an image to look at. Shapes get numbered marks; entries maps each mark to its ref. Look after every change of the layout. Example: {\"slide\":\"slide:256\"}",
@@ -43,6 +57,7 @@ internal sealed class RenderSlideTool(ToolsetOptions options) : Tool<RenderSlide
             "marks": { "type": "boolean", "default": true, "description": "Whether the numbers are drawn. entries maps the shapes in either case." },
             "markScope": { "type": "string", "enum": ["topLevelShapes", "allShapes", "textShapes", "picturesAndFrames"], "default": "topLevelShapes", "description": "Which shapes get marks." },
             "crop": { "type": "string", "description": "Ref of a shape of the slide to show alone and larger." },
+            {{ChartsProperty}},
             {{FormatProperty}}
             """,
             "\"slide\""),
@@ -50,7 +65,7 @@ internal sealed class RenderSlideTool(ToolsetOptions options) : Tool<RenderSlide
             "mark-map",
             "\"slide\": { \"type\": \"string\", \"description\": \"Ref of the slide.\" }," + ImageProperties + ",\"scale\": { \"type\": \"number\", \"description\": \"Pixels of the image for each point of the slide.\" }",
             ["slide", "version", "mediaType", "scale"]),
-        ToolAnnotations.Reads);
+        ToolAnnotations.Reads));
 
     /// <summary>The pixels that an image may have: those of the profile, more when the caller asks for a longer side, never more than the host allows.</summary>
     internal static long PixelsOf(int? maxLongEdge, ToolsetOptions options)
@@ -79,6 +94,7 @@ internal sealed class RenderSlideTool(ToolsetOptions options) : Tool<RenderSlide
                         Marks = arguments.Marks,
                         MarkScope = arguments.MarkScope,
                         Crop = crop,
+                        Render = new RenderOptions { Charts = arguments.Charts?.ToOptions() ?? ChartRenderOptions.Default },
                     },
                     cancellationToken);
             }
@@ -106,9 +122,9 @@ internal sealed class RenderSlideTool(ToolsetOptions options) : Tool<RenderSlide
 
 /// <summary><c>render_contact_sheet</c>: small images of many slides in one.</summary>
 internal sealed class RenderContactSheetTool(ToolsetOptions options)
-    : Tool<RenderContactSheetArguments>(s_definition, options, ToolJsonContext.Default.RenderContactSheetArguments)
+    : Tool<RenderContactSheetArguments>(s_definition.Value, options, ToolJsonContext.Default.RenderContactSheetArguments)
 {
-    private static readonly ToolDefinition s_definition = new(
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         "render_contact_sheet",
         "Render contact sheet",
         "Draws many slides small in one image, to judge the deck as a whole. cells maps each picture to its slide. Example: {\"first\":1,\"last\":12}",
@@ -145,7 +161,7 @@ internal sealed class RenderContactSheetTool(ToolsetOptions options)
             }
             """,
             "\"version\",\"mediaType\",\"width\",\"height\",\"cells\""),
-        ToolAnnotations.Reads);
+        ToolAnnotations.Reads));
 
     private protected override async ValueTask<ToolOutcome> RunAsync(RenderContactSheetArguments arguments, JsonElement json, CancellationToken cancellationToken)
     {

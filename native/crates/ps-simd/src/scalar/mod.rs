@@ -1,7 +1,7 @@
 //! The kernels without SIMD instructions, which define what every other version gives.
 
 pub(crate) mod blend;
-mod blur;
+pub(crate) mod blur;
 pub(crate) mod gradient;
 mod sample;
 
@@ -16,10 +16,7 @@ pub use sample::{BICUBIC_WEIGHTS, bicubic_pixel, bilinear_pixel};
     target_arch = "x86_64",
     all(target_arch = "aarch64", target_endian = "little")
 ))]
-pub(crate) use {
-    blur::mean,
-    sample::{COLUMN_SHIFT, ROW_SHIFT, weights_of},
-};
+pub(crate) use sample::{COLUMN_SHIFT, ROW_SHIFT, weights_of};
 
 /// The table.
 pub static KERNELS: Kernels = Kernels {
@@ -31,8 +28,10 @@ pub static KERNELS: Kernels = Kernels {
     linear: gradient::linear,
     bilinear: sample::bilinear,
     bicubic: sample::bicubic,
-    add_weighted: blur::add_weighted,
-    mean: blur::mean,
+    convolve: blur::convolve,
+    halve: blur::halve,
+    double_even: blur::double_even,
+    double_odd: blur::double_odd,
     blend: blend::blend,
 };
 

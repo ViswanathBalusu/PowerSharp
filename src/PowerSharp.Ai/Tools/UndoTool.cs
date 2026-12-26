@@ -13,9 +13,9 @@ using PowerSharp.Primitives.Diagnostics;
 namespace PowerSharp.Ai;
 
 /// <summary><c>undo</c>: takes the newest changes of a deck back. It is destructive, because it can take back what a person did.</summary>
-internal sealed class UndoTool(ToolsetOptions options) : Tool<UndoArguments>(s_definition, options, ToolJsonContext.Default.UndoArguments)
+internal sealed class UndoTool(ToolsetOptions options) : Tool<UndoArguments>(s_definition.Value, options, ToolJsonContext.Default.UndoArguments)
 {
-    private static readonly ToolDefinition s_definition = new(
+    private static readonly Lazy<ToolDefinition> s_definition = new(static () => new ToolDefinition(
         "undo",
         "Undo",
         "Takes the newest changes of a deck back, one batch per step. Example: {\"steps\":1}",
@@ -41,7 +41,7 @@ internal sealed class UndoTool(ToolsetOptions options) : Tool<UndoArguments>(s_d
             "remaining": { "type": "integer", "description": "How many changes can still be taken back." }
             """,
             "\"isDryRun\",\"versionBefore\",\"versionAfter\",\"undone\",\"remaining\""),
-        new ToolAnnotations(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: false));
+        new ToolAnnotations(ReadOnly: false, Destructive: true, Idempotent: false, OpenWorld: false)));
 
     private protected override async ValueTask<ToolOutcome> RunAsync(UndoArguments arguments, JsonElement json, CancellationToken cancellationToken)
     {
